@@ -6,7 +6,7 @@ self.addEventListener("message", function (e) {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-var CACHE = "rafig-v92-20261128";
+var CACHE = "rafig-v93-20261201";
 var ASSETS = [
   "/",
   "/index.html",
@@ -31,6 +31,7 @@ var ASSETS = [
   "/nursing-work.html",
   "/home-physiotherapy.html",
   "/home-services-menu.js",
+  "/discounts.js",
   "/physiotherapy.html",
   "/manifest.webmanifest",
   "/manifest.json",
@@ -81,7 +82,7 @@ self.addEventListener("fetch", function (e) {
 
   // Never cache API responses or private/admin surfaces.
   if (url.pathname.indexOf("/api/") === 0) return;
-  var privatePath = /^\/(?:admin(?:\.html|\/|\.js)?|agent\.html|dashboard\.html)(?:$|\/)/i.test(url.pathname);
+  var privatePath = /^\/(?:admin(?:\.html|\/|\.js)?|discounts-admin\.html|agent\.html|dashboard\.html)(?:$|\/)/i.test(url.pathname);
 
   if (req.mode === "navigate") {
     if (privatePath) {
