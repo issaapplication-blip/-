@@ -23,10 +23,14 @@
 - لا تعِد تسجيل Webhook قبل نشر نسخة الدالة والتحقق من عملها وتأكيد `getWebhookInfo`.
 - لا تسجل Webhook إلى Cloudflare D1 أو Render.
 
-## WhatsApp — manual only
-- لا حاجة إلى مفاتيح API أو إعدادات Meta/Kapso.
-- استخدم الرقم والقناة الموجودين من تطبيق WhatsApp يدوياً فقط.
-- لا تفعّل Cloud API أو Webhooks أو الإرسال الآلي.
+## WhatsApp ↔ Telegram — استقبال إداري فقط
+- رقم WhatsApp Business الحالي متصل في Kapso، مع قناة WhatsApp ومجموعات التواصل المنشورة على الموقع.
+- المسار المقصود للرسائل الواردة فقط: Kapso `whatsapp.message.received` → Supabase Edge Function `kapso-telegram-relay` → إشعار إلى محادثات الإدارة المحددة في `TELEGRAM_MANAGER_CHAT_IDS`.
+- الدالة تتحقق من توقيع HMAC، وتقبل رقم RAFIQ التجاري المحدد، وتتجاهل الرسائل الصادرة. لا ترسل ردود WhatsApp تلقائية ولا تنفذ حملات أو بثاً.
+- عنوان الاستقبال المقصود: `https://qmuxaehrahfsnabyjens.supabase.co/functions/v1/kapso-telegram-relay`.
+- **حالة الربط الحالية:** إعداد Kapso لا يزال يشير إلى عنوان Render القديم، وسجل التسليم يحتوي على إخفاقات 401. لم يُحدّث العنوان لأن اتصال Kapso الحالي لا يملك صلاحية `mcp:webhooks:write`. يلزم إعادة تفويض Kapso بهذه الصلاحية قبل تعديل الرابط.
+- لا تغيّر Webhook ولا تختبر بإرسال رسالة عميل قبل إعادة التفويض ومراجعة إعداد التوقيع. لا تفعّل `meta-whatsapp-webhook` أو `rafiq-agent` كمسار رد تلقائي لـ WhatsApp.
+- روابط القناة والمجموعات على الموقع هي روابط انضمام/تواصل؛ لا يعني ذلك وجود نشر متبادل أو بث تلقائي بين القنوات والمجموعات.
 
 ## AI — مساعد الموقع وTelegram
 - `CLOUDFLARE_ACCOUNT_ID` و`CLOUDFLARE_API_TOKEN` مطلوبان لتشغيل إجابات Workers AI في مساعد الموقع `/agent.html`، ويستخدمهما Telegram عند تفعيل الميزة هناك.
