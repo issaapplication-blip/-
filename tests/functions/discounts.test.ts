@@ -43,6 +43,32 @@ test("public discounts endpoint reads only the public-safe view using the publis
   expect(read("functions/api/discounts.ts")).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
 });
 
+test("public discounts endpoint paginates beyond the first page so every approved offer is listed", async () => {
+  const originalFetch = globalThis.fetch;
+  const offsets: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = new URL(String(input));
+    offsets.push(url.searchParams.get("offset") || "0");
+    const offset = Number(url.searchParams.get("offset") || 0);
+    const rows = offset === 0
+      ? Array.from({ length: 500 }, (_, i) => ({ id: "offer-" + i }))
+      : [{ id: "offer-500" }];
+    return Response.json(rows);
+  }) as typeof fetch;
+  try {
+    const response = await onRequestGet({
+      request: new Request("https://rafiq-lebanon.pages.dev/api/discounts"),
+      env: { SUPABASE_URL: "https://qmuxaehrahfsnabyjens.supabase.co", SUPABASE_ANON_KEY: "sb_publishable_test" },
+    });
+    const payload = await response.json();
+    expect(response.status).toBe(200);
+    expect(payload.items).toHaveLength(501);
+    expect(offsets).toEqual(["0", "500"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("discount database keeps proposals private and exposes only approved published offers", () => {
   expect(migration).toContain("alter table public.rafig_discount_offers enable row level security");
   expect(migration).toContain("public.rafig_can_review_discounts()");
