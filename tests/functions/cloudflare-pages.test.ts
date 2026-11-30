@@ -39,7 +39,7 @@ test("interactive Lebanon map is linked from the homepage, included in the Pages
   expect(mapPage).toContain('title="خريطة تفاعلية للبنان من OpenStreetMap"');
   expect(mapPage).toContain('href="/regions.html"');
   expect(serviceWorker).toContain('"/map.html"');
-  expect(serviceWorker).toContain('rafig-v93-20261201');
+  expect(serviceWorker).toContain('rafig-v94-20261201');
   expect(serviceWorker).toContain('"/hospitals.html"');
 });
 
