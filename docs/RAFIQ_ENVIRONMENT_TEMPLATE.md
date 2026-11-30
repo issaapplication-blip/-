@@ -8,6 +8,13 @@
 - `SUPABASE_SERVICE_ROLE_KEY` — سري للخادم فقط. لا يوضع في الواجهة أو GitHub.
 - `SUPABASE_DB_URL` — رابط اتصال قاعدة البيانات؛ لا تنشره.
 
+## Jotform — خصومات RAFIQ (عند اعتماد PR وتفعيل التكامل)
+- `JOTFORM_API_KEY` — مفتاح API للقراءة فقط، يُحفظ في Supabase Edge Function Secrets حصراً.
+- `JOTFORM_FORM_ID=263336649985071` — نموذج إدارة العروض والخصومات.
+- Webhook endpoint: `https://qmuxaehrahfsnabyjens.supabase.co/functions/v1/jotform-discount-webhook`.
+- انشر الدالة مع `verify_jwt=false` لأنها تستقبل Webhook من Jotform، وتتحقق بنفسها من كل Submission عبر API.
+- لا تضع مفتاح Jotform في Cloudflare Pages أو الواجهة أو GitHub أو المحادثات.
+
 ## Telegram — البوت الحالي
 - `TELEGRAM_BOT_TOKEN` — سر البوت الحالي `@RAFIQ_Care_Bot`.
 - `TELEGRAM_WEBHOOK_SECRET` — سر التحقق من Telegram، بطول 32–256 حرفاً من الأحرف التي يدعمها Telegram.
