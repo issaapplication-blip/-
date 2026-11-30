@@ -118,10 +118,15 @@ create policy "Managers can read discount audit"
 
 revoke all on public.rafig_discount_offers from anon, authenticated;
 grant select on public.rafig_discount_offers to authenticated;
+-- Explicit server-only grants are required for the webhook importer on projects
+-- that no longer auto-grant Data API privileges to newly created tables.
+grant select, insert on public.rafig_discount_offers to service_role;
 revoke all on public.rafig_discount_reviewers from anon, authenticated;
 grant select on public.rafig_discount_reviewers to authenticated;
 revoke all on public.rafig_discount_audit from anon, authenticated;
 grant select on public.rafig_discount_audit to authenticated;
+grant insert on public.rafig_discount_audit to service_role;
+grant usage, select on sequence public.rafig_discount_audit_id_seq to service_role;
 
 create or replace function public.rafig_discount_assign_reviewer(p_email text)
 returns uuid
