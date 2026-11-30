@@ -160,17 +160,36 @@ Deno.serve(async (req: Request) => {
       publication_status: "draft",
     };
 
-    const insertResponse = await fetch(`${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rafig_discount_offers`, {
+    const insertUrl = new URL(`${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rafig_discount_offers`);
+    insertUrl.searchParams.set("on_conflict", "jotform_submission_id");
+    const insertResponse = await fetch(insertUrl, {
       method: "POST",
       headers: {
         apikey: SERVICE_ROLE_KEY,
         authorization: `Bearer ${SERVICE_ROLE_KEY}`,
         "content-type": "application/json",
-        prefer: "resolution=ignore-duplicates,return=minimal",
+        prefer: "resolution=ignore-duplicates,return=representation",
       },
       body: JSON.stringify(row),
     });
     if (!insertResponse.ok) return json({ ok: false, error: "discount_record_insert_failed" }, 502);
+    const insertedRows = await insertResponse.json();
+    if (Array.isArray(insertedRows) && insertedRows[0]?.id) {
+      await fetch(`${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rafig_discount_audit`, {
+        method: "POST",
+        headers: {
+          apikey: SERVICE_ROLE_KEY,
+          authorization: `Bearer ${SERVICE_ROLE_KEY}`,
+          "content-type": "application/json",
+          prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          offer_id: insertedRows[0].id,
+          action: "jotform_submission_imported",
+          details: { form_id: FORM_ID, submission_id: submissionId },
+        }),
+      });
+    }
     return json({ ok: true, received: true, duplicate_safe: true });
   } catch {
     return json({ ok: false, error: "discount_webhook_processing_failed" }, 500);
