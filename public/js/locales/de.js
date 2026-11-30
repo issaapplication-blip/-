@@ -470,6 +470,16 @@
     "hospitals.public": "🏛️ Öffentliches Krankenhaus",
     "hospitals.private": "🏥 Privates Krankenhaus",
     "hospitals.source.note": "Verzeichnisquellen: libanesisches Gesundheitsministerium. Ein Eintrag bedeutet keine geschäftliche Partnerschaft, Werbefreigabe oder Rabattvereinbarung mit RAFIQ.",
+    "current.home.discounts.title": "🎟️ Rabatte geprüfter Zentren",
+    "current.home.discounts.subtitle": "Hier erscheinen nur Namen der Zentren und Rabattwerte, die von der RAFIQ-Leitung geprüft und freigegeben wurden. Ausstehende, abgelehnte und abgelaufene Angebote bleiben verborgen.",
+    "current.home.discounts.loading": "Freigegebene Rabatte werden geladen…",
+    "current.home.discounts.empty": "Zurzeit sind keine Rabatte veröffentlicht. Freigegebene Angebote erscheinen hier, sobald die Leitung sie veröffentlicht.",
+    "current.home.discounts.unavailable": "Der Rabattbereich wird gerade mit der Datenquelle verbunden. Angebote erscheinen nach Abschluss der Integration und Freigabe des ersten Angebots.",
+    "current.home.discounts.count": "Derzeit freigegebene und aktive Angebote: {count}",
+    "current.home.discounts.copy": "Gutscheincode kopieren",
+    "current.home.discounts.copied": "Kopiert",
+    "current.home.discounts.copy.manual": "Code manuell kopieren",
+    "current.home.discounts.expires": "Gültig bis: {date}",
   };
 
   RAFIQ_I18N.register('de', dict);
