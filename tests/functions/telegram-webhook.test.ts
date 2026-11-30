@@ -48,6 +48,8 @@ test("Telegram bot exposes only approved medical-directory categories and no app
 
 test("12-hour and 24-hour care questions remain inquiry-only and require admin confirmation", () => {
   expect(source).toContain("رعاية 12 أو 24 ساعة");
+  expect(source).toContain("(?:12|١٢)[ ]*ساع");
+  expect(source).toContain("(?:24|٢٤)[ ]*ساع");
   expect(source).toContain("هذا استفسار أولي وليس تأكيدًا لحجز");
   expect(source).toContain("https://wa.me/96181506299");
   expect(source).not.toContain("rafiq_telegram_request_sessions");
