@@ -22,6 +22,9 @@ on:
       - 'src/http-cache-policy.test.ts'
       - 'ops/**'
       - 'functions/**'
+      - 'public/discounts-admin.html'
+      - 'public/discounts.js'
+      - 'public/js/locales/**'
       - 'public/admin.js'
       - 'public/index.html'
       - 'public/map.html'
@@ -34,6 +37,7 @@ on:
       - 'public/sw.js'
       - 'public/manifest.webmanifest'
       - 'wrangler.toml'
+      - 'supabase/functions/jotform-discount-webhook/**'
       - 'supabase/functions/telegram-webhook/**'
       - 'supabase/migrations/**'
       - 'supabase/rollback/**'
@@ -158,6 +162,8 @@ jobs:
           RAFIQ_PUBLIC_BASE_URL=https://rafiq-ci.pages.dev bash ops/build-cloudflare-pages.sh
           test -f dist/index.html
           test -f dist/admin.html
+          test -f dist/discounts-admin.html
+          test -f dist/discounts.js
           test -f dist/_routes.json
           test ! -e dist/auto-reply.mjs
           if grep -RniE 'onrender\.com|rafiq-o6qd' dist/; then
