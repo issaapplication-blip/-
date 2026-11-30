@@ -249,6 +249,13 @@ test("all five public locale bundles parse as JavaScript", () => {
   }
 });
 
+test("public translation map includes current regional, installation, and coupon policy copy", () => {
+  expect(directoryI18n).toContain("'دليل المراكز الطبية في بيروت | RAFIQ':");
+  expect(directoryI18n).toContain("'ثبّت رفيق على جهازك للوصول السريع إلى دليل المراكز الطبية والعروض المعتمدة وخدمات CV.':");
+  expect(directoryI18n).toContain("'يجب اعتماد أي خصم أو رمز من الإدارة.");
+  expect(() => new Function(directoryI18n)).not.toThrow();
+});
+
 test("switching the directory language back to Arabic restores the original page title", () => {
   expect(directoryI18n).toContain("if (code === DEFAULT) document.title = originalDocumentTitle;");
 });
