@@ -470,6 +470,16 @@
     "hospitals.public": "🏛️ Hôpital public",
     "hospitals.private": "🏥 Hôpital privé",
     "hospitals.source.note": "Sources du répertoire : ministère libanais de la Santé publique. Une inscription ne signifie pas un partenariat commercial, une approbation publicitaire ou un accord de réduction avec RAFIQ.",
+    "current.home.discounts.title": "🎟️ Réductions des centres agréés",
+    "current.home.discounts.subtitle": "Seuls les noms des centres et les montants des réductions vérifiés et approuvés par la direction de RAFIQ apparaissent ici. Les offres en attente, refusées ou expirées restent masquées.",
+    "current.home.discounts.loading": "Chargement des réductions approuvées…",
+    "current.home.discounts.empty": "Aucune réduction n’est publiée pour le moment. Les offres approuvées apparaîtront ici après leur publication par la direction.",
+    "current.home.discounts.unavailable": "La section des réductions est en cours de connexion à sa source de données. Les offres apparaîtront après la configuration de l’intégration et l’approbation de la première offre.",
+    "current.home.discounts.count": "Offres approuvées et actives actuellement : {count}",
+    "current.home.discounts.copy": "Copier le coupon",
+    "current.home.discounts.copied": "Copié",
+    "current.home.discounts.copy.manual": "Copiez le code manuellement",
+    "current.home.discounts.expires": "Valable jusqu’au : {date}",
   };
 
   RAFIQ_I18N.register('fr', dict);
