@@ -243,6 +243,12 @@ test("public language engine parses as valid JavaScript", () => {
   expect(() => new Function(directoryI18n)).not.toThrow();
 });
 
+test("all five public locale bundles parse as JavaScript", () => {
+  for (const language of ["ar", "en", "fr", "it", "de"]) {
+    expect(() => new Function(read("public/js/locales/" + language + ".js"))).not.toThrow();
+  }
+});
+
 test("switching the directory language back to Arabic restores the original page title", () => {
   expect(directoryI18n).toContain("if (code === DEFAULT) document.title = originalDocumentTitle;");
 });
