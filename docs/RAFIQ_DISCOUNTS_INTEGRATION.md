@@ -29,7 +29,7 @@
 ## Required setup after PR review
 
 1. Review the migration and run Supabase security advisors before applying it to the existing project. This PR does not apply the migration or modify the live database.
-2. Deploy the new Edge Function only after the migration is applied.
+2. Deploy the new Edge Function only after the migration is applied, with `verify_jwt=false` because Jotform cannot send a Supabase user JWT. The function performs its own server-side Jotform API verification and imports proposals only as pending/draft.
 3. In Supabase Edge Function secrets, configure:
    - `JOTFORM_API_KEY`: a read-only Jotform API key with the minimum permission needed to read form questions and submissions.
    - `JOTFORM_FORM_ID=263336649985071`.
