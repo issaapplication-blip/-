@@ -480,6 +480,16 @@
     "hospitals.public": "🏛️ مستشفى حكومي",
     "hospitals.private": "🏥 مستشفى خاص",
     "hospitals.source.note": "مصادر الدليل: وزارة الصحة العامة اللبنانية. إدراج المستشفى لا يعني وجود شراكة تجارية أو اعتماد إعلان أو خصم من RAFIQ.",
+    "current.home.discounts.title": "🎟️ خصومات المراكز المعتمدة",
+    "current.home.discounts.subtitle": "تظهر هنا أسماء المراكز وقيم الخصومات التي راجعتها واعتمدتها إدارة RAFIQ فقط. لا تُعرض المقترحات أو العروض المرفوضة أو المنتهية.",
+    "current.home.discounts.loading": "جارٍ تحميل الخصومات المعتمدة…",
+    "current.home.discounts.empty": "لا توجد خصومات منشورة حالياً. ستظهر هنا العروض التي اعتمدتها إدارة RAFIQ ونشرتها.",
+    "current.home.discounts.unavailable": "قسم الخصومات قيد ربط البيانات. ستظهر العروض هنا بعد اكتمال إعداد التكامل واعتماد أول عرض.",
+    "current.home.discounts.count": "العروض المعتمدة والنشطة حالياً: {count}",
+    "current.home.discounts.copy": "نسخ الكوبون",
+    "current.home.discounts.copied": "تم النسخ",
+    "current.home.discounts.copy.manual": "انسخ الرمز يدوياً",
+    "current.home.discounts.expires": "صالح حتى: {date}",
   };
 
   RAFIQ_I18N.register('ar', dict);
