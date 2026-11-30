@@ -376,6 +376,4239 @@ const RAFIQ_I18N = (function () {
     'RAFIQ | رفيق — دليل المستشفيات في لبنان': {en:'RAFIQ | Hospital directory in Lebanon',fr:'RAFIQ | Annuaire des hôpitaux au Liban',it:'RAFIQ | Elenco degli ospedali in Libano',de:'RAFIQ | Krankenhausverzeichnis im Libanon'},
     'تنبيه: يستخدم المساعد خدمة رفيق على خادم المنصة عند توفر الاتصال، ويستعين بإجابات إرشادية محلية عند تعذرها. لا يقدم تشخيصاً أو وصفات أو تعديلاً للأدوية. في الحالات الطارئة تواصل مع خدمات الطوارئ المحلية أو الطبيب المعالج.': {en:'Notice: The assistant uses RAFIQ server services when available and local guidance when the connection is unavailable. It does not diagnose, prescribe, or change medication. In an emergency, contact local emergency services or the treating clinician.',fr:'Remarque : l’assistant utilise les services du serveur RAFIQ lorsqu’ils sont disponibles et des réponses locales en cas d’indisponibilité. Il ne pose aucun diagnostic, ne prescrit pas et ne modifie pas les médicaments. En cas d’urgence, contactez les services d’urgence locaux ou le médecin traitant.',it:'Avviso: l’assistente utilizza i servizi del server RAFIQ quando disponibili e risposte informative locali quando la connessione non è disponibile. Non formula diagnosi, non prescrive e non modifica i farmaci. In caso di emergenza, contatta i servizi di emergenza locali o il medico curante.',de:'Hinweis: Der Assistent nutzt bei Verfügbarkeit die RAFIQ-Serverdienste und andernfalls lokale Informationen. Er stellt keine Diagnosen, verschreibt keine Medikamente und ändert keine Medikation. Wenden Sie sich im Notfall an den örtlichen Rettungsdienst oder die behandelnde medizinische Fachkraft.'},
 
+
+    'دليل المستشفيات': {en:'Hospital directory',fr:'Annuaire des hôpitaux',it:'Elenco degli ospedali',de:'Krankenhausverzeichnis'},
+    'بدل $35': {en:'instead of $35',fr:'au lieu de 35 (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function rebuildSourceIndex() {
+    sourceToKey = Object.create(null);
+    var ar = bundles[DEFAULT] || {};
+    Object.keys(ar).forEach(function (key) {
+      var value = normalizeSource(ar[key]);
+      if (value) sourceToKey[value] = key;
+    });
+    Object.keys(legacyKeys).forEach(function (value) {
+      sourceToKey[normalizeSource(value)] = legacyKeys[value];
+    });
+  }
+
+  function translateSource(text, lang) {
+    var normalized = normalizeSource(text);
+    if (!normalized) return null;
+    var direct = extraTranslations[normalized];
+    if (direct && direct[lang || current]) return direct[lang || current];
+    var key = sourceToKey[normalized];
+    return key ? translate(key, lang) : null;
+  }
+
+  function translateLegacyPage(lang) {
+    rebuildSourceIndex();
+    var changed = 0;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return changed;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest('script,style,template,.ra-lang,[data-i18n]')) continue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      var raw = originalTextNodes.get(node);
+      if (lang === DEFAULT) {
+        if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        continue;
+      }
+      var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+      if (translated) {
+        var leading = raw.match(/^\s*/)?.[0] || '';
+        var trailing = raw.match(/\s*$/)?.[0] || '';
+        var next = leading + translated + trailing;
+        if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  function translateAttributes(lang) {
+    var changed = 0;
+    var attrs = ['title','alt','aria-label','content'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('.ra-lang,script,style,template')) continue;
+      for (var j = 0; j < attrs.length; j++) {
+        var name = attrs[j];
+        if (!el.hasAttribute(name)) continue;
+        var saved = originalAttributes.get(el) || {};
+        if (!Object.prototype.hasOwnProperty.call(saved, name)) {
+          saved[name] = el.getAttribute(name);
+          originalAttributes.set(el, saved);
+        }
+        var raw = saved[name];
+        var val = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+        if (val !== null && val !== el.getAttribute(name)) {
+          el.setAttribute(name, val);
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Apply a language to the current page */
+  function apply(code, opts) {
+    opts = opts || {};
+    // an unknown code must never blank the page: fall back to the source
+    if (!isKnown(code)) code = DEFAULT;
+    current = code;
+    write(code);
+
+    var m = langMeta(code);
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', m.dir);
+    document.documentElement.classList.toggle('ra-ltr', m.dir === 'ltr');
+
+    // a translated <title> when we have one
+    var titleKey = document.body.getAttribute('data-i18n-title');
+    if (!originalDocumentTitle) originalDocumentTitle = document.title;
+    var t = titleKey ? translate(titleKey, code) : translateSource(originalDocumentTitle, code);
+    if (code === DEFAULT) document.title = originalDocumentTitle;
+    else if (t) document.title = t;
+
+    // fill every marked string; anything without a translation keeps
+    // whatever the page already had, which is the Arabic original
+    var marked = document.querySelectorAll('[data-i18n]');
+    var filled = 0, missing = 0;
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      var key = el.getAttribute('data-i18n');
+      var val = translate(key, code);
+      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      else { missing++; }
+    }
+
+    // Translate legacy pages that predate data-i18n markers.
+    var legacyFilled = translateLegacyPage(code);
+    var attributeFilled = translateAttributes(code);
+    filled += legacyFilled + attributeFilled;
+
+    // placeholder attributes, so inputs are never in the wrong language
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
+      if (p) ph[j].setAttribute('placeholder', p);
+    }
+
+    // aria-labels
+    var al = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < al.length; k++) {
+      var a = translate(al[k].getAttribute('data-i18n-aria'), code);
+      if (a) al[k].setAttribute('aria-label', a);
+    }
+
+    // tell the page - and anything that renders its own text, such as the
+    // install hint - that the language just changed
+    document.dispatchEvent(new CustomEvent('rafiq:i18n', {
+      detail: { lang: code, dir: m.dir, filled: filled, missing: missing }
+    }));
+    if (!opts.silent) showBanner(code, missing, filled);
+    return { lang: code, dir: m.dir, filled: filled, missing: missing };
+  }
+
+  /* How much of the visible page is still Arabic?
+     Counting missing keys is not enough: a page can have every shared
+     label translated and still be almost entirely Arabic. So measure the
+     Arabic text that is actually on screen, ignoring the language menu
+     itself (which always shows each language in its own language) and
+     anything not rendered, such as the contents of a <template>.
+
+     Returns both the Arabic count and the total, because what matters is
+     the share of the page, not an absolute number: a 260-character page
+     that is entirely Arabic needs the notice just as much as a long one. */
+  var ARABIC = /[؀-ۿݐ-ݿ]/;
+  function arabicShare() {
+    var root = document.querySelector('main') || document.body;
+    if (!root) return { arabic: 0, total: 0, ratio: 0 };
+
+    var arabic = 0, total = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var s = node.nodeValue;
+        if (!s || !s.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        if (!el || el.closest('.ra-lang, script, style')) return NodeFilter.FILTER_REJECT;
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue.trim().length;
+      total += len;
+      if (ARABIC.test(node.nodeValue)) arabic += len;
+    }
+    return { arabic: arabic, total: total, ratio: total ? arabic / total : 0 };
+  }
+
+  function showBanner(code, missing, filled) {
+    var old = document.querySelector('.ra-untranslated');
+    if (old) old.remove();
+    if (code === DEFAULT) return;              // Arabic is the source language
+
+    // Internal tooling (admin, dashboard, barcode) and the error page are
+    // used by the manager only. Putting "this page is still in Arabic" at
+    // the top of a page nobody should be on would only advertise it, so
+    // those pages opt out with data-rafiq-internal on <body>.
+    if (document.body && document.body.hasAttribute('data-rafiq-internal')) return;
+
+    // More than a tenth of the page still in Arabic means a visitor will
+    // hit text they cannot read. A few stray labels do not.
+    var share = arabicShare();
+    var mostlyArabic = share.arabic > 40 && share.ratio > 0.10;
+    if (!mostlyArabic && !missing) return;
+
+    var b = document.createElement('p');
+    b.className = 'ra-untranslated';
+    b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
+      (mostlyArabic
+        ? 'The navigation is translated, but the text of this page is still in Arabic.'
+        : 'Some sections on this page are still shown in Arabic.');
+    var main = document.querySelector('main');
+    (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
+  }
+
+  /* ---------------- the switcher button ---------------- */
+  function buildButton() {
+    if (document.querySelector('.ra-lang')) return;
+    var meta = langMeta(current);
+
+    // the bar spans the page; the inner group holds the button and the
+    // menu hangs off the button, not off the far edge of the screen
+    var bar = document.createElement('div');
+    bar.className = 'ra-lang';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ra-lang-inner';
+    wrap.style.cssText = 'position:relative;display:inline-block';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ra-lang-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Language / اللغة');
+    btn.innerHTML =
+      '<span class="gl">' + meta.flag + '</span>' +
+      '<span class="lbl"></span>' +
+      '<span aria-hidden="true">▾</span>';
+
+    var menu = document.createElement('div');
+    menu.className = 'ra-lang-menu';
+    menu.hidden = true;
+
+    LANGS.forEach(function (L) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = L.code;
+      b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
+                    '<span class="nm"></span>' +
+                    '<span class="tick" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () {
+        close();
+        setLanguage(L.code);
+      });
+      menu.appendChild(b);
+    });
+
+    var note = document.createElement('div');
+    note.className = 'note';
+    menu.appendChild(note);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.appendChild(wrap);
+    var host = document.querySelector('.topbar');
+    if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.appendChild(bar);
+
+    function open() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    // tapping anywhere else closes it, but a tap inside the menu is a
+    // language choice, so stop it from reaching the document handler
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function (e) {
+      if (!bar.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+    });
+
+    paintButton(btn, menu, note, current);
+  }
+
+  function paintButton(btn, menu, note, code) {
+    var m = langMeta(code);
+    btn.querySelector('.gl').textContent = m.flag;
+    var lbl = btn.querySelector('.lbl');
+    // the button label is always in its own language, so it is never lost
+    lbl.textContent = m.label;
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      var L = langMeta(b.dataset.lang);
+      b.querySelector('.nm').textContent = L.label;
+      b.setAttribute('aria-current', String(b.dataset.lang === code));
+      b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
+    });
+    var nt = translate('lang.note', code);
+    if (nt !== null) note.textContent = nt;
+  }
+
+  function setLanguage(code) {
+    var run = function () {
+      var r = apply(code);
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), code);
+      return r;
+    };
+    if (bundles[code] || code === DEFAULT) return run();
+    return loadScript(code).then(function () { return run(); });
+  }
+
+  function start() {
+    var saved = read();
+    var auto = false;
+    var want;
+    if (saved && isKnown(saved)) {
+      want = saved;                     // an explicit choice always wins
+    } else {
+      want = detect();                  // first visit: follow the browser
+      auto = detected !== null;
+      write(want);                      // and remember it from now on
+    }
+    buildButton();
+    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
+      var r = setLanguage(want);
+      r.auto = auto;
+      r.detected = detected;
+      return r;
+    });
+  }
+
+  return {
+    start: start,
+    setLanguage: setLanguage,
+    apply: apply,
+    register: register,
+    translate: translate,
+    langMeta: langMeta,
+    isKnown: isKnown,
+    detect: detect,
+    LANGS: LANGS,
+    get current() { return current; },
+    get detected() { return detected; },
+    version: '3'
+  };
+})();
+
+if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
+
+/* Start automatically on every public page. */
+(function () {
+  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = RAFIQ_I18N;,it:'invece di 35 (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function rebuildSourceIndex() {
+    sourceToKey = Object.create(null);
+    var ar = bundles[DEFAULT] || {};
+    Object.keys(ar).forEach(function (key) {
+      var value = normalizeSource(ar[key]);
+      if (value) sourceToKey[value] = key;
+    });
+    Object.keys(legacyKeys).forEach(function (value) {
+      sourceToKey[normalizeSource(value)] = legacyKeys[value];
+    });
+  }
+
+  function translateSource(text, lang) {
+    var normalized = normalizeSource(text);
+    if (!normalized) return null;
+    var direct = extraTranslations[normalized];
+    if (direct && direct[lang || current]) return direct[lang || current];
+    var key = sourceToKey[normalized];
+    return key ? translate(key, lang) : null;
+  }
+
+  function translateLegacyPage(lang) {
+    rebuildSourceIndex();
+    var changed = 0;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return changed;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest('script,style,template,.ra-lang,[data-i18n]')) continue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      var raw = originalTextNodes.get(node);
+      if (lang === DEFAULT) {
+        if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        continue;
+      }
+      var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+      if (translated) {
+        var leading = raw.match(/^\s*/)?.[0] || '';
+        var trailing = raw.match(/\s*$/)?.[0] || '';
+        var next = leading + translated + trailing;
+        if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  function translateAttributes(lang) {
+    var changed = 0;
+    var attrs = ['title','alt','aria-label','content'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('.ra-lang,script,style,template')) continue;
+      for (var j = 0; j < attrs.length; j++) {
+        var name = attrs[j];
+        if (!el.hasAttribute(name)) continue;
+        var saved = originalAttributes.get(el) || {};
+        if (!Object.prototype.hasOwnProperty.call(saved, name)) {
+          saved[name] = el.getAttribute(name);
+          originalAttributes.set(el, saved);
+        }
+        var raw = saved[name];
+        var val = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+        if (val !== null && val !== el.getAttribute(name)) {
+          el.setAttribute(name, val);
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Apply a language to the current page */
+  function apply(code, opts) {
+    opts = opts || {};
+    // an unknown code must never blank the page: fall back to the source
+    if (!isKnown(code)) code = DEFAULT;
+    current = code;
+    write(code);
+
+    var m = langMeta(code);
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', m.dir);
+    document.documentElement.classList.toggle('ra-ltr', m.dir === 'ltr');
+
+    // a translated <title> when we have one
+    var titleKey = document.body.getAttribute('data-i18n-title');
+    if (!originalDocumentTitle) originalDocumentTitle = document.title;
+    var t = titleKey ? translate(titleKey, code) : translateSource(originalDocumentTitle, code);
+    if (code === DEFAULT) document.title = originalDocumentTitle;
+    else if (t) document.title = t;
+
+    // fill every marked string; anything without a translation keeps
+    // whatever the page already had, which is the Arabic original
+    var marked = document.querySelectorAll('[data-i18n]');
+    var filled = 0, missing = 0;
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      var key = el.getAttribute('data-i18n');
+      var val = translate(key, code);
+      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      else { missing++; }
+    }
+
+    // Translate legacy pages that predate data-i18n markers.
+    var legacyFilled = translateLegacyPage(code);
+    var attributeFilled = translateAttributes(code);
+    filled += legacyFilled + attributeFilled;
+
+    // placeholder attributes, so inputs are never in the wrong language
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
+      if (p) ph[j].setAttribute('placeholder', p);
+    }
+
+    // aria-labels
+    var al = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < al.length; k++) {
+      var a = translate(al[k].getAttribute('data-i18n-aria'), code);
+      if (a) al[k].setAttribute('aria-label', a);
+    }
+
+    // tell the page - and anything that renders its own text, such as the
+    // install hint - that the language just changed
+    document.dispatchEvent(new CustomEvent('rafiq:i18n', {
+      detail: { lang: code, dir: m.dir, filled: filled, missing: missing }
+    }));
+    if (!opts.silent) showBanner(code, missing, filled);
+    return { lang: code, dir: m.dir, filled: filled, missing: missing };
+  }
+
+  /* How much of the visible page is still Arabic?
+     Counting missing keys is not enough: a page can have every shared
+     label translated and still be almost entirely Arabic. So measure the
+     Arabic text that is actually on screen, ignoring the language menu
+     itself (which always shows each language in its own language) and
+     anything not rendered, such as the contents of a <template>.
+
+     Returns both the Arabic count and the total, because what matters is
+     the share of the page, not an absolute number: a 260-character page
+     that is entirely Arabic needs the notice just as much as a long one. */
+  var ARABIC = /[؀-ۿݐ-ݿ]/;
+  function arabicShare() {
+    var root = document.querySelector('main') || document.body;
+    if (!root) return { arabic: 0, total: 0, ratio: 0 };
+
+    var arabic = 0, total = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var s = node.nodeValue;
+        if (!s || !s.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        if (!el || el.closest('.ra-lang, script, style')) return NodeFilter.FILTER_REJECT;
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue.trim().length;
+      total += len;
+      if (ARABIC.test(node.nodeValue)) arabic += len;
+    }
+    return { arabic: arabic, total: total, ratio: total ? arabic / total : 0 };
+  }
+
+  function showBanner(code, missing, filled) {
+    var old = document.querySelector('.ra-untranslated');
+    if (old) old.remove();
+    if (code === DEFAULT) return;              // Arabic is the source language
+
+    // Internal tooling (admin, dashboard, barcode) and the error page are
+    // used by the manager only. Putting "this page is still in Arabic" at
+    // the top of a page nobody should be on would only advertise it, so
+    // those pages opt out with data-rafiq-internal on <body>.
+    if (document.body && document.body.hasAttribute('data-rafiq-internal')) return;
+
+    // More than a tenth of the page still in Arabic means a visitor will
+    // hit text they cannot read. A few stray labels do not.
+    var share = arabicShare();
+    var mostlyArabic = share.arabic > 40 && share.ratio > 0.10;
+    if (!mostlyArabic && !missing) return;
+
+    var b = document.createElement('p');
+    b.className = 'ra-untranslated';
+    b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
+      (mostlyArabic
+        ? 'The navigation is translated, but the text of this page is still in Arabic.'
+        : 'Some sections on this page are still shown in Arabic.');
+    var main = document.querySelector('main');
+    (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
+  }
+
+  /* ---------------- the switcher button ---------------- */
+  function buildButton() {
+    if (document.querySelector('.ra-lang')) return;
+    var meta = langMeta(current);
+
+    // the bar spans the page; the inner group holds the button and the
+    // menu hangs off the button, not off the far edge of the screen
+    var bar = document.createElement('div');
+    bar.className = 'ra-lang';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ra-lang-inner';
+    wrap.style.cssText = 'position:relative;display:inline-block';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ra-lang-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Language / اللغة');
+    btn.innerHTML =
+      '<span class="gl">' + meta.flag + '</span>' +
+      '<span class="lbl"></span>' +
+      '<span aria-hidden="true">▾</span>';
+
+    var menu = document.createElement('div');
+    menu.className = 'ra-lang-menu';
+    menu.hidden = true;
+
+    LANGS.forEach(function (L) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = L.code;
+      b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
+                    '<span class="nm"></span>' +
+                    '<span class="tick" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () {
+        close();
+        setLanguage(L.code);
+      });
+      menu.appendChild(b);
+    });
+
+    var note = document.createElement('div');
+    note.className = 'note';
+    menu.appendChild(note);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.appendChild(wrap);
+    var host = document.querySelector('.topbar');
+    if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.appendChild(bar);
+
+    function open() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    // tapping anywhere else closes it, but a tap inside the menu is a
+    // language choice, so stop it from reaching the document handler
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function (e) {
+      if (!bar.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+    });
+
+    paintButton(btn, menu, note, current);
+  }
+
+  function paintButton(btn, menu, note, code) {
+    var m = langMeta(code);
+    btn.querySelector('.gl').textContent = m.flag;
+    var lbl = btn.querySelector('.lbl');
+    // the button label is always in its own language, so it is never lost
+    lbl.textContent = m.label;
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      var L = langMeta(b.dataset.lang);
+      b.querySelector('.nm').textContent = L.label;
+      b.setAttribute('aria-current', String(b.dataset.lang === code));
+      b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
+    });
+    var nt = translate('lang.note', code);
+    if (nt !== null) note.textContent = nt;
+  }
+
+  function setLanguage(code) {
+    var run = function () {
+      var r = apply(code);
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), code);
+      return r;
+    };
+    if (bundles[code] || code === DEFAULT) return run();
+    return loadScript(code).then(function () { return run(); });
+  }
+
+  function start() {
+    var saved = read();
+    var auto = false;
+    var want;
+    if (saved && isKnown(saved)) {
+      want = saved;                     // an explicit choice always wins
+    } else {
+      want = detect();                  // first visit: follow the browser
+      auto = detected !== null;
+      write(want);                      // and remember it from now on
+    }
+    buildButton();
+    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
+      var r = setLanguage(want);
+      r.auto = auto;
+      r.detected = detected;
+      return r;
+    });
+  }
+
+  return {
+    start: start,
+    setLanguage: setLanguage,
+    apply: apply,
+    register: register,
+    translate: translate,
+    langMeta: langMeta,
+    isKnown: isKnown,
+    detect: detect,
+    LANGS: LANGS,
+    get current() { return current; },
+    get detected() { return detected; },
+    version: '3'
+  };
+})();
+
+if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
+
+/* Start automatically on every public page. */
+(function () {
+  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = RAFIQ_I18N;,de:'statt 35 (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function rebuildSourceIndex() {
+    sourceToKey = Object.create(null);
+    var ar = bundles[DEFAULT] || {};
+    Object.keys(ar).forEach(function (key) {
+      var value = normalizeSource(ar[key]);
+      if (value) sourceToKey[value] = key;
+    });
+    Object.keys(legacyKeys).forEach(function (value) {
+      sourceToKey[normalizeSource(value)] = legacyKeys[value];
+    });
+  }
+
+  function translateSource(text, lang) {
+    var normalized = normalizeSource(text);
+    if (!normalized) return null;
+    var direct = extraTranslations[normalized];
+    if (direct && direct[lang || current]) return direct[lang || current];
+    var key = sourceToKey[normalized];
+    return key ? translate(key, lang) : null;
+  }
+
+  function translateLegacyPage(lang) {
+    rebuildSourceIndex();
+    var changed = 0;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return changed;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest('script,style,template,.ra-lang,[data-i18n]')) continue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      var raw = originalTextNodes.get(node);
+      if (lang === DEFAULT) {
+        if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        continue;
+      }
+      var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+      if (translated) {
+        var leading = raw.match(/^\s*/)?.[0] || '';
+        var trailing = raw.match(/\s*$/)?.[0] || '';
+        var next = leading + translated + trailing;
+        if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  function translateAttributes(lang) {
+    var changed = 0;
+    var attrs = ['title','alt','aria-label','content'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('.ra-lang,script,style,template')) continue;
+      for (var j = 0; j < attrs.length; j++) {
+        var name = attrs[j];
+        if (!el.hasAttribute(name)) continue;
+        var saved = originalAttributes.get(el) || {};
+        if (!Object.prototype.hasOwnProperty.call(saved, name)) {
+          saved[name] = el.getAttribute(name);
+          originalAttributes.set(el, saved);
+        }
+        var raw = saved[name];
+        var val = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+        if (val !== null && val !== el.getAttribute(name)) {
+          el.setAttribute(name, val);
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Apply a language to the current page */
+  function apply(code, opts) {
+    opts = opts || {};
+    // an unknown code must never blank the page: fall back to the source
+    if (!isKnown(code)) code = DEFAULT;
+    current = code;
+    write(code);
+
+    var m = langMeta(code);
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', m.dir);
+    document.documentElement.classList.toggle('ra-ltr', m.dir === 'ltr');
+
+    // a translated <title> when we have one
+    var titleKey = document.body.getAttribute('data-i18n-title');
+    if (!originalDocumentTitle) originalDocumentTitle = document.title;
+    var t = titleKey ? translate(titleKey, code) : translateSource(originalDocumentTitle, code);
+    if (code === DEFAULT) document.title = originalDocumentTitle;
+    else if (t) document.title = t;
+
+    // fill every marked string; anything without a translation keeps
+    // whatever the page already had, which is the Arabic original
+    var marked = document.querySelectorAll('[data-i18n]');
+    var filled = 0, missing = 0;
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      var key = el.getAttribute('data-i18n');
+      var val = translate(key, code);
+      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      else { missing++; }
+    }
+
+    // Translate legacy pages that predate data-i18n markers.
+    var legacyFilled = translateLegacyPage(code);
+    var attributeFilled = translateAttributes(code);
+    filled += legacyFilled + attributeFilled;
+
+    // placeholder attributes, so inputs are never in the wrong language
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
+      if (p) ph[j].setAttribute('placeholder', p);
+    }
+
+    // aria-labels
+    var al = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < al.length; k++) {
+      var a = translate(al[k].getAttribute('data-i18n-aria'), code);
+      if (a) al[k].setAttribute('aria-label', a);
+    }
+
+    // tell the page - and anything that renders its own text, such as the
+    // install hint - that the language just changed
+    document.dispatchEvent(new CustomEvent('rafiq:i18n', {
+      detail: { lang: code, dir: m.dir, filled: filled, missing: missing }
+    }));
+    if (!opts.silent) showBanner(code, missing, filled);
+    return { lang: code, dir: m.dir, filled: filled, missing: missing };
+  }
+
+  /* How much of the visible page is still Arabic?
+     Counting missing keys is not enough: a page can have every shared
+     label translated and still be almost entirely Arabic. So measure the
+     Arabic text that is actually on screen, ignoring the language menu
+     itself (which always shows each language in its own language) and
+     anything not rendered, such as the contents of a <template>.
+
+     Returns both the Arabic count and the total, because what matters is
+     the share of the page, not an absolute number: a 260-character page
+     that is entirely Arabic needs the notice just as much as a long one. */
+  var ARABIC = /[؀-ۿݐ-ݿ]/;
+  function arabicShare() {
+    var root = document.querySelector('main') || document.body;
+    if (!root) return { arabic: 0, total: 0, ratio: 0 };
+
+    var arabic = 0, total = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var s = node.nodeValue;
+        if (!s || !s.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        if (!el || el.closest('.ra-lang, script, style')) return NodeFilter.FILTER_REJECT;
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue.trim().length;
+      total += len;
+      if (ARABIC.test(node.nodeValue)) arabic += len;
+    }
+    return { arabic: arabic, total: total, ratio: total ? arabic / total : 0 };
+  }
+
+  function showBanner(code, missing, filled) {
+    var old = document.querySelector('.ra-untranslated');
+    if (old) old.remove();
+    if (code === DEFAULT) return;              // Arabic is the source language
+
+    // Internal tooling (admin, dashboard, barcode) and the error page are
+    // used by the manager only. Putting "this page is still in Arabic" at
+    // the top of a page nobody should be on would only advertise it, so
+    // those pages opt out with data-rafiq-internal on <body>.
+    if (document.body && document.body.hasAttribute('data-rafiq-internal')) return;
+
+    // More than a tenth of the page still in Arabic means a visitor will
+    // hit text they cannot read. A few stray labels do not.
+    var share = arabicShare();
+    var mostlyArabic = share.arabic > 40 && share.ratio > 0.10;
+    if (!mostlyArabic && !missing) return;
+
+    var b = document.createElement('p');
+    b.className = 'ra-untranslated';
+    b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
+      (mostlyArabic
+        ? 'The navigation is translated, but the text of this page is still in Arabic.'
+        : 'Some sections on this page are still shown in Arabic.');
+    var main = document.querySelector('main');
+    (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
+  }
+
+  /* ---------------- the switcher button ---------------- */
+  function buildButton() {
+    if (document.querySelector('.ra-lang')) return;
+    var meta = langMeta(current);
+
+    // the bar spans the page; the inner group holds the button and the
+    // menu hangs off the button, not off the far edge of the screen
+    var bar = document.createElement('div');
+    bar.className = 'ra-lang';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ra-lang-inner';
+    wrap.style.cssText = 'position:relative;display:inline-block';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ra-lang-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Language / اللغة');
+    btn.innerHTML =
+      '<span class="gl">' + meta.flag + '</span>' +
+      '<span class="lbl"></span>' +
+      '<span aria-hidden="true">▾</span>';
+
+    var menu = document.createElement('div');
+    menu.className = 'ra-lang-menu';
+    menu.hidden = true;
+
+    LANGS.forEach(function (L) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = L.code;
+      b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
+                    '<span class="nm"></span>' +
+                    '<span class="tick" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () {
+        close();
+        setLanguage(L.code);
+      });
+      menu.appendChild(b);
+    });
+
+    var note = document.createElement('div');
+    note.className = 'note';
+    menu.appendChild(note);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.appendChild(wrap);
+    var host = document.querySelector('.topbar');
+    if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.appendChild(bar);
+
+    function open() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    // tapping anywhere else closes it, but a tap inside the menu is a
+    // language choice, so stop it from reaching the document handler
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function (e) {
+      if (!bar.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+    });
+
+    paintButton(btn, menu, note, current);
+  }
+
+  function paintButton(btn, menu, note, code) {
+    var m = langMeta(code);
+    btn.querySelector('.gl').textContent = m.flag;
+    var lbl = btn.querySelector('.lbl');
+    // the button label is always in its own language, so it is never lost
+    lbl.textContent = m.label;
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      var L = langMeta(b.dataset.lang);
+      b.querySelector('.nm').textContent = L.label;
+      b.setAttribute('aria-current', String(b.dataset.lang === code));
+      b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
+    });
+    var nt = translate('lang.note', code);
+    if (nt !== null) note.textContent = nt;
+  }
+
+  function setLanguage(code) {
+    var run = function () {
+      var r = apply(code);
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), code);
+      return r;
+    };
+    if (bundles[code] || code === DEFAULT) return run();
+    return loadScript(code).then(function () { return run(); });
+  }
+
+  function start() {
+    var saved = read();
+    var auto = false;
+    var want;
+    if (saved && isKnown(saved)) {
+      want = saved;                     // an explicit choice always wins
+    } else {
+      want = detect();                  // first visit: follow the browser
+      auto = detected !== null;
+      write(want);                      // and remember it from now on
+    }
+    buildButton();
+    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
+      var r = setLanguage(want);
+      r.auto = auto;
+      r.detected = detected;
+      return r;
+    });
+  }
+
+  return {
+    start: start,
+    setLanguage: setLanguage,
+    apply: apply,
+    register: register,
+    translate: translate,
+    langMeta: langMeta,
+    isKnown: isKnown,
+    detect: detect,
+    LANGS: LANGS,
+    get current() { return current; },
+    get detected() { return detected; },
+    version: '3'
+  };
+})();
+
+if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
+
+/* Start automatically on every public page. */
+(function () {
+  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = RAFIQ_I18N;},
+    'بدل $16': {en:'instead of $16',fr:'au lieu de 16 (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function rebuildSourceIndex() {
+    sourceToKey = Object.create(null);
+    var ar = bundles[DEFAULT] || {};
+    Object.keys(ar).forEach(function (key) {
+      var value = normalizeSource(ar[key]);
+      if (value) sourceToKey[value] = key;
+    });
+    Object.keys(legacyKeys).forEach(function (value) {
+      sourceToKey[normalizeSource(value)] = legacyKeys[value];
+    });
+  }
+
+  function translateSource(text, lang) {
+    var normalized = normalizeSource(text);
+    if (!normalized) return null;
+    var direct = extraTranslations[normalized];
+    if (direct && direct[lang || current]) return direct[lang || current];
+    var key = sourceToKey[normalized];
+    return key ? translate(key, lang) : null;
+  }
+
+  function translateLegacyPage(lang) {
+    rebuildSourceIndex();
+    var changed = 0;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return changed;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest('script,style,template,.ra-lang,[data-i18n]')) continue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      var raw = originalTextNodes.get(node);
+      if (lang === DEFAULT) {
+        if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        continue;
+      }
+      var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+      if (translated) {
+        var leading = raw.match(/^\s*/)?.[0] || '';
+        var trailing = raw.match(/\s*$/)?.[0] || '';
+        var next = leading + translated + trailing;
+        if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  function translateAttributes(lang) {
+    var changed = 0;
+    var attrs = ['title','alt','aria-label','content'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('.ra-lang,script,style,template')) continue;
+      for (var j = 0; j < attrs.length; j++) {
+        var name = attrs[j];
+        if (!el.hasAttribute(name)) continue;
+        var saved = originalAttributes.get(el) || {};
+        if (!Object.prototype.hasOwnProperty.call(saved, name)) {
+          saved[name] = el.getAttribute(name);
+          originalAttributes.set(el, saved);
+        }
+        var raw = saved[name];
+        var val = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+        if (val !== null && val !== el.getAttribute(name)) {
+          el.setAttribute(name, val);
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Apply a language to the current page */
+  function apply(code, opts) {
+    opts = opts || {};
+    // an unknown code must never blank the page: fall back to the source
+    if (!isKnown(code)) code = DEFAULT;
+    current = code;
+    write(code);
+
+    var m = langMeta(code);
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', m.dir);
+    document.documentElement.classList.toggle('ra-ltr', m.dir === 'ltr');
+
+    // a translated <title> when we have one
+    var titleKey = document.body.getAttribute('data-i18n-title');
+    if (!originalDocumentTitle) originalDocumentTitle = document.title;
+    var t = titleKey ? translate(titleKey, code) : translateSource(originalDocumentTitle, code);
+    if (code === DEFAULT) document.title = originalDocumentTitle;
+    else if (t) document.title = t;
+
+    // fill every marked string; anything without a translation keeps
+    // whatever the page already had, which is the Arabic original
+    var marked = document.querySelectorAll('[data-i18n]');
+    var filled = 0, missing = 0;
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      var key = el.getAttribute('data-i18n');
+      var val = translate(key, code);
+      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      else { missing++; }
+    }
+
+    // Translate legacy pages that predate data-i18n markers.
+    var legacyFilled = translateLegacyPage(code);
+    var attributeFilled = translateAttributes(code);
+    filled += legacyFilled + attributeFilled;
+
+    // placeholder attributes, so inputs are never in the wrong language
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
+      if (p) ph[j].setAttribute('placeholder', p);
+    }
+
+    // aria-labels
+    var al = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < al.length; k++) {
+      var a = translate(al[k].getAttribute('data-i18n-aria'), code);
+      if (a) al[k].setAttribute('aria-label', a);
+    }
+
+    // tell the page - and anything that renders its own text, such as the
+    // install hint - that the language just changed
+    document.dispatchEvent(new CustomEvent('rafiq:i18n', {
+      detail: { lang: code, dir: m.dir, filled: filled, missing: missing }
+    }));
+    if (!opts.silent) showBanner(code, missing, filled);
+    return { lang: code, dir: m.dir, filled: filled, missing: missing };
+  }
+
+  /* How much of the visible page is still Arabic?
+     Counting missing keys is not enough: a page can have every shared
+     label translated and still be almost entirely Arabic. So measure the
+     Arabic text that is actually on screen, ignoring the language menu
+     itself (which always shows each language in its own language) and
+     anything not rendered, such as the contents of a <template>.
+
+     Returns both the Arabic count and the total, because what matters is
+     the share of the page, not an absolute number: a 260-character page
+     that is entirely Arabic needs the notice just as much as a long one. */
+  var ARABIC = /[؀-ۿݐ-ݿ]/;
+  function arabicShare() {
+    var root = document.querySelector('main') || document.body;
+    if (!root) return { arabic: 0, total: 0, ratio: 0 };
+
+    var arabic = 0, total = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var s = node.nodeValue;
+        if (!s || !s.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        if (!el || el.closest('.ra-lang, script, style')) return NodeFilter.FILTER_REJECT;
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue.trim().length;
+      total += len;
+      if (ARABIC.test(node.nodeValue)) arabic += len;
+    }
+    return { arabic: arabic, total: total, ratio: total ? arabic / total : 0 };
+  }
+
+  function showBanner(code, missing, filled) {
+    var old = document.querySelector('.ra-untranslated');
+    if (old) old.remove();
+    if (code === DEFAULT) return;              // Arabic is the source language
+
+    // Internal tooling (admin, dashboard, barcode) and the error page are
+    // used by the manager only. Putting "this page is still in Arabic" at
+    // the top of a page nobody should be on would only advertise it, so
+    // those pages opt out with data-rafiq-internal on <body>.
+    if (document.body && document.body.hasAttribute('data-rafiq-internal')) return;
+
+    // More than a tenth of the page still in Arabic means a visitor will
+    // hit text they cannot read. A few stray labels do not.
+    var share = arabicShare();
+    var mostlyArabic = share.arabic > 40 && share.ratio > 0.10;
+    if (!mostlyArabic && !missing) return;
+
+    var b = document.createElement('p');
+    b.className = 'ra-untranslated';
+    b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
+      (mostlyArabic
+        ? 'The navigation is translated, but the text of this page is still in Arabic.'
+        : 'Some sections on this page are still shown in Arabic.');
+    var main = document.querySelector('main');
+    (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
+  }
+
+  /* ---------------- the switcher button ---------------- */
+  function buildButton() {
+    if (document.querySelector('.ra-lang')) return;
+    var meta = langMeta(current);
+
+    // the bar spans the page; the inner group holds the button and the
+    // menu hangs off the button, not off the far edge of the screen
+    var bar = document.createElement('div');
+    bar.className = 'ra-lang';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ra-lang-inner';
+    wrap.style.cssText = 'position:relative;display:inline-block';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ra-lang-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Language / اللغة');
+    btn.innerHTML =
+      '<span class="gl">' + meta.flag + '</span>' +
+      '<span class="lbl"></span>' +
+      '<span aria-hidden="true">▾</span>';
+
+    var menu = document.createElement('div');
+    menu.className = 'ra-lang-menu';
+    menu.hidden = true;
+
+    LANGS.forEach(function (L) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = L.code;
+      b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
+                    '<span class="nm"></span>' +
+                    '<span class="tick" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () {
+        close();
+        setLanguage(L.code);
+      });
+      menu.appendChild(b);
+    });
+
+    var note = document.createElement('div');
+    note.className = 'note';
+    menu.appendChild(note);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.appendChild(wrap);
+    var host = document.querySelector('.topbar');
+    if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.appendChild(bar);
+
+    function open() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    // tapping anywhere else closes it, but a tap inside the menu is a
+    // language choice, so stop it from reaching the document handler
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function (e) {
+      if (!bar.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+    });
+
+    paintButton(btn, menu, note, current);
+  }
+
+  function paintButton(btn, menu, note, code) {
+    var m = langMeta(code);
+    btn.querySelector('.gl').textContent = m.flag;
+    var lbl = btn.querySelector('.lbl');
+    // the button label is always in its own language, so it is never lost
+    lbl.textContent = m.label;
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      var L = langMeta(b.dataset.lang);
+      b.querySelector('.nm').textContent = L.label;
+      b.setAttribute('aria-current', String(b.dataset.lang === code));
+      b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
+    });
+    var nt = translate('lang.note', code);
+    if (nt !== null) note.textContent = nt;
+  }
+
+  function setLanguage(code) {
+    var run = function () {
+      var r = apply(code);
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), code);
+      return r;
+    };
+    if (bundles[code] || code === DEFAULT) return run();
+    return loadScript(code).then(function () { return run(); });
+  }
+
+  function start() {
+    var saved = read();
+    var auto = false;
+    var want;
+    if (saved && isKnown(saved)) {
+      want = saved;                     // an explicit choice always wins
+    } else {
+      want = detect();                  // first visit: follow the browser
+      auto = detected !== null;
+      write(want);                      // and remember it from now on
+    }
+    buildButton();
+    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
+      var r = setLanguage(want);
+      r.auto = auto;
+      r.detected = detected;
+      return r;
+    });
+  }
+
+  return {
+    start: start,
+    setLanguage: setLanguage,
+    apply: apply,
+    register: register,
+    translate: translate,
+    langMeta: langMeta,
+    isKnown: isKnown,
+    detect: detect,
+    LANGS: LANGS,
+    get current() { return current; },
+    get detected() { return detected; },
+    version: '3'
+  };
+})();
+
+if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
+
+/* Start automatically on every public page. */
+(function () {
+  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = RAFIQ_I18N;,it:'invece di 16 (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function rebuildSourceIndex() {
+    sourceToKey = Object.create(null);
+    var ar = bundles[DEFAULT] || {};
+    Object.keys(ar).forEach(function (key) {
+      var value = normalizeSource(ar[key]);
+      if (value) sourceToKey[value] = key;
+    });
+    Object.keys(legacyKeys).forEach(function (value) {
+      sourceToKey[normalizeSource(value)] = legacyKeys[value];
+    });
+  }
+
+  function translateSource(text, lang) {
+    var normalized = normalizeSource(text);
+    if (!normalized) return null;
+    var direct = extraTranslations[normalized];
+    if (direct && direct[lang || current]) return direct[lang || current];
+    var key = sourceToKey[normalized];
+    return key ? translate(key, lang) : null;
+  }
+
+  function translateLegacyPage(lang) {
+    rebuildSourceIndex();
+    var changed = 0;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return changed;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest('script,style,template,.ra-lang,[data-i18n]')) continue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      var raw = originalTextNodes.get(node);
+      if (lang === DEFAULT) {
+        if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        continue;
+      }
+      var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+      if (translated) {
+        var leading = raw.match(/^\s*/)?.[0] || '';
+        var trailing = raw.match(/\s*$/)?.[0] || '';
+        var next = leading + translated + trailing;
+        if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  function translateAttributes(lang) {
+    var changed = 0;
+    var attrs = ['title','alt','aria-label','content'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('.ra-lang,script,style,template')) continue;
+      for (var j = 0; j < attrs.length; j++) {
+        var name = attrs[j];
+        if (!el.hasAttribute(name)) continue;
+        var saved = originalAttributes.get(el) || {};
+        if (!Object.prototype.hasOwnProperty.call(saved, name)) {
+          saved[name] = el.getAttribute(name);
+          originalAttributes.set(el, saved);
+        }
+        var raw = saved[name];
+        var val = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+        if (val !== null && val !== el.getAttribute(name)) {
+          el.setAttribute(name, val);
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Apply a language to the current page */
+  function apply(code, opts) {
+    opts = opts || {};
+    // an unknown code must never blank the page: fall back to the source
+    if (!isKnown(code)) code = DEFAULT;
+    current = code;
+    write(code);
+
+    var m = langMeta(code);
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', m.dir);
+    document.documentElement.classList.toggle('ra-ltr', m.dir === 'ltr');
+
+    // a translated <title> when we have one
+    var titleKey = document.body.getAttribute('data-i18n-title');
+    if (!originalDocumentTitle) originalDocumentTitle = document.title;
+    var t = titleKey ? translate(titleKey, code) : translateSource(originalDocumentTitle, code);
+    if (code === DEFAULT) document.title = originalDocumentTitle;
+    else if (t) document.title = t;
+
+    // fill every marked string; anything without a translation keeps
+    // whatever the page already had, which is the Arabic original
+    var marked = document.querySelectorAll('[data-i18n]');
+    var filled = 0, missing = 0;
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      var key = el.getAttribute('data-i18n');
+      var val = translate(key, code);
+      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      else { missing++; }
+    }
+
+    // Translate legacy pages that predate data-i18n markers.
+    var legacyFilled = translateLegacyPage(code);
+    var attributeFilled = translateAttributes(code);
+    filled += legacyFilled + attributeFilled;
+
+    // placeholder attributes, so inputs are never in the wrong language
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
+      if (p) ph[j].setAttribute('placeholder', p);
+    }
+
+    // aria-labels
+    var al = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < al.length; k++) {
+      var a = translate(al[k].getAttribute('data-i18n-aria'), code);
+      if (a) al[k].setAttribute('aria-label', a);
+    }
+
+    // tell the page - and anything that renders its own text, such as the
+    // install hint - that the language just changed
+    document.dispatchEvent(new CustomEvent('rafiq:i18n', {
+      detail: { lang: code, dir: m.dir, filled: filled, missing: missing }
+    }));
+    if (!opts.silent) showBanner(code, missing, filled);
+    return { lang: code, dir: m.dir, filled: filled, missing: missing };
+  }
+
+  /* How much of the visible page is still Arabic?
+     Counting missing keys is not enough: a page can have every shared
+     label translated and still be almost entirely Arabic. So measure the
+     Arabic text that is actually on screen, ignoring the language menu
+     itself (which always shows each language in its own language) and
+     anything not rendered, such as the contents of a <template>.
+
+     Returns both the Arabic count and the total, because what matters is
+     the share of the page, not an absolute number: a 260-character page
+     that is entirely Arabic needs the notice just as much as a long one. */
+  var ARABIC = /[؀-ۿݐ-ݿ]/;
+  function arabicShare() {
+    var root = document.querySelector('main') || document.body;
+    if (!root) return { arabic: 0, total: 0, ratio: 0 };
+
+    var arabic = 0, total = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var s = node.nodeValue;
+        if (!s || !s.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        if (!el || el.closest('.ra-lang, script, style')) return NodeFilter.FILTER_REJECT;
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue.trim().length;
+      total += len;
+      if (ARABIC.test(node.nodeValue)) arabic += len;
+    }
+    return { arabic: arabic, total: total, ratio: total ? arabic / total : 0 };
+  }
+
+  function showBanner(code, missing, filled) {
+    var old = document.querySelector('.ra-untranslated');
+    if (old) old.remove();
+    if (code === DEFAULT) return;              // Arabic is the source language
+
+    // Internal tooling (admin, dashboard, barcode) and the error page are
+    // used by the manager only. Putting "this page is still in Arabic" at
+    // the top of a page nobody should be on would only advertise it, so
+    // those pages opt out with data-rafiq-internal on <body>.
+    if (document.body && document.body.hasAttribute('data-rafiq-internal')) return;
+
+    // More than a tenth of the page still in Arabic means a visitor will
+    // hit text they cannot read. A few stray labels do not.
+    var share = arabicShare();
+    var mostlyArabic = share.arabic > 40 && share.ratio > 0.10;
+    if (!mostlyArabic && !missing) return;
+
+    var b = document.createElement('p');
+    b.className = 'ra-untranslated';
+    b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
+      (mostlyArabic
+        ? 'The navigation is translated, but the text of this page is still in Arabic.'
+        : 'Some sections on this page are still shown in Arabic.');
+    var main = document.querySelector('main');
+    (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
+  }
+
+  /* ---------------- the switcher button ---------------- */
+  function buildButton() {
+    if (document.querySelector('.ra-lang')) return;
+    var meta = langMeta(current);
+
+    // the bar spans the page; the inner group holds the button and the
+    // menu hangs off the button, not off the far edge of the screen
+    var bar = document.createElement('div');
+    bar.className = 'ra-lang';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ra-lang-inner';
+    wrap.style.cssText = 'position:relative;display:inline-block';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ra-lang-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Language / اللغة');
+    btn.innerHTML =
+      '<span class="gl">' + meta.flag + '</span>' +
+      '<span class="lbl"></span>' +
+      '<span aria-hidden="true">▾</span>';
+
+    var menu = document.createElement('div');
+    menu.className = 'ra-lang-menu';
+    menu.hidden = true;
+
+    LANGS.forEach(function (L) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = L.code;
+      b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
+                    '<span class="nm"></span>' +
+                    '<span class="tick" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () {
+        close();
+        setLanguage(L.code);
+      });
+      menu.appendChild(b);
+    });
+
+    var note = document.createElement('div');
+    note.className = 'note';
+    menu.appendChild(note);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.appendChild(wrap);
+    var host = document.querySelector('.topbar');
+    if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.appendChild(bar);
+
+    function open() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    // tapping anywhere else closes it, but a tap inside the menu is a
+    // language choice, so stop it from reaching the document handler
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function (e) {
+      if (!bar.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+    });
+
+    paintButton(btn, menu, note, current);
+  }
+
+  function paintButton(btn, menu, note, code) {
+    var m = langMeta(code);
+    btn.querySelector('.gl').textContent = m.flag;
+    var lbl = btn.querySelector('.lbl');
+    // the button label is always in its own language, so it is never lost
+    lbl.textContent = m.label;
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      var L = langMeta(b.dataset.lang);
+      b.querySelector('.nm').textContent = L.label;
+      b.setAttribute('aria-current', String(b.dataset.lang === code));
+      b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
+    });
+    var nt = translate('lang.note', code);
+    if (nt !== null) note.textContent = nt;
+  }
+
+  function setLanguage(code) {
+    var run = function () {
+      var r = apply(code);
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), code);
+      return r;
+    };
+    if (bundles[code] || code === DEFAULT) return run();
+    return loadScript(code).then(function () { return run(); });
+  }
+
+  function start() {
+    var saved = read();
+    var auto = false;
+    var want;
+    if (saved && isKnown(saved)) {
+      want = saved;                     // an explicit choice always wins
+    } else {
+      want = detect();                  // first visit: follow the browser
+      auto = detected !== null;
+      write(want);                      // and remember it from now on
+    }
+    buildButton();
+    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
+      var r = setLanguage(want);
+      r.auto = auto;
+      r.detected = detected;
+      return r;
+    });
+  }
+
+  return {
+    start: start,
+    setLanguage: setLanguage,
+    apply: apply,
+    register: register,
+    translate: translate,
+    langMeta: langMeta,
+    isKnown: isKnown,
+    detect: detect,
+    LANGS: LANGS,
+    get current() { return current; },
+    get detected() { return detected; },
+    version: '3'
+  };
+})();
+
+if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
+
+/* Start automatically on every public page. */
+(function () {
+  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = RAFIQ_I18N;,de:'statt 16 (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function rebuildSourceIndex() {
+    sourceToKey = Object.create(null);
+    var ar = bundles[DEFAULT] || {};
+    Object.keys(ar).forEach(function (key) {
+      var value = normalizeSource(ar[key]);
+      if (value) sourceToKey[value] = key;
+    });
+    Object.keys(legacyKeys).forEach(function (value) {
+      sourceToKey[normalizeSource(value)] = legacyKeys[value];
+    });
+  }
+
+  function translateSource(text, lang) {
+    var normalized = normalizeSource(text);
+    if (!normalized) return null;
+    var direct = extraTranslations[normalized];
+    if (direct && direct[lang || current]) return direct[lang || current];
+    var key = sourceToKey[normalized];
+    return key ? translate(key, lang) : null;
+  }
+
+  function translateLegacyPage(lang) {
+    rebuildSourceIndex();
+    var changed = 0;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return changed;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest('script,style,template,.ra-lang,[data-i18n]')) continue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      var raw = originalTextNodes.get(node);
+      if (lang === DEFAULT) {
+        if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        continue;
+      }
+      var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+      if (translated) {
+        var leading = raw.match(/^\s*/)?.[0] || '';
+        var trailing = raw.match(/\s*$/)?.[0] || '';
+        var next = leading + translated + trailing;
+        if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  function translateAttributes(lang) {
+    var changed = 0;
+    var attrs = ['title','alt','aria-label','content'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('.ra-lang,script,style,template')) continue;
+      for (var j = 0; j < attrs.length; j++) {
+        var name = attrs[j];
+        if (!el.hasAttribute(name)) continue;
+        var saved = originalAttributes.get(el) || {};
+        if (!Object.prototype.hasOwnProperty.call(saved, name)) {
+          saved[name] = el.getAttribute(name);
+          originalAttributes.set(el, saved);
+        }
+        var raw = saved[name];
+        var val = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+        if (val !== null && val !== el.getAttribute(name)) {
+          el.setAttribute(name, val);
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Apply a language to the current page */
+  function apply(code, opts) {
+    opts = opts || {};
+    // an unknown code must never blank the page: fall back to the source
+    if (!isKnown(code)) code = DEFAULT;
+    current = code;
+    write(code);
+
+    var m = langMeta(code);
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', m.dir);
+    document.documentElement.classList.toggle('ra-ltr', m.dir === 'ltr');
+
+    // a translated <title> when we have one
+    var titleKey = document.body.getAttribute('data-i18n-title');
+    if (!originalDocumentTitle) originalDocumentTitle = document.title;
+    var t = titleKey ? translate(titleKey, code) : translateSource(originalDocumentTitle, code);
+    if (code === DEFAULT) document.title = originalDocumentTitle;
+    else if (t) document.title = t;
+
+    // fill every marked string; anything without a translation keeps
+    // whatever the page already had, which is the Arabic original
+    var marked = document.querySelectorAll('[data-i18n]');
+    var filled = 0, missing = 0;
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      var key = el.getAttribute('data-i18n');
+      var val = translate(key, code);
+      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      else { missing++; }
+    }
+
+    // Translate legacy pages that predate data-i18n markers.
+    var legacyFilled = translateLegacyPage(code);
+    var attributeFilled = translateAttributes(code);
+    filled += legacyFilled + attributeFilled;
+
+    // placeholder attributes, so inputs are never in the wrong language
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
+      if (p) ph[j].setAttribute('placeholder', p);
+    }
+
+    // aria-labels
+    var al = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < al.length; k++) {
+      var a = translate(al[k].getAttribute('data-i18n-aria'), code);
+      if (a) al[k].setAttribute('aria-label', a);
+    }
+
+    // tell the page - and anything that renders its own text, such as the
+    // install hint - that the language just changed
+    document.dispatchEvent(new CustomEvent('rafiq:i18n', {
+      detail: { lang: code, dir: m.dir, filled: filled, missing: missing }
+    }));
+    if (!opts.silent) showBanner(code, missing, filled);
+    return { lang: code, dir: m.dir, filled: filled, missing: missing };
+  }
+
+  /* How much of the visible page is still Arabic?
+     Counting missing keys is not enough: a page can have every shared
+     label translated and still be almost entirely Arabic. So measure the
+     Arabic text that is actually on screen, ignoring the language menu
+     itself (which always shows each language in its own language) and
+     anything not rendered, such as the contents of a <template>.
+
+     Returns both the Arabic count and the total, because what matters is
+     the share of the page, not an absolute number: a 260-character page
+     that is entirely Arabic needs the notice just as much as a long one. */
+  var ARABIC = /[؀-ۿݐ-ݿ]/;
+  function arabicShare() {
+    var root = document.querySelector('main') || document.body;
+    if (!root) return { arabic: 0, total: 0, ratio: 0 };
+
+    var arabic = 0, total = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var s = node.nodeValue;
+        if (!s || !s.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        if (!el || el.closest('.ra-lang, script, style')) return NodeFilter.FILTER_REJECT;
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue.trim().length;
+      total += len;
+      if (ARABIC.test(node.nodeValue)) arabic += len;
+    }
+    return { arabic: arabic, total: total, ratio: total ? arabic / total : 0 };
+  }
+
+  function showBanner(code, missing, filled) {
+    var old = document.querySelector('.ra-untranslated');
+    if (old) old.remove();
+    if (code === DEFAULT) return;              // Arabic is the source language
+
+    // Internal tooling (admin, dashboard, barcode) and the error page are
+    // used by the manager only. Putting "this page is still in Arabic" at
+    // the top of a page nobody should be on would only advertise it, so
+    // those pages opt out with data-rafiq-internal on <body>.
+    if (document.body && document.body.hasAttribute('data-rafiq-internal')) return;
+
+    // More than a tenth of the page still in Arabic means a visitor will
+    // hit text they cannot read. A few stray labels do not.
+    var share = arabicShare();
+    var mostlyArabic = share.arabic > 40 && share.ratio > 0.10;
+    if (!mostlyArabic && !missing) return;
+
+    var b = document.createElement('p');
+    b.className = 'ra-untranslated';
+    b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
+      (mostlyArabic
+        ? 'The navigation is translated, but the text of this page is still in Arabic.'
+        : 'Some sections on this page are still shown in Arabic.');
+    var main = document.querySelector('main');
+    (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
+  }
+
+  /* ---------------- the switcher button ---------------- */
+  function buildButton() {
+    if (document.querySelector('.ra-lang')) return;
+    var meta = langMeta(current);
+
+    // the bar spans the page; the inner group holds the button and the
+    // menu hangs off the button, not off the far edge of the screen
+    var bar = document.createElement('div');
+    bar.className = 'ra-lang';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ra-lang-inner';
+    wrap.style.cssText = 'position:relative;display:inline-block';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ra-lang-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Language / اللغة');
+    btn.innerHTML =
+      '<span class="gl">' + meta.flag + '</span>' +
+      '<span class="lbl"></span>' +
+      '<span aria-hidden="true">▾</span>';
+
+    var menu = document.createElement('div');
+    menu.className = 'ra-lang-menu';
+    menu.hidden = true;
+
+    LANGS.forEach(function (L) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = L.code;
+      b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
+                    '<span class="nm"></span>' +
+                    '<span class="tick" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () {
+        close();
+        setLanguage(L.code);
+      });
+      menu.appendChild(b);
+    });
+
+    var note = document.createElement('div');
+    note.className = 'note';
+    menu.appendChild(note);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.appendChild(wrap);
+    var host = document.querySelector('.topbar');
+    if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.appendChild(bar);
+
+    function open() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    // tapping anywhere else closes it, but a tap inside the menu is a
+    // language choice, so stop it from reaching the document handler
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function (e) {
+      if (!bar.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+    });
+
+    paintButton(btn, menu, note, current);
+  }
+
+  function paintButton(btn, menu, note, code) {
+    var m = langMeta(code);
+    btn.querySelector('.gl').textContent = m.flag;
+    var lbl = btn.querySelector('.lbl');
+    // the button label is always in its own language, so it is never lost
+    lbl.textContent = m.label;
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      var L = langMeta(b.dataset.lang);
+      b.querySelector('.nm').textContent = L.label;
+      b.setAttribute('aria-current', String(b.dataset.lang === code));
+      b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
+    });
+    var nt = translate('lang.note', code);
+    if (nt !== null) note.textContent = nt;
+  }
+
+  function setLanguage(code) {
+    var run = function () {
+      var r = apply(code);
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), code);
+      return r;
+    };
+    if (bundles[code] || code === DEFAULT) return run();
+    return loadScript(code).then(function () { return run(); });
+  }
+
+  function start() {
+    var saved = read();
+    var auto = false;
+    var want;
+    if (saved && isKnown(saved)) {
+      want = saved;                     // an explicit choice always wins
+    } else {
+      want = detect();                  // first visit: follow the browser
+      auto = detected !== null;
+      write(want);                      // and remember it from now on
+    }
+    buildButton();
+    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
+      var r = setLanguage(want);
+      r.auto = auto;
+      r.detected = detected;
+      return r;
+    });
+  }
+
+  return {
+    start: start,
+    setLanguage: setLanguage,
+    apply: apply,
+    register: register,
+    translate: translate,
+    langMeta: langMeta,
+    isKnown: isKnown,
+    detect: detect,
+    LANGS: LANGS,
+    get current() { return current; },
+    get detected() { return detected; },
+    version: '3'
+  };
+})();
+
+if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
+
+/* Start automatically on every public page. */
+(function () {
+  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = RAFIQ_I18N;},
+    'بدل $51': {en:'instead of $51',fr:'au lieu de 51 (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function rebuildSourceIndex() {
+    sourceToKey = Object.create(null);
+    var ar = bundles[DEFAULT] || {};
+    Object.keys(ar).forEach(function (key) {
+      var value = normalizeSource(ar[key]);
+      if (value) sourceToKey[value] = key;
+    });
+    Object.keys(legacyKeys).forEach(function (value) {
+      sourceToKey[normalizeSource(value)] = legacyKeys[value];
+    });
+  }
+
+  function translateSource(text, lang) {
+    var normalized = normalizeSource(text);
+    if (!normalized) return null;
+    var direct = extraTranslations[normalized];
+    if (direct && direct[lang || current]) return direct[lang || current];
+    var key = sourceToKey[normalized];
+    return key ? translate(key, lang) : null;
+  }
+
+  function translateLegacyPage(lang) {
+    rebuildSourceIndex();
+    var changed = 0;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return changed;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest('script,style,template,.ra-lang,[data-i18n]')) continue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      var raw = originalTextNodes.get(node);
+      if (lang === DEFAULT) {
+        if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        continue;
+      }
+      var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+      if (translated) {
+        var leading = raw.match(/^\s*/)?.[0] || '';
+        var trailing = raw.match(/\s*$/)?.[0] || '';
+        var next = leading + translated + trailing;
+        if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  function translateAttributes(lang) {
+    var changed = 0;
+    var attrs = ['title','alt','aria-label','content'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('.ra-lang,script,style,template')) continue;
+      for (var j = 0; j < attrs.length; j++) {
+        var name = attrs[j];
+        if (!el.hasAttribute(name)) continue;
+        var saved = originalAttributes.get(el) || {};
+        if (!Object.prototype.hasOwnProperty.call(saved, name)) {
+          saved[name] = el.getAttribute(name);
+          originalAttributes.set(el, saved);
+        }
+        var raw = saved[name];
+        var val = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+        if (val !== null && val !== el.getAttribute(name)) {
+          el.setAttribute(name, val);
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Apply a language to the current page */
+  function apply(code, opts) {
+    opts = opts || {};
+    // an unknown code must never blank the page: fall back to the source
+    if (!isKnown(code)) code = DEFAULT;
+    current = code;
+    write(code);
+
+    var m = langMeta(code);
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', m.dir);
+    document.documentElement.classList.toggle('ra-ltr', m.dir === 'ltr');
+
+    // a translated <title> when we have one
+    var titleKey = document.body.getAttribute('data-i18n-title');
+    if (!originalDocumentTitle) originalDocumentTitle = document.title;
+    var t = titleKey ? translate(titleKey, code) : translateSource(originalDocumentTitle, code);
+    if (code === DEFAULT) document.title = originalDocumentTitle;
+    else if (t) document.title = t;
+
+    // fill every marked string; anything without a translation keeps
+    // whatever the page already had, which is the Arabic original
+    var marked = document.querySelectorAll('[data-i18n]');
+    var filled = 0, missing = 0;
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      var key = el.getAttribute('data-i18n');
+      var val = translate(key, code);
+      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      else { missing++; }
+    }
+
+    // Translate legacy pages that predate data-i18n markers.
+    var legacyFilled = translateLegacyPage(code);
+    var attributeFilled = translateAttributes(code);
+    filled += legacyFilled + attributeFilled;
+
+    // placeholder attributes, so inputs are never in the wrong language
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
+      if (p) ph[j].setAttribute('placeholder', p);
+    }
+
+    // aria-labels
+    var al = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < al.length; k++) {
+      var a = translate(al[k].getAttribute('data-i18n-aria'), code);
+      if (a) al[k].setAttribute('aria-label', a);
+    }
+
+    // tell the page - and anything that renders its own text, such as the
+    // install hint - that the language just changed
+    document.dispatchEvent(new CustomEvent('rafiq:i18n', {
+      detail: { lang: code, dir: m.dir, filled: filled, missing: missing }
+    }));
+    if (!opts.silent) showBanner(code, missing, filled);
+    return { lang: code, dir: m.dir, filled: filled, missing: missing };
+  }
+
+  /* How much of the visible page is still Arabic?
+     Counting missing keys is not enough: a page can have every shared
+     label translated and still be almost entirely Arabic. So measure the
+     Arabic text that is actually on screen, ignoring the language menu
+     itself (which always shows each language in its own language) and
+     anything not rendered, such as the contents of a <template>.
+
+     Returns both the Arabic count and the total, because what matters is
+     the share of the page, not an absolute number: a 260-character page
+     that is entirely Arabic needs the notice just as much as a long one. */
+  var ARABIC = /[؀-ۿݐ-ݿ]/;
+  function arabicShare() {
+    var root = document.querySelector('main') || document.body;
+    if (!root) return { arabic: 0, total: 0, ratio: 0 };
+
+    var arabic = 0, total = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var s = node.nodeValue;
+        if (!s || !s.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        if (!el || el.closest('.ra-lang, script, style')) return NodeFilter.FILTER_REJECT;
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue.trim().length;
+      total += len;
+      if (ARABIC.test(node.nodeValue)) arabic += len;
+    }
+    return { arabic: arabic, total: total, ratio: total ? arabic / total : 0 };
+  }
+
+  function showBanner(code, missing, filled) {
+    var old = document.querySelector('.ra-untranslated');
+    if (old) old.remove();
+    if (code === DEFAULT) return;              // Arabic is the source language
+
+    // Internal tooling (admin, dashboard, barcode) and the error page are
+    // used by the manager only. Putting "this page is still in Arabic" at
+    // the top of a page nobody should be on would only advertise it, so
+    // those pages opt out with data-rafiq-internal on <body>.
+    if (document.body && document.body.hasAttribute('data-rafiq-internal')) return;
+
+    // More than a tenth of the page still in Arabic means a visitor will
+    // hit text they cannot read. A few stray labels do not.
+    var share = arabicShare();
+    var mostlyArabic = share.arabic > 40 && share.ratio > 0.10;
+    if (!mostlyArabic && !missing) return;
+
+    var b = document.createElement('p');
+    b.className = 'ra-untranslated';
+    b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
+      (mostlyArabic
+        ? 'The navigation is translated, but the text of this page is still in Arabic.'
+        : 'Some sections on this page are still shown in Arabic.');
+    var main = document.querySelector('main');
+    (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
+  }
+
+  /* ---------------- the switcher button ---------------- */
+  function buildButton() {
+    if (document.querySelector('.ra-lang')) return;
+    var meta = langMeta(current);
+
+    // the bar spans the page; the inner group holds the button and the
+    // menu hangs off the button, not off the far edge of the screen
+    var bar = document.createElement('div');
+    bar.className = 'ra-lang';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ra-lang-inner';
+    wrap.style.cssText = 'position:relative;display:inline-block';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ra-lang-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Language / اللغة');
+    btn.innerHTML =
+      '<span class="gl">' + meta.flag + '</span>' +
+      '<span class="lbl"></span>' +
+      '<span aria-hidden="true">▾</span>';
+
+    var menu = document.createElement('div');
+    menu.className = 'ra-lang-menu';
+    menu.hidden = true;
+
+    LANGS.forEach(function (L) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = L.code;
+      b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
+                    '<span class="nm"></span>' +
+                    '<span class="tick" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () {
+        close();
+        setLanguage(L.code);
+      });
+      menu.appendChild(b);
+    });
+
+    var note = document.createElement('div');
+    note.className = 'note';
+    menu.appendChild(note);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.appendChild(wrap);
+    var host = document.querySelector('.topbar');
+    if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.appendChild(bar);
+
+    function open() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    // tapping anywhere else closes it, but a tap inside the menu is a
+    // language choice, so stop it from reaching the document handler
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function (e) {
+      if (!bar.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+    });
+
+    paintButton(btn, menu, note, current);
+  }
+
+  function paintButton(btn, menu, note, code) {
+    var m = langMeta(code);
+    btn.querySelector('.gl').textContent = m.flag;
+    var lbl = btn.querySelector('.lbl');
+    // the button label is always in its own language, so it is never lost
+    lbl.textContent = m.label;
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      var L = langMeta(b.dataset.lang);
+      b.querySelector('.nm').textContent = L.label;
+      b.setAttribute('aria-current', String(b.dataset.lang === code));
+      b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
+    });
+    var nt = translate('lang.note', code);
+    if (nt !== null) note.textContent = nt;
+  }
+
+  function setLanguage(code) {
+    var run = function () {
+      var r = apply(code);
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), code);
+      return r;
+    };
+    if (bundles[code] || code === DEFAULT) return run();
+    return loadScript(code).then(function () { return run(); });
+  }
+
+  function start() {
+    var saved = read();
+    var auto = false;
+    var want;
+    if (saved && isKnown(saved)) {
+      want = saved;                     // an explicit choice always wins
+    } else {
+      want = detect();                  // first visit: follow the browser
+      auto = detected !== null;
+      write(want);                      // and remember it from now on
+    }
+    buildButton();
+    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
+      var r = setLanguage(want);
+      r.auto = auto;
+      r.detected = detected;
+      return r;
+    });
+  }
+
+  return {
+    start: start,
+    setLanguage: setLanguage,
+    apply: apply,
+    register: register,
+    translate: translate,
+    langMeta: langMeta,
+    isKnown: isKnown,
+    detect: detect,
+    LANGS: LANGS,
+    get current() { return current; },
+    get detected() { return detected; },
+    version: '3'
+  };
+})();
+
+if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
+
+/* Start automatically on every public page. */
+(function () {
+  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = RAFIQ_I18N;,it:'invece di 51 (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function rebuildSourceIndex() {
+    sourceToKey = Object.create(null);
+    var ar = bundles[DEFAULT] || {};
+    Object.keys(ar).forEach(function (key) {
+      var value = normalizeSource(ar[key]);
+      if (value) sourceToKey[value] = key;
+    });
+    Object.keys(legacyKeys).forEach(function (value) {
+      sourceToKey[normalizeSource(value)] = legacyKeys[value];
+    });
+  }
+
+  function translateSource(text, lang) {
+    var normalized = normalizeSource(text);
+    if (!normalized) return null;
+    var direct = extraTranslations[normalized];
+    if (direct && direct[lang || current]) return direct[lang || current];
+    var key = sourceToKey[normalized];
+    return key ? translate(key, lang) : null;
+  }
+
+  function translateLegacyPage(lang) {
+    rebuildSourceIndex();
+    var changed = 0;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return changed;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest('script,style,template,.ra-lang,[data-i18n]')) continue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      var raw = originalTextNodes.get(node);
+      if (lang === DEFAULT) {
+        if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        continue;
+      }
+      var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+      if (translated) {
+        var leading = raw.match(/^\s*/)?.[0] || '';
+        var trailing = raw.match(/\s*$/)?.[0] || '';
+        var next = leading + translated + trailing;
+        if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  function translateAttributes(lang) {
+    var changed = 0;
+    var attrs = ['title','alt','aria-label','content'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('.ra-lang,script,style,template')) continue;
+      for (var j = 0; j < attrs.length; j++) {
+        var name = attrs[j];
+        if (!el.hasAttribute(name)) continue;
+        var saved = originalAttributes.get(el) || {};
+        if (!Object.prototype.hasOwnProperty.call(saved, name)) {
+          saved[name] = el.getAttribute(name);
+          originalAttributes.set(el, saved);
+        }
+        var raw = saved[name];
+        var val = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+        if (val !== null && val !== el.getAttribute(name)) {
+          el.setAttribute(name, val);
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Apply a language to the current page */
+  function apply(code, opts) {
+    opts = opts || {};
+    // an unknown code must never blank the page: fall back to the source
+    if (!isKnown(code)) code = DEFAULT;
+    current = code;
+    write(code);
+
+    var m = langMeta(code);
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', m.dir);
+    document.documentElement.classList.toggle('ra-ltr', m.dir === 'ltr');
+
+    // a translated <title> when we have one
+    var titleKey = document.body.getAttribute('data-i18n-title');
+    if (!originalDocumentTitle) originalDocumentTitle = document.title;
+    var t = titleKey ? translate(titleKey, code) : translateSource(originalDocumentTitle, code);
+    if (code === DEFAULT) document.title = originalDocumentTitle;
+    else if (t) document.title = t;
+
+    // fill every marked string; anything without a translation keeps
+    // whatever the page already had, which is the Arabic original
+    var marked = document.querySelectorAll('[data-i18n]');
+    var filled = 0, missing = 0;
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      var key = el.getAttribute('data-i18n');
+      var val = translate(key, code);
+      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      else { missing++; }
+    }
+
+    // Translate legacy pages that predate data-i18n markers.
+    var legacyFilled = translateLegacyPage(code);
+    var attributeFilled = translateAttributes(code);
+    filled += legacyFilled + attributeFilled;
+
+    // placeholder attributes, so inputs are never in the wrong language
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
+      if (p) ph[j].setAttribute('placeholder', p);
+    }
+
+    // aria-labels
+    var al = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < al.length; k++) {
+      var a = translate(al[k].getAttribute('data-i18n-aria'), code);
+      if (a) al[k].setAttribute('aria-label', a);
+    }
+
+    // tell the page - and anything that renders its own text, such as the
+    // install hint - that the language just changed
+    document.dispatchEvent(new CustomEvent('rafiq:i18n', {
+      detail: { lang: code, dir: m.dir, filled: filled, missing: missing }
+    }));
+    if (!opts.silent) showBanner(code, missing, filled);
+    return { lang: code, dir: m.dir, filled: filled, missing: missing };
+  }
+
+  /* How much of the visible page is still Arabic?
+     Counting missing keys is not enough: a page can have every shared
+     label translated and still be almost entirely Arabic. So measure the
+     Arabic text that is actually on screen, ignoring the language menu
+     itself (which always shows each language in its own language) and
+     anything not rendered, such as the contents of a <template>.
+
+     Returns both the Arabic count and the total, because what matters is
+     the share of the page, not an absolute number: a 260-character page
+     that is entirely Arabic needs the notice just as much as a long one. */
+  var ARABIC = /[؀-ۿݐ-ݿ]/;
+  function arabicShare() {
+    var root = document.querySelector('main') || document.body;
+    if (!root) return { arabic: 0, total: 0, ratio: 0 };
+
+    var arabic = 0, total = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var s = node.nodeValue;
+        if (!s || !s.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        if (!el || el.closest('.ra-lang, script, style')) return NodeFilter.FILTER_REJECT;
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue.trim().length;
+      total += len;
+      if (ARABIC.test(node.nodeValue)) arabic += len;
+    }
+    return { arabic: arabic, total: total, ratio: total ? arabic / total : 0 };
+  }
+
+  function showBanner(code, missing, filled) {
+    var old = document.querySelector('.ra-untranslated');
+    if (old) old.remove();
+    if (code === DEFAULT) return;              // Arabic is the source language
+
+    // Internal tooling (admin, dashboard, barcode) and the error page are
+    // used by the manager only. Putting "this page is still in Arabic" at
+    // the top of a page nobody should be on would only advertise it, so
+    // those pages opt out with data-rafiq-internal on <body>.
+    if (document.body && document.body.hasAttribute('data-rafiq-internal')) return;
+
+    // More than a tenth of the page still in Arabic means a visitor will
+    // hit text they cannot read. A few stray labels do not.
+    var share = arabicShare();
+    var mostlyArabic = share.arabic > 40 && share.ratio > 0.10;
+    if (!mostlyArabic && !missing) return;
+
+    var b = document.createElement('p');
+    b.className = 'ra-untranslated';
+    b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
+      (mostlyArabic
+        ? 'The navigation is translated, but the text of this page is still in Arabic.'
+        : 'Some sections on this page are still shown in Arabic.');
+    var main = document.querySelector('main');
+    (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
+  }
+
+  /* ---------------- the switcher button ---------------- */
+  function buildButton() {
+    if (document.querySelector('.ra-lang')) return;
+    var meta = langMeta(current);
+
+    // the bar spans the page; the inner group holds the button and the
+    // menu hangs off the button, not off the far edge of the screen
+    var bar = document.createElement('div');
+    bar.className = 'ra-lang';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ra-lang-inner';
+    wrap.style.cssText = 'position:relative;display:inline-block';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ra-lang-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Language / اللغة');
+    btn.innerHTML =
+      '<span class="gl">' + meta.flag + '</span>' +
+      '<span class="lbl"></span>' +
+      '<span aria-hidden="true">▾</span>';
+
+    var menu = document.createElement('div');
+    menu.className = 'ra-lang-menu';
+    menu.hidden = true;
+
+    LANGS.forEach(function (L) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = L.code;
+      b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
+                    '<span class="nm"></span>' +
+                    '<span class="tick" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () {
+        close();
+        setLanguage(L.code);
+      });
+      menu.appendChild(b);
+    });
+
+    var note = document.createElement('div');
+    note.className = 'note';
+    menu.appendChild(note);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.appendChild(wrap);
+    var host = document.querySelector('.topbar');
+    if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.appendChild(bar);
+
+    function open() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    // tapping anywhere else closes it, but a tap inside the menu is a
+    // language choice, so stop it from reaching the document handler
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function (e) {
+      if (!bar.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+    });
+
+    paintButton(btn, menu, note, current);
+  }
+
+  function paintButton(btn, menu, note, code) {
+    var m = langMeta(code);
+    btn.querySelector('.gl').textContent = m.flag;
+    var lbl = btn.querySelector('.lbl');
+    // the button label is always in its own language, so it is never lost
+    lbl.textContent = m.label;
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      var L = langMeta(b.dataset.lang);
+      b.querySelector('.nm').textContent = L.label;
+      b.setAttribute('aria-current', String(b.dataset.lang === code));
+      b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
+    });
+    var nt = translate('lang.note', code);
+    if (nt !== null) note.textContent = nt;
+  }
+
+  function setLanguage(code) {
+    var run = function () {
+      var r = apply(code);
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), code);
+      return r;
+    };
+    if (bundles[code] || code === DEFAULT) return run();
+    return loadScript(code).then(function () { return run(); });
+  }
+
+  function start() {
+    var saved = read();
+    var auto = false;
+    var want;
+    if (saved && isKnown(saved)) {
+      want = saved;                     // an explicit choice always wins
+    } else {
+      want = detect();                  // first visit: follow the browser
+      auto = detected !== null;
+      write(want);                      // and remember it from now on
+    }
+    buildButton();
+    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
+      var r = setLanguage(want);
+      r.auto = auto;
+      r.detected = detected;
+      return r;
+    });
+  }
+
+  return {
+    start: start,
+    setLanguage: setLanguage,
+    apply: apply,
+    register: register,
+    translate: translate,
+    langMeta: langMeta,
+    isKnown: isKnown,
+    detect: detect,
+    LANGS: LANGS,
+    get current() { return current; },
+    get detected() { return detected; },
+    version: '3'
+  };
+})();
+
+if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
+
+/* Start automatically on every public page. */
+(function () {
+  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = RAFIQ_I18N;,de:'statt 51 (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function rebuildSourceIndex() {
+    sourceToKey = Object.create(null);
+    var ar = bundles[DEFAULT] || {};
+    Object.keys(ar).forEach(function (key) {
+      var value = normalizeSource(ar[key]);
+      if (value) sourceToKey[value] = key;
+    });
+    Object.keys(legacyKeys).forEach(function (value) {
+      sourceToKey[normalizeSource(value)] = legacyKeys[value];
+    });
+  }
+
+  function translateSource(text, lang) {
+    var normalized = normalizeSource(text);
+    if (!normalized) return null;
+    var direct = extraTranslations[normalized];
+    if (direct && direct[lang || current]) return direct[lang || current];
+    var key = sourceToKey[normalized];
+    return key ? translate(key, lang) : null;
+  }
+
+  function translateLegacyPage(lang) {
+    rebuildSourceIndex();
+    var changed = 0;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return changed;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest('script,style,template,.ra-lang,[data-i18n]')) continue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      var raw = originalTextNodes.get(node);
+      if (lang === DEFAULT) {
+        if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        continue;
+      }
+      var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+      if (translated) {
+        var leading = raw.match(/^\s*/)?.[0] || '';
+        var trailing = raw.match(/\s*$/)?.[0] || '';
+        var next = leading + translated + trailing;
+        if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  function translateAttributes(lang) {
+    var changed = 0;
+    var attrs = ['title','alt','aria-label','content'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('.ra-lang,script,style,template')) continue;
+      for (var j = 0; j < attrs.length; j++) {
+        var name = attrs[j];
+        if (!el.hasAttribute(name)) continue;
+        var saved = originalAttributes.get(el) || {};
+        if (!Object.prototype.hasOwnProperty.call(saved, name)) {
+          saved[name] = el.getAttribute(name);
+          originalAttributes.set(el, saved);
+        }
+        var raw = saved[name];
+        var val = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+        if (val !== null && val !== el.getAttribute(name)) {
+          el.setAttribute(name, val);
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Apply a language to the current page */
+  function apply(code, opts) {
+    opts = opts || {};
+    // an unknown code must never blank the page: fall back to the source
+    if (!isKnown(code)) code = DEFAULT;
+    current = code;
+    write(code);
+
+    var m = langMeta(code);
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', m.dir);
+    document.documentElement.classList.toggle('ra-ltr', m.dir === 'ltr');
+
+    // a translated <title> when we have one
+    var titleKey = document.body.getAttribute('data-i18n-title');
+    if (!originalDocumentTitle) originalDocumentTitle = document.title;
+    var t = titleKey ? translate(titleKey, code) : translateSource(originalDocumentTitle, code);
+    if (code === DEFAULT) document.title = originalDocumentTitle;
+    else if (t) document.title = t;
+
+    // fill every marked string; anything without a translation keeps
+    // whatever the page already had, which is the Arabic original
+    var marked = document.querySelectorAll('[data-i18n]');
+    var filled = 0, missing = 0;
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      var key = el.getAttribute('data-i18n');
+      var val = translate(key, code);
+      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      else { missing++; }
+    }
+
+    // Translate legacy pages that predate data-i18n markers.
+    var legacyFilled = translateLegacyPage(code);
+    var attributeFilled = translateAttributes(code);
+    filled += legacyFilled + attributeFilled;
+
+    // placeholder attributes, so inputs are never in the wrong language
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
+      if (p) ph[j].setAttribute('placeholder', p);
+    }
+
+    // aria-labels
+    var al = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < al.length; k++) {
+      var a = translate(al[k].getAttribute('data-i18n-aria'), code);
+      if (a) al[k].setAttribute('aria-label', a);
+    }
+
+    // tell the page - and anything that renders its own text, such as the
+    // install hint - that the language just changed
+    document.dispatchEvent(new CustomEvent('rafiq:i18n', {
+      detail: { lang: code, dir: m.dir, filled: filled, missing: missing }
+    }));
+    if (!opts.silent) showBanner(code, missing, filled);
+    return { lang: code, dir: m.dir, filled: filled, missing: missing };
+  }
+
+  /* How much of the visible page is still Arabic?
+     Counting missing keys is not enough: a page can have every shared
+     label translated and still be almost entirely Arabic. So measure the
+     Arabic text that is actually on screen, ignoring the language menu
+     itself (which always shows each language in its own language) and
+     anything not rendered, such as the contents of a <template>.
+
+     Returns both the Arabic count and the total, because what matters is
+     the share of the page, not an absolute number: a 260-character page
+     that is entirely Arabic needs the notice just as much as a long one. */
+  var ARABIC = /[؀-ۿݐ-ݿ]/;
+  function arabicShare() {
+    var root = document.querySelector('main') || document.body;
+    if (!root) return { arabic: 0, total: 0, ratio: 0 };
+
+    var arabic = 0, total = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var s = node.nodeValue;
+        if (!s || !s.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        if (!el || el.closest('.ra-lang, script, style')) return NodeFilter.FILTER_REJECT;
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue.trim().length;
+      total += len;
+      if (ARABIC.test(node.nodeValue)) arabic += len;
+    }
+    return { arabic: arabic, total: total, ratio: total ? arabic / total : 0 };
+  }
+
+  function showBanner(code, missing, filled) {
+    var old = document.querySelector('.ra-untranslated');
+    if (old) old.remove();
+    if (code === DEFAULT) return;              // Arabic is the source language
+
+    // Internal tooling (admin, dashboard, barcode) and the error page are
+    // used by the manager only. Putting "this page is still in Arabic" at
+    // the top of a page nobody should be on would only advertise it, so
+    // those pages opt out with data-rafiq-internal on <body>.
+    if (document.body && document.body.hasAttribute('data-rafiq-internal')) return;
+
+    // More than a tenth of the page still in Arabic means a visitor will
+    // hit text they cannot read. A few stray labels do not.
+    var share = arabicShare();
+    var mostlyArabic = share.arabic > 40 && share.ratio > 0.10;
+    if (!mostlyArabic && !missing) return;
+
+    var b = document.createElement('p');
+    b.className = 'ra-untranslated';
+    b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
+      (mostlyArabic
+        ? 'The navigation is translated, but the text of this page is still in Arabic.'
+        : 'Some sections on this page are still shown in Arabic.');
+    var main = document.querySelector('main');
+    (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
+  }
+
+  /* ---------------- the switcher button ---------------- */
+  function buildButton() {
+    if (document.querySelector('.ra-lang')) return;
+    var meta = langMeta(current);
+
+    // the bar spans the page; the inner group holds the button and the
+    // menu hangs off the button, not off the far edge of the screen
+    var bar = document.createElement('div');
+    bar.className = 'ra-lang';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ra-lang-inner';
+    wrap.style.cssText = 'position:relative;display:inline-block';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ra-lang-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Language / اللغة');
+    btn.innerHTML =
+      '<span class="gl">' + meta.flag + '</span>' +
+      '<span class="lbl"></span>' +
+      '<span aria-hidden="true">▾</span>';
+
+    var menu = document.createElement('div');
+    menu.className = 'ra-lang-menu';
+    menu.hidden = true;
+
+    LANGS.forEach(function (L) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = L.code;
+      b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
+                    '<span class="nm"></span>' +
+                    '<span class="tick" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () {
+        close();
+        setLanguage(L.code);
+      });
+      menu.appendChild(b);
+    });
+
+    var note = document.createElement('div');
+    note.className = 'note';
+    menu.appendChild(note);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.appendChild(wrap);
+    var host = document.querySelector('.topbar');
+    if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.appendChild(bar);
+
+    function open() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    // tapping anywhere else closes it, but a tap inside the menu is a
+    // language choice, so stop it from reaching the document handler
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function (e) {
+      if (!bar.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+    });
+
+    paintButton(btn, menu, note, current);
+  }
+
+  function paintButton(btn, menu, note, code) {
+    var m = langMeta(code);
+    btn.querySelector('.gl').textContent = m.flag;
+    var lbl = btn.querySelector('.lbl');
+    // the button label is always in its own language, so it is never lost
+    lbl.textContent = m.label;
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      var L = langMeta(b.dataset.lang);
+      b.querySelector('.nm').textContent = L.label;
+      b.setAttribute('aria-current', String(b.dataset.lang === code));
+      b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
+    });
+    var nt = translate('lang.note', code);
+    if (nt !== null) note.textContent = nt;
+  }
+
+  function setLanguage(code) {
+    var run = function () {
+      var r = apply(code);
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), code);
+      return r;
+    };
+    if (bundles[code] || code === DEFAULT) return run();
+    return loadScript(code).then(function () { return run(); });
+  }
+
+  function start() {
+    var saved = read();
+    var auto = false;
+    var want;
+    if (saved && isKnown(saved)) {
+      want = saved;                     // an explicit choice always wins
+    } else {
+      want = detect();                  // first visit: follow the browser
+      auto = detected !== null;
+      write(want);                      // and remember it from now on
+    }
+    buildButton();
+    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
+      var r = setLanguage(want);
+      r.auto = auto;
+      r.detected = detected;
+      return r;
+    });
+  }
+
+  return {
+    start: start,
+    setLanguage: setLanguage,
+    apply: apply,
+    register: register,
+    translate: translate,
+    langMeta: langMeta,
+    isKnown: isKnown,
+    detect: detect,
+    LANGS: LANGS,
+    get current() { return current; },
+    get detected() { return detected; },
+    version: '3'
+  };
+})();
+
+if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
+
+/* Start automatically on every public page. */
+(function () {
+  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = RAFIQ_I18N;},
+    'لغة إضافية': {en:'Additional language',fr:'Langue supplémentaire',it:'Lingua aggiuntiva',de:'Zusätzliche Sprache'},
+    'بدل +$28': {en:'instead of +$28',fr:'au lieu de +28 (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function rebuildSourceIndex() {
+    sourceToKey = Object.create(null);
+    var ar = bundles[DEFAULT] || {};
+    Object.keys(ar).forEach(function (key) {
+      var value = normalizeSource(ar[key]);
+      if (value) sourceToKey[value] = key;
+    });
+    Object.keys(legacyKeys).forEach(function (value) {
+      sourceToKey[normalizeSource(value)] = legacyKeys[value];
+    });
+  }
+
+  function translateSource(text, lang) {
+    var normalized = normalizeSource(text);
+    if (!normalized) return null;
+    var direct = extraTranslations[normalized];
+    if (direct && direct[lang || current]) return direct[lang || current];
+    var key = sourceToKey[normalized];
+    return key ? translate(key, lang) : null;
+  }
+
+  function translateLegacyPage(lang) {
+    rebuildSourceIndex();
+    var changed = 0;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return changed;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest('script,style,template,.ra-lang,[data-i18n]')) continue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      var raw = originalTextNodes.get(node);
+      if (lang === DEFAULT) {
+        if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        continue;
+      }
+      var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+      if (translated) {
+        var leading = raw.match(/^\s*/)?.[0] || '';
+        var trailing = raw.match(/\s*$/)?.[0] || '';
+        var next = leading + translated + trailing;
+        if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  function translateAttributes(lang) {
+    var changed = 0;
+    var attrs = ['title','alt','aria-label','content'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('.ra-lang,script,style,template')) continue;
+      for (var j = 0; j < attrs.length; j++) {
+        var name = attrs[j];
+        if (!el.hasAttribute(name)) continue;
+        var saved = originalAttributes.get(el) || {};
+        if (!Object.prototype.hasOwnProperty.call(saved, name)) {
+          saved[name] = el.getAttribute(name);
+          originalAttributes.set(el, saved);
+        }
+        var raw = saved[name];
+        var val = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+        if (val !== null && val !== el.getAttribute(name)) {
+          el.setAttribute(name, val);
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Apply a language to the current page */
+  function apply(code, opts) {
+    opts = opts || {};
+    // an unknown code must never blank the page: fall back to the source
+    if (!isKnown(code)) code = DEFAULT;
+    current = code;
+    write(code);
+
+    var m = langMeta(code);
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', m.dir);
+    document.documentElement.classList.toggle('ra-ltr', m.dir === 'ltr');
+
+    // a translated <title> when we have one
+    var titleKey = document.body.getAttribute('data-i18n-title');
+    if (!originalDocumentTitle) originalDocumentTitle = document.title;
+    var t = titleKey ? translate(titleKey, code) : translateSource(originalDocumentTitle, code);
+    if (code === DEFAULT) document.title = originalDocumentTitle;
+    else if (t) document.title = t;
+
+    // fill every marked string; anything without a translation keeps
+    // whatever the page already had, which is the Arabic original
+    var marked = document.querySelectorAll('[data-i18n]');
+    var filled = 0, missing = 0;
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      var key = el.getAttribute('data-i18n');
+      var val = translate(key, code);
+      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      else { missing++; }
+    }
+
+    // Translate legacy pages that predate data-i18n markers.
+    var legacyFilled = translateLegacyPage(code);
+    var attributeFilled = translateAttributes(code);
+    filled += legacyFilled + attributeFilled;
+
+    // placeholder attributes, so inputs are never in the wrong language
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
+      if (p) ph[j].setAttribute('placeholder', p);
+    }
+
+    // aria-labels
+    var al = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < al.length; k++) {
+      var a = translate(al[k].getAttribute('data-i18n-aria'), code);
+      if (a) al[k].setAttribute('aria-label', a);
+    }
+
+    // tell the page - and anything that renders its own text, such as the
+    // install hint - that the language just changed
+    document.dispatchEvent(new CustomEvent('rafiq:i18n', {
+      detail: { lang: code, dir: m.dir, filled: filled, missing: missing }
+    }));
+    if (!opts.silent) showBanner(code, missing, filled);
+    return { lang: code, dir: m.dir, filled: filled, missing: missing };
+  }
+
+  /* How much of the visible page is still Arabic?
+     Counting missing keys is not enough: a page can have every shared
+     label translated and still be almost entirely Arabic. So measure the
+     Arabic text that is actually on screen, ignoring the language menu
+     itself (which always shows each language in its own language) and
+     anything not rendered, such as the contents of a <template>.
+
+     Returns both the Arabic count and the total, because what matters is
+     the share of the page, not an absolute number: a 260-character page
+     that is entirely Arabic needs the notice just as much as a long one. */
+  var ARABIC = /[؀-ۿݐ-ݿ]/;
+  function arabicShare() {
+    var root = document.querySelector('main') || document.body;
+    if (!root) return { arabic: 0, total: 0, ratio: 0 };
+
+    var arabic = 0, total = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var s = node.nodeValue;
+        if (!s || !s.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        if (!el || el.closest('.ra-lang, script, style')) return NodeFilter.FILTER_REJECT;
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue.trim().length;
+      total += len;
+      if (ARABIC.test(node.nodeValue)) arabic += len;
+    }
+    return { arabic: arabic, total: total, ratio: total ? arabic / total : 0 };
+  }
+
+  function showBanner(code, missing, filled) {
+    var old = document.querySelector('.ra-untranslated');
+    if (old) old.remove();
+    if (code === DEFAULT) return;              // Arabic is the source language
+
+    // Internal tooling (admin, dashboard, barcode) and the error page are
+    // used by the manager only. Putting "this page is still in Arabic" at
+    // the top of a page nobody should be on would only advertise it, so
+    // those pages opt out with data-rafiq-internal on <body>.
+    if (document.body && document.body.hasAttribute('data-rafiq-internal')) return;
+
+    // More than a tenth of the page still in Arabic means a visitor will
+    // hit text they cannot read. A few stray labels do not.
+    var share = arabicShare();
+    var mostlyArabic = share.arabic > 40 && share.ratio > 0.10;
+    if (!mostlyArabic && !missing) return;
+
+    var b = document.createElement('p');
+    b.className = 'ra-untranslated';
+    b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
+      (mostlyArabic
+        ? 'The navigation is translated, but the text of this page is still in Arabic.'
+        : 'Some sections on this page are still shown in Arabic.');
+    var main = document.querySelector('main');
+    (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
+  }
+
+  /* ---------------- the switcher button ---------------- */
+  function buildButton() {
+    if (document.querySelector('.ra-lang')) return;
+    var meta = langMeta(current);
+
+    // the bar spans the page; the inner group holds the button and the
+    // menu hangs off the button, not off the far edge of the screen
+    var bar = document.createElement('div');
+    bar.className = 'ra-lang';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ra-lang-inner';
+    wrap.style.cssText = 'position:relative;display:inline-block';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ra-lang-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Language / اللغة');
+    btn.innerHTML =
+      '<span class="gl">' + meta.flag + '</span>' +
+      '<span class="lbl"></span>' +
+      '<span aria-hidden="true">▾</span>';
+
+    var menu = document.createElement('div');
+    menu.className = 'ra-lang-menu';
+    menu.hidden = true;
+
+    LANGS.forEach(function (L) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = L.code;
+      b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
+                    '<span class="nm"></span>' +
+                    '<span class="tick" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () {
+        close();
+        setLanguage(L.code);
+      });
+      menu.appendChild(b);
+    });
+
+    var note = document.createElement('div');
+    note.className = 'note';
+    menu.appendChild(note);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.appendChild(wrap);
+    var host = document.querySelector('.topbar');
+    if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.appendChild(bar);
+
+    function open() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    // tapping anywhere else closes it, but a tap inside the menu is a
+    // language choice, so stop it from reaching the document handler
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function (e) {
+      if (!bar.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+    });
+
+    paintButton(btn, menu, note, current);
+  }
+
+  function paintButton(btn, menu, note, code) {
+    var m = langMeta(code);
+    btn.querySelector('.gl').textContent = m.flag;
+    var lbl = btn.querySelector('.lbl');
+    // the button label is always in its own language, so it is never lost
+    lbl.textContent = m.label;
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      var L = langMeta(b.dataset.lang);
+      b.querySelector('.nm').textContent = L.label;
+      b.setAttribute('aria-current', String(b.dataset.lang === code));
+      b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
+    });
+    var nt = translate('lang.note', code);
+    if (nt !== null) note.textContent = nt;
+  }
+
+  function setLanguage(code) {
+    var run = function () {
+      var r = apply(code);
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), code);
+      return r;
+    };
+    if (bundles[code] || code === DEFAULT) return run();
+    return loadScript(code).then(function () { return run(); });
+  }
+
+  function start() {
+    var saved = read();
+    var auto = false;
+    var want;
+    if (saved && isKnown(saved)) {
+      want = saved;                     // an explicit choice always wins
+    } else {
+      want = detect();                  // first visit: follow the browser
+      auto = detected !== null;
+      write(want);                      // and remember it from now on
+    }
+    buildButton();
+    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
+      var r = setLanguage(want);
+      r.auto = auto;
+      r.detected = detected;
+      return r;
+    });
+  }
+
+  return {
+    start: start,
+    setLanguage: setLanguage,
+    apply: apply,
+    register: register,
+    translate: translate,
+    langMeta: langMeta,
+    isKnown: isKnown,
+    detect: detect,
+    LANGS: LANGS,
+    get current() { return current; },
+    get detected() { return detected; },
+    version: '3'
+  };
+})();
+
+if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
+
+/* Start automatically on every public page. */
+(function () {
+  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = RAFIQ_I18N;,it:'invece di +28 (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function rebuildSourceIndex() {
+    sourceToKey = Object.create(null);
+    var ar = bundles[DEFAULT] || {};
+    Object.keys(ar).forEach(function (key) {
+      var value = normalizeSource(ar[key]);
+      if (value) sourceToKey[value] = key;
+    });
+    Object.keys(legacyKeys).forEach(function (value) {
+      sourceToKey[normalizeSource(value)] = legacyKeys[value];
+    });
+  }
+
+  function translateSource(text, lang) {
+    var normalized = normalizeSource(text);
+    if (!normalized) return null;
+    var direct = extraTranslations[normalized];
+    if (direct && direct[lang || current]) return direct[lang || current];
+    var key = sourceToKey[normalized];
+    return key ? translate(key, lang) : null;
+  }
+
+  function translateLegacyPage(lang) {
+    rebuildSourceIndex();
+    var changed = 0;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return changed;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest('script,style,template,.ra-lang,[data-i18n]')) continue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      var raw = originalTextNodes.get(node);
+      if (lang === DEFAULT) {
+        if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        continue;
+      }
+      var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+      if (translated) {
+        var leading = raw.match(/^\s*/)?.[0] || '';
+        var trailing = raw.match(/\s*$/)?.[0] || '';
+        var next = leading + translated + trailing;
+        if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  function translateAttributes(lang) {
+    var changed = 0;
+    var attrs = ['title','alt','aria-label','content'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('.ra-lang,script,style,template')) continue;
+      for (var j = 0; j < attrs.length; j++) {
+        var name = attrs[j];
+        if (!el.hasAttribute(name)) continue;
+        var saved = originalAttributes.get(el) || {};
+        if (!Object.prototype.hasOwnProperty.call(saved, name)) {
+          saved[name] = el.getAttribute(name);
+          originalAttributes.set(el, saved);
+        }
+        var raw = saved[name];
+        var val = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+        if (val !== null && val !== el.getAttribute(name)) {
+          el.setAttribute(name, val);
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Apply a language to the current page */
+  function apply(code, opts) {
+    opts = opts || {};
+    // an unknown code must never blank the page: fall back to the source
+    if (!isKnown(code)) code = DEFAULT;
+    current = code;
+    write(code);
+
+    var m = langMeta(code);
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', m.dir);
+    document.documentElement.classList.toggle('ra-ltr', m.dir === 'ltr');
+
+    // a translated <title> when we have one
+    var titleKey = document.body.getAttribute('data-i18n-title');
+    if (!originalDocumentTitle) originalDocumentTitle = document.title;
+    var t = titleKey ? translate(titleKey, code) : translateSource(originalDocumentTitle, code);
+    if (code === DEFAULT) document.title = originalDocumentTitle;
+    else if (t) document.title = t;
+
+    // fill every marked string; anything without a translation keeps
+    // whatever the page already had, which is the Arabic original
+    var marked = document.querySelectorAll('[data-i18n]');
+    var filled = 0, missing = 0;
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      var key = el.getAttribute('data-i18n');
+      var val = translate(key, code);
+      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      else { missing++; }
+    }
+
+    // Translate legacy pages that predate data-i18n markers.
+    var legacyFilled = translateLegacyPage(code);
+    var attributeFilled = translateAttributes(code);
+    filled += legacyFilled + attributeFilled;
+
+    // placeholder attributes, so inputs are never in the wrong language
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
+      if (p) ph[j].setAttribute('placeholder', p);
+    }
+
+    // aria-labels
+    var al = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < al.length; k++) {
+      var a = translate(al[k].getAttribute('data-i18n-aria'), code);
+      if (a) al[k].setAttribute('aria-label', a);
+    }
+
+    // tell the page - and anything that renders its own text, such as the
+    // install hint - that the language just changed
+    document.dispatchEvent(new CustomEvent('rafiq:i18n', {
+      detail: { lang: code, dir: m.dir, filled: filled, missing: missing }
+    }));
+    if (!opts.silent) showBanner(code, missing, filled);
+    return { lang: code, dir: m.dir, filled: filled, missing: missing };
+  }
+
+  /* How much of the visible page is still Arabic?
+     Counting missing keys is not enough: a page can have every shared
+     label translated and still be almost entirely Arabic. So measure the
+     Arabic text that is actually on screen, ignoring the language menu
+     itself (which always shows each language in its own language) and
+     anything not rendered, such as the contents of a <template>.
+
+     Returns both the Arabic count and the total, because what matters is
+     the share of the page, not an absolute number: a 260-character page
+     that is entirely Arabic needs the notice just as much as a long one. */
+  var ARABIC = /[؀-ۿݐ-ݿ]/;
+  function arabicShare() {
+    var root = document.querySelector('main') || document.body;
+    if (!root) return { arabic: 0, total: 0, ratio: 0 };
+
+    var arabic = 0, total = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var s = node.nodeValue;
+        if (!s || !s.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        if (!el || el.closest('.ra-lang, script, style')) return NodeFilter.FILTER_REJECT;
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue.trim().length;
+      total += len;
+      if (ARABIC.test(node.nodeValue)) arabic += len;
+    }
+    return { arabic: arabic, total: total, ratio: total ? arabic / total : 0 };
+  }
+
+  function showBanner(code, missing, filled) {
+    var old = document.querySelector('.ra-untranslated');
+    if (old) old.remove();
+    if (code === DEFAULT) return;              // Arabic is the source language
+
+    // Internal tooling (admin, dashboard, barcode) and the error page are
+    // used by the manager only. Putting "this page is still in Arabic" at
+    // the top of a page nobody should be on would only advertise it, so
+    // those pages opt out with data-rafiq-internal on <body>.
+    if (document.body && document.body.hasAttribute('data-rafiq-internal')) return;
+
+    // More than a tenth of the page still in Arabic means a visitor will
+    // hit text they cannot read. A few stray labels do not.
+    var share = arabicShare();
+    var mostlyArabic = share.arabic > 40 && share.ratio > 0.10;
+    if (!mostlyArabic && !missing) return;
+
+    var b = document.createElement('p');
+    b.className = 'ra-untranslated';
+    b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
+      (mostlyArabic
+        ? 'The navigation is translated, but the text of this page is still in Arabic.'
+        : 'Some sections on this page are still shown in Arabic.');
+    var main = document.querySelector('main');
+    (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
+  }
+
+  /* ---------------- the switcher button ---------------- */
+  function buildButton() {
+    if (document.querySelector('.ra-lang')) return;
+    var meta = langMeta(current);
+
+    // the bar spans the page; the inner group holds the button and the
+    // menu hangs off the button, not off the far edge of the screen
+    var bar = document.createElement('div');
+    bar.className = 'ra-lang';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ra-lang-inner';
+    wrap.style.cssText = 'position:relative;display:inline-block';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ra-lang-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Language / اللغة');
+    btn.innerHTML =
+      '<span class="gl">' + meta.flag + '</span>' +
+      '<span class="lbl"></span>' +
+      '<span aria-hidden="true">▾</span>';
+
+    var menu = document.createElement('div');
+    menu.className = 'ra-lang-menu';
+    menu.hidden = true;
+
+    LANGS.forEach(function (L) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = L.code;
+      b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
+                    '<span class="nm"></span>' +
+                    '<span class="tick" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () {
+        close();
+        setLanguage(L.code);
+      });
+      menu.appendChild(b);
+    });
+
+    var note = document.createElement('div');
+    note.className = 'note';
+    menu.appendChild(note);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.appendChild(wrap);
+    var host = document.querySelector('.topbar');
+    if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.appendChild(bar);
+
+    function open() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    // tapping anywhere else closes it, but a tap inside the menu is a
+    // language choice, so stop it from reaching the document handler
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function (e) {
+      if (!bar.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+    });
+
+    paintButton(btn, menu, note, current);
+  }
+
+  function paintButton(btn, menu, note, code) {
+    var m = langMeta(code);
+    btn.querySelector('.gl').textContent = m.flag;
+    var lbl = btn.querySelector('.lbl');
+    // the button label is always in its own language, so it is never lost
+    lbl.textContent = m.label;
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      var L = langMeta(b.dataset.lang);
+      b.querySelector('.nm').textContent = L.label;
+      b.setAttribute('aria-current', String(b.dataset.lang === code));
+      b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
+    });
+    var nt = translate('lang.note', code);
+    if (nt !== null) note.textContent = nt;
+  }
+
+  function setLanguage(code) {
+    var run = function () {
+      var r = apply(code);
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), code);
+      return r;
+    };
+    if (bundles[code] || code === DEFAULT) return run();
+    return loadScript(code).then(function () { return run(); });
+  }
+
+  function start() {
+    var saved = read();
+    var auto = false;
+    var want;
+    if (saved && isKnown(saved)) {
+      want = saved;                     // an explicit choice always wins
+    } else {
+      want = detect();                  // first visit: follow the browser
+      auto = detected !== null;
+      write(want);                      // and remember it from now on
+    }
+    buildButton();
+    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
+      var r = setLanguage(want);
+      r.auto = auto;
+      r.detected = detected;
+      return r;
+    });
+  }
+
+  return {
+    start: start,
+    setLanguage: setLanguage,
+    apply: apply,
+    register: register,
+    translate: translate,
+    langMeta: langMeta,
+    isKnown: isKnown,
+    detect: detect,
+    LANGS: LANGS,
+    get current() { return current; },
+    get detected() { return detected; },
+    version: '3'
+  };
+})();
+
+if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
+
+/* Start automatically on every public page. */
+(function () {
+  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = RAFIQ_I18N;,de:'statt +28 (s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  function rebuildSourceIndex() {
+    sourceToKey = Object.create(null);
+    var ar = bundles[DEFAULT] || {};
+    Object.keys(ar).forEach(function (key) {
+      var value = normalizeSource(ar[key]);
+      if (value) sourceToKey[value] = key;
+    });
+    Object.keys(legacyKeys).forEach(function (value) {
+      sourceToKey[normalizeSource(value)] = legacyKeys[value];
+    });
+  }
+
+  function translateSource(text, lang) {
+    var normalized = normalizeSource(text);
+    if (!normalized) return null;
+    var direct = extraTranslations[normalized];
+    if (direct && direct[lang || current]) return direct[lang || current];
+    var key = sourceToKey[normalized];
+    return key ? translate(key, lang) : null;
+  }
+
+  function translateLegacyPage(lang) {
+    rebuildSourceIndex();
+    var changed = 0;
+    var root = document.querySelector('main') || document.body;
+    if (!root) return changed;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || parent.closest('script,style,template,.ra-lang,[data-i18n]')) continue;
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      var raw = originalTextNodes.get(node);
+      if (lang === DEFAULT) {
+        if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        continue;
+      }
+      var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+      if (translated) {
+        var leading = raw.match(/^\s*/)?.[0] || '';
+        var trailing = raw.match(/\s*$/)?.[0] || '';
+        var next = leading + translated + trailing;
+        if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+      }
+    }
+    return changed;
+  }
+
+  function translateAttributes(lang) {
+    var changed = 0;
+    var attrs = ['title','alt','aria-label','content'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('.ra-lang,script,style,template')) continue;
+      for (var j = 0; j < attrs.length; j++) {
+        var name = attrs[j];
+        if (!el.hasAttribute(name)) continue;
+        var saved = originalAttributes.get(el) || {};
+        if (!Object.prototype.hasOwnProperty.call(saved, name)) {
+          saved[name] = el.getAttribute(name);
+          originalAttributes.set(el, saved);
+        }
+        var raw = saved[name];
+        var val = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
+        if (val !== null && val !== el.getAttribute(name)) {
+          el.setAttribute(name, val);
+          changed++;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* Apply a language to the current page */
+  function apply(code, opts) {
+    opts = opts || {};
+    // an unknown code must never blank the page: fall back to the source
+    if (!isKnown(code)) code = DEFAULT;
+    current = code;
+    write(code);
+
+    var m = langMeta(code);
+    document.documentElement.setAttribute('lang', code);
+    document.documentElement.setAttribute('dir', m.dir);
+    document.documentElement.classList.toggle('ra-ltr', m.dir === 'ltr');
+
+    // a translated <title> when we have one
+    var titleKey = document.body.getAttribute('data-i18n-title');
+    if (!originalDocumentTitle) originalDocumentTitle = document.title;
+    var t = titleKey ? translate(titleKey, code) : translateSource(originalDocumentTitle, code);
+    if (code === DEFAULT) document.title = originalDocumentTitle;
+    else if (t) document.title = t;
+
+    // fill every marked string; anything without a translation keeps
+    // whatever the page already had, which is the Arabic original
+    var marked = document.querySelectorAll('[data-i18n]');
+    var filled = 0, missing = 0;
+    for (var i = 0; i < marked.length; i++) {
+      var el = marked[i];
+      var key = el.getAttribute('data-i18n');
+      var val = translate(key, code);
+      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      else { missing++; }
+    }
+
+    // Translate legacy pages that predate data-i18n markers.
+    var legacyFilled = translateLegacyPage(code);
+    var attributeFilled = translateAttributes(code);
+    filled += legacyFilled + attributeFilled;
+
+    // placeholder attributes, so inputs are never in the wrong language
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
+      if (p) ph[j].setAttribute('placeholder', p);
+    }
+
+    // aria-labels
+    var al = document.querySelectorAll('[data-i18n-aria]');
+    for (var k = 0; k < al.length; k++) {
+      var a = translate(al[k].getAttribute('data-i18n-aria'), code);
+      if (a) al[k].setAttribute('aria-label', a);
+    }
+
+    // tell the page - and anything that renders its own text, such as the
+    // install hint - that the language just changed
+    document.dispatchEvent(new CustomEvent('rafiq:i18n', {
+      detail: { lang: code, dir: m.dir, filled: filled, missing: missing }
+    }));
+    if (!opts.silent) showBanner(code, missing, filled);
+    return { lang: code, dir: m.dir, filled: filled, missing: missing };
+  }
+
+  /* How much of the visible page is still Arabic?
+     Counting missing keys is not enough: a page can have every shared
+     label translated and still be almost entirely Arabic. So measure the
+     Arabic text that is actually on screen, ignoring the language menu
+     itself (which always shows each language in its own language) and
+     anything not rendered, such as the contents of a <template>.
+
+     Returns both the Arabic count and the total, because what matters is
+     the share of the page, not an absolute number: a 260-character page
+     that is entirely Arabic needs the notice just as much as a long one. */
+  var ARABIC = /[؀-ۿݐ-ݿ]/;
+  function arabicShare() {
+    var root = document.querySelector('main') || document.body;
+    if (!root) return { arabic: 0, total: 0, ratio: 0 };
+
+    var arabic = 0, total = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var s = node.nodeValue;
+        if (!s || !s.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        if (!el || el.closest('.ra-lang, script, style')) return NodeFilter.FILTER_REJECT;
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue.trim().length;
+      total += len;
+      if (ARABIC.test(node.nodeValue)) arabic += len;
+    }
+    return { arabic: arabic, total: total, ratio: total ? arabic / total : 0 };
+  }
+
+  function showBanner(code, missing, filled) {
+    var old = document.querySelector('.ra-untranslated');
+    if (old) old.remove();
+    if (code === DEFAULT) return;              // Arabic is the source language
+
+    // Internal tooling (admin, dashboard, barcode) and the error page are
+    // used by the manager only. Putting "this page is still in Arabic" at
+    // the top of a page nobody should be on would only advertise it, so
+    // those pages opt out with data-rafiq-internal on <body>.
+    if (document.body && document.body.hasAttribute('data-rafiq-internal')) return;
+
+    // More than a tenth of the page still in Arabic means a visitor will
+    // hit text they cannot read. A few stray labels do not.
+    var share = arabicShare();
+    var mostlyArabic = share.arabic > 40 && share.ratio > 0.10;
+    if (!mostlyArabic && !missing) return;
+
+    var b = document.createElement('p');
+    b.className = 'ra-untranslated';
+    b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
+      (mostlyArabic
+        ? 'The navigation is translated, but the text of this page is still in Arabic.'
+        : 'Some sections on this page are still shown in Arabic.');
+    var main = document.querySelector('main');
+    (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
+  }
+
+  /* ---------------- the switcher button ---------------- */
+  function buildButton() {
+    if (document.querySelector('.ra-lang')) return;
+    var meta = langMeta(current);
+
+    // the bar spans the page; the inner group holds the button and the
+    // menu hangs off the button, not off the far edge of the screen
+    var bar = document.createElement('div');
+    bar.className = 'ra-lang';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ra-lang-inner';
+    wrap.style.cssText = 'position:relative;display:inline-block';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ra-lang-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Language / اللغة');
+    btn.innerHTML =
+      '<span class="gl">' + meta.flag + '</span>' +
+      '<span class="lbl"></span>' +
+      '<span aria-hidden="true">▾</span>';
+
+    var menu = document.createElement('div');
+    menu.className = 'ra-lang-menu';
+    menu.hidden = true;
+
+    LANGS.forEach(function (L) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = L.code;
+      b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
+                    '<span class="nm"></span>' +
+                    '<span class="tick" aria-hidden="true">✓</span>';
+      b.addEventListener('click', function () {
+        close();
+        setLanguage(L.code);
+      });
+      menu.appendChild(b);
+    });
+
+    var note = document.createElement('div');
+    note.className = 'note';
+    menu.appendChild(note);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.appendChild(wrap);
+    var host = document.querySelector('.topbar');
+    if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.appendChild(bar);
+
+    function open() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.hidden) open(); else close();
+    });
+    // tapping anywhere else closes it, but a tap inside the menu is a
+    // language choice, so stop it from reaching the document handler
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function (e) {
+      if (!bar.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+    });
+
+    paintButton(btn, menu, note, current);
+  }
+
+  function paintButton(btn, menu, note, code) {
+    var m = langMeta(code);
+    btn.querySelector('.gl').textContent = m.flag;
+    var lbl = btn.querySelector('.lbl');
+    // the button label is always in its own language, so it is never lost
+    lbl.textContent = m.label;
+    Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
+      var L = langMeta(b.dataset.lang);
+      b.querySelector('.nm').textContent = L.label;
+      b.setAttribute('aria-current', String(b.dataset.lang === code));
+      b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
+    });
+    var nt = translate('lang.note', code);
+    if (nt !== null) note.textContent = nt;
+  }
+
+  function setLanguage(code) {
+    var run = function () {
+      var r = apply(code);
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), code);
+      return r;
+    };
+    if (bundles[code] || code === DEFAULT) return run();
+    return loadScript(code).then(function () { return run(); });
+  }
+
+  function start() {
+    var saved = read();
+    var auto = false;
+    var want;
+    if (saved && isKnown(saved)) {
+      want = saved;                     // an explicit choice always wins
+    } else {
+      want = detect();                  // first visit: follow the browser
+      auto = detected !== null;
+      write(want);                      // and remember it from now on
+    }
+    buildButton();
+    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
+      var r = setLanguage(want);
+      r.auto = auto;
+      r.detected = detected;
+      return r;
+    });
+  }
+
+  return {
+    start: start,
+    setLanguage: setLanguage,
+    apply: apply,
+    register: register,
+    translate: translate,
+    langMeta: langMeta,
+    isKnown: isKnown,
+    detect: detect,
+    LANGS: LANGS,
+    get current() { return current; },
+    get detected() { return detected; },
+    version: '3'
+  };
+})();
+
+if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
+
+/* Start automatically on every public page. */
+(function () {
+  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = RAFIQ_I18N;},
+    'لا يوجد نموذج تقديم أو تسجيل في هذه الصفحة. تُعرض بيانات المختبرات والعروض فقط بعد مراجعة إدارة RAFIQ والموافقة عليها.': {en:'This page has no application or registration form. Laboratory details and offers are displayed only after RAFIQ management has reviewed and approved them.',fr:'Cette page ne contient aucun formulaire de candidature ou d’inscription. Les informations sur les laboratoires et leurs offres sont affichées uniquement après examen et approbation par l’administration RAFIQ.',it:'Questa pagina non contiene moduli di candidatura o registrazione. I dati dei laboratori e le offerte vengono mostrati solo dopo la verifica e l’approvazione della direzione RAFIQ.',de:'Diese Seite enthält kein Bewerbungs- oder Registrierungsformular. Angaben zu Laboren und Angeboten werden erst nach Prüfung und Freigabe durch die RAFIQ-Verwaltung angezeigt.'},
+
   };
 
   function normalizeSource(s) {
