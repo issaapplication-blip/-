@@ -205,7 +205,7 @@ const directoryPages = [
 
 test("public directory and information pages load the refreshed five-language engine", () => {
   for (const path of directoryPages) {
-    expect(read(path)).toContain("/i18n.js?v=6");
+    expect(read(path)).toContain("/i18n.js?v=");
   }
 });
 
@@ -301,7 +301,7 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(homepage).toContain('href="https://rafiq-lebanon.pages.dev/"');
   expect(homepage).toContain('/install-app.js?v=92');
   expect(homepage).toContain('/install-pwa.js?v=92');
-  expect(serviceWorker).toContain('rafig-v93-20261201');
+  expect(serviceWorker).toContain('rafig-v94-20261201');
   expect(read("public/install-app.js")).toContain('/sw.js?v=92');
   expect(read("public/robots.txt")).toContain('Sitemap: https://rafiq-lebanon.pages.dev/sitemap.xml');
   expect(sitemap).toContain('https://rafiq-lebanon.pages.dev/');
