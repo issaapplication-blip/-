@@ -1,22 +1,28 @@
-# RAFIQ discount-code register
+# RAFIQ discount workflow
 
-This directory is a template and procedure only. The GitHub repository is public: never add live codes, customer names, phone numbers, recipient identifiers, or redemption records here.
+This directory contains templates and operating guidance only. The GitHub repository is public: never add live coupon codes, centre contact details, customer names, phone numbers, recipient identifiers, quotations, or redemption records here.
 
-## Approval and one-time issue
-1. Management chooses the service category.
-2. Management approves the exact discount percentage, eligibility, validity dates, and terms.
-3. Only after approval, create a unique unpredictable code in a private, access-controlled register. Never store live codes in this public repository.
-4. Set max_uses=1. Mark the code issued only when sent through an official RAFIQ WhatsApp or Telegram account.
-5. After redemption is confirmed, mark it used with a timestamp. A used code is permanently closed and cannot be reused.
-6. Mark unused withdrawn codes cancelled or expired as applicable.
-7. The assistant must never invent a discount percentage or code.
+## Approval and publication
+1. A centre proposal is imported from the internal Jotform form into the private RAFIQ discounts register.
+2. Every proposal starts as pending review and remains unpublished.
+3. A manager or designated reviewer can inspect the proposal. Reviewers can add recommendations; only the manager can approve/reject and decide whether or when to publish.
+4. The manager confirms the provider, service, exact discount value, currency, eligibility, branches/regions, dates, and terms.
+5. The final coupon code must be unique to that offer. Unique per offer does not mean one-time use.
+6. Only approved and explicitly published offers within their validity dates appear on the public RAFIQ site.
+7. The public listing exposes only approved display fields. Internal centre contact information, review notes, and Jotform submission metadata remain private.
 
-## Status values
-- pending_approval
-- approved
-- issued
-- used
-- cancelled
-- expired
+## Redemption status
+- No max-use limit has been approved in the current requirements.
+- Redemption counting, centre-side QR validation, and automatic usage tracking are deferred.
+- Do not claim a coupon was used until the centre confirms redemption.
+- A scheduled publication time is stored for later automation; automatic scheduled publishing is not active in this phase.
+- Offers outside their start/end date range are hidden from the public listing. Automatic status transitions and reminder notifications are future work.
 
-The adjacent CSV is an empty schema template, not a live register. Keep actual codes in private admin-controlled storage.
+## Security
+- Jotform API key and Supabase service-role key must remain in Supabase Edge Function secrets.
+- The webhook re-fetches the submission from Jotform and verifies that it belongs to the configured form; webhook payload fields are not trusted.
+- The Jotform form itself still needs an access restriction configured in Jotform. Do not share its direct fill URL publicly until access protection is enabled.
+- The public Pages endpoint reads only the safe public view and must never use a service-role key.
+- Do not add secrets, live codes, contact details, or customer data to this repository.
+
+The adjacent CSV is an empty schema template, not a live register. Keep actual offers and redemption data in private admin-controlled storage.
