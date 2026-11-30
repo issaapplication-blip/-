@@ -122,8 +122,13 @@ Deno.serve(async (req: Request) => {
     }
     const get = (...labels: string[]) => {
       for (const label of labels) {
-        const values = byLabel.get(normalize(label));
-        if (values?.length) return values[0];
+        const wanted = normalize(label);
+        const exact = byLabel.get(wanted);
+        if (exact?.length) return exact[0];
+        // Jotform can append helper text to a field's visible label.
+        for (const [actual, values] of byLabel.entries()) {
+          if (actual.startsWith(wanted) && values.length) return values[0];
+        }
       }
       return "";
     };
