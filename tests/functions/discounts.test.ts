@@ -105,3 +105,109 @@ test("homepage includes a translated public discount section and never links to 
     ]) expect(bundle).toContain(JSON.stringify(key));
   }
 });
+
+
+function loadJotformWebhook(
+  env: Record<string, string>,
+  fetchImpl: (url: RequestInfo | URL, init?: RequestInit) => Promise<Response>,
+) {
+  const raw = read("supabase/functions/jotform-discount-webhook/index.ts").replace(/^import .*$/gm, "");
+  const src = new Bun.Transpiler({ loader: "ts" }).transformSync(raw);
+  let handler: (request: Request) => Promise<Response>;
+  const Deno = {
+    env: { get: (key: string) => env[key] },
+    serve: (fn: (request: Request) => Promise<Response>) => { handler = fn; },
+  };
+  new Function("Deno", "fetch", "console", src)(Deno, fetchImpl, { error() {}, log() {} });
+  return (request: Request) => handler(request);
+}
+
+test("Jotform webhook re-fetches the submission, imports only pending fields, and is idempotent", async () => {
+  const calls: { url: string; init?: RequestInit }[] = [];
+  let inserted: Record<string, unknown> | null = null;
+  const questions = {
+    "1": { text: "اسم المركز" },
+    "2": { text: "عنوان العرض" },
+    "3": { text: "نوع الخدمة" },
+    "4": { text: "نسبة الخصم المقترحة (%)" },
+    "5": { text: "رمز الكوبون المقترح فريد لهذا العرض" },
+    "6": { text: "تاريخ بداية العرض" },
+    "7": { text: "تاريخ انتهاء العرض" },
+    "8": { text: "شروط الاستخدام" },
+  };
+  const answers = {
+    "1": { answer: "مركز الضنية الطبي" },
+    "2": { answer: "خصم تحاليل الربيع" },
+    "3": { answer: "مختبر" },
+    "4": { answer: "15%" },
+    "5": { answer: "RAFIQ15" },
+    "6": { answer: "2026-12-02" },
+    "7": { answer: "2026-12-31" },
+    "8": { answer: "يطبق على التحاليل المحددة فقط" },
+  };
+  const mockFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    calls.push({ url, init });
+    if (url.includes("/submission/")) {
+      return Response.json({ content: { form_id: "263336649985071", status: "ACTIVE", answers } });
+    }
+    if (url.includes("/questions")) return Response.json({ content: questions });
+    if (url.includes("/rest/v1/rafig_discount_offers")) {
+      inserted = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      return Response.json([{ id: "offer-1" }], { status: 201 });
+    }
+    if (url.includes("/rest/v1/rafig_discount_audit")) return new Response(null, { status: 201 });
+    throw new Error("Unexpected mocked URL: " + url);
+  };
+  const handler = loadJotformWebhook({
+    JOTFORM_API_KEY: "read-only-test-key",
+    JOTFORM_FORM_ID: "263336649985071",
+    SUPABASE_URL: "https://qmuxaehrahfsnabyjens.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY: "server-only-test-key",
+  }, mockFetch);
+
+  const response = await handler(new Request("https://example.test/webhook", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ submissionID: "123456789" }),
+  }));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ ok: true, duplicate_safe: true });
+  expect(calls.some((call) => call.url.includes("/submission/123456789"))).toBe(true);
+  expect(calls.some((call) => new Headers(call.init?.headers).get("APIKEY") === "read-only-test-key")).toBe(true);
+  expect(inserted).toMatchObject({
+    center_name: "مركز الضنية الطبي",
+    offer_title: "خصم تحاليل الربيع",
+    proposed_discount_value: 15,
+    proposed_coupon_code: "RAFIQ15",
+    review_status: "pending_review",
+    publication_status: "draft",
+  });
+  expect(inserted).not.toHaveProperty("coupon_code");
+  expect(inserted).not.toHaveProperty("reviewer_note");
+  expect(calls.some((call) => call.url.includes("/rest/v1/rafig_discount_audit"))).toBe(true);
+});
+
+test("Jotform webhook rejects submissions from any other form before writing to Supabase", async () => {
+  const calls: string[] = [];
+  const mockFetch = async (input: RequestInfo | URL) => {
+    const url = String(input);
+    calls.push(url);
+    if (url.includes("/submission/")) return Response.json({ content: { form_id: "999999999999999", status: "ACTIVE", answers: {} } });
+    if (url.includes("/questions")) return Response.json({ content: {} });
+    throw new Error("The webhook should not write to Supabase for a mismatched form.");
+  };
+  const handler = loadJotformWebhook({
+    JOTFORM_API_KEY: "read-only-test-key",
+    JOTFORM_FORM_ID: "263336649985071",
+    SUPABASE_URL: "https://qmuxaehrahfsnabyjens.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY: "server-only-test-key",
+  }, mockFetch);
+  const response = await handler(new Request("https://example.test/webhook", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ submissionID: "123456789" }),
+  }));
+  expect(response.status).toBe(403);
+  expect(calls.some((url) => url.includes("/rest/v1/"))).toBe(false);
+});
