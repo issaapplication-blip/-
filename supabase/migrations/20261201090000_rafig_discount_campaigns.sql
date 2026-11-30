@@ -91,8 +91,10 @@ as $function$
     or exists (
       select 1
       from public.rafig_discount_reviewers r
+      join public.profiles p on p.id = r.user_id
       where r.user_id = (select auth.uid())
         and r.active = true
+        and lower(coalesce(p.status,'')) = 'active'
     );
 $function$;
 
@@ -279,6 +281,9 @@ begin
   end if;
   if p_publication_status not in ('draft','scheduled','published','paused','expired') then
     raise exception 'invalid_publication_status';
+  end if;
+  if p_publication_status = 'scheduled' and p_scheduled_at is null then
+    raise exception 'scheduled_publish_time_required';
   end if;
   if p_publication_status = 'published' then
     if p_review_status <> 'approved' then raise exception 'approval_required_before_publish'; end if;
