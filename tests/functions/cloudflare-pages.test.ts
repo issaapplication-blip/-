@@ -58,10 +58,13 @@ test("legacy Cloudflare Telegram receiver is disabled and points to the sole Sup
   expect(legacyTelegram).not.toContain("telegram_request_sessions");
 });
 
-test("legacy web intake assistant is retired", () => {
-  expect(webAgent).toContain("status:410");
-  expect(webAgent).toContain("Legacy web intake assistant is retired");
-  expect(webAgent).not.toContain("function redactPhones");
+test("public web assistant uses a scoped server-side Workers AI endpoint", () => {
+  expect(webAgent).toContain("CLOUDFLARE_ACCOUNT_ID");
+  expect(webAgent).toContain("CLOUDFLARE_API_TOKEN");
+  expect(webAgent).toContain("api.cloudflare.com/client/v4/accounts/");
+  expect(webAgent).toContain("RAFIQ");
+  expect(webAgent).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+  expect(webAgent).not.toContain("rafiq_conversations");
 });
 
 
