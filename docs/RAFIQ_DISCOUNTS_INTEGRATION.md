@@ -37,9 +37,10 @@
 4. In Jotform, add a webhook to:
    `https://qmuxaehrahfsnabyjens.supabase.co/functions/v1/jotform-discount-webhook`
    Use the webhook settings for the discounts form only. The function independently re-fetches the submission from Jotform; it does not trust webhook-supplied answer values.
-5. In Cloudflare Pages Functions environment variables, ensure `SUPABASE_URL` and `SUPABASE_ANON_KEY` are set. These are public-key settings; do not set the service-role key there.
-6. Deploy Pages from the reviewed PR to the existing project and verify the public page with an empty dataset before publishing any real offer.
-7. Manager signs in to /discounts-admin.html. To appoint a reviewer, the reviewer must first have an active Supabase Auth account; the manager then assigns that account by email in the dashboard.
+5. Confirm the Supabase Data API exposes the `public` schema for the intended clients. This migration grants only the required table/view privileges explicitly; new tables are no longer automatically exposed by default on current Supabase projects.
+6. In Cloudflare Pages Functions environment variables, ensure `SUPABASE_URL` and `SUPABASE_ANON_KEY` are set. These are public-key settings; do not set the service-role key there.
+7. Deploy Pages from the reviewed PR to the existing project and verify the public page with an empty dataset before publishing any real offer.
+8. Manager signs in to /discounts-admin.html. To appoint a reviewer, the reviewer must first have an active Supabase Auth account; the manager then assigns that account by email in the dashboard.
 
 ## Jotform access restriction — manual prerequisite
 
