@@ -28,9 +28,12 @@
 - استخدم الرقم والقناة الموجودين من تطبيق WhatsApp يدوياً فقط.
 - لا تفعّل Cloud API أو Webhooks أو الإرسال الآلي.
 
-## AI
-- `CLOUDFLARE_ACCOUNT_ID` و`CLOUDFLARE_API_TOKEN` اختياريان لوظيفة Workers AI في Telegram فقط؛ استخدم أقل صلاحية لازمة ولا تسجل القيم.
-- `CLOUDFLARE_AI_MODEL` اختياري؛ القيمة الافتراضية في الشيفرة هي `@cf/meta/llama-3.1-8b-instruct`.
+## AI — مساعد الموقع وTelegram
+- `CLOUDFLARE_ACCOUNT_ID` و`CLOUDFLARE_API_TOKEN` مطلوبان لتشغيل إجابات Workers AI في مساعد الموقع `/agent.html`، ويستخدمهما Telegram عند تفعيل الميزة هناك.
+- `CLOUDFLARE_AI_MODEL` اختياري؛ القيمة الافتراضية هي `@cf/meta/llama-3.1-8b-instruct`.
+- أضف القيم إلى Cloudflare Pages Environment Variables (Production وPreview حسب الحاجة)، وإلى Supabase Edge Function Secrets لنسخة Telegram. لا تضعها في GitHub أو ملفات `public/` أو المحادثة.
+- إذا لم تكن متغيرات Cloudflare Pages متاحة، يرجع endpoint بخطأ إعداد ويستخدم مساعد الموقع قاعدة الإجابات المحلية بدلاً من ادعاء أن الذكاء الاصطناعي يعمل.
+- المساعد معلوماتي فقط: لا ينشئ حجوزات أو طلبات عامة، ولا يرسل رسائل WhatsApp للعملاء، ولا يخزن نص المحادثة.
 
 ## Runtime
 - `PLATFORM_URL` أو `RAFIQ_PUBLIC_BASE_URL` — عنوان HTTPS الفعلي للواجهة بعد نشرها. لا تستخدم Render.
