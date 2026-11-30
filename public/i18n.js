@@ -442,6 +442,9 @@ const RAFIQ_I18N = (function () {
     'يبدو أن هذا الرابط قديم أو لم يعد مستخدمًا. افتح الصفحة الرئيسية لـ RAFIQ.': {en:'This link may be outdated or no longer in use. Open the RAFIQ homepage.',fr:'Ce lien est peut-être obsolète ou n’est plus utilisé. Ouvrez la page d’accueil de RAFIQ.',it:'Questo link potrebbe essere obsoleto o non più in uso. Apri la homepage di RAFIQ.',de:'Dieser Link ist möglicherweise veraltet oder nicht mehr gültig. Öffnen Sie die RAFIQ-Startseite.'},
     'العودة إلى RAFIQ': {en:'Back to RAFIQ',fr:'Retour à RAFIQ',it:'Torna a RAFIQ',de:'Zurück zu RAFIQ'},
 
+
+    'ثبّت رفيق على جهازك للوصول السريع إلى دليل المراكز الطبية والعروض المعتمدة وخدمات CV.': {en:'Install RAFIQ on your device for quick access to the medical centre directory, approved offers, and CV services.',fr:'Installez RAFIQ sur votre appareil pour accéder rapidement à l’annuaire des centres médicaux, aux offres approuvées et aux services CV.',it:'Installa RAFIQ sul tuo dispositivo per accedere rapidamente all’elenco dei centri medici, alle offerte approvate e ai servizi CV.',de:'Installieren Sie RAFIQ auf Ihrem Gerät, um schnell auf das Verzeichnis medizinischer Zentren, genehmigte Angebote und CV-Dienste zuzugreifen.'},
+
   };
 
   function normalizeSource(s) {
