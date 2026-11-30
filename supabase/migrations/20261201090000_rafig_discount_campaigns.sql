@@ -171,6 +171,8 @@ language plpgsql
 security definer
 set search_path = ''
 as $function$
+declare
+  v_rows integer;
 begin
   if not public.is_admin() then
     raise exception 'manager_only';
@@ -178,12 +180,13 @@ begin
 
   update public.rafig_discount_reviewers
     set active = false, updated_at = now()
-    where user_id = p_user_id;
+    where user_id = p_user_id and active = true;
+  get diagnostics v_rows = row_count;
 
   insert into public.rafig_discount_audit(actor_id, action, details)
   values ((select auth.uid()), 'discount_reviewer_revoked', jsonb_build_object('user_id', p_user_id));
 
-  return found;
+  return v_rows > 0;
 end;
 $function$;
 
@@ -282,8 +285,8 @@ begin
   if p_publication_status not in ('draft','scheduled','published','paused','expired') then
     raise exception 'invalid_publication_status';
   end if;
-  if p_publication_status = 'scheduled' and p_scheduled_at is null then
-    raise exception 'scheduled_publish_time_required';
+  if p_publication_status = 'scheduled' and (p_scheduled_at is null or p_scheduled_at <= now()) then
+    raise exception 'future_scheduled_publish_time_required';
   end if;
   if p_publication_status = 'published' then
     if p_review_status <> 'approved' then raise exception 'approval_required_before_publish'; end if;
