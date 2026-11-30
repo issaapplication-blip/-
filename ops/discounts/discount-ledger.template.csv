@@ -1,1 +1,1 @@
-code,service_type,discount_percent,max_uses,status,approved_by,approved_at,issued_via,issued_to,issued_at,used_at,used_reference,notes
+offer_id,center_name,service_type,discount_type,proposed_discount_value,approved_discount_label,currency,coupon_code,branches,regions,starts_on,ends_on,review_status,publication_status,approved_by,approved_at,published_at,usage_tracking_status,notes
