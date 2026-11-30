@@ -49,6 +49,8 @@ test("discount database keeps proposals private and exposes only approved publis
   expect(migration).toContain("public.is_admin()");
   expect(migration).toContain("revoke all on public.rafig_discount_offers from anon, authenticated");
   expect(migration).toContain("grant select on public.rafig_discount_offers to authenticated");
+  expect(migration).toContain("grant select, insert on public.rafig_discount_offers to service_role");
+  expect(migration).toContain("grant insert on public.rafig_discount_audit to service_role");
   expect(migration).toContain("grant select on public.rafig_public_discounts to anon, authenticated");
   expect(migration).toContain("where review_status = 'approved'");
   expect(migration).toContain("and publication_status = 'published'");
