@@ -472,6 +472,16 @@
     "hospitals.public": "🏛️ Public hospital",
     "hospitals.private": "🏥 Private hospital",
     "hospitals.source.note": "Directory sources: Lebanese Ministry of Public Health. A listing does not imply a commercial partnership, advertising approval, or discount agreement with RAFIQ.",
+    "current.home.discounts.title": "🎟️ Approved centre discounts",
+    "current.home.discounts.subtitle": "Only centre names and discount values reviewed and approved by RAFIQ management appear here. Pending, rejected, and expired offers stay hidden.",
+    "current.home.discounts.loading": "Loading approved discounts…",
+    "current.home.discounts.empty": "There are no published discounts right now. Approved offers will appear here after management publishes them.",
+    "current.home.discounts.unavailable": "The discounts section is being connected to its data source. Offers will appear here after integration setup and approval of the first offer.",
+    "current.home.discounts.count": "Currently approved and active offers: {count}",
+    "current.home.discounts.copy": "Copy coupon",
+    "current.home.discounts.copied": "Copied",
+    "current.home.discounts.copy.manual": "Copy the code manually",
+    "current.home.discounts.expires": "Valid until: {date}",
   };
 
   RAFIQ_I18N.register('en', dict);
