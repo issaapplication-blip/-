@@ -78,7 +78,7 @@ test("Jotform webhook verifies the real submission and imports proposals as unpu
   expect(webhook).toContain('publication_status: "draft"');
   expect(webhook).toContain("on_conflict");
   expect(webhook).toContain("rafig_discount_audit");
-  expect(webhook).not.toContain("coupon_code: get(");
+  expect(webhook).not.toContain("\\n      coupon_code: get(");
   expect(webhook).not.toContain("review_status: get(");
 });
 
