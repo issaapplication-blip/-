@@ -243,7 +243,8 @@ Deno.serve(async (req: Request) => {
     ].slice(-12);
 
     const normalized = normalizeArabic(message);
-    const handoffAvailable = /(طوارئ|طواري|اختناق|ضيق تنفس|الم صدر|نزيف شديد|فقدان وعي|جلطه|تشنج|سكتة|ادارة|موظف|بشري|موافقة|اعتماد|شكوى|اريد شخص|اريد التحدث مع|كلموني|اتصلوا بي|دفع|تحويل|مصرف|بطاقه|بطاقة|استرداد|refund|payment|bank|investment|استثمار)/.test(normalized);
+    const handoffAvailable = /(طوارئ|طواري|اختناق|ضيق تنفس|الم صدر|نزيف شديد|فقدان وعي|جلطه|تشنج|سكتة|ادارة|موظف|بشري|موافقة|اعتماد|شكوى|اريد شخص|اريد التحدث مع|كلموني|اتصلوا بي|دفع|تحويل|مصرف|بطاقه|بطاقة|استرداد|refund|payment|bank|investment|استثمار)/.test(normalized)
+      || (/(?:12|١٢)[ ]*ساع|(?:24|٢٤)[ ]*ساع|دوام[ ]*(?:12|١٢|24|٢٤)|اقامة|مبيت/.test(normalized) && /(رعاي|مرافق|ممرض|مسن|مريض)/.test(normalized));
     await saveConversation(channel, conversationId, phone, language, nextContext, "none");
 
     return Response.json({
