@@ -44,6 +44,13 @@ test("Telegram bot exposes only approved medical-directory categories and no app
   expect(source).toContain('url: "https://t.me/+a7CDblNyGkw1Yjg8"');
   expect(source).toContain('url: "https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z"');
   expect(source).toContain('url: "https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc"');
+  expect(source).toContain('url: "https://rafiq-lebanon.pages.dev/"');
+});
+
+test("Telegram assistant refuses financial advice and payment handling", () => {
+  expect(source).toContain("لا يقدم بوت RAFIQ نصائح مالية أو استثمارية");
+  expect(source).toContain("لا ينفذ مدفوعات أو تحويلات أو استردادات");
+  expect(source).toContain("لا يطلب بيانات مصرفية أو بطاقات أو رموز تحقق");
 });
 
 test("12-hour and 24-hour care questions remain inquiry-only and require admin confirmation", () => {
