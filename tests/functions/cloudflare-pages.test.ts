@@ -64,6 +64,8 @@ test("public web assistant securely calls the information-only Supabase agent", 
   expect(webAgent).toContain("SUPABASE_ANON_KEY");
   expect(webAgent).toContain("/functions/v1/rafiq-agent");
   expect(webAgent).toContain('channel: "web"');
+  expect(webAgent).toContain("locale");
+  expect(agentPage).toContain("document.documentElement.lang||\"ar\"");
   expect(webAgent).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
   expect(webAgent).not.toContain("CLOUDFLARE_API_TOKEN");
   expect(webAgent).not.toContain("OPENAI_API_KEY");
