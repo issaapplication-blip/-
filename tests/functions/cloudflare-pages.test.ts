@@ -451,3 +451,13 @@ test("public discounts API uses only a public Supabase publishable key and safe 
   expect(discountsApi).toContain("env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY");
   expect(discountsApi).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
 });
+
+
+test("only a user-selected locale persists; legacy auto-detected locales reset to Arabic", () => {
+  const i18n = read("public/i18n.js");
+  expect(i18n).toContain("var EXPLICIT_KEY = 'rafiq.lang.explicit'");
+  expect(i18n).toContain("localStorage.getItem(EXPLICIT_KEY) === '1'");
+  expect(i18n).toContain("apply(code, { explicit: true })");
+  expect(i18n).toContain("reset old browser-auto-detected locales to Arabic");
+  expect(i18n).toContain("apply(want, { silent: true })");
+});
