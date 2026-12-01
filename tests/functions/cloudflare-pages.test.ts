@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 
 const read = (path: string) => readFileSync(resolve(import.meta.dir, "../../" + path), "utf8");
 const webAgent = read("functions/api/agent/chat.ts");
+const agentPage = read("public/agent.html");
 const legacyTelegram = read("functions/api/telegram/webhook.ts");
 const cvAdmin = read("public/admin.html");
 const legacyDashboard = read("public/dashboard.html");
@@ -66,6 +67,15 @@ test("public web assistant securely calls the information-only Supabase agent", 
   expect(webAgent).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
   expect(webAgent).not.toContain("CLOUDFLARE_API_TOKEN");
   expect(webAgent).not.toContain("OPENAI_API_KEY");
+});
+
+test("public agent page provides restricted 12/24-hour handoff and blocks financial operations", () => {
+  expect(agentPage).toContain("12 ساعة");
+  expect(agentPage).toContain("24 ساعة");
+  expect(agentPage).toContain("لا يقدم مساعد RAFIQ نصائح مالية");
+  expect(agentPage).toContain("لا ينفذ مدفوعات");
+  expect(agentPage).toContain("لا ترسل تشخيصًا أو تفاصيل صحية حساسة");
+  expect(agentPage).toContain('https://rafiq-lebanon.pages.dev/#discounts');
 });
 
 
