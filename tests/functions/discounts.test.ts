@@ -23,7 +23,7 @@ test("public discounts endpoint uses the project's safe public defaults when Pag
     const response = await onRequestGet({ request: new Request("https://rafiq-lebanon.pages.dev/api/discounts"), env: {} });
     expect(response.status).toBe(200);
     expect(requestedUrl).toContain("https://qmuxaehrahfsnabyjens.supabase.co/rest/v1/rafig_public_discounts");
-    expect(requestedKey).toStartWith("sb_publishable_");
+    expect(requestedKey.startsWith("sb_publishable_")).toBe(true);
     expect(await response.json()).toMatchObject({ ok: true, items: [] });
   } finally {
     globalThis.fetch = originalFetch;
