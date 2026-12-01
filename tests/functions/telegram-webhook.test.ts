@@ -44,6 +44,22 @@ test("Telegram bot exposes only approved medical-directory categories and no app
   expect(source).toContain('url: "https://t.me/+a7CDblNyGkw1Yjg8"');
   expect(source).toContain('url: "https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z"');
   expect(source).toContain('url: "https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc"');
+  expect(source).toContain('url: "https://rafiq-lebanon.pages.dev/"');
+});
+
+test("Telegram assistant refuses financial advice and payment handling", () => {
+  expect(source).toContain("لا يقدم بوت RAFIQ نصائح مالية أو استثمارية");
+  expect(source).toContain("لا ينفذ مدفوعات أو تحويلات أو استردادات");
+  expect(source).toContain("لا يطلب بيانات مصرفية أو بطاقات أو رموز تحقق");
+});
+
+test("12-hour and 24-hour care questions remain inquiry-only and require admin confirmation", () => {
+  expect(source).toContain("رعاية 12 أو 24 ساعة");
+  expect(source).toContain("(?:12|١٢)[ ]*ساع");
+  expect(source).toContain("(?:24|٢٤)[ ]*ساع");
+  expect(source).toContain("هذا استفسار أولي وليس تأكيدًا لحجز");
+  expect(source).toContain("https://wa.me/96181506299");
+  expect(source).not.toContain("rafiq_telegram_request_sessions");
 });
 
 test("CV and Cover Letter remains a separate Telegram entry, not a centre/provider application", () => {

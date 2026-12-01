@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#087f58">
+<title>RAFIQ | إدارة الخصومات</title>
+<style>
+:root{color-scheme:light;--green:#087f58;--ink:#17372d;--muted:#63766e;--line:#dce9e2;--bg:#f3f8f5}
+*{box-sizing:border-box}html{touch-action:pan-x pan-y pinch-zoom}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Arial,Tahoma,sans-serif}
+main{width:min(1180px,100%);margin:auto;padding:14px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 6px 24px #14463212}
+.brand{display:block;width:90px;margin:0 auto 8px}h1,h2,h3{color:var(--green)}h1{text-align:center}.muted,.small{color:var(--muted);font-size:13px}
+label{display:block;font-weight:700;margin:8px 0}input,textarea,select{display:block;width:100%;padding:11px;border:1px solid #cbdad3;border-radius:9px;background:#fff;font:inherit;color:var(--ink)}
+button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--green);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.alt,.btn.alt{background:#eaf4ef;color:var(--green)}button.warn{background:#986d16}button.danger{background:#a52b2b}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hidden{display:none!important}.message{padding:11px;border-radius:10px;margin:10px 0;background:#fff8e8}.message.error{background:#fff0f0;color:#8b1e1e}.message.ok{background:#edf8f2;color:#176b49}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.offer{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fbfefc}.offer h3{margin:0}.tag{display:inline-block;padding:3px 9px;border-radius:99px;background:#eef6f2;font-size:12px;font-weight:800;margin:3px}.tag.pending{background:#fff4dc;color:#765614}.tag.approved{background:#edf8f2;color:#176b49}.tag.rejected{background:#fff0f0;color:#8b1e1e}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(max-width:700px){main{padding:8px}.card{padding:14px}.grid{grid-template-columns:1fr}.actions button,.actions .btn{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main>
+<section class="card" style="text-align:center">
+<img class="brand" src="/assets/rafig-logo.png" alt="RAFIQ">
+<h1>لوحة إدارة خصومات RAFIQ</h1>
+<p class="muted">مساحة داخلية للمُدير والمراجعين المعيّنين فقط. لا تُعرض بيانات هذه الصفحة للزوار.</p>
+<a class="btn alt" href="/">العودة إلى المنصة العامة</a>
+</section>
+
+<section class="card" id="loginPanel">
+<h2>🔐 تسجيل الدخول</h2>
+<label>البريد الإلكتروني<input id="email" type="email" autocomplete="username"></label>
+<label>كلمة المرور<input id="password" type="password" autocomplete="current-password"></label>
+<div class="actions"><button id="loginBtn">دخول</button></div>
+<div id="loginMessage" class="message hidden" role="status"></div>
+</section>
+
+<section class="card hidden" id="dashboard">
+<div class="actions" style="justify-content:space-between">
+<div><h2 style="margin:0">العروض والمقترحات</h2><p id="identity" class="small"></p></div>
+<div class="actions"><button class="alt" id="refreshBtn">تحديث</button><button class="alt" id="logoutBtn">تسجيل الخروج</button></div>
+</div>
+<div id="mainMessage" class="message hidden" role="status"></div>
+<div class="actions" id="privateLinks">
+<a class="btn alt" href="https://form.jotform.com/263336649985071" target="_blank" rel="noopener noreferrer">فتح نموذج Jotform الإداري</a>
+</div>
+<p class="small">ملاحظة أمنية: يجب تفعيل حماية الوصول إلى نموذج Jotform نفسه من إعدادات Jotform؛ إخفاء رابطه هنا لا يمنع الوصول المباشر إلى رابطه إذا كان النموذج عاماً.</p>
+
+<section id="reviewerManager" class="hidden">
+<hr><h3>إدارة المراجعين المعيّنين</h3>
+<p class="small">يمكن للمدير منح صلاحية مراجعة الخصومات لحساب Supabase موجود ونشط، وسحبها لاحقاً. لا تمنح هذه الصلاحية دخولاً إلى لوحة CV أو بيانات العملاء.</p>
+<label>البريد الإلكتروني لحساب المراجع<input id="reviewerEmail" type="email" placeholder="reviewer@example.com"></label>
+<div class="actions"><button id="addReviewerBtn">تعيين مراجع</button></div>
+<div id="reviewerList"></div>
+</section>
+
+<hr>
+<div id="offersGrid" class="grid"></div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = "https://qmuxaehrahfsnabyjens.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let manager = false;
+  let offers = [];
+
+  function message(id, text, kind = "") {
+    const node = $(id);
+    node.textContent = text;
+    node.className = "message" + (kind ? " " + kind : "");
+    node.classList.remove("hidden");
+  }
+
+  async function accessCheck() {
+    const { data: { user }, error } = await db.auth.getUser();
+    if (error || !user) return false;
+    const [{ data: canReview, error: reviewError }, { data: isManager, error: managerError }] = await Promise.all([
+      db.rpc("rafig_can_review_discounts"),
+      db.rpc("is_admin"),
+    ]);
+    if (reviewError || managerError || canReview !== true) {
+      await db.auth.signOut();
+      return false;
+    }
+    manager = isManager === true;
+    $("identity").textContent = manager ? "صلاحية مدير — اعتماد ونشر وإدارة المراجعين" : "صلاحية مراجع — مراجعة وتوصية فقط";
+    $("reviewerManager").classList.toggle("hidden", !manager);
+    return true;
+  }
+
+  async function loadReviewers() {
+    if (!manager) return;
+    const { data, error } = await db.rpc("rafig_discount_list_reviewers");
+    if (error) { $("reviewerList").textContent = "تعذر تحميل قائمة المراجعين."; return; }
+    $("reviewerList").innerHTML = (data || []).map((r) =>
+      '<div class="offer"><strong>' + esc(r.email) + '</strong> · ' + (r.active ? "نشط" : "موقوف") +
+      (r.active ? ' <button class="danger" data-revoke="' + esc(r.user_id) + '">سحب الصلاحية</button>' : "") + '</div>'
+    ).join("") || '<p class="small">لم يتم تعيين مراجعين بعد.</p>';
+    document.querySelectorAll("[data-revoke]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        if (!confirm("سحب صلاحية مراجعة الخصومات من هذا الحساب؟")) return;
+        const { error } = await db.rpc("rafig_discount_remove_reviewer", { p_user_id: button.dataset.revoke });
+        if (error) { message("mainMessage", "تعذر سحب الصلاحية: " + error.message, "error"); return; }
+        await loadReviewers();
+      });
+    });
+  }
+
+  function offerCard(o) {
+    const status = o.review_status === "approved" ? "معتمد" : o.review_status === "rejected" ? "مرفوض" : o.review_status === "needs_changes" ? "يحتاج تعديلاً" : "بانتظار المراجعة";
+    const publication = ({draft:"مسودة",scheduled:"مجدول",published:"منشور",paused:"موقوف",expired:"منتهي"})[o.publication_status] || o.publication_status;
+    const fields = [
+      ["الخدمة", o.service_type], ["قيمة الخصم المقترحة", o.proposed_discount_label || o.proposed_discount_value],
+      ["رمز الكوبون المقترح", o.proposed_coupon_code], ["الفروع", (o.branches || []).join("، ")],
+      ["المناطق", (o.regions || []).join("، ")], ["من", o.starts_on], ["إلى", o.ends_on],
+      ["مسؤول المركز", o.center_contact_name], ["تواصل إداري", o.center_contact_phone],
+      ["الشروط", o.terms], ["ملاحظة المراجع", o.reviewer_note], ["ملاحظة المدير", o.manager_note],
+    ].filter(([, value]) => value != null && String(value).trim() !== "");
+    return '<article class="offer"><h3>' + esc(o.center_name) + '</h3><p><strong>' + esc(o.offer_title) + '</strong></p>' +
+      '<span class="tag pending">' + esc(status) + '</span><span class="tag">' + esc(publication) + '</span>' +
+      fields.map(([label, value]) => '<p class="small"><b>' + esc(label) + ':</b> ' + esc(value) + '</p>').join("") +
+      '<div class="actions">' +
+      (!manager ? '<button data-recommend="recommend_approve" data-id="' + esc(o.id) + '">أوصي بالموافقة</button><button class="warn" data-recommend="request_changes" data-id="' + esc(o.id) + '">طلب تعديل</button><button class="alt" data-recommend="flag" data-id="' + esc(o.id) + '">رفع ملاحظة</button>' : '') +
+      (manager ? '<button data-manager="approve" data-id="' + esc(o.id) + '">اعتماد للمراجعة النهائية</button><button data-manager="publish" data-id="' + esc(o.id) + '">اعتماد ونشر الآن</button><button class="warn" data-manager="schedule" data-id="' + esc(o.id) + '">جدولة النشر</button><button class="danger" data-manager="reject" data-id="' + esc(o.id) + '">رفض العرض</button><button class="alt" data-manager="pause" data-id="' + esc(o.id) + '">إيقاف النشر</button>' : '') +
+      '</div></article>';
+  }
+
+  async function loadOffers() {
+    $("offersGrid").textContent = "جارٍ تحميل العروض…";
+    const { data, error } = await db.from("rafig_discount_offers")
+      .select("id,center_name,center_contact_name,center_contact_phone,service_type,offer_title,offer_description,discount_type,proposed_discount_value,proposed_discount_label,proposed_minimum,proposed_maximum,proposed_coupon_code,approved_discount_label,coupon_code,branches,regions,terms,starts_on,ends_on,review_status,reviewer_recommendation,reviewer_note,manager_note,publication_status,scheduled_at,created_at")
+      .order("created_at", { ascending: false }).limit(200);
+    if (error) { $("offersGrid").textContent = "تعذر تحميل العروض. تحقق من إعداد قاعدة البيانات وتطبيق الترحيل."; return; }
+    offers = data || [];
+    $("offersGrid").innerHTML = offers.map(offerCard).join("") || '<p class="small">لا توجد مقترحات مستوردة من Jotform حتى الآن.</p>';
+    document.querySelectorAll("[data-recommend]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const note = prompt("ملاحظة المراجع (اختياري):") || "";
+        const { error } = await db.rpc("rafig_discount_review_offer", {
+          p_offer_id: button.dataset.id,
+          p_recommendation: button.dataset.recommend,
+          p_note: note,
+        });
+        if (error) { message("mainMessage", "تعذرت حفظ التوصية: " + error.message, "error"); return; }
+        message("mainMessage", "تم حفظ توصية المراجعة. القرار النهائي والنشر من صلاحية المدير.", "ok");
+        await loadOffers();
+      });
+    });
+    document.querySelectorAll("[data-manager]").forEach((button) => {
+      button.addEventListener("click", () => managerAction(button.dataset.id, button.dataset.manager));
+    });
+  }
+
+  async function managerAction(id, action) {
+    const offer = offers.find((item) => item.id === id);
+    if (!offer) return;
+    let reviewStatus = "approved";
+    let publicationStatus = "draft";
+    let label = offer.approved_discount_label || offer.proposed_discount_label || "";
+    let code = offer.coupon_code || offer.proposed_coupon_code || "";
+    let start = offer.starts_on || "";
+    let end = offer.ends_on || "";
+    let terms = offer.terms || "";
+    let note = offer.manager_note || "";
+    let scheduledAt = null;
+
+    if (action === "reject") {
+      reviewStatus = "rejected";
+      publicationStatus = "draft";
+      note = prompt("سبب الرفض أو ملاحظة الإدارة:", note) || "";
+    } else if (action === "pause") {
+      reviewStatus = "approved";
+      publicationStatus = "paused";
+      note = prompt("سبب إيقاف النشر:", note) || "";
+    } else {
+      label = prompt("قيمة الخصم النهائية التي ستظهر للزوار (مثال: 15% أو خصم 5$):", label) || "";
+      code = prompt("رمز الكوبون الفريد المعتمد:", code) || "";
+      start = prompt("تاريخ بداية العرض (YYYY-MM-DD):", start) || "";
+      end = prompt("تاريخ نهاية العرض (YYYY-MM-DD):", end) || "";
+      terms = prompt("شروط الاستخدام المعتمدة:", terms) || "";
+      note = prompt("ملاحظات الإدارة (اختياري):", note) || "";
+      if (action === "publish") publicationStatus = "published";
+      if (action === "schedule") {
+        publicationStatus = "scheduled";
+        scheduledAt = prompt("موعد النشر بصيغة ISO (مثال 2026-12-05T09:00:00+02:00):", "") || null;
+      }
+    }
+
+    const { error } = await db.rpc("rafig_discount_manager_decide_offer", {
+      p_offer_id: id,
+      p_review_status: reviewStatus,
+      p_publication_status: publicationStatus,
+      p_public_discount_label: label || null,
+      p_coupon_code: code || null,
+      p_starts_on: start || null,
+      p_ends_on: end || null,
+      p_terms: terms || null,
+      p_note: note || null,
+      p_scheduled_at: scheduledAt,
+    });
+    if (error) { message("mainMessage", "تعذر حفظ القرار: " + error.message, "error"); return; }
+    message("mainMessage", action === "publish" ? "تم اعتماد العرض ونشره في مصدر الخصومات العام." : "تم حفظ قرار الإدارة.", "ok");
+    await loadOffers();
+  }
+
+  async function showDashboard() {
+    const allowed = await accessCheck();
+    if (!allowed) {
+      $("dashboard").classList.add("hidden");
+      $("loginPanel").classList.remove("hidden");
+      return;
+    }
+    $("loginPanel").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    await Promise.all([loadOffers(), loadReviewers()]);
+  }
+
+  $("loginBtn").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    if (!email || !password) { message("loginMessage", "أدخل البريد الإلكتروني وكلمة المرور.", "error"); return; }
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) { message("loginMessage", "تعذر تسجيل الدخول: " + error.message, "error"); return; }
+    await showDashboard();
+  });
+  $("refreshBtn").addEventListener("click", () => Promise.all([loadOffers(), loadReviewers()]));
+  $("logoutBtn").addEventListener("click", async () => { await db.auth.signOut(); location.reload(); });
+  $("addReviewerBtn").addEventListener("click", async () => {
+    const email = $("reviewerEmail").value.trim();
+    if (!email) return;
+    const { error } = await db.rpc("rafig_discount_assign_reviewer", { p_email: email });
+    if (error) { message("mainMessage", "تعذر تعيين المراجع: " + error.message, "error"); return; }
+    $("reviewerEmail").value = "";
+    message("mainMessage", "تم تعيين المراجع. يمكنه الدخول بحسابه النشط.", "ok");
+    await loadReviewers();
+  });
+
+  db.auth.getSession().then(({ data }) => { if (data?.session) showDashboard(); });
+})();
+</script>
+</body>
+</html>

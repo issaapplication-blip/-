@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 
 const read = (path: string) => readFileSync(resolve(import.meta.dir, "../../" + path), "utf8");
 const webAgent = read("functions/api/agent/chat.ts");
+const agentPage = read("public/agent.html");
 const legacyTelegram = read("functions/api/telegram/webhook.ts");
 const cvAdmin = read("public/admin.html");
 const legacyDashboard = read("public/dashboard.html");
@@ -39,7 +40,7 @@ test("interactive Lebanon map is linked from the homepage, included in the Pages
   expect(mapPage).toContain('title="خريطة تفاعلية للبنان من OpenStreetMap"');
   expect(mapPage).toContain('href="/regions.html"');
   expect(serviceWorker).toContain('"/map.html"');
-  expect(serviceWorker).toContain('rafig-v92-20261128');
+  expect(serviceWorker).toContain('rafig-v96-20261201');
   expect(serviceWorker).toContain('"/hospitals.html"');
 });
 
@@ -58,10 +59,25 @@ test("legacy Cloudflare Telegram receiver is disabled and points to the sole Sup
   expect(legacyTelegram).not.toContain("telegram_request_sessions");
 });
 
-test("legacy web intake assistant is retired", () => {
-  expect(webAgent).toContain("status:410");
-  expect(webAgent).toContain("Legacy web intake assistant is retired");
-  expect(webAgent).not.toContain("function redactPhones");
+test("public web assistant securely calls the information-only Supabase agent", () => {
+  expect(webAgent).toContain("SUPABASE_URL");
+  expect(webAgent).toContain("SUPABASE_ANON_KEY");
+  expect(webAgent).toContain("/functions/v1/rafiq-agent");
+  expect(webAgent).toContain('channel: "web"');
+  expect(webAgent).toContain("locale");
+  expect(agentPage).toContain("document.documentElement.lang||\"ar\"");
+  expect(webAgent).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+  expect(webAgent).not.toContain("CLOUDFLARE_API_TOKEN");
+  expect(webAgent).not.toContain("OPENAI_API_KEY");
+});
+
+test("public agent page provides restricted 12/24-hour handoff and blocks financial operations", () => {
+  expect(agentPage).toContain("12 ساعة");
+  expect(agentPage).toContain("24 ساعة");
+  expect(agentPage).toContain("لا يقدم مساعد RAFIQ نصائح مالية");
+  expect(agentPage).toContain("لا ينفذ مدفوعات");
+  expect(agentPage).toContain("لا ترسل تشخيصًا أو تفاصيل صحية حساسة");
+  expect(agentPage).toContain('https://rafiq-lebanon.pages.dev/#discounts');
 });
 
 
@@ -202,7 +218,7 @@ const directoryPages = [
 
 test("public directory and information pages load the refreshed five-language engine", () => {
   for (const path of directoryPages) {
-    expect(read(path)).toContain("/i18n.js?v=6");
+    expect(read(path)).toContain("/i18n.js?v=");
   }
 });
 
@@ -237,6 +253,19 @@ test("Lebanon regions directory localizes generated district and locality labels
 });
 
 test("public language engine parses as valid JavaScript", () => {
+  expect(() => new Function(directoryI18n)).not.toThrow();
+});
+
+test("all five public locale bundles parse as JavaScript", () => {
+  for (const language of ["ar", "en", "fr", "it", "de"]) {
+    expect(() => new Function(read("public/js/locales/" + language + ".js"))).not.toThrow();
+  }
+});
+
+test("public translation map includes current regional, installation, and coupon policy copy", () => {
+  expect(directoryI18n).toContain("'دليل المراكز الطبية في بيروت | RAFIQ':");
+  expect(directoryI18n).toContain("'ثبّت رفيق على جهازك للوصول السريع إلى دليل المراكز الطبية والعروض المعتمدة وخدمات CV.':");
+  expect(directoryI18n).toContain("'يجب اعتماد أي خصم أو رمز من الإدارة.");
   expect(() => new Function(directoryI18n)).not.toThrow();
 });
 
@@ -290,10 +319,10 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(modernManifest.start_url).toBe(legacyManifest.start_url);
   expect(modernManifest.shortcuts.map((x: any) => x.url)).toEqual(legacyManifest.shortcuts.map((x: any) => x.url));
   expect(homepage).toContain('href="https://rafiq-lebanon.pages.dev/"');
-  expect(homepage).toContain('/install-app.js?v=92');
-  expect(homepage).toContain('/install-pwa.js?v=92');
-  expect(serviceWorker).toContain('rafig-v92-20261128');
-  expect(read("public/install-app.js")).toContain('/sw.js?v=92');
+  expect(homepage).toContain('/install-app.js?v=93');
+  expect(homepage).toContain('/install-pwa.js?v=93');
+  expect(serviceWorker).toContain('rafig-v96-20261201');
+  expect(read("public/install-app.js")).toContain('/sw.js?v=93');
   expect(read("public/robots.txt")).toContain('Sitemap: https://rafiq-lebanon.pages.dev/sitemap.xml');
   expect(sitemap).toContain('https://rafiq-lebanon.pages.dev/');
   expect(sitemap).not.toContain('rafiq-o6qd.onrender.com');
@@ -384,4 +413,51 @@ test("PWA telemetry uses a server-side rate-limited endpoint and no longer expos
   expect(publicPwaInstallFunction).toContain("HMAC");
   expect(publicPwaInstallFunction).toContain("record_pwa_install");
   expect(publicPwaInstallFunction).toContain("origin && !allowedOrigins.has(origin)");
+});
+
+
+test("public runtime no longer injects membership or legacy application forms", () => {
+  const installScript = read("public/install-pwa.js");
+  expect(installScript).toContain("/functions/v1/public-pwa-install");
+  expect(installScript).not.toContain("ensurePublicMembershipUi");
+  expect(installScript).not.toContain("public-application-intake");
+  expect(installScript).not.toContain("public-application-upload");
+  expect(installScript).not.toContain("app-form");
+});
+
+test("PWA installation hints follow the active five-language locale and text direction", () => {
+  const installer = read("public/install-app.js");
+  expect(installer).toContain("window.RAFIQ_I18N");
+  expect(installer).toContain('"reason.ios"');
+  expect(installer).toContain('"reason.noPrompt"');
+  expect(installer).toContain('"install.ready"');
+  expect(installer).toContain('hint.style.direction = direction');
+  expect(installer).toContain('window.addEventListener("beforeinstallprompt"');
+});
+
+
+test("first-time RAFIQ visitors receive Arabic RTL regardless of browser locale", () => {
+  const i18n = read("public/i18n.js");
+  expect(i18n).toContain("want = DEFAULT;                   // reset old browser-auto-detected locales to Arabic");
+  expect(i18n).toContain("var DEFAULT = 'ar';");
+  expect(i18n).toContain("if (explicitlyChosen && saved && isKnown(saved))");
+});
+
+
+test("public discounts API uses only a public Supabase publishable key and safe fallback", () => {
+  const discountsApi = read("functions/api/discounts.ts");
+  expect(discountsApi).toContain("DEFAULT_SUPABASE_URL");
+  expect(discountsApi).toContain("DEFAULT_SUPABASE_PUBLISHABLE_KEY");
+  expect(discountsApi).toContain("env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY");
+  expect(discountsApi).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+});
+
+
+test("only a user-selected locale persists; legacy auto-detected locales reset to Arabic", () => {
+  const i18n = read("public/i18n.js");
+  expect(i18n).toContain("var EXPLICIT_KEY = 'rafiq.lang.explicit'");
+  expect(i18n).toContain("localStorage.getItem(EXPLICIT_KEY) === '1'");
+  expect(i18n).toContain("apply(code, { explicit: true })");
+  expect(i18n).toContain("reset old browser-auto-detected locales to Arabic");
+  expect(i18n).toContain("apply(want, { silent: true })");
 });

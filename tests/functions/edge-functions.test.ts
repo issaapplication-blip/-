@@ -5,14 +5,52 @@ const BASE = { SUPABASE_URL: "https://example.invalid", SUPABASE_SERVICE_ROLE_KE
 const post = (body: any, headers: Record<string, string> = {}) =>
   new Request("https://f.invalid/", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
 
-describe("retired RAFIQ web agent", () => {
-  test("returns HTTP 410 without database or provider calls", async () => {
-    const f = loadFunction("rafiq-agent", BASE, async () => { throw new Error("no network expected"); });
-    const response = await f.handler(post({ message: "مرحبا", channel: "whatsapp", conversation_id: "meta:+96100000000" }));
-    expect(response.status).toBe(410);
+describe("RAFIQ information-only web agent", () => {
+  test("answers directory questions without opening care requests or exposing unapproved offers", async () => {
+    const f = loadFunction("rafiq-agent", BASE, async () => { throw new Error("no provider expected"); });
+    const response = await f.handler(post({ message: "أين أجد المختبرات والخصومات؟" }));
+    expect(response.status).toBe(200);
     const body: any = await response.json();
-    expect(body.error).toContain("retired");
-    expect(f.calls.length).toBe(0);
+    expect(body.reply).toContain("https://rafiq-lebanon.pages.dev/");
+    expect(body.escalated).toBe(false);
+    expect(f.calls.some((call) => call.table === "whatsapp_pending_approvals")).toBe(false);
+    const conversation = f.calls.find((call) => call.table === "rafiq_conversations" && call.op === "upsert");
+    expect(conversation?.args[0]).toMatchObject({ escalation_state: "none", customer_phone: null });
+  });
+
+  test("12/24-hour care is an inquiry-only handoff with no diagnosis collection", async () => {
+    const f = loadFunction("rafiq-agent", BASE, async () => { throw new Error("no provider expected"); });
+    const response = await f.handler(post({ message: "هل يتوفر مرافق 24 ساعة؟" }));
+    const body: any = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.reply).toContain("نوع الخدمة");
+    expect(body.reply).toContain("المنطقة");
+    expect(body.reply).toContain("لا ترسل تشخيصًا");
+    expect(body.handoff_url).toBe("https://wa.me/96181506299");
+    expect(body.escalated).toBe(false);
+    expect(f.calls.some((call) => call.table === "whatsapp_pending_approvals")).toBe(false);
+  });
+
+  test("financial and payment requests are refused without collecting bank or card details", async () => {
+    const f = loadFunction("rafiq-agent", BASE, async () => { throw new Error("no provider expected"); });
+    const response = await f.handler(post({ message: "هل يمكنكم تحويل الأموال أو استرداد الدفعة؟" }));
+    const body: any = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.reply).toContain("لا يقدم مساعد RAFIQ نصائح مالية");
+    expect(body.reply).toContain("لا ينفذ مدفوعات");
+    expect(body.reply).toContain("لا يطلب بيانات مصرفية");
+    expect(body.handoff_url).toBe("https://wa.me/96181506299");
+    expect(f.calls.some((call) => call.table === "whatsapp_pending_approvals")).toBe(false);
+  });
+
+  test("emergency messages direct users to local emergency care and do not create intake records", async () => {
+    const f = loadFunction("rafiq-agent", BASE, async () => { throw new Error("no provider expected"); });
+    const response = await f.handler(post({ message: "هناك ضيق تنفس شديد" }));
+    const body: any = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.reply).toContain("خدمات الطوارئ المحلية");
+    expect(body.escalated).toBe(false);
+    expect(f.calls.some((call) => call.table === "whatsapp_pending_approvals")).toBe(false);
   });
 });
 

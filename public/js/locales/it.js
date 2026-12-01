@@ -197,8 +197,8 @@
     'about.cv.th2': '🎁 Nell’offerta',
     'about.cv.th3': 'Prezzo normale',
     'about.cv.r1': 'CV professionale',
-    'about.cv.r2': 'Cover Letter',
-    'about.cv.r3': 'CV + Cover Letter',
+    'about.cv.r2': 'Lettera di presentazione',
+    'about.cv.r3': 'CV + lettera di presentazione',
     'about.cv.r4': 'Una lingua in più per il CV',
     'about.cv.includes.h': 'Che cosa comprende il prezzo',
     'about.cv.li1': '🇱🇧 Arabo + 🇬🇧 Inglese',
@@ -470,6 +470,16 @@
     "hospitals.public": "🏛️ Ospedale pubblico",
     "hospitals.private": "🏥 Ospedale privato",
     "hospitals.source.note": "Fonti dell’elenco: Ministero della Salute Pubblica libanese. La presenza nell’elenco non implica una partnership commerciale, un’approvazione pubblicitaria o un accordo di sconto con RAFIQ.",
+    "current.home.discounts.title": "🎟️ Sconti dei centri approvati",
+    "current.home.discounts.subtitle": "Qui vengono mostrati solo i nomi dei centri e gli importi degli sconti verificati e approvati dalla direzione RAFIQ. Le offerte in attesa, rifiutate o scadute restano nascoste.",
+    "current.home.discounts.loading": "Caricamento degli sconti approvati…",
+    "current.home.discounts.empty": "Al momento non ci sono sconti pubblicati. Le offerte approvate appariranno qui dopo la pubblicazione da parte della direzione.",
+    "current.home.discounts.unavailable": "La sezione sconti è in fase di collegamento alla fonte dati. Le offerte appariranno dopo la configurazione dell’integrazione e l’approvazione della prima offerta.",
+    "current.home.discounts.count": "Offerte approvate e attive al momento: {count}",
+    "current.home.discounts.copy": "Copia il coupon",
+    "current.home.discounts.copied": "Copiato",
+    "current.home.discounts.copy.manual": "Copia il codice manualmente",
+    "current.home.discounts.expires": "Valido fino al: {date}",
   };
 
   RAFIQ_I18N.register('it', dict);
