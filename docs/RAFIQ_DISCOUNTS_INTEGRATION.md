@@ -29,12 +29,12 @@
 ## Required setup after PR review
 
 1. The migration has been applied to the existing project. Review the committed SQL and run Supabase security advisors after deployment; do not apply the migration a second time.
-2. The discount migration was applied to the existing Supabase project on 2026-12-01. Do not apply it again. The new Edge Function is not yet deployed. Deploy it with `verify_jwt=false` because Jotform cannot send a Supabase user JWT. It validates a shared webhook secret and re-fetches every submission from Jotform before importing proposals as pending/draft.
+2. The discount migration was applied to the existing Supabase project on 2026-12-01. Do not apply it again. Edge Function `jotform-discount-webhook` is deployed as version 1 with `verify_jwt=false` because Jotform cannot send a Supabase user JWT. It fails closed until the read-only Jotform API key and shared webhook secret are configured; it then re-fetches every submission from Jotform before importing proposals as pending/draft.
 3. In Supabase Edge Function secrets, configure:
    - `JOTFORM_API_KEY`: a read-only Jotform API key with the minimum permission needed to read form questions and submissions.
    - `JOTFORM_FORM_ID=263336649985071`.
    - `JOTFORM_WEBHOOK_SECRET`: a new, high-entropy random secret used only for this webhook.
-   - Existing `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` runtime secrets for this Edge Function. Never put the service-role key in Cloudflare Pages, HTML, JavaScript, or GitHub.
+   - Supabase's standard `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` Edge Function runtime bindings must remain available. Never put the service-role key in Cloudflare Pages, HTML, JavaScript, or GitHub.
 4. In Jotform, add a webhook to:
    `https://qmuxaehrahfsnabyjens.supabase.co/functions/v1/jotform-discount-webhook?token=<same-secret>`
    Use the webhook settings for the discounts form only. Keep the token private. The function independently re-fetches the submission from Jotform; it does not trust webhook-supplied answer values.
