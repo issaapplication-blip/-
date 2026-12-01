@@ -18,6 +18,7 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
   let body: unknown;
   try { body = await request.json(); }
   catch { return json(400, { ok: false, error: "invalid_json" }); }
+  const locale = typeof (body as any)?.locale === "string" ? (body as any).locale.trim().slice(0, 12) : "ar";
   const message = typeof (body as any)?.message === "string"
     ? (body as any).message.replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, 1200)
     : "";
@@ -29,7 +30,7 @@ export const onRequestPost = async ({ request, env }: Context): Promise<Response
     const upstream = await fetch(supabaseUrl + "/functions/v1/rafiq-agent", {
       method: "POST",
       headers: { apikey: anonKey, authorization: "Bearer " + anonKey, "content-type": "application/json" },
-      body: JSON.stringify({ message, channel: "web", locale: "ar" }),
+      body: JSON.stringify({ message, channel: "web", locale }),
       signal: AbortSignal.timeout(12000),
     });
     const payload: any = await upstream.json().catch(() => ({}));
