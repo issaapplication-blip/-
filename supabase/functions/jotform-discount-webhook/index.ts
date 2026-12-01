@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
   const requestUrl = new URL(req.url);
   const suppliedSecret =
     req.headers.get("x-rafiq-webhook-secret") ||
-    (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "") ||
+    (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "") ||
     requestUrl.searchParams.get("token") ||
     "";
   if (!safeEqual(suppliedSecret, WEBHOOK_SECRET)) {
