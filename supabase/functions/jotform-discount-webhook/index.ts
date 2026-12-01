@@ -4,12 +4,22 @@ const FORM_ID = Deno.env.get("JOTFORM_FORM_ID") || "263336649985071";
 const JOTFORM_API_KEY = Deno.env.get("JOTFORM_API_KEY") || "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const WEBHOOK_SECRET = Deno.env.get("JOTFORM_WEBHOOK_SECRET") || "";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
   });
+
+function safeEqual(a: string, b: string): boolean {
+  const aa = new TextEncoder().encode(a);
+  const bb = new TextEncoder().encode(b);
+  if (aa.length !== bb.length || aa.length === 0) return false;
+  let diff = 0;
+  for (let i = 0; i < aa.length; i++) diff |= aa[i] ^ bb[i];
+  return diff === 0;
+}
 
 const normalize = (value: unknown) =>
   String(value ?? "").normalize("NFKC").replace(/[\u064B-\u065F\u0670]/g, "").replace(/ـ/g, "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -83,8 +93,18 @@ function splitList(value: string): string[] {
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
-  if (!JOTFORM_API_KEY || !SUPABASE_URL || !SERVICE_ROLE_KEY || !FORM_ID) {
+  if (!JOTFORM_API_KEY || !SUPABASE_URL || !SERVICE_ROLE_KEY || !FORM_ID || !WEBHOOK_SECRET) {
     return json({ ok: false, error: "server_configuration_incomplete" }, 503);
+  }
+
+  const requestUrl = new URL(req.url);
+  const suppliedSecret =
+    req.headers.get("x-rafiq-webhook-secret") ||
+    (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "") ||
+    requestUrl.searchParams.get("token") ||
+    "";
+  if (!safeEqual(suppliedSecret, WEBHOOK_SECRET)) {
+    return json({ ok: false, error: "unauthorized_webhook" }, 401);
   }
 
   let payload: Record<string, unknown>;
