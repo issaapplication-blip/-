@@ -58,13 +58,14 @@ test("legacy Cloudflare Telegram receiver is disabled and points to the sole Sup
   expect(legacyTelegram).not.toContain("telegram_request_sessions");
 });
 
-test("public web assistant uses a scoped server-side Workers AI endpoint", () => {
-  expect(webAgent).toContain("CLOUDFLARE_ACCOUNT_ID");
-  expect(webAgent).toContain("CLOUDFLARE_API_TOKEN");
-  expect(webAgent).toContain("api.cloudflare.com/client/v4/accounts/");
-  expect(webAgent).toContain("RAFIQ");
+test("public web assistant securely calls the information-only Supabase agent", () => {
+  expect(webAgent).toContain("SUPABASE_URL");
+  expect(webAgent).toContain("SUPABASE_ANON_KEY");
+  expect(webAgent).toContain("/functions/v1/rafiq-agent");
+  expect(webAgent).toContain('channel: "web"');
   expect(webAgent).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
-  expect(webAgent).not.toContain("rafiq_conversations");
+  expect(webAgent).not.toContain("CLOUDFLARE_API_TOKEN");
+  expect(webAgent).not.toContain("OPENAI_API_KEY");
 });
 
 
