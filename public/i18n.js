@@ -17,7 +17,7 @@
 
 /* Cache-buster. install-app.js defines RAFIQ_VERSION, but the language
    engine must work on pages that never load it, so we fall back. */
-if (typeof globalThis.RAFIQ_VERSION === 'undefined') globalThis.RAFIQ_VERSION = '72';
+if (typeof globalThis.RAFIQ_VERSION === 'undefined') globalThis.RAFIQ_VERSION = '73';
 
 const RAFIQ_I18N = (function () {
   'use strict';
@@ -53,18 +53,12 @@ const RAFIQ_I18N = (function () {
     try { localStorage.setItem(KEY, code); } catch (e) { /* private mode */ }
   }
 
-  /* ---------- which language does this visitor actually read? ----------
+  /* ---------- language selection ----------
 
-     A member who opens the site on a phone set to French should not
-     have to hunt for the button. On the very first visit the browser's
-     own language list decides, and the answer is remembered from then
-     on so the site never flip-flops between visits.
-
-     The whole list is walked, not just the first entry. A phone set to
-     Spanish with English listed second gets English, which is a
-     language that person actually reads; dropping them into Arabic
-     instead would be worse. Only when nothing in the list is
-     supported does it fall back to Arabic, the source language. */
+     RAFIQ is an Arabic-first Lebanese platform. A first-time visitor
+     sees Arabic (RTL) regardless of the browser locale. Once a visitor
+     explicitly chooses another supported language, that choice is
+     remembered and takes precedence on later visits. */
   var detected = null;
 
   function detect() {
@@ -762,9 +756,8 @@ const RAFIQ_I18N = (function () {
     if (saved && isKnown(saved)) {
       want = saved;                     // an explicit choice always wins
     } else {
-      want = detect();                  // first visit: follow the browser
-      auto = detected !== null;
-      write(want);                      // and remember it from now on
+      want = DEFAULT;                   // first visit: Arabic is the source language
+      write(want);                      // remember the default; user may switch anytime
     }
     buildButton();
     return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
