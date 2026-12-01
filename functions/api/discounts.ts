@@ -1,7 +1,14 @@
 interface Env {
   SUPABASE_URL?: string;
+  SUPABASE_PUBLISHABLE_KEY?: string;
   SUPABASE_ANON_KEY?: string;
 }
+
+// This is a Supabase publishable key (public by design), not a service-role
+// credential. Keep safe fallbacks so the public directory does not fail closed
+// solely because a Pages environment binding was omitted from a preview deploy.
+const DEFAULT_SUPABASE_URL = "https://qmuxaehrahfsnabyjens.supabase.co";
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD";
 
 interface Context {
   request: Request;
@@ -9,8 +16,8 @@ interface Context {
 }
 
 export const onRequestGet = async ({ env }: Context): Promise<Response> => {
-  const base = (env.SUPABASE_URL || "").replace(/\/$/, "");
-  const key = env.SUPABASE_ANON_KEY || "";
+  const base = (env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/$/, "");
+  const key = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_PUBLISHABLE_KEY;
   if (!base || !key) {
     return Response.json(
       { ok: false, error: "discounts_service_not_configured", items: [] },
