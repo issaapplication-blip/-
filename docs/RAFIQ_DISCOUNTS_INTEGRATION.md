@@ -28,7 +28,7 @@
 
 ## Required setup after PR review
 
-1. Review the migration and run Supabase security advisors before applying it to the existing project. This PR does not apply the migration or modify the live database.
+1. The migration has been applied to the existing project. Review the committed SQL and run Supabase security advisors after deployment; do not apply the migration a second time.
 2. The discount migration was applied to the existing Supabase project on 2026-12-01. Do not apply it again. The new Edge Function is not yet deployed. Deploy it with `verify_jwt=false` because Jotform cannot send a Supabase user JWT. It validates a shared webhook secret and re-fetches every submission from Jotform before importing proposals as pending/draft.
 3. In Supabase Edge Function secrets, configure:
    - `JOTFORM_API_KEY`: a read-only Jotform API key with the minimum permission needed to read form questions and submissions.
