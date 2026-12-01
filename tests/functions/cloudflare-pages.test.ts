@@ -442,3 +442,12 @@ test("first-time RAFIQ visitors receive Arabic RTL regardless of browser locale"
   expect(i18n).toContain("var DEFAULT = 'ar';");
   expect(i18n).toContain("if (saved && isKnown(saved))");
 });
+
+
+test("public discounts API uses only a public Supabase publishable key and safe fallback", () => {
+  const discountsApi = read("functions/api/discounts.ts");
+  expect(discountsApi).toContain("DEFAULT_SUPABASE_URL");
+  expect(discountsApi).toContain("DEFAULT_SUPABASE_PUBLISHABLE_KEY");
+  expect(discountsApi).toContain("env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY");
+  expect(discountsApi).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+});
