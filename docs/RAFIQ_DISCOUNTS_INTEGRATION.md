@@ -19,7 +19,7 @@
 
 ## Files added or changed
 
-- `supabase/migrations/20261201090000_rafig_discount_campaigns.sql`: additive tables, RLS, manager/reviewer functions, audit records, and public-safe view.
+- `supabase/migrations/20261201090000_rafig_discount_campaigns.sql`: additive tables, RLS, manager/reviewer functions, audit records, and public-safe view (applied to the current project on 2026-12-01).
 - `supabase/functions/jotform-discount-webhook/index.ts`: verified Jotform submission importer.
 - `functions/api/discounts.ts`: public read-only endpoint.
 - `public/discounts.js` and `public/index.html`: public offers section.
@@ -29,16 +29,17 @@
 ## Required setup after PR review
 
 1. Review the migration and run Supabase security advisors before applying it to the existing project. This PR does not apply the migration or modify the live database.
-2. Deploy the new Edge Function only after the migration is applied, with `verify_jwt=false` because Jotform cannot send a Supabase user JWT. The function performs its own server-side Jotform API verification and imports proposals only as pending/draft.
+2. The discount migration was applied to the existing Supabase project on 2026-12-01. Do not apply it again. The new Edge Function is not yet deployed. Deploy it with `verify_jwt=false` because Jotform cannot send a Supabase user JWT. It validates a shared webhook secret and re-fetches every submission from Jotform before importing proposals as pending/draft.
 3. In Supabase Edge Function secrets, configure:
    - `JOTFORM_API_KEY`: a read-only Jotform API key with the minimum permission needed to read form questions and submissions.
    - `JOTFORM_FORM_ID=263336649985071`.
+   - `JOTFORM_WEBHOOK_SECRET`: a new, high-entropy random secret used only for this webhook.
    - Existing `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` runtime secrets for this Edge Function. Never put the service-role key in Cloudflare Pages, HTML, JavaScript, or GitHub.
 4. In Jotform, add a webhook to:
-   `https://qmuxaehrahfsnabyjens.supabase.co/functions/v1/jotform-discount-webhook`
-   Use the webhook settings for the discounts form only. The function independently re-fetches the submission from Jotform; it does not trust webhook-supplied answer values.
+   `https://qmuxaehrahfsnabyjens.supabase.co/functions/v1/jotform-discount-webhook?token=<same-secret>`
+   Use the webhook settings for the discounts form only. Keep the token private. The function independently re-fetches the submission from Jotform; it does not trust webhook-supplied answer values.
 5. Confirm the Supabase Data API exposes the `public` schema for the intended clients. This migration grants only the required table/view privileges explicitly; new tables are no longer automatically exposed by default on current Supabase projects.
-6. In Cloudflare Pages Functions environment variables, ensure `SUPABASE_URL` and `SUPABASE_ANON_KEY` are set. These are public-key settings; do not set the service-role key there.
+6. The preview deployment uses the project's public Supabase publishable key fallback; the key is public by design. Production environment variables have not been changed. Never set the service-role key in Cloudflare Pages.
 7. Deploy Pages from the reviewed PR to the existing project and verify the public page with an empty dataset before publishing any real offer.
 8. Manager signs in to /discounts-admin.html. To appoint a reviewer, the reviewer must first have an active Supabase Auth account; the manager then assigns that account by email in the dashboard.
 
@@ -58,4 +59,4 @@ Before using this form with the designated review group, the owner must configur
 - No redemption counting, max-use limit, QR redemption validation, customer rating system, monthly PDF reporting, or weekly backups are enabled in this phase.
 - A unique coupon code is unique per offer; it is not a one-time-use policy. No max-use limit has been approved.
 - WhatsApp auto-replies, WhatsApp outbound messaging, and Telegram broadcasts remain disabled.
-- Do not merge to `main`, apply the migration, deploy the function, or publish the site until the PR has been reviewed and approved.
+- PR #132 remains open and unmerged. Production Pages has not been deployed. Do not merge to `main`, deploy the function, or publish the production site until the PR has been reviewed and approved.
