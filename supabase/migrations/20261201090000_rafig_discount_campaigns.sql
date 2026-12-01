@@ -118,6 +118,28 @@ create policy "Managers can read discount audit"
 
 revoke all on public.rafig_discount_offers from anon, authenticated;
 grant select on public.rafig_discount_offers to authenticated;
+
+-- Anonymous access is limited to the exact public-listing columns and rows.
+-- This allows the public view to run as SECURITY INVOKER without exposing
+-- center contacts, reviewer notes, Jotform identifiers, or manager metadata.
+grant select (
+  id, center_name, service_type, offer_title, approved_discount_label,
+  coupon_code, currency, branches, regions, terms, starts_on, ends_on,
+  review_status, publication_status
+) on public.rafig_discount_offers to anon;
+
+drop policy if exists "Public can read approved current discount offers"
+  on public.rafig_discount_offers;
+create policy "Public can read approved current discount offers"
+  on public.rafig_discount_offers for select to anon
+  using (
+    review_status = 'approved'
+    and publication_status = 'published'
+    and starts_on <= current_date
+    and ends_on >= current_date
+    and nullif(trim(coalesce(approved_discount_label,'')), '') is not null
+    and nullif(trim(coalesce(coupon_code,'')), '') is not null
+  );
 -- Explicit server-only grants are required for the webhook importer on projects
 -- that no longer auto-grant Data API privileges to newly created tables.
 grant select, insert on public.rafig_discount_offers to service_role;
@@ -352,7 +374,7 @@ create trigger rafig_discount_offers_touch_updated_at
   for each row execute function public.rafig_discount_touch_updated_at();
 
 create or replace view public.rafig_public_discounts
-with (security_barrier = true)
+with (security_barrier = true, security_invoker = true)
 as
 select
   id,
