@@ -322,7 +322,7 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(homepage).toContain('/install-app.js?v=93');
   expect(homepage).toContain('/install-pwa.js?v=93');
   expect(serviceWorker).toContain('rafig-v95-20261201');
-  expect(read("public/install-app.js")).toContain('/sw.js?v=92');
+  expect(read("public/install-app.js")).toContain('/sw.js?v=93');
   expect(read("public/robots.txt")).toContain('Sitemap: https://rafiq-lebanon.pages.dev/sitemap.xml');
   expect(sitemap).toContain('https://rafiq-lebanon.pages.dev/');
   expect(sitemap).not.toContain('rafiq-o6qd.onrender.com');
