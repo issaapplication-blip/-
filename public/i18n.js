@@ -32,6 +32,7 @@ const RAFIQ_I18N = (function () {
 
   var DEFAULT = 'ar';
   var KEY = 'rafiq.lang';
+  var EXPLICIT_KEY = 'rafiq.lang.explicit';
   var bundles = {};      // code -> { key: text }
   var current = DEFAULT;
   var originalDocumentTitle = '';
@@ -49,8 +50,11 @@ const RAFIQ_I18N = (function () {
   function read() {
     try { return localStorage.getItem(KEY); } catch (e) { return null; }
   }
-  function write(code) {
-    try { localStorage.setItem(KEY, code); } catch (e) { /* private mode */ }
+  function write(code, explicit) {
+    try {
+      localStorage.setItem(KEY, code);
+      if (explicit === true) localStorage.setItem(EXPLICIT_KEY, '1');
+    } catch (e) { /* private mode */ }
   }
 
   /* ---------- language selection ----------
@@ -525,7 +529,7 @@ const RAFIQ_I18N = (function () {
     // an unknown code must never blank the page: fall back to the source
     if (!isKnown(code)) code = DEFAULT;
     current = code;
-    write(code);
+    write(code, opts.explicit === true);
 
     var m = langMeta(code);
     document.documentElement.setAttribute('lang', code);
@@ -739,7 +743,7 @@ const RAFIQ_I18N = (function () {
 
   function setLanguage(code) {
     var run = function () {
-      var r = apply(code);
+      var r = apply(code, { explicit: true });
       var w = document.querySelector('.ra-lang');
       if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
                          w.querySelector('.note'), code);
@@ -753,15 +757,19 @@ const RAFIQ_I18N = (function () {
     var saved = read();
     var auto = false;
     var want;
-    if (saved && isKnown(saved)) {
-      want = saved;                     // an explicit choice always wins
+    var explicitlyChosen = false;
+    try { explicitlyChosen = localStorage.getItem(EXPLICIT_KEY) === '1'; } catch (e) {}
+    if (explicitlyChosen && saved && isKnown(saved)) {
+      want = saved;                     // only a visitor-selected language is retained
     } else {
-      want = DEFAULT;                   // first visit: Arabic is the source language
-      write(want);                      // remember the default; user may switch anytime
+      want = DEFAULT;                   // reset old browser-auto-detected locales to Arabic
     }
     buildButton();
     return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
-      var r = setLanguage(want);
+      var r = apply(want, { silent: true });
+      var w = document.querySelector('.ra-lang');
+      if (w) paintButton(w.querySelector('.ra-lang-btn'), w.querySelector('.ra-lang-menu'),
+                         w.querySelector('.note'), want);
       r.auto = auto;
       r.detected = detected;
       return r;
