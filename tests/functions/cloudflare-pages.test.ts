@@ -319,8 +319,8 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(modernManifest.start_url).toBe(legacyManifest.start_url);
   expect(modernManifest.shortcuts.map((x: any) => x.url)).toEqual(legacyManifest.shortcuts.map((x: any) => x.url));
   expect(homepage).toContain('href="https://rafiq-lebanon.pages.dev/"');
-  expect(homepage).toContain('/install-app.js?v=92');
-  expect(homepage).toContain('/install-pwa.js?v=92');
+  expect(homepage).toContain('/install-app.js?v=93');
+  expect(homepage).toContain('/install-pwa.js?v=93');
   expect(serviceWorker).toContain('rafig-v94-20261201');
   expect(read("public/install-app.js")).toContain('/sw.js?v=92');
   expect(read("public/robots.txt")).toContain('Sitemap: https://rafiq-lebanon.pages.dev/sitemap.xml');
@@ -413,4 +413,24 @@ test("PWA telemetry uses a server-side rate-limited endpoint and no longer expos
   expect(publicPwaInstallFunction).toContain("HMAC");
   expect(publicPwaInstallFunction).toContain("record_pwa_install");
   expect(publicPwaInstallFunction).toContain("origin && !allowedOrigins.has(origin)");
+});
+
+
+test("public runtime no longer injects membership or legacy application forms", () => {
+  const installScript = read("public/install-pwa.js");
+  expect(installScript).toContain("/functions/v1/public-pwa-install");
+  expect(installScript).not.toContain("ensurePublicMembershipUi");
+  expect(installScript).not.toContain("public-application-intake");
+  expect(installScript).not.toContain("public-application-upload");
+  expect(installScript).not.toContain("app-form");
+});
+
+test("PWA installation hints follow the active five-language locale and text direction", () => {
+  const installer = read("public/install-app.js");
+  expect(installer).toContain("window.RAFIQ_I18N");
+  expect(installer).toContain('"reason.ios"');
+  expect(installer).toContain('"reason.noPrompt"');
+  expect(installer).toContain('"install.ready"');
+  expect(installer).toContain('hint.style.direction = direction');
+  expect(installer).toContain('window.addEventListener("beforeinstallprompt"');
 });
