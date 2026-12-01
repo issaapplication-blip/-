@@ -10,10 +10,24 @@ const admin = read("public/discounts-admin.html");
 const homepage = read("public/index.html");
 const client = read("public/discounts.js");
 
-test("public discounts endpoint fails closed when Supabase public API settings are missing", async () => {
-  const response = await onRequestGet({ request: new Request("https://rafiq-lebanon.pages.dev/api/discounts"), env: {} });
-  expect(response.status).toBe(503);
-  expect(await response.json()).toMatchObject({ ok: false, items: [] });
+test("public discounts endpoint uses the project's safe public defaults when Pages bindings are missing", async () => {
+  const originalFetch = globalThis.fetch;
+  let requestedUrl = "";
+  let requestedKey = "";
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    requestedUrl = String(input);
+    requestedKey = new Headers(init?.headers).get("apikey") || "";
+    return Response.json([]);
+  }) as typeof fetch;
+  try {
+    const response = await onRequestGet({ request: new Request("https://rafiq-lebanon.pages.dev/api/discounts"), env: {} });
+    expect(response.status).toBe(200);
+    expect(requestedUrl).toContain("https://qmuxaehrahfsnabyjens.supabase.co/rest/v1/rafig_public_discounts");
+    expect(requestedKey).toStartWith("sb_publishable_");
+    expect(await response.json()).toMatchObject({ ok: true, items: [] });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("public discounts endpoint reads only the public-safe view using the publishable key", async () => {
@@ -78,6 +92,9 @@ test("discount database keeps proposals private and exposes only approved publis
   expect(migration).toContain("grant select, insert on public.rafig_discount_offers to service_role");
   expect(migration).toContain("grant insert on public.rafig_discount_audit to service_role");
   expect(migration).toContain("grant select on public.rafig_public_discounts to anon, authenticated");
+  expect(migration).toContain("security_invoker = true");
+  expect(migration).toContain("grant select (");
+  expect(migration).toContain('create policy "Public can read approved current discount offers"');
   expect(migration).toContain("where review_status = 'approved'");
   expect(migration).toContain("and publication_status = 'published'");
   expect(migration).toContain("and starts_on <= current_date");
@@ -190,9 +207,10 @@ test("Jotform webhook re-fetches the submission, imports only pending fields, an
     JOTFORM_FORM_ID: "263336649985071",
     SUPABASE_URL: "https://qmuxaehrahfsnabyjens.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "server-only-test-key",
+    JOTFORM_WEBHOOK_SECRET: "webhook-test-secret",
   }, mockFetch);
 
-  const response = await handler(new Request("https://example.test/webhook", {
+  const response = await handler(new Request("https://example.test/webhook?token=webhook-test-secret", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ submissionID: "123456789" }),
@@ -228,12 +246,45 @@ test("Jotform webhook rejects submissions from any other form before writing to 
     JOTFORM_FORM_ID: "263336649985071",
     SUPABASE_URL: "https://qmuxaehrahfsnabyjens.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "server-only-test-key",
+    JOTFORM_WEBHOOK_SECRET: "webhook-test-secret",
   }, mockFetch);
-  const response = await handler(new Request("https://example.test/webhook", {
+  const response = await handler(new Request("https://example.test/webhook?token=webhook-test-secret", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ submissionID: "123456789" }),
   }));
   expect(response.status).toBe(403);
   expect(calls.some((url) => url.includes("/rest/v1/"))).toBe(false);
+});
+
+
+test("Jotform webhook rejects requests without the shared webhook secret before contacting Jotform", async () => {
+  let called = false;
+  const handler = loadJotformWebhook({
+    JOTFORM_API_KEY: "read-only-test-key",
+    JOTFORM_FORM_ID: "263336649985071",
+    SUPABASE_URL: "https://qmuxaehrahfsnabyjens.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY: "server-only-test-key",
+    JOTFORM_WEBHOOK_SECRET: "webhook-test-secret",
+  }, async () => { called = true; throw new Error("must not fetch"); });
+  const response = await handler(new Request("https://example.test/webhook", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ submissionID: "123456789" }),
+  }));
+  expect(response.status).toBe(401);
+  expect(await response.json()).toMatchObject({ error: "unauthorized_webhook" });
+  expect(called).toBe(false);
+});
+
+test("Jotform webhook refuses to run until the shared secret is configured", async () => {
+  const handler = loadJotformWebhook({
+    JOTFORM_API_KEY: "read-only-test-key",
+    JOTFORM_FORM_ID: "263336649985071",
+    SUPABASE_URL: "https://qmuxaehrahfsnabyjens.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY: "server-only-test-key",
+  }, async () => { throw new Error("must not fetch"); });
+  const response = await handler(new Request("https://example.test/webhook?token=any", { method: "POST" }));
+  expect(response.status).toBe(503);
+  expect(await response.json()).toMatchObject({ error: "server_configuration_incomplete" });
 });
