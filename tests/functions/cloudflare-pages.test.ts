@@ -438,7 +438,7 @@ test("PWA installation hints follow the active five-language locale and text dir
 
 test("first-time RAFIQ visitors receive Arabic RTL regardless of browser locale", () => {
   const i18n = read("public/i18n.js");
-  expect(i18n).toContain("want = DEFAULT;                   // first visit: Arabic is the source language");
+  expect(i18n).toContain("want = DEFAULT;                   // reset old browser-auto-detected locales to Arabic");
   expect(i18n).toContain("var DEFAULT = 'ar';");
   expect(i18n).toContain("if (saved && isKnown(saved))");
 });
