@@ -128,7 +128,7 @@ async function loadAll(){
  partners=p.data||[];offers=o.data||[];
  const active=partners.filter(x=>x.contract_status==='active');
  for(const id of ['oPartner','cPartner','uPartner'])options(id,active,x=>x.name);
- $('partnerRows').innerHTML=partners.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.contract_status)+'</td><td>'+esc(x.publication_status)+'</td><td>'+esc(x.region||'—')+'</td></tr>').join('');
+ $('referralRows').innerHTML=(r.data||[]).map(x=>{const p=partners.find(y=>y.id===x.partner_id);const d=(d.data||[]).find(y=>y.referral_id===x.id);return '<tr><td>'+esc(x.customer_reference)+'</td><td>'+esc(p?.name||'—')+'</td><td>'+esc(x.service_label)+'</td><td>'+esc(x.status)+'</td><td>'+esc(d?Number(d.platform_fee_amount).toFixed(2)+' '+d.currency:'—')+'</td><td>'+new Date(x.created_at).toLocaleDateString('ar-LB')+'</td></tr>';}).join('');\n $('partnerRows').innerHTML=partners.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.contract_status)+'</td><td>'+esc(x.publication_status)+'</td><td>'+esc(x.region||'—')+'</td></tr>').join('');
  options('cOffer',offers.filter(x=>x.is_active),x=>x.title+' — '+x.service_label);
  $('settlementRows').innerHTML=(s.data||[]).map(x=>{const p=partners.find(y=>y.id===x.partner_id);return '<tr><td>'+esc(p?.name||'—')+'</td><td>'+esc(x.period_start)+' إلى '+esc(x.period_end)+'</td><td>'+Number(x.total_due).toFixed(2)+'</td><td>'+esc(x.currency)+'</td><td>'+esc(x.status)+'</td></tr>';}).join('');
 }
