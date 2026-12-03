@@ -25,7 +25,7 @@
     if(!partners||!partners.length){box.append(node('p','muted','لا توجد جهات معتمدة منشورة حالياً ضمن هذه الفئة.'));return;}
     const ids=partners.map(p=>p.id);
     const {data:offers}=await db.from('rafiq_partner_offers')
-      .select('partner_id,title,service_label,customer_discount_percent,currency,terms,starts_at,ends_at')
+      .select('partner_id,title,service_label,customer_discount_percent,currency,terms,price_details,starts_at,ends_at')
       .in('partner_id',ids).eq('is_active',true);
     for(const p of partners){
       const card=node('article','item');
@@ -38,7 +38,7 @@
       for(const o of active){
         const offer=node('div','note');
         offer.append(node('strong','',o.title+' — خصم '+Number(o.customer_discount_percent)+'%'));
-        offer.append(node('p','muted',o.service_label+(o.terms?' · '+o.terms:'')));
+        offer.append(node('p','muted',o.service_label+(o.terms?' · '+o.terms:'')));\n        if(o.price_details)offer.append(node('p','',o.price_details));
         card.append(offer);
       }
       const actions=node('div','actions');
