@@ -46,6 +46,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 <div><label>واتساب بصيغة دولية</label><input id="pWhatsApp" placeholder="961..."></div>
 <div><label>الموقع الإلكتروني</label><input id="pWebsite" type="url"></div>
 <div><label>رابط الشعار</label><input id="pLogo" type="url"></div>\n<div><label>مسؤول الفواتير</label><input id="pBillingName"></div>\n<div><label>بريد الفواتير</label><input id="pBillingEmail" type="email"></div>\n<div><label>واتساب الفواتير بصيغة دولية</label><input id="pBillingWhatsApp" placeholder="961..."></div>
+<div><label>نظام التسوية</label><select id="pSettlementFrequency"><option value="weekly">أسبوعية</option><option value="daily">يومية</option></select></div>
 <div><label>حالة العقد</label><select id="pContract"><option value="pending">بانتظار الاتفاق</option><option value="negotiating">قيد التفاوض</option><option value="active">عقد ساري</option><option value="suspended">موقوف</option></select></div>
 <div><label>حالة الإعلان</label><select id="pPublication"><option value="draft">مسودة</option><option value="published">منشور</option><option value="hidden">مخفي</option></select></div>
 </div>
@@ -87,6 +88,20 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 <p class="muted">يجب إنشاء حساب الموظف أولاً في Supabase Auth. أدخل UUID الخاص بحسابه؛ بعد الربط يرى هذا الحساب بيانات مؤسسته فقط.</p>
 <div class="grid"><div><label>المؤسسة</label><select id="uPartner"></select></div><div><label>معرّف مستخدم Auth (UUID)</label><input id="uUserId"></div><div><label>الصلاحية</label><select id="uRole"><option value="staff">موظف</option><option value="owner">مسؤول المؤسسة</option></select></div></div>
 <div class="actions"><button class="btn" id="linkUser">ربط الحساب</button></div>
+</section>
+<section class="card">
+<h2>طلبات انضمام المؤسسات</h2>
+<p class="muted">تظهر هنا الطلبات الواردة من روابط الفئات الأربع. الموافقة تنشئ سجل مؤسسة بحالة عقد «بانتظار الاتفاق» وإعلان «مسودة»؛ لا تنشر المؤسسة تلقائياً. بريد الموظف لا ينشئ حساباً تلقائياً: بعد الموافقة ادعُه من Supabase Authentication ثم اربط UUID في قسم الموظفين.</p>
+<div class="scroll"><table><thead><tr><th>المؤسسة والفئة</th><th>المسؤول والتواصل</th><th>بريد الموظف</th><th>الخدمات</th><th>تاريخ الطلب</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="applicationRows"></tbody></table></div>
+</section>
+<section class="card">
+<h2>نظام التسوية لكل مؤسسة</h2>
+<p class="muted">يحدد المدير يومياً أو أسبوعياً بحسب العقد. موعد الكشف اليومي الافتراضي 16:00 بتوقيت لبنان، والمنطقة الزمنية Asia/Beirut.</p>
+<div class="scroll"><table><thead><tr><th>المؤسسة</th><th>نظام التسوية</th><th>موعد الإقفال</th><th>حفظ</th></tr></thead><tbody id="partnerBillingRows"></tbody></table></div>
+</section>
+<section class="card">
+<h2>الكشوف اليومية — الساعة 16:00</h2>
+<div class="scroll"><table><thead><tr><th>المؤسسة</th><th>تاريخ الإقفال</th><th>عدد العمليات</th><th>عمولة RAFIQ</th><th>الحالة</th><th>إشعار المؤسسة</th><th>تأكيد الدفع</th></tr></thead><tbody id="dailyRows"></tbody></table></div>
 </section>
 <section class="card">
 <h2>المؤسسات المسجلة</h2><div class="scroll"><table><thead><tr><th>المؤسسة</th><th>الفئة</th><th>العقد</th><th>النشر</th><th>المنطقة</th></tr></thead><tbody id="partnerRows"></tbody></table></div>
@@ -159,6 +174,18 @@ async function loadAll(){
    const action=x.status==='paid'?'تم التحويل':'<button class="btn" data-settle="'+x.id+'">تأكيد التحويل</button>';
    return '<tr><td>'+esc(partner?.name||'—')+'</td><td>'+esc(x.period_start)+' إلى '+esc(x.period_end)+'</td><td>'+caseCount+'</td><td>'+Number(x.total_due).toFixed(2)+'</td><td>'+esc(x.currency)+'</td><td>'+esc(x.status)+'</td><td>'+notify+'</td><td>'+action+'</td></tr>';
  }).join('');
+ const [apps,daily]=await Promise.all([
+  db.from('rafiq_partner_applications').select('id,category,name,region,address,public_phone,public_whatsapp,website,services,contact_name,contact_email,contact_phone,staff_email,billing_contact_name,billing_email,billing_whatsapp,description,notes,status,submitted_at,created_partner_id').order('submitted_at',{ascending:false}).limit(100),
+  db.from('rafiq_daily_settlements').select('id,partner_id,statement_date,redemption_count,total_due,currency,status').order('statement_date',{ascending:false}).limit(150)
+ ]);
+ $('applicationRows').innerHTML=(apps.data||[]).map(a=>'<tr><td><b>'+esc(a.name)+'</b><br>'+esc(a.category)+' · '+esc(a.region)+'</td><td>'+esc(a.contact_name)+'<br>'+esc(a.contact_email)+'<br>'+esc(a.contact_phone)+'</td><td>'+esc(a.staff_email)+'</td><td>'+esc((a.services||[]).join('، '))+'</td><td>'+new Date(a.submitted_at).toLocaleString('ar-LB')+'</td><td>'+esc(a.status)+'</td><td>'+(a.created_partner_id?'تم إنشاء سجل المؤسسة':'<button class="btn" data-approve-app="'+a.id+'">موافقة وإنشاء سجل</button>')+'</td></tr>').join('');
+ $('partnerBillingRows').innerHTML=partners.map(p=>'<tr><td>'+esc(p.name)+'</td><td><select data-frequency="'+p.id+'"><option value="weekly" '+((p.settlement_frequency||'weekly')==='weekly'?'selected':'')+'>أسبوعية</option><option value="daily" '+(p.settlement_frequency==='daily'?'selected':'')+'>يومية</option></select></td><td>16:00 · لبنان</td><td><button class="btn" data-save-frequency="'+p.id+'">حفظ</button></td></tr>').join('');
+ $('dailyRows').innerHTML=(daily.data||[]).map(x=>{
+   const p=partners.find(y=>y.id===x.partner_id),body='كشف RAFIQ اليومي للمؤسسة '+(p?.name||'')+' عن إقفال '+x.statement_date+'. عدد العمليات: '+x.redemption_count+'. عمولة RAFIQ المستحقة: '+Number(x.total_due).toFixed(2)+' '+x.currency+'.';
+   const phone=(p?.billing_whatsapp||p?.public_whatsapp||'').replace(/[^0-9]/g,'');
+   const links=(phone?'<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/'+phone+'?text='+encodeURIComponent(body)+'">WhatsApp</a>':'')+(p?.billing_email?'<a class="btn alt" href="mailto:'+encodeURIComponent(p.billing_email)+'?subject='+encodeURIComponent('كشف RAFIQ اليومي')+'&body='+encodeURIComponent(body)+'">Email</a>':'');
+   return '<tr><td>'+esc(p?.name||'—')+'</td><td>'+esc(x.statement_date)+'</td><td>'+x.redemption_count+'</td><td>'+Number(x.total_due).toFixed(2)+' '+esc(x.currency)+'</td><td>'+esc(x.status)+'</td><td>'+links+'</td><td>'+(x.status==='paid'?'تم الدفع':'<button class="btn" data-daily-settle="'+x.id+'">تأكيد الدفع</button>')+'</td></tr>';
+ }).join('');
 }
 $('loginBtn').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){message('تعذر تسجيل الدخول: '+error.message,true);return;}await guard();};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
@@ -166,7 +193,7 @@ $('reload').onclick=loadAll;
 $('addPartner').onclick=async()=>{
  const name=$('pName').value.trim();if(!name){message('أدخل اسم المؤسسة.',true);return;}
  const slug=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+crypto.randomUUID().slice(0,8);
- const row={slug,category:$('pCategory').value,name,region:$('pRegion').value.trim()||null,address:$('pAddress').value.trim()||null,public_phone:$('pPhone').value.trim()||null,public_whatsapp:$('pWhatsApp').value.trim()||null,website:$('pWebsite').value.trim()||null,logo_url:$('pLogo').value.trim()||null,billing_contact_name:$('pBillingName').value.trim()||null,billing_email:$('pBillingEmail').value.trim()||null,billing_whatsapp:$('pBillingWhatsApp').value.trim()||null,description:$('pDescription').value.trim()||null,services:$('pServices').value.split(',').map(x=>x.trim()).filter(Boolean),contract_status:$('pContract').value,publication_status:$('pPublication').value,created_by:user.id};
+ const row={slug,category:$('pCategory').value,name,region:$('pRegion').value.trim()||null,address:$('pAddress').value.trim()||null,public_phone:$('pPhone').value.trim()||null,public_whatsapp:$('pWhatsApp').value.trim()||null,website:$('pWebsite').value.trim()||null,logo_url:$('pLogo').value.trim()||null,billing_contact_name:$('pBillingName').value.trim()||null,billing_email:$('pBillingEmail').value.trim()||null,billing_whatsapp:$('pBillingWhatsApp').value.trim()||null,description:$('pDescription').value.trim()||null,services:$('pServices').value.split(',').map(x=>x.trim()).filter(Boolean),contract_status:$('pContract').value,publication_status:$('pPublication').value,settlement_frequency:$('pSettlementFrequency').value,settlement_close_time:'16:00',settlement_timezone:'Asia/Beirut',created_by:user.id};
  const {error}=await db.from('rafiq_partners').insert(row);if(error){message('فشل حفظ المؤسسة: '+error.message,true);return;}message('تم حفظ المؤسسة.');await loadAll();
 };
 $('addOffer').onclick=async()=>{
@@ -197,6 +224,29 @@ $('linkUser').onclick=async()=>{
  const {error}=await db.from('rafiq_partner_users').upsert({partner_id:pid,user_id:uid,role:$('uRole').value,is_active:true,created_by:user.id},{onConflict:'partner_id,user_id'});
  if(error){message('تعذر ربط حساب الموظف: '+error.message,true);return;}message('تم ربط الحساب بالمؤسسة.');
 };
+$('applicationRows').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-approve-app]');if(!b)return;
+ if(!confirm('هل راجعت بيانات المؤسسة وتريد الموافقة على الطلب وإنشاء سجلها بحالة بانتظار الاتفاق؟'))return;
+ b.disabled=true;
+ const {data,error}=await db.rpc('rafiq_approve_partner_application',{p_application_id:b.dataset.approveApp});
+ if(error){message('تعذر اعتماد الطلب: '+error.message,true);b.disabled=false;return;}
+ message('تم إنشاء سجل المؤسسة. يجب استكمال العقد والاتفاق المالي ثم تفعيل النشر.');
+ await loadAll();
+});
+$('partnerBillingRows').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-save-frequency]');if(!b)return;
+ const id=b.dataset.saveFrequency,frequency=$('partnerBillingRows').querySelector('[data-frequency="'+id+'"]').value;
+ const {error}=await db.from('rafiq_partners').update({settlement_frequency:frequency,settlement_close_time:'16:00',settlement_timezone:'Asia/Beirut'}).eq('id',id);
+ if(error){message('تعذر حفظ نظام التسوية: '+error.message,true);return;}
+ message('تم حفظ نظام التسوية للمؤسسة.');await loadAll();
+});
+$('dailyRows').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-daily-settle]');if(!b)return;
+ const reference=prompt('أدخل رقم عملية التحويل أو مرجع الدفع بعد التحقق الفعلي:');if(!reference)return;
+ const {error}=await db.rpc('rafiq_mark_daily_partner_settlement_paid',{p_statement_id:b.dataset.dailySettle,p_transfer_reference:reference.trim()});
+ if(error){message('تعذر تأكيد الدفع: '+error.message,true);return;}
+ message('تم تسجيل كشف اليوم كمدفوع بعد إدخال مرجع التحويل.');await loadAll();
+});
 $('settlementRows').addEventListener('click',async e=>{
  const b=e.target.closest('[data-settle]');if(!b)return;
  const reference=prompt('أدخل رقم عملية Whish Money أو مرجع التحويل:');if(!reference)return;
