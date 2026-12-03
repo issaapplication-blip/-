@@ -76,7 +76,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 <div><label>المؤسسة</label><select id="cPartner"></select></div>
 <div><label>الاتفاق والخدمة</label><select id="cOffer"></select></div>
 <div><label>مرجع العميل (لا تستخدم الاسم الكامل)</label><input id="cReference" placeholder="مثال: RF-2026-000123"></div>
-<div><label>وسيلة تواصل اختيارية بموافقة العميل</label><input id="cContact" placeholder="رقم هاتف أو وسيلة اتصال"></div>
+
 <div><label>انتهاء الصلاحية</label><input id="cExpiry" type="date"></div>
 </div>
 <div class="actions"><button class="btn gold" id="issueCoupon">إنشاء الكود والباركود</button></div>
@@ -153,7 +153,7 @@ $('issueCoupon').onclick=async()=>{
  const partnerId=$('cPartner').value,offerId=$('cOffer').value,ref=$('cReference').value.trim()||('RF-'+new Date().getFullYear()+'-'+crypto.randomUUID().slice(0,8).toUpperCase());
  if(!partnerId||!offerId){message('اختر المؤسسة والاتفاق.',true);return;}
  const expiry=$('cExpiry').value?new Date($('cExpiry').value+'T23:59:59').toISOString():new Date(Date.now()+7*86400000).toISOString();
- const {data,error}=await db.rpc('rafiq_issue_partner_coupon',{p_partner_id:partnerId,p_offer_id:offerId,p_customer_reference:ref,p_customer_contact:$('cContact').value.trim()||null,p_expires_at:expiry});
+ const {data,error}=await db.rpc('rafiq_issue_partner_coupon',{p_partner_id:partnerId,p_offer_id:offerId,p_customer_reference:ref,p_expires_at:expiry});
  if(error){message('تعذر إصدار الكود: '+error.message,true);return;}
  const url=location.origin+'/partner-portal.html#'+data.token;
  $('issuedTitle').textContent='كود إحالة للمؤسسة: '+data.partner_name;
@@ -161,7 +161,7 @@ $('issueCoupon').onclick=async()=>{
  $('issuedBox').classList.remove('hidden');
  if(window.QRCode)await QRCode.toCanvas($('qrCanvas'),url,{width:250,margin:2,errorCorrectionLevel:'M'});else message('تم إنشاء الكود لكن مكتبة QR غير متاحة. انسخ الرابط.',true);
  $('copyQrLink').onclick=()=>navigator.clipboard?.writeText(url);
- $('cReference').value='';$('cContact').value='';message('تم إنشاء إحالة وكود لمرة واحدة. احتفظ بالرمز وأرسله للعميل المقصود فقط.');
+ $('cReference').value='';message('تم إنشاء إحالة وكود لمرة واحدة. احتفظ بالرمز وأرسله للعميل المقصود فقط.');
 };
 $('linkUser').onclick=async()=>{
  const pid=$('uPartner').value,uid=$('uUserId').value.trim();
