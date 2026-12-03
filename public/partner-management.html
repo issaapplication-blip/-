@@ -34,7 +34,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 </section>
 <section id="app" class="hidden">
 <header class="card"><h1>إدارة المؤسسات المتعاقدة</h1><p class="muted">إدارة الإعلانات والاتفاقات والأكواد والإحالات والتسويات الأسبوعية.</p><div class="actions"><a class="btn alt" href="/dashboard.html">لوحة المدير الرئيسية</a><button class="btn alt" id="reload">تحديث البيانات</button><button class="btn red" id="logout">خروج</button></div></header>
-<div id="message" role="status"></div>
+<div id="message" role="status"></div><div id="liveAlerts" aria-live="polite"></div>
 <section class="card">
 <h2>إضافة مؤسسة أو مركز</h2>
 <div class="grid">
@@ -105,9 +105,19 @@ const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co';
 const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let user=null,partners=[],offers=[];
+let user=null,partners=[],offers=[],liveChannel=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(s,bad=false){$('message').textContent=s;$('message').className=bad?'error':'success';}
+function subscribeNotifications(){
+ if(liveChannel){db.removeChannel(liveChannel);liveChannel=null;}
+ liveChannel=db.channel('rafiq-partner-admin-'+user.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},payload=>{
+    const n=payload.new||{},box=document.createElement('div');
+    box.className='notice';box.textContent=(n.title||'إشعار جديد')+' — '+(n.message||'');
+    $('liveAlerts').prepend(box);
+    loadAll();
+  }).subscribe();
+}
 async function guard(){
  const {data:{session}}=await db.auth.getSession();user=session?.user||null;
  if(!user){$('login').classList.remove('hidden');$('app').classList.add('hidden');return false;}
@@ -115,7 +125,7 @@ async function guard(){
  if(a.error||a.data!==true||p.data?.role!=='admin'||p.data?.status!=='active'){
    await db.auth.signOut();message('هذا الحساب غير مخوّل لإدارة المؤسسات.',true);$('login').classList.remove('hidden');$('app').classList.add('hidden');return false;
  }
- $('login').classList.add('hidden');$('app').classList.remove('hidden');await loadAll();return true;
+ $('login').classList.add('hidden');$('app').classList.remove('hidden');await loadAll();subscribeNotifications();return true;
 }
 function options(select,items,label){$(select).innerHTML=items.map(x=>'<option value="'+esc(x.id)+'">'+esc(label(x))+'</option>').join('');}
 async function loadAll(){
