@@ -51,9 +51,10 @@ async function load(){
  const [refs,reds,sets,offers]=await Promise.all([
   db.from('rafiq_referrals').select('id,customer_reference,service_label,status,created_at').eq('partner_id',partner.id).order('created_at',{ascending:false}).limit(100),
   db.from('rafiq_partner_redemptions').select('id,gross_amount,customer_discount_amount,platform_fee_amount,partner_net_amount,currency,redeemed_at').eq('partner_id',partner.id).order('redeemed_at',{ascending:false}).limit(100),
-  db.from('rafiq_weekly_settlements').select('period_start,period_end,due_on,total_due,currency,status').eq('partner_id',partner.id).order('due_on',{ascending:false}).limit(30)
+  db.from('rafiq_weekly_settlements').select('period_start,period_end,due_on,total_due,currency,status').eq('partner_id',partner.id).order('due_on',{ascending:false}).limit(30),
+  db.from('rafiq_partner_offers').select('title,service_label,agreed_discount_percent,customer_discount_percent,platform_fee_percent,currency,price_details').eq('partner_id',partner.id).eq('is_active',true)
  ]);
- if(refs.error||reds.error||sets.error){msg('notice','تعذر تحميل بيانات المؤسسة. تحقق من تفعيل نظام المؤسسات أو تواصل مع الإدارة.','error');return;}
+ if(refs.error||reds.error||sets.error||offers.error){msg('notice','تعذر تحميل بيانات المؤسسة. تحقق من تفعيل نظام المؤسسات أو تواصل مع الإدارة.','error');return;}
  const R=refs.data||[],D=reds.data||[];
  $('offerRows').innerHTML=(offers.data||[]).map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.service_label)+'</td><td>'+Number(x.agreed_discount_percent)+'%</td><td>'+Number(x.customer_discount_percent)+'%</td><td>'+Number(x.platform_fee_percent)+'%</td><td>'+esc(x.price_details||'—')+'</td></tr>').join('');\n $('stats').innerHTML='<div class="stat"><b>'+R.length+'</b><span>إجمالي الإحالات</span></div><div class="stat"><b>'+R.filter(x=>x.status==='issued').length+'</b><span>أكواد بانتظار الاستخدام</span></div><div class="stat"><b>'+D.length+'</b><span>معاملات مكتملة</span></div><div class="stat"><b>'+D.reduce((a,x)=>a+Number(x.platform_fee_amount||0),0).toFixed(2)+'</b><span>إجمالي حصة RAFIQ</span></div>';
  const {data:coupons}=await db.from('rafiq_partner_coupons').select('referral_id,status,issued_at').eq('partner_id',partner.id);
