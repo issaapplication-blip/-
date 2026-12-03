@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#087f58">
+<title>إدارة المؤسسات والخصومات | RAFIQ</title>
+<style>
+:root{--g:#087f58;--ink:#17372d;--muted:#66756f;--line:#dce8e2;--bg:#f3f8f5;--gold:#b88a22;--red:#a52b2b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Arial,Tahoma,sans-serif}
+main{max-width:1100px;margin:auto;padding:14px}.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;margin:12px 0}
+h1,h2{color:var(--g);margin:0 0 12px}h1{text-align:center;font-size:23px}h2{font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-weight:700;font-size:13px;margin:7px 0 3px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cadbd2;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:75px}.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--g);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;min-height:42px}
+.btn.alt{background:#eaf4ef;color:var(--g)}.btn.gold{background:var(--gold);color:#fff}.btn.red{background:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+.notice{padding:12px;border-radius:10px;background:#fff8e8;border:1px solid #ead7a8;margin:10px 0}
+.status{padding:3px 8px;border-radius:20px;background:#edf8f2;font-size:12px;font-weight:700}
+table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--g)}
+.scroll{overflow:auto}#message{margin:10px 0}.success{color:#176b49}.error{color:#a52b2b}
+#qrCanvas{max-width:100%;height:auto}.qrbox{display:grid;justify-items:center;gap:8px;padding:14px;border:1px dashed var(--line);border-radius:14px;margin-top:12px}
+@media(max-width:560px){main{padding:8px}.card{padding:13px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+</head>
+<body><main>
+<section class="card" id="login">
+<h1>لوحة إدارة المؤسسات والخصومات</h1><p class="muted">دخول مخصص لحساب المدير النشط فقط.</p>
+<label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username">
+<label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password">
+<div class="actions"><button class="btn" id="loginBtn">دخول آمن</button><a class="btn alt" href="/dashboard.html">العودة إلى لوحة RAFIQ</a></div>
+</section>
+<section id="app" class="hidden">
+<header class="card"><h1>إدارة المؤسسات المتعاقدة</h1><p class="muted">إدارة الإعلانات والاتفاقات والأكواد والإحالات والتسويات الأسبوعية.</p><div class="actions"><a class="btn alt" href="/dashboard.html">لوحة المدير الرئيسية</a><button class="btn alt" id="reload">تحديث البيانات</button><button class="btn red" id="logout">خروج</button></div></header>
+<div id="message" role="status"></div><div id="liveAlerts" aria-live="polite"></div>
+<section class="card">
+<h2>إضافة مؤسسة أو مركز</h2>
+<div class="grid">
+<div><label>اسم المؤسسة</label><input id="pName" required></div>
+<div><label>الفئة</label><select id="pCategory"><option value="laboratory">مختبرات</option><option value="radiology_center">تصوير طبي</option><option value="medical_equipment_center">بيع وتأجير معدات طبية</option><option value="physiotherapy">علاج فيزيائي</option></select></div>
+<div><label>المنطقة</label><input id="pRegion"></div>
+<div><label>العنوان</label><input id="pAddress"></div>
+<div><label>هاتف عام</label><input id="pPhone" type="tel"></div>
+<div><label>واتساب بصيغة دولية</label><input id="pWhatsApp" placeholder="961..."></div>
+<div><label>الموقع الإلكتروني</label><input id="pWebsite" type="url"></div>
+<div><label>رابط الشعار</label><input id="pLogo" type="url"></div>\n<div><label>مسؤول الفواتير</label><input id="pBillingName"></div>\n<div><label>بريد الفواتير</label><input id="pBillingEmail" type="email"></div>\n<div><label>واتساب الفواتير بصيغة دولية</label><input id="pBillingWhatsApp" placeholder="961..."></div>
+<div><label>حالة العقد</label><select id="pContract"><option value="pending">بانتظار الاتفاق</option><option value="negotiating">قيد التفاوض</option><option value="active">عقد ساري</option><option value="suspended">موقوف</option></select></div>
+<div><label>حالة الإعلان</label><select id="pPublication"><option value="draft">مسودة</option><option value="published">منشور</option><option value="hidden">مخفي</option></select></div>
+</div>
+<label>وصف المؤسسة والخدمات</label><textarea id="pDescription"></textarea>
+<label>الخدمات (افصل بينها بفاصلة)</label><input id="pServices">
+<div class="actions"><button class="btn" id="addPartner">حفظ المؤسسة</button></div>
+</section>
+<section class="card">
+<h2>تسجيل اتفاق خصم للمؤسسة</h2>
+<div class="notice">نسب الخصم والعمولة هنا تُحسب كنقاط مئوية من سعر الخدمة الأصلي. مثال: خصم متفق عليه 50%، يحصل العميل على 35%، وتكون حصة RAFIQ 15% من السعر الأصلي. يجب ألا يتجاوز مجموع النسبتين خصم المؤسسة المتفق عليه.</div>
+<div class="grid">
+<div><label>المؤسسة</label><select id="oPartner"></select></div>
+<div><label>عنوان العرض</label><input id="oTitle" placeholder="خصم خاص لمراجعي RAFIQ"></div>
+<div><label>الخدمة المشمولة</label><input id="oService"></div>
+<div><label>خصم المؤسسة المتفق عليه %</label><input id="oAgreed" type="number" min="0.01" max="100" step="0.01"></div>
+<div><label>خصم العميل %</label><input id="oCustomer" type="number" min="0" max="100" step="0.01"></div>
+<div><label>حصة RAFIQ %</label><input id="oFee" type="number" min="0" max="100" step="0.01"></div>
+<div><label>العملة</label><select id="oCurrency"><option value="USD">USD</option><option value="LBP">LBP</option></select></div>
+<div><label>بداية الاتفاق</label><input id="oStart" type="date"></div>
+<div><label>نهاية الاتفاق</label><input id="oEnd" type="date"></div>
+</div>
+<label>قائمة الأسعار أو تفاصيل أسعار الخدمات</label><textarea id="oPrices" placeholder="الخدمة — السعر — العملة — أي ملاحظات. مثال: تحليل شامل — 30 USD"></textarea>\n<label>الشروط والملاحظات</label><textarea id="oTerms"></textarea>
+<div class="actions"><button class="btn" id="addOffer">حفظ الاتفاق وتفعيله</button></div>
+</section>
+<section class="card">
+<h2>إصدار إحالة وكود QR لمرة واحدة</h2>
+<div class="grid">
+<div><label>المؤسسة</label><select id="cPartner"></select></div>
+<div><label>الاتفاق والخدمة</label><select id="cOffer"></select></div>
+<div><label>مرجع العميل (لا تستخدم الاسم الكامل)</label><input id="cReference" placeholder="مثال: RF-2026-000123"></div>
+
+<div><label>انتهاء الصلاحية</label><input id="cExpiry" type="date"></div>
+</div>
+<div class="actions"><button class="btn gold" id="issueCoupon">إنشاء الكود والباركود</button></div>
+<div id="issuedBox" class="hidden qrbox"><strong id="issuedTitle"></strong><canvas id="qrCanvas"></canvas><code id="issuedToken"></code><a id="qrLink" class="btn alt" target="_blank" rel="noopener">فتح صفحة المركز</a><button class="btn" id="copyQrLink">نسخ رابط الباركود</button><p class="muted">هذا رمز سري لمرة واحدة. لا تشاركه إلا مع العميل المحال إلى المؤسسة المحددة. لن يظهر الرمز الخام مرة أخرى بعد مغادرة هذه الشاشة.</p></div>
+</section>
+<section class="card">
+<h2>ربط حساب موظف بمؤسسة</h2>
+<p class="muted">يجب إنشاء حساب الموظف أولاً في Supabase Auth. أدخل UUID الخاص بحسابه؛ بعد الربط يرى هذا الحساب بيانات مؤسسته فقط.</p>
+<div class="grid"><div><label>المؤسسة</label><select id="uPartner"></select></div><div><label>معرّف مستخدم Auth (UUID)</label><input id="uUserId"></div><div><label>الصلاحية</label><select id="uRole"><option value="staff">موظف</option><option value="owner">مسؤول المؤسسة</option></select></div></div>
+<div class="actions"><button class="btn" id="linkUser">ربط الحساب</button></div>
+</section>
+<section class="card">
+<h2>المؤسسات المسجلة</h2><div class="scroll"><table><thead><tr><th>المؤسسة</th><th>الفئة</th><th>العقد</th><th>النشر</th><th>المنطقة</th></tr></thead><tbody id="partnerRows"></tbody></table></div>
+</section>
+<section class="card">
+<h2>متابعة الإحالات واستخدام الأكواد</h2><div class="scroll"><table><thead><tr><th>مرجع العميل</th><th>المؤسسة</th><th>الخدمة</th><th>الحالة</th><th>حصة RAFIQ</th><th>تاريخ الإحالة</th></tr></thead><tbody id="referralRows"></tbody></table></div></section><section class="card"><h2>التسويات الأسبوعية (السبت)</h2>
+<p class="muted">الفترة المحاسبية تبدأ يوم السبت وتنتهي يوم الجمعة، ويكون موعد التسوية يوم السبت التالي. ينشئ النظام كشف المستحقات؛ تحويل Whish Money الفعلي يحتاج تأكيد الإدارة ورقم العملية، ولا يتم التحويل تلقائياً من دون واجهة أعمال معتمدة من Whish.</p>
+<div class="grid"><div><label>بداية الفترة (يوم السبت)</label><input id="settlementStart" type="date"></div></div>
+<div class="actions"><button class="btn" id="makeSettlements">إنشاء كشوف الأسبوع</button></div>
+<div class="scroll"><table><thead><tr><th>المؤسسة</th><th>الفترة</th><th>عدد الحالات</th><th>المستحق</th><th>العملة</th><th>الحالة</th><th>إشعار المؤسسة</th><th>تأكيد الدفع</th></tr></thead><tbody id="settlementRows"></tbody></table></div>
+</section>
+</section>
+</main>
+<script>
+const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co';
+const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let user=null,partners=[],offers=[],liveChannel=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function message(s,bad=false){$('message').textContent=s;$('message').className=bad?'error':'success';}
+function subscribeNotifications(){
+ if(liveChannel){db.removeChannel(liveChannel);liveChannel=null;}
+ liveChannel=db.channel('rafiq-partner-admin-'+user.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},payload=>{
+    const n=payload.new||{},box=document.createElement('div');
+    box.className='notice';box.textContent=(n.title||'إشعار جديد')+' — '+(n.message||'');
+    $('liveAlerts').prepend(box);
+    loadAll();
+  }).subscribe();
+}
+async function guard(){
+ const {data:{session}}=await db.auth.getSession();user=session?.user||null;
+ if(!user){$('login').classList.remove('hidden');$('app').classList.add('hidden');return false;}
+ const [a,p]=await Promise.all([db.rpc('is_admin'),db.from('profiles').select('role,status').eq('id',user.id).maybeSingle()]);
+ if(a.error||a.data!==true||p.data?.role!=='admin'||p.data?.status!=='active'){
+   await db.auth.signOut();message('هذا الحساب غير مخوّل لإدارة المؤسسات.',true);$('login').classList.remove('hidden');$('app').classList.add('hidden');return false;
+ }
+ $('login').classList.add('hidden');$('app').classList.remove('hidden');await loadAll();subscribeNotifications();return true;
+}
+function options(select,items,label){$(select).innerHTML=items.map(x=>'<option value="'+esc(x.id)+'">'+esc(label(x))+'</option>').join('');}
+async function loadAll(){
+ const [p,o,s,r,red,items]=await Promise.all([
+  db.from('rafiq_partners').select('*').order('created_at',{ascending:false}),
+  db.from('rafiq_partner_offers').select('*').order('created_at',{ascending:false}),
+  db.from('rafiq_weekly_settlements').select('id,partner_id,period_start,period_end,due_on,total_due,currency,status').order('due_on',{ascending:false}).limit(100),
+  db.from('rafiq_referrals').select('id,partner_id,customer_reference,service_label,status,created_at').order('created_at',{ascending:false}).limit(200),
+  db.from('rafiq_partner_redemptions').select('referral_id,platform_fee_amount,currency,redeemed_at').order('redeemed_at',{ascending:false}).limit(200),
+  db.from('rafiq_settlement_items').select('settlement_id,redemption_id').limit(1000)
+ ]);
+ if(p.error){message('تعذر تحميل المؤسسات. هل تم تطبيق ترحيل قاعدة البيانات؟ '+p.error.message,true);return;}
+ if(o.error||s.error||r.error||red.error||items.error){message('تعذر تحميل بعض بيانات العروض أو الإحالات أو التسويات: '+(o.error||s.error||r.error||red.error).message,true);}
+ partners=p.data||[];offers=o.data||[];
+ const active=partners.filter(x=>x.contract_status==='active');
+ for(const id of ['oPartner','cPartner','uPartner'])options(id,active,x=>x.name);
+ $('cPartner').onchange();
+ $('partnerRows').innerHTML=partners.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.contract_status)+'</td><td>'+esc(x.publication_status)+'</td><td>'+esc(x.region||'—')+'</td></tr>').join('');
+ const redeemed=new Map((red.data||[]).map(x=>[x.referral_id,x]));
+ $('referralRows').innerHTML=(r.data||[]).map(x=>{
+   const partner=partners.find(y=>y.id===x.partner_id),d=redeemed.get(x.id);
+   return '<tr><td>'+esc(x.customer_reference)+'</td><td>'+esc(partner?.name||'—')+'</td><td>'+esc(x.service_label)+'</td><td>'+esc(x.status)+'</td><td>'+esc(d?Number(d.platform_fee_amount).toFixed(2)+' '+d.currency:'—')+'</td><td>'+new Date(x.created_at).toLocaleDateString('ar-LB')+'</td></tr>';
+ }).join('');
+ const settlementCases=new Map();(items.data||[]).forEach(item=>settlementCases.set(item.settlement_id,(settlementCases.get(item.settlement_id)||0)+1));
+ $('settlementRows').innerHTML=(s.data||[]).map(x=>{
+   const partner=partners.find(y=>y.id===x.partner_id);
+   const caseCount=settlementCases.get(x.id)||0;
+   const body='تسوية RAFIQ الأسبوعية للمؤسسة '+(partner?.name||'')+' عن الفترة '+x.period_start+' إلى '+x.period_end+'. عدد الحالات المكتملة: '+caseCount+'. إجمالي العمولة المستحقة: '+Number(x.total_due).toFixed(2)+' '+x.currency+'. يرجى تحويل المبلغ عبر Whish Money وإرسال رقم العملية لتأكيد التسوية.';
+   const phone=(partner?.billing_whatsapp||'').replace(/[^0-9]/g,'');
+   const notify=(phone?'<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/'+phone+'?text='+encodeURIComponent(body)+'">WhatsApp</a>':'')+(partner?.billing_email?'<a class="btn alt" href="mailto:'+encodeURIComponent(partner.billing_email)+'?subject='+encodeURIComponent('تسوية RAFIQ الأسبوعية')+'&body='+encodeURIComponent(body)+'">Email</a>':'');
+   const action=x.status==='paid'?'تم التحويل':'<button class="btn" data-settle="'+x.id+'">تأكيد التحويل</button>';
+   return '<tr><td>'+esc(partner?.name||'—')+'</td><td>'+esc(x.period_start)+' إلى '+esc(x.period_end)+'</td><td>'+caseCount+'</td><td>'+Number(x.total_due).toFixed(2)+'</td><td>'+esc(x.currency)+'</td><td>'+esc(x.status)+'</td><td>'+notify+'</td><td>'+action+'</td></tr>';
+ }).join('');
+}
+$('loginBtn').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){message('تعذر تسجيل الدخول: '+error.message,true);return;}await guard();};
+$('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
+$('reload').onclick=loadAll;
+$('addPartner').onclick=async()=>{
+ const name=$('pName').value.trim();if(!name){message('أدخل اسم المؤسسة.',true);return;}
+ const slug=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+crypto.randomUUID().slice(0,8);
+ const row={slug,category:$('pCategory').value,name,region:$('pRegion').value.trim()||null,address:$('pAddress').value.trim()||null,public_phone:$('pPhone').value.trim()||null,public_whatsapp:$('pWhatsApp').value.trim()||null,website:$('pWebsite').value.trim()||null,logo_url:$('pLogo').value.trim()||null,billing_contact_name:$('pBillingName').value.trim()||null,billing_email:$('pBillingEmail').value.trim()||null,billing_whatsapp:$('pBillingWhatsApp').value.trim()||null,description:$('pDescription').value.trim()||null,services:$('pServices').value.split(',').map(x=>x.trim()).filter(Boolean),contract_status:$('pContract').value,publication_status:$('pPublication').value,created_by:user.id};
+ const {error}=await db.from('rafiq_partners').insert(row);if(error){message('فشل حفظ المؤسسة: '+error.message,true);return;}message('تم حفظ المؤسسة.');await loadAll();
+};
+$('addOffer').onclick=async()=>{
+ const partner=$('oPartner').value,agreed=Number($('oAgreed').value),customer=Number($('oCustomer').value),fee=Number($('oFee').value);
+ if(!partner||!$('oTitle').value.trim()||!$('oService').value.trim()){message('أكمل المؤسسة وعنوان العرض والخدمة.',true);return;}
+ if(!Number.isFinite(agreed)||!Number.isFinite(customer)||!Number.isFinite(fee)||customer<0||fee<0||agreed<=0||customer+fee>agreed){message('تأكد أن خصم العميل + حصة RAFIQ لا يتجاوزان خصم المؤسسة.',true);return;}
+ const row={partner_id:partner,title:$('oTitle').value.trim(),service_label:$('oService').value.trim(),terms:$('oTerms').value.trim()||null,price_details:$('oPrices').value.trim()||null,agreed_discount_percent:agreed,customer_discount_percent:customer,platform_fee_percent:fee,currency:$('oCurrency').value,starts_at:$('oStart').value?new Date($('oStart').value+'T00:00:00').toISOString():null,ends_at:$('oEnd').value?new Date($('oEnd').value+'T23:59:59').toISOString():null,is_active:true,approved_by:user.id,approved_at:new Date().toISOString(),created_by:user.id};
+ const {error}=await db.from('rafiq_partner_offers').insert(row);if(error){message('فشل حفظ الاتفاق: '+error.message,true);return;}message('تم تسجيل اتفاق الخصم وتفعيله.');await loadAll();
+};
+$('cPartner').onchange=()=>{const pid=$('cPartner').value;options('cOffer',offers.filter(x=>x.partner_id===pid&&x.is_active),x=>x.title+' — '+x.service_label);};
+$('issueCoupon').onclick=async()=>{
+ const partnerId=$('cPartner').value,offerId=$('cOffer').value,ref=$('cReference').value.trim()||('RF-'+new Date().getFullYear()+'-'+crypto.randomUUID().slice(0,8).toUpperCase());
+ if(!partnerId||!offerId){message('اختر المؤسسة والاتفاق.',true);return;}
+ const expiry=$('cExpiry').value?new Date($('cExpiry').value+'T23:59:59').toISOString():new Date(Date.now()+7*86400000).toISOString();
+ const {data,error}=await db.rpc('rafiq_issue_partner_coupon',{p_partner_id:partnerId,p_offer_id:offerId,p_customer_reference:ref,p_expires_at:expiry});
+ if(error){message('تعذر إصدار الكود: '+error.message,true);return;}
+ const url=location.origin+'/partner-portal.html#'+data.token;
+ $('issuedTitle').textContent='كود إحالة للمؤسسة: '+data.partner_name;
+ $('issuedToken').textContent=data.token;$('qrLink').href=url;$('qrLink').textContent='فتح صفحة المركز';
+ $('issuedBox').classList.remove('hidden');
+ if(window.QRCode)await QRCode.toCanvas($('qrCanvas'),url,{width:250,margin:2,errorCorrectionLevel:'M'});else message('تم إنشاء الكود لكن مكتبة QR غير متاحة. انسخ الرابط.',true);
+ $('copyQrLink').onclick=()=>navigator.clipboard?.writeText(url);
+ $('cReference').value='';message('تم إنشاء إحالة وكود لمرة واحدة. احتفظ بالرمز وأرسله للعميل المقصود فقط.');
+};
+$('linkUser').onclick=async()=>{
+ const pid=$('uPartner').value,uid=$('uUserId').value.trim();
+ if(!pid||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uid)){message('أدخل UUID صحيحاً لحساب الموظف.',true);return;}
+ const {error}=await db.from('rafiq_partner_users').upsert({partner_id:pid,user_id:uid,role:$('uRole').value,is_active:true,created_by:user.id},{onConflict:'partner_id,user_id'});
+ if(error){message('تعذر ربط حساب الموظف: '+error.message,true);return;}message('تم ربط الحساب بالمؤسسة.');
+};
+$('settlementRows').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-settle]');if(!b)return;
+ const reference=prompt('أدخل رقم عملية Whish Money أو مرجع التحويل:');if(!reference)return;
+ const {error}=await db.rpc('rafiq_mark_partner_settlement_paid',{p_settlement_id:b.dataset.settle,p_transfer_reference:reference.trim()});
+ if(error){message('تعذر تأكيد التحويل: '+error.message,true);return;}
+ message('تم تسجيل التحويل كمدفوع.');await loadAll();
+});
+$('makeSettlements').onclick=async()=>{
+ const d=$('settlementStart').value;if(!d){message('اختر تاريخ بداية الفترة.',true);return;}
+ const {data,error}=await db.rpc('rafiq_create_weekly_partner_settlements',{p_period_start:d});
+ if(error){message('تعذر إنشاء التسويات: '+error.message,true);return;}message('تم إنشاء أو تحديث كشوف التسوية. عدد السجلات المتأثرة: '+data);await loadAll();
+};
+db.auth.onAuthStateChange(()=>setTimeout(guard,0));guard();
+</script>
+</body></html>
