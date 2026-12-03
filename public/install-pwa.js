@@ -8,7 +8,7 @@
   const MAX_SIZE = 10 * 1024 * 1024;
   const PWA_INSTALL_URL = 'https://qmuxaehrahfsnabyjens.supabase.co/functions/v1/public-pwa-install';
   const INSTALL_ID_KEY = 'rafig-pwa-install-id-v1';
-  const APP_VERSION = '2026.11.28.2';
+  const APP_VERSION = '2026.12.03.1';
 
   const fixedIds = ['joinBtn', 'careBtn', 'status-button'];
   const uniqueLabels = new Set(['الانتساب إلى المنصة','طلب رعاية منزلية','WhatsApp — 81','تقديم طلب رعاية','الانتساب كمقدم رعاية','الانتساب كممرض/ة','الانتساب كمعالج فيزيائي','بدء الطلب','تثبيت تطبيق رفيق']);
@@ -54,8 +54,8 @@
       button.setAttribute('aria-hidden','true');
       return;
     }
-    button.hidden=false;
-    button.setAttribute('aria-hidden','false');
+    // install-app.js owns visibility and native prompt readiness; never override its state here.
+    button.setAttribute('aria-hidden',button.hidden?'true':'false');
 
   }
 
