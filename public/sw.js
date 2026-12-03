@@ -32,6 +32,7 @@ var ASSETS = [
   "/home-physiotherapy.html",
   "/home-services-menu.js",
   "/physiotherapy.html",
+  "/js/rafiq-partner-directory.js",
   "/manifest.webmanifest",
   "/manifest.json",
   "/install-app.js",
