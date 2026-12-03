@@ -268,7 +268,7 @@ begin
   for update of o;
   if not found then raise exception 'partner_offer_not_active'; end if;
   v_token:=encode(extensions.gen_random_bytes(24),'hex');
-  insert into public.rafiq_referrals(partner_id,offer_id,customer_reference,customer_contact,service_label,created_by)
+  insert into public.rafiq_referrals(partner_id,offer_id,customer_reference,service_label,created_by)
   values(p_partner_id,p_offer_id,trim(p_customer_reference),v_offer.service_label,auth.uid())
   returning id into v_referral_id;
   insert into public.rafiq_partner_coupons(partner_id,referral_id,offer_id,token_hash,code_prefix,issued_by,expires_at)
@@ -279,7 +279,7 @@ begin
 end;
 $$;
 revoke all on function private.issue_partner_coupon(uuid,uuid,text,timestamptz) from public,anon;
-grant execute on function private.issue_partner_coupon(uuid,uuid,text,text,timestamptz) to authenticated;
+grant execute on function private.issue_partner_coupon(uuid,uuid,text,timestamptz) to authenticated;
 
 create or replace function public.rafiq_issue_partner_coupon(
   p_partner_id uuid, p_offer_id uuid, p_customer_reference text,
@@ -290,7 +290,7 @@ security invoker
 set search_path = ''
 as $$ select private.issue_partner_coupon(p_partner_id,p_offer_id,p_customer_reference,p_expires_at); $$;
 revoke all on function public.rafiq_issue_partner_coupon(uuid,uuid,text,timestamptz) from public,anon;
-grant execute on function public.rafiq_issue_partner_coupon(uuid,uuid,text,text,timestamptz) to authenticated;
+grant execute on function public.rafiq_issue_partner_coupon(uuid,uuid,text,timestamptz) to authenticated;
 
 create or replace function private.redeem_partner_coupon(p_token text,p_gross_amount numeric)
 returns jsonb
