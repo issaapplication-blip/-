@@ -96,7 +96,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 <p class="muted">الفترة المحاسبية تبدأ يوم السبت وتنتهي يوم الجمعة، ويكون موعد التسوية يوم السبت التالي. ينشئ النظام كشف المستحقات؛ تحويل Whish Money الفعلي يحتاج تأكيد الإدارة ورقم العملية، ولا يتم التحويل تلقائياً من دون واجهة أعمال معتمدة من Whish.</p>
 <div class="grid"><div><label>بداية الفترة (يوم السبت)</label><input id="settlementStart" type="date"></div></div>
 <div class="actions"><button class="btn" id="makeSettlements">إنشاء كشوف الأسبوع</button></div>
-<div class="scroll"><table><thead><tr><th>المؤسسة</th><th>الفترة</th><th>المستحق</th><th>العملة</th><th>الحالة</th></tr></thead><tbody id="settlementRows"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>المؤسسة</th><th>الفترة</th><th>المستحق</th><th>العملة</th><th>الحالة</th><th>تأكيد الدفع</th></tr></thead><tbody id="settlementRows"></tbody></table></div>
 </section>
 </section>
 </main>
@@ -119,18 +119,30 @@ async function guard(){
 }
 function options(select,items,label){$(select).innerHTML=items.map(x=>'<option value="'+esc(x.id)+'">'+esc(label(x))+'</option>').join('');}
 async function loadAll(){
- const [p,o,s]=await Promise.all([
+ const [p,o,s,r,red]=await Promise.all([
   db.from('rafiq_partners').select('*').order('created_at',{ascending:false}),
   db.from('rafiq_partner_offers').select('*').order('created_at',{ascending:false}),
-  db.from('rafiq_weekly_settlements').select('id,partner_id,period_start,period_end,due_on,total_due,currency,status').order('due_on',{ascending:false}).limit(100)
+  db.from('rafiq_weekly_settlements').select('id,partner_id,period_start,period_end,due_on,total_due,currency,status').order('due_on',{ascending:false}).limit(100),
+  db.from('rafiq_referrals').select('id,partner_id,customer_reference,service_label,status,created_at').order('created_at',{ascending:false}).limit(200),
+  db.from('rafiq_partner_redemptions').select('referral_id,platform_fee_amount,currency,redeemed_at').order('redeemed_at',{ascending:false}).limit(200)
  ]);
  if(p.error){message('تعذر تحميل المؤسسات. هل تم تطبيق ترحيل قاعدة البيانات؟ '+p.error.message,true);return;}
+ if(o.error||s.error||r.error||red.error){message('تعذر تحميل بعض بيانات العروض أو الإحالات أو التسويات: '+(o.error||s.error||r.error||red.error).message,true);}
  partners=p.data||[];offers=o.data||[];
  const active=partners.filter(x=>x.contract_status==='active');
  for(const id of ['oPartner','cPartner','uPartner'])options(id,active,x=>x.name);
- $('referralRows').innerHTML=(r.data||[]).map(x=>{const p=partners.find(y=>y.id===x.partner_id);const d=(d.data||[]).find(y=>y.referral_id===x.id);return '<tr><td>'+esc(x.customer_reference)+'</td><td>'+esc(p?.name||'—')+'</td><td>'+esc(x.service_label)+'</td><td>'+esc(x.status)+'</td><td>'+esc(d?Number(d.platform_fee_amount).toFixed(2)+' '+d.currency:'—')+'</td><td>'+new Date(x.created_at).toLocaleDateString('ar-LB')+'</td></tr>';}).join('');\n $('partnerRows').innerHTML=partners.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.contract_status)+'</td><td>'+esc(x.publication_status)+'</td><td>'+esc(x.region||'—')+'</td></tr>').join('');
- options('cOffer',offers.filter(x=>x.is_active),x=>x.title+' — '+x.service_label);
- $('settlementRows').innerHTML=(s.data||[]).map(x=>{const p=partners.find(y=>y.id===x.partner_id);return '<tr><td>'+esc(p?.name||'—')+'</td><td>'+esc(x.period_start)+' إلى '+esc(x.period_end)+'</td><td>'+Number(x.total_due).toFixed(2)+'</td><td>'+esc(x.currency)+'</td><td>'+esc(x.status)+'</td></tr>';}).join('');
+ $('cPartner').onchange();
+ $('partnerRows').innerHTML=partners.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.contract_status)+'</td><td>'+esc(x.publication_status)+'</td><td>'+esc(x.region||'—')+'</td></tr>').join('');
+ const redeemed=new Map((red.data||[]).map(x=>[x.referral_id,x]));
+ $('referralRows').innerHTML=(r.data||[]).map(x=>{
+   const partner=partners.find(y=>y.id===x.partner_id),d=redeemed.get(x.id);
+   return '<tr><td>'+esc(x.customer_reference)+'</td><td>'+esc(partner?.name||'—')+'</td><td>'+esc(x.service_label)+'</td><td>'+esc(x.status)+'</td><td>'+esc(d?Number(d.platform_fee_amount).toFixed(2)+' '+d.currency:'—')+'</td><td>'+new Date(x.created_at).toLocaleDateString('ar-LB')+'</td></tr>';
+ }).join('');
+ $('settlementRows').innerHTML=(s.data||[]).map(x=>{
+   const partner=partners.find(y=>y.id===x.partner_id);
+   const action=x.status==='paid'?'تم التحويل':'<button class="btn" data-settle="'+x.id+'">تأكيد التحويل</button>';
+   return '<tr><td>'+esc(partner?.name||'—')+'</td><td>'+esc(x.period_start)+' إلى '+esc(x.period_end)+'</td><td>'+Number(x.total_due).toFixed(2)+'</td><td>'+esc(x.currency)+'</td><td>'+esc(x.status)+'</td><td>'+action+'</td></tr>';
+ }).join('');
 }
 $('loginBtn').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){message('تعذر تسجيل الدخول: '+error.message,true);return;}await guard();};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
@@ -169,6 +181,13 @@ $('linkUser').onclick=async()=>{
  const {error}=await db.from('rafiq_partner_users').upsert({partner_id:pid,user_id:uid,role:$('uRole').value,is_active:true,created_by:user.id},{onConflict:'partner_id,user_id'});
  if(error){message('تعذر ربط حساب الموظف: '+error.message,true);return;}message('تم ربط الحساب بالمؤسسة.');
 };
+$('settlementRows').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-settle]');if(!b)return;
+ const reference=prompt('أدخل رقم عملية Whish Money أو مرجع التحويل:');if(!reference)return;
+ const {error}=await db.rpc('rafiq_mark_partner_settlement_paid',{p_settlement_id:b.dataset.settle,p_transfer_reference:reference.trim()});
+ if(error){message('تعذر تأكيد التحويل: '+error.message,true);return;}
+ message('تم تسجيل التحويل كمدفوع.');await loadAll();
+});
 $('makeSettlements').onclick=async()=>{
  const d=$('settlementStart').value;if(!d){message('اختر تاريخ بداية الفترة.',true);return;}
  const {data,error}=await db.rpc('rafiq_create_weekly_partner_settlements',{p_period_start:d});
