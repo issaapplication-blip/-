@@ -66,7 +66,7 @@ create table if not exists public.rafiq_referrals (
   created_by uuid references auth.users(id),
   created_at timestamptz not null default now(),
   redeemed_at timestamptz,
-  unique(partner_id,customer_reference)
+  unique(partner_id,customer_reference,offer_id)
 );
 
 create table if not exists public.rafiq_partner_coupons (
@@ -236,7 +236,7 @@ drop policy if exists rafiq_audit_admin_read on public.rafiq_partner_audit;
 create policy rafiq_audit_admin_read on public.rafiq_partner_audit for select to authenticated
 using ((select public.is_admin()));
 
-grant select (id,slug,category,name,description,region,address,public_phone,public_whatsapp,website,services,logo_url)
+grant select (id,slug,category,name,description,region,address,public_phone,public_whatsapp,website,services,logo_url,contract_status,publication_status)
   on public.rafiq_partners to anon;
 grant select (id,partner_id,title,service_label,terms,customer_discount_percent,currency,starts_at,ends_at)
   on public.rafiq_partner_offers to anon;
