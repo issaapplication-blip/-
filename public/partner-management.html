@@ -45,7 +45,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 <div><label>هاتف عام</label><input id="pPhone" type="tel"></div>
 <div><label>واتساب بصيغة دولية</label><input id="pWhatsApp" placeholder="961..."></div>
 <div><label>الموقع الإلكتروني</label><input id="pWebsite" type="url"></div>
-<div><label>رابط الشعار</label><input id="pLogo" type="url"></div>
+<div><label>رابط الشعار</label><input id="pLogo" type="url"></div>\n<div><label>مسؤول الفواتير</label><input id="pBillingName"></div>\n<div><label>بريد الفواتير</label><input id="pBillingEmail" type="email"></div>\n<div><label>واتساب الفواتير بصيغة دولية</label><input id="pBillingWhatsApp" placeholder="961..."></div>
 <div><label>حالة العقد</label><select id="pContract"><option value="pending">بانتظار الاتفاق</option><option value="negotiating">قيد التفاوض</option><option value="active">عقد ساري</option><option value="suspended">موقوف</option></select></div>
 <div><label>حالة الإعلان</label><select id="pPublication"><option value="draft">مسودة</option><option value="published">منشور</option><option value="hidden">مخفي</option></select></div>
 </div>
@@ -67,7 +67,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 <div><label>بداية الاتفاق</label><input id="oStart" type="date"></div>
 <div><label>نهاية الاتفاق</label><input id="oEnd" type="date"></div>
 </div>
-<label>الشروط والملاحظات</label><textarea id="oTerms"></textarea>
+<label>قائمة الأسعار أو تفاصيل أسعار الخدمات</label><textarea id="oPrices" placeholder="الخدمة — السعر — العملة — أي ملاحظات. مثال: تحليل شامل — 30 USD"></textarea>\n<label>الشروط والملاحظات</label><textarea id="oTerms"></textarea>
 <div class="actions"><button class="btn" id="addOffer">حفظ الاتفاق وتفعيله</button></div>
 </section>
 <section class="card">
@@ -150,14 +150,14 @@ $('reload').onclick=loadAll;
 $('addPartner').onclick=async()=>{
  const name=$('pName').value.trim();if(!name){message('أدخل اسم المؤسسة.',true);return;}
  const slug=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+crypto.randomUUID().slice(0,8);
- const row={slug,category:$('pCategory').value,name,region:$('pRegion').value.trim()||null,address:$('pAddress').value.trim()||null,public_phone:$('pPhone').value.trim()||null,public_whatsapp:$('pWhatsApp').value.trim()||null,website:$('pWebsite').value.trim()||null,logo_url:$('pLogo').value.trim()||null,description:$('pDescription').value.trim()||null,services:$('pServices').value.split(',').map(x=>x.trim()).filter(Boolean),contract_status:$('pContract').value,publication_status:$('pPublication').value,created_by:user.id};
+ const row={slug,category:$('pCategory').value,name,region:$('pRegion').value.trim()||null,address:$('pAddress').value.trim()||null,public_phone:$('pPhone').value.trim()||null,public_whatsapp:$('pWhatsApp').value.trim()||null,website:$('pWebsite').value.trim()||null,logo_url:$('pLogo').value.trim()||null,billing_contact_name:$('pBillingName').value.trim()||null,billing_email:$('pBillingEmail').value.trim()||null,billing_whatsapp:$('pBillingWhatsApp').value.trim()||null,description:$('pDescription').value.trim()||null,services:$('pServices').value.split(',').map(x=>x.trim()).filter(Boolean),contract_status:$('pContract').value,publication_status:$('pPublication').value,created_by:user.id};
  const {error}=await db.from('rafiq_partners').insert(row);if(error){message('فشل حفظ المؤسسة: '+error.message,true);return;}message('تم حفظ المؤسسة.');await loadAll();
 };
 $('addOffer').onclick=async()=>{
  const partner=$('oPartner').value,agreed=Number($('oAgreed').value),customer=Number($('oCustomer').value),fee=Number($('oFee').value);
  if(!partner||!$('oTitle').value.trim()||!$('oService').value.trim()){message('أكمل المؤسسة وعنوان العرض والخدمة.',true);return;}
  if(!Number.isFinite(agreed)||!Number.isFinite(customer)||!Number.isFinite(fee)||customer<0||fee<0||agreed<=0||customer+fee>agreed){message('تأكد أن خصم العميل + حصة RAFIQ لا يتجاوزان خصم المؤسسة.',true);return;}
- const row={partner_id:partner,title:$('oTitle').value.trim(),service_label:$('oService').value.trim(),terms:$('oTerms').value.trim()||null,agreed_discount_percent:agreed,customer_discount_percent:customer,platform_fee_percent:fee,currency:$('oCurrency').value,starts_at:$('oStart').value?new Date($('oStart').value+'T00:00:00').toISOString():null,ends_at:$('oEnd').value?new Date($('oEnd').value+'T23:59:59').toISOString():null,is_active:true,approved_by:user.id,approved_at:new Date().toISOString(),created_by:user.id};
+ const row={partner_id:partner,title:$('oTitle').value.trim(),service_label:$('oService').value.trim(),terms:$('oTerms').value.trim()||null,price_details:$('oPrices').value.trim()||null,agreed_discount_percent:agreed,customer_discount_percent:customer,platform_fee_percent:fee,currency:$('oCurrency').value,starts_at:$('oStart').value?new Date($('oStart').value+'T00:00:00').toISOString():null,ends_at:$('oEnd').value?new Date($('oEnd').value+'T23:59:59').toISOString():null,is_active:true,approved_by:user.id,approved_at:new Date().toISOString(),created_by:user.id};
  const {error}=await db.from('rafiq_partner_offers').insert(row);if(error){message('فشل حفظ الاتفاق: '+error.message,true);return;}message('تم تسجيل اتفاق الخصم وتفعيله.');await loadAll();
 };
 $('cPartner').onchange=()=>{const pid=$('cPartner').value;options('cOffer',offers.filter(x=>x.partner_id===pid&&x.is_active),x=>x.title+' — '+x.service_label);};
