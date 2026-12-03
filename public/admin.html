@@ -276,6 +276,8 @@ function subscribeLive(){
 async function enterDashboard(){
   const gate=await isAdmin();
   if(!gate){$('dashboard').classList.add('hidden');$('requestsSection').classList.add('hidden');$('documentsSection').classList.add('hidden');$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
+  // Keep the authenticated admin URL short and remove stale OAuth query/hash parameters.
+  if(window.location.pathname!=='/admin'||window.location.search||window.location.hash){window.history.replaceState({},document.title,'/admin');}
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
   $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('rejectedSection').classList.remove('hidden');$('completionSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');
   await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
@@ -283,7 +285,7 @@ async function enterDashboard(){
 }
 
 $('login').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;const {error}=await db.auth.signInWithPassword({email,password});if(error){showAuthError(error.message||'تعذر تسجيل الدخول');return}await enterDashboard()};
-$('googleLogin').onclick=async()=>{ $('googleLogin').disabled=true; $('googleLogin').textContent='جارٍ التحويل إلى Google…'; const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/admin.html',queryParams:{prompt:'select_account'}}}); if(error){$('googleLogin').disabled=false;$('googleLogin').textContent='الدخول باستخدام Google';showAuthError(error.message||'تعذر بدء تسجيل الدخول باستخدام Google');} };
+$('googleLogin').onclick=async()=>{ $('googleLogin').disabled=true; $('googleLogin').textContent='جارٍ التحويل إلى Google…'; const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/admin',queryParams:{prompt:'select_account'}}}); if(error){$('googleLogin').disabled=false;$('googleLogin').textContent='الدخول باستخدام Google';showAuthError(error.message||'تعذر بدء تسجيل الدخول باستخدام Google');} };
 $('logout').onclick=async()=>{if(liveChannel)await db.removeChannel(liveChannel);clearInterval(refreshTimer);await db.auth.signOut();location.reload()};
 $('refresh').onclick=()=>loadAll();
 $('showPending').onclick=()=>{showPendingOnly=!showPendingOnly;$('showPending').textContent=showPendingOnly?'عرض جميع الطلبات':'عرض المعلّقة فقط';renderRequests()};
