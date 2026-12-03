@@ -96,7 +96,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 <p class="muted">الفترة المحاسبية تبدأ يوم السبت وتنتهي يوم الجمعة، ويكون موعد التسوية يوم السبت التالي. ينشئ النظام كشف المستحقات؛ تحويل Whish Money الفعلي يحتاج تأكيد الإدارة ورقم العملية، ولا يتم التحويل تلقائياً من دون واجهة أعمال معتمدة من Whish.</p>
 <div class="grid"><div><label>بداية الفترة (يوم السبت)</label><input id="settlementStart" type="date"></div></div>
 <div class="actions"><button class="btn" id="makeSettlements">إنشاء كشوف الأسبوع</button></div>
-<div class="scroll"><table><thead><tr><th>المؤسسة</th><th>الفترة</th><th>المستحق</th><th>العملة</th><th>الحالة</th><th>تأكيد الدفع</th></tr></thead><tbody id="settlementRows"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>المؤسسة</th><th>الفترة</th><th>المستحق</th><th>العملة</th><th>الحالة</th><th>إشعار المؤسسة</th><th>تأكيد الدفع</th></tr></thead><tbody id="settlementRows"></tbody></table></div>
 </section>
 </section>
 </main>
@@ -140,8 +140,11 @@ async function loadAll(){
  }).join('');
  $('settlementRows').innerHTML=(s.data||[]).map(x=>{
    const partner=partners.find(y=>y.id===x.partner_id);
+   const body='تسوية RAFIQ الأسبوعية للمؤسسة '+(partner?.name||'')+' عن الفترة '+x.period_start+' إلى '+x.period_end+'. إجمالي المستحق: '+Number(x.total_due).toFixed(2)+' '+x.currency+'. يرجى تحويل المبلغ عبر Whish Money وإرسال رقم العملية لتأكيد التسوية.';
+   const phone=(partner?.billing_whatsapp||'').replace(/[^0-9]/g,'');
+   const notify=(phone?'<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/'+phone+'?text='+encodeURIComponent(body)+'">WhatsApp</a>':'')+(partner?.billing_email?'<a class="btn alt" href="mailto:'+encodeURIComponent(partner.billing_email)+'?subject='+encodeURIComponent('تسوية RAFIQ الأسبوعية')+'&body='+encodeURIComponent(body)+'">Email</a>':'');
    const action=x.status==='paid'?'تم التحويل':'<button class="btn" data-settle="'+x.id+'">تأكيد التحويل</button>';
-   return '<tr><td>'+esc(partner?.name||'—')+'</td><td>'+esc(x.period_start)+' إلى '+esc(x.period_end)+'</td><td>'+Number(x.total_due).toFixed(2)+'</td><td>'+esc(x.currency)+'</td><td>'+esc(x.status)+'</td><td>'+action+'</td></tr>';
+   return '<tr><td>'+esc(partner?.name||'—')+'</td><td>'+esc(x.period_start)+' إلى '+esc(x.period_end)+'</td><td>'+Number(x.total_due).toFixed(2)+'</td><td>'+esc(x.currency)+'</td><td>'+esc(x.status)+'</td><td>'+notify+'</td><td>'+action+'</td></tr>';
  }).join('');
 }
 $('loginBtn').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){message('تعذر تسجيل الدخول: '+error.message,true);return;}await guard();};
