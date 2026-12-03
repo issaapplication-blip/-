@@ -13,7 +13,13 @@ table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:right
 <body><main>
 <section class="card" id="login"><h1>بوابة المؤسسة المتعاقدة</h1><p class="muted">سجّل الدخول بحساب المؤسسة المعتمد. لا يمكن لحساب مؤسسة الاطلاع على بيانات مؤسسة أخرى.</p>
 <label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password">
-<div class="actions"><button class="btn" id="loginBtn">دخول</button><a class="btn alt" href="/">منصة RAFIQ</a></div><p id="loginMessage" class="muted"></p></section>
+<div class="actions"><button class="btn" id="loginBtn">دخول</button><a class="btn alt" href="/">منصة RAFIQ</a></div><p id="loginMessage" class="muted"></p>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<h2>إنشاء حساب الموظف</h2><p class="muted">أدخل البريد الإلكتروني الذي قدمته إدارة المؤسسة وكلمة مرور تختارها. إنشاء الحساب لا يمنح صلاحية الدخول تلقائياً؛ يجب أن تربط إدارة RAFIQ الحساب بالمؤسسة بعد التحقق من الطلب.</p>
+<label>البريد الإلكتروني</label><input id="signupEmail" type="email" autocomplete="email">
+<label>إنشاء كلمة مرور (8 أحرف على الأقل)</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password">
+<div class="actions"><button class="btn alt" id="signupBtn">إنشاء حساب الموظف</button></div><p id="signupMessage" class="muted" role="status" aria-live="polite"></p>
+</section>
 <section id="portal" class="hidden">
 <header class="card"><h1 id="partnerName">بوابة المؤسسة</h1><p id="partnerCategory" class="muted"></p><div class="actions"><button class="btn alt" id="refresh">تحديث</button><button class="btn red" id="logout">خروج</button></div></header>
 <div id="notice" class="notice">استخدم كاميرا الهاتف لمسح رمز QR الذي أصدرته إدارة RAFIQ. تأكد من ظهور اسم مؤسستك قبل تأكيد المعاملة.</div>
@@ -76,6 +82,18 @@ async function load(){
  $('dailyStatementRows').innerHTML=(daily.data||[]).map(x=>'<tr><td>'+esc(x.statement_date)+'</td><td>'+x.redemption_count+'</td><td>'+Number(x.total_due).toFixed(2)+' '+esc(x.currency)+'</td><td>'+esc(x.status)+'</td></tr>').join('');
  $('settlementRows').innerHTML=(sets.data||[]).map(x=>'<tr><td>'+esc(x.period_start)+' – '+esc(x.period_end)+'</td><td>'+esc(x.due_on)+'</td><td>'+Number(x.total_due).toFixed(2)+' '+esc(x.currency)+'</td><td>'+esc(x.status)+'</td></tr>').join('');
 }
+$('signupBtn').onclick=async()=>{
+ const email=$('signupEmail').value.trim(),password=$('signupPassword').value;
+ if(!email||password.length<8){msg('signupMessage','أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.','error');return;}
+ $('signupBtn').disabled=true;
+ const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/partner-portal.html'}});
+ $('signupBtn').disabled=false;
+ if(error){msg('signupMessage','تعذر إنشاء الحساب: '+error.message,'error');return;}
+ const uid=data.user?.id||'';
+ if(data.session)await db.auth.signOut();
+ msg('signupMessage','تم إرسال طلب إنشاء الحساب. افحص بريدك لتأكيده إن طُلب ذلك، ثم أرسل بريدك الإلكتروني إلى مسؤول المؤسسة ليطلب من إدارة RAFIQ ربط الحساب. لا يمكن الدخول إلى بيانات المؤسسة قبل الربط والموافقة.'+(uid?' رقم الحساب: '+uid:''),'success');
+ $('signupPassword').value='';
+};
 $('loginBtn').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('loginMessage','تعذر الدخول: '+error.message,'error');return;}await enter();};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
 $('refresh').onclick=load;
