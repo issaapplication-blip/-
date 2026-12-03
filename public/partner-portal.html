@@ -25,6 +25,7 @@ table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:right
 </section>
 <section class="card"><h2>الاتفاقات والأسعار المعتمدة</h2><div class="scroll"><table><thead><tr><th>العرض</th><th>الخدمة</th><th>خصم المؤسسة</th><th>خصم العميل</th><th>حصة RAFIQ</th><th>قائمة الأسعار</th></tr></thead><tbody id="offerRows"></tbody></table></div></section>\n<section class="card"><h2>ملخص الإحالات والأكواد</h2><div class="grid" id="stats"></div><div class="scroll"><table><thead><tr><th>مرجع الحالة</th><th>الخدمة</th><th>حالة الإحالة</th><th>حالة الكود</th><th>تاريخ الإصدار</th></tr></thead><tbody id="refRows"></tbody></table></div></section>
 <section class="card"><h2>المعاملات المكتملة</h2><div class="scroll"><table><thead><tr><th>التاريخ</th><th>قيمة الخدمة</th><th>خصم العميل</th><th>المستحق لـ RAFIQ</th><th>صافي المركز بعد التسوية</th></tr></thead><tbody id="redemptionRows"></tbody></table></div></section>
+<section class="card"><h2>إشعارات RAFIQ</h2><div id="partnerNotifications" class="notice">لا توجد إشعارات جديدة.</div></section>
 <section class="card"><h2>الكشوف اليومية — 16:00 بتوقيت لبنان</h2><p class="muted">تعرض هذه الكشوف العمليات من إقفال الساعة 16:00 في اليوم السابق حتى إقفال الساعة 16:00 في التاريخ الموضح. إذا كان عقد مؤسستكم أسبوعياً فلن تظهر كشوف يومية مستحقة.</p><div class="scroll"><table><thead><tr><th>تاريخ الإقفال</th><th>عدد العمليات</th><th>عمولة RAFIQ المستحقة</th><th>الحالة</th></tr></thead><tbody id="dailyStatementRows"></tbody></table></div></section>
 <section class="card"><h2>التسويات الأسبوعية</h2><p class="muted">تعرض هذه الصفحة المبالغ المستحقة على المؤسسة وفق الاتفاق. التحويل الفعلي يتم عبر وسيلة الدفع المتفق عليها، وتؤكد الإدارة استلامه.</p><div class="scroll"><table><thead><tr><th>الفترة</th><th>موعد التسوية</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody id="settlementRows"></tbody></table></div></section>
 </section></main>
@@ -50,18 +51,20 @@ async function enter(){
  partnerChannel=db.channel('rafiq-partner-portal-'+partner.id)
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'rafiq_daily_settlements',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم إصدار كشف مالي جديد لمؤسستكم. حدّثوا الصفحة لمراجعته.','success');load();})
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'rafiq_weekly_settlements',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم إصدار كشف التسوية الأسبوعية لمؤسستكم. حدّثوا الصفحة لمراجعته.','success');load();})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>{msg('partnerNotifications','لديكم إشعار جديد من RAFIQ.','success');load();})
   .subscribe();
 }
 async function load(){
  if(!partner)return;
- const [refs,reds,sets,offers,daily]=await Promise.all([
+ const [refs,reds,sets,offers,daily,notices]=await Promise.all([
   db.from('rafiq_referrals').select('id,customer_reference,service_label,status,created_at').eq('partner_id',partner.id).order('created_at',{ascending:false}).limit(100),
   db.from('rafiq_partner_redemptions').select('id,gross_amount,customer_discount_amount,platform_fee_amount,partner_net_amount,currency,redeemed_at').eq('partner_id',partner.id).order('redeemed_at',{ascending:false}).limit(100),
   db.from('rafiq_weekly_settlements').select('period_start,period_end,due_on,total_due,currency,status').eq('partner_id',partner.id).order('due_on',{ascending:false}).limit(30),
   db.from('rafiq_partner_offers').select('title,service_label,agreed_discount_percent,customer_discount_percent,platform_fee_percent,currency,price_details').eq('partner_id',partner.id).eq('is_active',true),
-  db.from('rafiq_daily_settlements').select('statement_date,redemption_count,total_due,currency,status').eq('partner_id',partner.id).order('statement_date',{ascending:false}).limit(45)
+  db.from('rafiq_daily_settlements').select('statement_date,redemption_count,total_due,currency,status').eq('partner_id',partner.id).order('statement_date',{ascending:false}).limit(45),
+  db.from('notifications').select('title,message,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20)
  ]);
- if(refs.error||reds.error||sets.error||offers.error||daily.error){msg('notice','تعذر تحميل بيانات المؤسسة. تحقق من تفعيل نظام المؤسسات أو تواصل مع الإدارة.','error');return;}
+ if(refs.error||reds.error||sets.error||offers.error||daily.error||notices.error){msg('notice','تعذر تحميل بيانات المؤسسة. تحقق من تفعيل نظام المؤسسات أو تواصل مع الإدارة.','error');return;}
  const R=refs.data||[],D=reds.data||[];
  $('offerRows').innerHTML=(offers.data||[]).map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.service_label)+'</td><td>'+Number(x.agreed_discount_percent)+'%</td><td>'+Number(x.customer_discount_percent)+'%</td><td>'+Number(x.platform_fee_percent)+'%</td><td>'+esc(x.price_details||'—')+'</td></tr>').join('');
  $('stats').innerHTML='<div class="stat"><b>'+R.length+'</b><span>إجمالي الإحالات</span></div><div class="stat"><b>'+R.filter(x=>x.status==='issued').length+'</b><span>أكواد بانتظار الاستخدام</span></div><div class="stat"><b>'+D.length+'</b><span>معاملات مكتملة</span></div><div class="stat"><b>'+D.reduce((a,x)=>a+Number(x.platform_fee_amount||0),0).toFixed(2)+'</b><span>إجمالي حصة RAFIQ</span></div>';
@@ -69,6 +72,7 @@ async function load(){
  const cm=new Map((coupons||[]).map(x=>[x.referral_id,x]));
  $('refRows').innerHTML=R.map(x=>'<tr><td>'+esc(x.customer_reference)+'</td><td>'+esc(x.service_label)+'</td><td>'+esc(x.status)+'</td><td>'+esc(cm.get(x.id)?.status||'—')+'</td><td>'+new Date(x.created_at).toLocaleDateString('ar-LB')+'</td></tr>').join('');
  $('redemptionRows').innerHTML=D.map(x=>'<tr><td>'+new Date(x.redeemed_at).toLocaleString('ar-LB')+'</td><td>'+Number(x.gross_amount).toFixed(2)+' '+esc(x.currency)+'</td><td>'+Number(x.customer_discount_amount).toFixed(2)+'</td><td>'+Number(x.platform_fee_amount).toFixed(2)+'</td><td>'+Number(x.partner_net_amount).toFixed(2)+'</td></tr>').join('');
+ $('partnerNotifications').innerHTML=(notices.data||[]).length?(notices.data||[]).map(n=>'<p><b>'+esc(n.title)+'</b><br>'+esc(n.message)+'<br><small>'+new Date(n.created_at).toLocaleString('ar-LB')+'</small></p>').join(''):'لا توجد إشعارات محفوظة حالياً.';
  $('dailyStatementRows').innerHTML=(daily.data||[]).map(x=>'<tr><td>'+esc(x.statement_date)+'</td><td>'+x.redemption_count+'</td><td>'+Number(x.total_due).toFixed(2)+' '+esc(x.currency)+'</td><td>'+esc(x.status)+'</td></tr>').join('');
  $('settlementRows').innerHTML=(sets.data||[]).map(x=>'<tr><td>'+esc(x.period_start)+' – '+esc(x.period_end)+'</td><td>'+esc(x.due_on)+'</td><td>'+Number(x.total_due).toFixed(2)+' '+esc(x.currency)+'</td><td>'+esc(x.status)+'</td></tr>').join('');
 }
