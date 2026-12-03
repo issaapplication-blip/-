@@ -85,7 +85,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 </section>
 <section class="card">
 <h2>ربط حساب موظف بمؤسسة</h2>
-<p class="muted">يجب إنشاء حساب الموظف أولاً في Supabase Auth. أدخل UUID الخاص بحسابه؛ بعد الربط يرى هذا الحساب بيانات مؤسسته فقط.</p>
+<p class="muted">يرسل المدير رابط بوابة المؤسسة إلى الموظف. ينشئ الموظف حسابه ببريده وكلمة مرور يختارها، ويؤكد البريد إذا طُلب منه ذلك. بعد ذلك افتح مستخدمي Supabase، انسخ UUID للحساب المطابق للبريد، واربطه بالمؤسسة هنا. لا يرى الموظف بيانات أي مؤسسة قبل الربط، ولا يرى بعد الربط إلا بيانات مؤسسته.</p><div class="actions"><a class="btn alt" href="/partner-portal.html" target="_blank">فتح بوابة الموظف</a><a class="btn alt" href="https://supabase.com/dashboard/project/qmuxaehrahfsnabyjens/auth/users" target="_blank" rel="noopener">مستخدمي Supabase Auth</a></div>
 <div class="grid"><div><label>المؤسسة</label><select id="uPartner"></select></div><div><label>معرّف مستخدم Auth (UUID)</label><input id="uUserId"></div><div><label>الصلاحية</label><select id="uRole"><option value="staff">موظف</option><option value="owner">مسؤول المؤسسة</option></select></div></div>
 <div class="actions"><button class="btn" id="linkUser">ربط الحساب</button></div>
 </section>
