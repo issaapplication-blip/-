@@ -38,7 +38,8 @@
       for(const o of active){
         const offer=node('div','note');
         offer.append(node('strong','',o.title+' — خصم '+Number(o.customer_discount_percent)+'%'));
-        offer.append(node('p','muted',o.service_label+(o.terms?' · '+o.terms:'')));\n        if(o.price_details)offer.append(node('p','',o.price_details));
+        offer.append(node('p','muted',o.service_label+(o.terms?' · '+o.terms:'')));
+        if(o.price_details)offer.append(node('p','',o.price_details));
         card.append(offer);
       }
       const actions=node('div','actions');
