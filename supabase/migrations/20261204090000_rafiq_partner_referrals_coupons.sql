@@ -61,7 +61,6 @@ create table if not exists public.rafiq_referrals (
   partner_id uuid not null references public.rafiq_partners(id) on delete restrict,
   offer_id uuid not null references public.rafiq_partner_offers(id) on delete restrict,
   customer_reference text not null,
-  customer_contact text,
   service_label text not null,
   status text not null default 'issued' check (status in ('issued','redeemed','cancelled','expired')),
   created_by uuid references auth.users(id),
@@ -115,7 +114,7 @@ create table if not exists public.rafiq_weekly_settlements (
   paid_at timestamptz,
   paid_by uuid references auth.users(id),
   created_at timestamptz not null default now(),
-  unique(partner_id,period_start),
+  unique(partner_id,period_start,currency),
   check (period_end >= period_start)
 );
 
@@ -248,7 +247,7 @@ grant select on public.rafiq_referrals,public.rafiq_partner_coupons,public.rafiq
 
 create or replace function private.issue_partner_coupon(
   p_partner_id uuid, p_offer_id uuid, p_customer_reference text,
-  p_customer_contact text default null, p_expires_at timestamptz default (now()+interval '7 days')
+  p_expires_at timestamptz default (now()+interval '7 days')
 ) returns jsonb
 language plpgsql
 security definer
@@ -270,7 +269,7 @@ begin
   if not found then raise exception 'partner_offer_not_active'; end if;
   v_token:=encode(extensions.gen_random_bytes(24),'hex');
   insert into public.rafiq_referrals(partner_id,offer_id,customer_reference,customer_contact,service_label,created_by)
-  values(p_partner_id,p_offer_id,trim(p_customer_reference),nullif(trim(p_customer_contact),''),v_offer.service_label,auth.uid())
+  values(p_partner_id,p_offer_id,trim(p_customer_reference),v_offer.service_label,auth.uid())
   returning id into v_referral_id;
   insert into public.rafiq_partner_coupons(partner_id,referral_id,offer_id,token_hash,code_prefix,issued_by,expires_at)
   values(p_partner_id,v_referral_id,p_offer_id,encode(extensions.digest(v_token,'sha256'),'hex'),upper(substr(v_token,1,8)),auth.uid(),p_expires_at);
@@ -279,18 +278,18 @@ begin
   return jsonb_build_object('token',v_token,'referral_id',v_referral_id,'partner_name',v_offer.partner_name,'expires_at',p_expires_at);
 end;
 $$;
-revoke all on function private.issue_partner_coupon(uuid,uuid,text,text,timestamptz) from public,anon;
+revoke all on function private.issue_partner_coupon(uuid,uuid,text,timestamptz) from public,anon;
 grant execute on function private.issue_partner_coupon(uuid,uuid,text,text,timestamptz) to authenticated;
 
 create or replace function public.rafiq_issue_partner_coupon(
   p_partner_id uuid, p_offer_id uuid, p_customer_reference text,
-  p_customer_contact text default null, p_expires_at timestamptz default (now()+interval '7 days')
+  p_expires_at timestamptz default (now()+interval '7 days')
 ) returns jsonb
 language sql
 security invoker
 set search_path = ''
-as $$ select private.issue_partner_coupon(p_partner_id,p_offer_id,p_customer_reference,p_customer_contact,p_expires_at); $$;
-revoke all on function public.rafiq_issue_partner_coupon(uuid,uuid,text,text,timestamptz) from public,anon;
+as $$ select private.issue_partner_coupon(p_partner_id,p_offer_id,p_customer_reference,p_expires_at); $$;
+revoke all on function public.rafiq_issue_partner_coupon(uuid,uuid,text,timestamptz) from public,anon;
 grant execute on function public.rafiq_issue_partner_coupon(uuid,uuid,text,text,timestamptz) to authenticated;
 
 create or replace function private.redeem_partner_coupon(p_token text,p_gross_amount numeric)
@@ -366,7 +365,7 @@ begin
   where r.redeemed_at>=p_period_start::timestamptz
     and r.redeemed_at<(p_period_start+7)::timestamptz
   group by r.partner_id,r.currency
-  on conflict(partner_id,period_start) do nothing;
+  on conflict(partner_id,period_start,currency) do nothing;
   insert into public.rafiq_settlement_items(settlement_id,redemption_id,amount)
   select s.id,r.id,r.platform_fee_amount
   from public.rafiq_weekly_settlements s
