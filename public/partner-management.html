@@ -97,7 +97,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 <section class="card">
 <h2>نظام التسوية لكل مؤسسة</h2>
 <p class="muted">يحدد المدير يومياً أو أسبوعياً بحسب العقد. موعد الكشف اليومي الافتراضي 16:00 بتوقيت لبنان، والمنطقة الزمنية Asia/Beirut.</p>
-<div class="scroll"><table><thead><tr><th>المؤسسة</th><th>نظام التسوية</th><th>موعد الإقفال</th><th>حفظ</th></tr></thead><tbody id="partnerBillingRows"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>المؤسسة</th><th>نظام التسوية</th><th>موعد الإقفال</th><th>العقد</th><th>النشر</th><th>حفظ</th></tr></thead><tbody id="partnerBillingRows"></tbody></table></div>
 </section>
 <section class="card">
 <h2>الكشوف اليومية — الساعة 16:00</h2>
@@ -179,7 +179,7 @@ async function loadAll(){
   db.from('rafiq_daily_settlements').select('id,partner_id,statement_date,redemption_count,total_due,currency,status').order('statement_date',{ascending:false}).limit(150)
  ]);
  $('applicationRows').innerHTML=(apps.data||[]).map(a=>'<tr><td><b>'+esc(a.name)+'</b><br>'+esc(a.category)+' · '+esc(a.region)+'</td><td>'+esc(a.contact_name)+'<br>'+esc(a.contact_email)+'<br>'+esc(a.contact_phone)+'</td><td>'+esc(a.staff_email)+'</td><td>'+esc((a.services||[]).join('، '))+'</td><td>'+new Date(a.submitted_at).toLocaleString('ar-LB')+'</td><td>'+esc(a.status)+'</td><td>'+(a.created_partner_id?'تم إنشاء سجل المؤسسة':'<button class="btn" data-approve-app="'+a.id+'">موافقة وإنشاء سجل</button>')+'</td></tr>').join('');
- $('partnerBillingRows').innerHTML=partners.map(p=>'<tr><td>'+esc(p.name)+'</td><td><select data-frequency="'+p.id+'"><option value="weekly" '+((p.settlement_frequency||'weekly')==='weekly'?'selected':'')+'>أسبوعية</option><option value="daily" '+(p.settlement_frequency==='daily'?'selected':'')+'>يومية</option></select></td><td>16:00 · لبنان</td><td><button class="btn" data-save-frequency="'+p.id+'">حفظ</button></td></tr>').join('');
+ $('partnerBillingRows').innerHTML=partners.map(p=>'<tr><td>'+esc(p.name)+'</td><td><select data-frequency="'+p.id+'"><option value="weekly" '+((p.settlement_frequency||'weekly')==='weekly'?'selected':'')+'>أسبوعية</option><option value="daily" '+(p.settlement_frequency==='daily'?'selected':'')+'>يومية</option></select></td><td>16:00 · لبنان</td><td><select data-contract="'+p.id+'"><option value="pending" '+(p.contract_status==='pending'?'selected':'')+'>بانتظار الاتفاق</option><option value="negotiating" '+(p.contract_status==='negotiating'?'selected':'')+'>قيد التفاوض</option><option value="active" '+(p.contract_status==='active'?'selected':'')+'>عقد ساري</option><option value="suspended" '+(p.contract_status==='suspended'?'selected':'')+'>موقوف</option><option value="ended" '+(p.contract_status==='ended'?'selected':'')+'>منتهٍ</option></select></td><td><select data-publication="'+p.id+'"><option value="draft" '+(p.publication_status==='draft'?'selected':'')+'>مسودة</option><option value="published" '+(p.publication_status==='published'?'selected':'')+'>منشور</option><option value="hidden" '+(p.publication_status==='hidden'?'selected':'')+'>مخفي</option></select></td><td><button class="btn" data-save-frequency="'+p.id+'">حفظ</button></td></tr>').join('');
  $('dailyRows').innerHTML=(daily.data||[]).map(x=>{
    const p=partners.find(y=>y.id===x.partner_id),body='كشف RAFIQ اليومي للمؤسسة '+(p?.name||'')+' عن إقفال '+x.statement_date+'. عدد العمليات: '+x.redemption_count+'. عمولة RAFIQ المستحقة: '+Number(x.total_due).toFixed(2)+' '+x.currency+'.';
    const phone=(p?.billing_whatsapp||p?.public_whatsapp||'').replace(/[^0-9]/g,'');
@@ -236,7 +236,9 @@ $('applicationRows').addEventListener('click',async e=>{
 $('partnerBillingRows').addEventListener('click',async e=>{
  const b=e.target.closest('[data-save-frequency]');if(!b)return;
  const id=b.dataset.saveFrequency,frequency=$('partnerBillingRows').querySelector('[data-frequency="'+id+'"]').value;
- const {error}=await db.from('rafiq_partners').update({settlement_frequency:frequency,settlement_close_time:'16:00',settlement_timezone:'Asia/Beirut'}).eq('id',id);
+ const contract=$('partnerBillingRows').querySelector('[data-contract="'+id+'"]').value;
+ const publication=$('partnerBillingRows').querySelector('[data-publication="'+id+'"]').value;
+ const {error}=await db.from('rafiq_partners').update({settlement_frequency:frequency,settlement_close_time:'16:00',settlement_timezone:'Asia/Beirut',contract_status:contract,publication_status:publication}).eq('id',id);
  if(error){message('تعذر حفظ نظام التسوية: '+error.message,true);return;}
  message('تم حفظ نظام التسوية للمؤسسة.');await loadAll();
 });
