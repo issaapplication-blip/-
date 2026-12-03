@@ -55,8 +55,6 @@ async function enter(){
  await load();
  if(partnerChannel)db.removeChannel(partnerChannel);
  partnerChannel=db.channel('rafiq-partner-portal-'+partner.id)
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'rafiq_daily_settlements',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم إصدار كشف مالي جديد لمؤسستكم. حدّثوا الصفحة لمراجعته.','success');load();})
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'rafiq_weekly_settlements',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم إصدار كشف التسوية الأسبوعية لمؤسستكم. حدّثوا الصفحة لمراجعته.','success');load();})
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>{msg('partnerNotifications','لديكم إشعار جديد من RAFIQ.','success');load();})
   .subscribe();
 }
