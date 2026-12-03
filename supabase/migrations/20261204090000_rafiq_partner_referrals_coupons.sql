@@ -370,7 +370,7 @@ begin
   select s.id,r.id,r.platform_fee_amount
   from public.rafiq_weekly_settlements s
   join public.rafiq_partner_redemptions r on r.partner_id=s.partner_id
-    and r.redeemed_at>=s.period_start::timestamptz and r.redeemed_at<(s.period_start+7)::timestamptz
+    and r.currency=s.currency and r.redeemed_at>=s.period_start::timestamptz and r.redeemed_at<(s.period_start+7)::timestamptz
   where s.period_start=p_period_start
   on conflict(redemption_id) do nothing;
   update public.rafiq_weekly_settlements s
