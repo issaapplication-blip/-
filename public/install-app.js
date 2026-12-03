@@ -1,8 +1,8 @@
 /* RAFIQ | رفيق — direct PWA installer */
 (function(){
   "use strict";
-  if(window.__RAFIQ_INSTALL_CONTROLLER_V92__) return;
-  window.__RAFIQ_INSTALL_CONTROLLER_V92__=true;
+  if(window.__RAFIQ_INSTALL_CONTROLLER_V93__) return;
+  window.__RAFIQ_INSTALL_CONTROLLER_V93__=true;
   var deferredPrompt=null;
   var installedMedia=window.matchMedia("(display-mode: standalone)");
   var isIos=/iPad|iPhone|iPod/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -38,24 +38,7 @@
     showInstallButton();
     showHint("على iPhone/iPad: اضغط مشاركة ⬆︎ ثم «إضافة إلى الشاشة الرئيسية» ثم «إضافة».");
   }
-  async function apkFallback(){
-    var candidates=["/rafig.apk","/downloads/rafig.apk"];
-    for(var i=0;i<candidates.length;i++){
-      try{
-        var r=await fetch(candidates[i],{method:"HEAD",cache:"no-store"});
-        if(r.ok){
-          var links=document.querySelectorAll("[data-rafiq-apk]");
-          if(!links.length){
-            var a=document.createElement("a");a.href=candidates[i];a.download="RAFIQ.apk";a.textContent="📦 تنزيل RAFIQ APK";a.setAttribute("data-rafiq-apk","");
-            a.style.cssText="display:inline-flex;align-items:center;justify-content:center;margin:6px;padding:10px 15px;border-radius:12px;background:#edf6f2;color:#087f58;font-weight:900;text-decoration:none";
-            (document.querySelector("[data-rafiq-install-container]")||document.body).appendChild(a);
-          }else links.forEach(function(a){a.href=candidates[i];a.hidden=false;});
-          return true;
-        }
-      }catch(_){}
-    }
-    return false;
-  }
+
   async function install(){
     if(installed()){hide();return;}
     if(deferredPrompt){
@@ -64,15 +47,25 @@
         await prompt.prompt();
         var choice=await prompt.userChoice;
         if(choice&&choice.outcome==="accepted"){hide();return;}
-      }catch(_){}
-      await apkFallback();
+        showHint("لم يتم تثبيت RAFIQ بعد. يمكنك المحاولة مجدداً من زر التثبيت أو من قائمة المتصفح.");
+      }catch(_){
+        showHint("تعذر فتح نافذة التثبيت. افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+      }
       return;
     }
     if(isIos){iosInstructions();return;}
-    var apk=await apkFallback();
-    if(!apk){
-      showHint("التثبيت المباشر غير متاح من هذا المتصفح الآن. افتح RAFIQ في Chrome أو Edge عبر HTTPS ثم اضغط «تثبيت»."); 
+    var ua=navigator.userAgent||"";
+    var isAndroid=/Android/i.test(ua);
+    var isChromium=/Chrome|CriOS|Edg|SamsungBrowser|OPR/i.test(ua);
+    if(isAndroid&&isChromium){
+      showHint("لتثبيت RAFIQ على Android: افتح قائمة المتصفح ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، حدّث Chrome وافتح الموقع عبر HTTPS.");
+      return;
     }
+    if(/Windows|Macintosh|Linux/i.test(ua)){
+      showHint("لتثبيت RAFIQ على الكمبيوتر: افتح قائمة المتصفح أو رمز التثبيت بجانب شريط العنوان، ثم اختر «تثبيت RAFIQ». إذا لم يتوفر الخيار، أضف الموقع إلى المفضلة.");
+      return;
+    }
+    showHint("افتح قائمة المتصفح واختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق» إن كان متاحاً. ويمكنك حفظ RAFIQ في المفضلة للعودة إليه لاحقاً.");
   }
 
   window.addEventListener("beforeinstallprompt",function(e){
@@ -98,15 +91,15 @@
   }
 
   if("serviceWorker" in navigator){
-    navigator.serviceWorker.register("/sw.js?v=92",{scope:"/",updateViaCache:"none"}).then(function(reg){if(reg&&reg.update)reg.update();}).catch(function(e){console.warn("[RAFIQ PWA] Service Worker registration failed",e);});
+    navigator.serviceWorker.register("/sw.js?v=93",{scope:"/",updateViaCache:"none"}).then(function(reg){if(reg&&reg.update)reg.update();}).catch(function(e){console.warn("[RAFIQ PWA] Service Worker registration failed",e);});
   }
 
   function boot(){
     bind();
     if(installed()){hide();return;}
     if(isIos){showInstallButton();showHint("على iPhone/iPad: مشاركة ⬆︎ ← إضافة إلى الشاشة الرئيسية ← إضافة.");return;}
-    /* On Chromium, the button remains hidden until beforeinstallprompt fires. */
-    buttons().forEach(function(b){b.hidden=true;});
+    /* Keep the install control visible on every browser; install() supplies platform-specific guidance when no native prompt exists. */
+    showInstallButton();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 
