@@ -56,3 +56,14 @@ test("search UI renders untrusted result strings as text and links only to retur
   expect(result).toContain("description.textContent = item.description");
   expect(result).toContain('credentials: "omit"');
 });
+
+test("Pages build generates a public-only search index and includes the search route", async () => {
+  const fs = await import("node:fs/promises");
+  const script = await fs.readFile(new URL("../../ops/build-cloudflare-pages.sh", import.meta.url), "utf8");
+  const indexer = await fs.readFile(new URL("../../ops/build-search-index.py", import.meta.url), "utf8");
+  expect(script).toContain('python3 ops/build-search-index.py public "$OUT_DIR/search-index.json"');
+  expect(script).toContain('test -f "$OUT_DIR/search-index.json"');
+  expect(indexer).toContain('"admin.html"');
+  expect(indexer).toContain('"application"');
+  expect(indexer).toContain('"request"');
+});
