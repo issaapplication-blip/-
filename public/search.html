@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="ابحث في دليل RAFIQ للمراكز والخدمات الطبية في لبنان حسب المنطقة والتخصص.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://rafiq-lebanon.pages.dev/search.html">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>البحث في دليل RAFIQ | رفيق</title>
+<style>
+:root{color-scheme:light;--green:#087f58;--ink:#17372d;--line:#dce8e2}
+*{box-sizing:border-box}body{margin:0;background:#f4f8f6;color:var(--ink);font:16px/1.8 Arial,Tahoma,sans-serif}
+main{width:min(900px,100%);margin:auto;padding:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin:14px 0}
+h1,h2{color:var(--green)}form{display:flex;gap:9px;flex-wrap:wrap}
+input{flex:1;min-width:190px;padding:13px 14px;border:1px solid #b9cec4;border-radius:12px;font:inherit}
+button,.nav{display:inline-block;border:0;border-radius:12px;padding:12px 18px;background:var(--green);color:#fff;font:700 15px Arial;text-decoration:none;cursor:pointer}
+#status{min-height:28px;color:#52685e}.result{padding:15px 0;border-bottom:1px solid var(--line)}.result:last-child{border:0}.result a{color:var(--green);font-weight:800;font-size:18px}.muted{color:#61736c;font-size:14px}
+</style>
+</head>
+<body><main>
+<nav class="panel"><a class="nav" href="/">الرئيسية</a> <a class="nav" href="/services.html">دليل الخدمات</a></nav>
+<section class="panel">
+<h1>ابحث في دليل RAFIQ الطبي</h1>
+<p>ابحث بالعربية عن مستشفى أو مختبر أو أشعة أو علاج فيزيائي أو معدات طبية أو منطقة في لبنان.</p>
+<form id="search-form" role="search">
+<label for="q" class="muted">عبارة البحث</label>
+<input id="q" name="q" type="search" maxlength="120" required placeholder="مثال: مختبرات طرابلس أو أشعة بيروت" autocomplete="off">
+<button type="submit">بحث</button>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="results"></div>
+</section>
+</main>
+<script src="/search.js?v=1" defer></script>
+</body></html>
