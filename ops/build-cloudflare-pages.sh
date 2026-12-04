@@ -21,6 +21,7 @@ PY
 rm -rf "$OUT_DIR"
 mkdir -p "$OUT_DIR"
 cp -R public/. "$OUT_DIR/"
+python3 ops/build-search-index.py public "$OUT_DIR/search-index.json"
 # Never publish the legacy browser-side auto-reply script on a static host.
 rm -f "$OUT_DIR/auto-reply.mjs"
 
