@@ -54,6 +54,9 @@ print(f"Cloudflare Pages static bundle created at {root}; replaced {replaced} su
 PY
 
 test -f "$OUT_DIR/index.html"
+test -f "$OUT_DIR/search.html"
+test -f "$OUT_DIR/search.js"
+test -f "$OUT_DIR/search-index.json"
 test -f "$OUT_DIR/admin.html"
 test -f "$OUT_DIR/caregivers.html"
 test -f "$OUT_DIR/map.html"
