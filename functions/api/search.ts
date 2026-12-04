@@ -31,7 +31,11 @@ const aliases: Record<string, string[]> = {
 };
 const categoryFor = (query: string): string | null => {
   for (const [category, words] of Object.entries(aliases)) {
-    if (words.some((word) => {\n      const alias = normalize(word);\n      if (/^[a-z0-9 ]+$/i.test(alias)) return (` ${query} `).includes(` ${alias} `);\n      return query.includes(alias);\n    })) return category;
+    if (words.some((word) => {
+      const alias = normalize(word);
+      if (/^[a-z0-9 ]+$/i.test(alias)) return (` ${query} `).includes(` ${alias} `);
+      return query.includes(alias);
+    })) return category;
   }
   return null;
 };
