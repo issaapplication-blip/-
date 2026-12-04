@@ -13,7 +13,7 @@ test("Kapso relay bypasses Supabase JWT gateway only because it verifies a raw-b
   expect(config).toMatch(/verify_jwt\s*=\s*false/);
   expect(source).toContain('req.headers.get("x-webhook-signature")');
   expect(source).toContain('rpc("get_rafiq_kapso_webhook_secret")');
-  expect(source).toContain('crypto.subtle.sign("HMAC"');
+  expect(source).toContain("const signature = await crypto.subtle.sign(");\n  expect(source).toContain('    "HMAC",');
   expect(source).toContain('hash: "SHA-256"');
   expect(source).toContain('return json(401, { error: "invalid_signature" })');
 });
