@@ -25,13 +25,13 @@ const normalize = (value: string) => value
 const aliases: Record<string, string[]> = {
   laboratories: ["مختبر", "مختبرات", "تحاليل", "تحليل", "فحوصات", "lab", "laboratory"],
   radiology: ["اشعه", "اشعة", "تصوير", "رنين", "طبقي", "سونار", "radiology", "xray"],
-  physiotherapy: ["علاج فيزيائي", "علاج طبيعي", "فيزيو", "تأهيل", "physiotherapy"],
-  equipment: ["معدات طبيه", "معدات طبية", "اجهزه طبيه", "تاجير معدات", "بيع معدات", "medical equipment"],
+  physiotherapy: ["علاج فيزيائي", "العلاج الفيزيائي", "علاج طبيعي", "العلاج الطبيعي", "فيزيو", "تأهيل", "physiotherapy"],
+  equipment: ["معدات طبيه", "معدات طبية", "المعدات الطبية", "اجهزه طبيه", "اجهزة طبية", "تاجير معدات", "بيع معدات", "medical equipment"],
   hospitals: ["مستشفى", "مستشفيات", "hospital"],
 };
 const categoryFor = (query: string): string | null => {
   for (const [category, words] of Object.entries(aliases)) {
-    if (words.some((word) => query.includes(normalize(word)))) return category;
+    if (words.some((word) => {\n      const alias = normalize(word);\n      if (/^[a-z0-9 ]+$/i.test(alias)) return (` ${query} `).includes(` ${alias} `);\n      return query.includes(alias);\n    })) return category;
   }
   return null;
 };
