@@ -1,7 +1,7 @@
 export const RAFIQ_CONFIG = {
   platformUrl: (process.env.PLATFORM_URL ?? process.env.RAFIQ_PUBLIC_BASE_URL ?? "").trim().replace(/\/$/, ""),
   telegramBotUrl: (process.env.TELEGRAM_BOT_URL ?? "https://t.me/RAFIQ_Care_Bot").trim(),
-  telegramGroupUrl: (process.env.TELEGRAM_GROUP_URL ?? "https://t.me/+a7CDblNyGkw1Yjg8").trim(),
+  telegramGroupUrl: (process.env.TELEGRAM_GROUP_URL ?? "https://t.me/+a7CDblNyGKw1Yjg8").trim(),
   whatsappChannelUrl: (process.env.WHATSAPP_CHANNEL_URL ?? "https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K").trim(),
   whatsappGroupOneUrl: (process.env.WHATSAPP_GROUP_ONE_URL ?? "https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z").trim(),
   whatsappGroupTwoUrl: (process.env.WHATSAPP_GROUP_TWO_URL ?? "https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc").trim(),
