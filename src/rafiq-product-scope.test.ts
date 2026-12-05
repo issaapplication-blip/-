@@ -35,6 +35,26 @@ describe("RAFIQ current product scope", () => {
     expect(answer).toContain("استخدام واحد");
   });
 
+  test("all four directory category replies include the verified-status wording and official follow-up links", () => {
+    const cases = [
+      ["هل بدأ التعامل مع مختبرات ضمن الضنية؟", "laboratories.html"],
+      ["هل لديكم مراكز تصوير طبي؟", "radiology.html"],
+      ["هل بدأتم التعامل مع مراكز العلاج الفيزيائي؟", "physiotherapy.html"],
+      ["أين أجد بيع وتأجير المعدات الطبية؟", "medical-equipment.html"],
+    ] as const;
+    for (const [question, page] of cases) {
+      const answer = answerRafiqKnowledge(question) ?? "";
+      expect(answer).toContain("تعريفية حالياً");
+      expect(answer).toContain("لا أستطيع تأكيد");
+      expect(answer).toContain(page);
+      expect(answer).toContain("https://t.me/+a7CDblNyGKw1Yjg8");
+      expect(answer).toContain("https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K");
+      expect(answer).toContain("https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z");
+      expect(answer).toContain("https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc");
+      expect(answer).toContain("https://wa.me/96181506299");
+    }
+  });
+
   test("public assistant has no structured care intake flow", () => {
     expect(agentHtml).not.toContain("function isCare");
     expect(agentHtml).not.toContain("function start(q)");
