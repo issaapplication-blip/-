@@ -1,4 +1,4 @@
-import { RAFIQ_WEBSITE, RAFIQ_DIRECTORY_FOLLOWUP, withRafiqDirectoryFollowup } from "./rafiq-service-knowledge";
+import { RAFIQ_WEBSITE, withRafiqDirectoryFollowup } from "./rafiq-service-knowledge";
 const emergency=/(صعوبة\s*شديدة\s*بالتنفس|ضيق\s*تنفس\s*شديد|ألم\s*صدر|نزيف\s*شديد|فقدان\s*الوعي|إغماء|تشنج|سكتة|اختناق|emergency|urgent|chest pain|unconscious|stroke)/i;
 const medical=/(دواء|جرعة|تشخيص|وصفة|أوقف\s*العلاج|غيّر\s*العلاج|medication|dose|diagnos|prescription|wound|dressing)/i;
 const sensitive=/(سعر|تكلف|بكم|دفع|whish|price|cost|payment|فاتورة|تحويل|متوفر|متاحة|حجز|booking|available|شكوى|عقد|قانون|محامي|complaint|dispute)/i;
@@ -19,6 +19,6 @@ export const rafiqFallback=(message:string, _conversationContext?:string)=>{
  if(/(?:واتساب|whatsapp|تواصل|رقم الاداره|telegram|تلغرام|تيليجرام|قناة)/i.test(m))return "قنوات RAFIQ الرسمية:\n• WhatsApp الإدارة: +961 81 506 299 — https://wa.me/96181506299\n• Telegram Bot: https://t.me/RAFIQ_Care_Bot\n• Telegram Channel: https://t.me/+a7CDblNyGKw1Yjg8\n• WhatsApp Channel: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K";
  if(/(?:خدمات|ماذا تقدم|شو بتقدم|شو خدماتكم|ما الخدمات|services)/i.test(m))return withRafiqDirectoryFollowup("خدمات دليل RAFIQ: المختبرات الطبية، الأشعة والتصوير، مراكز العلاج الفيزيائي، بيع وتأجير المعدات الطبية. كما نقدم إعداد CV وCover Letter.");
  if(/(?:مرحبا|اهلا|السلام عليكم|hello|hi)/i.test(m))return withRafiqDirectoryFollowup("أهلًا وسهلًا بكم في RAFIQ 🌿 تصفحوا دليل المراكز الطبية أو اسألوا عن خدمة CV وCover Letter.");
- if(sensitive.test(m))return "هذه النقطة تحتاج مراجعة مباشرة من إدارة رفيق. WhatsApp الرسمي للمراسلات اليدوية: +961 81 506 299 — https://wa.me/96181506299.";
+ if(sensitive.test(m))return withRafiqDirectoryFollowup("هذه النقطة تحتاج مراجعة مباشرة من إدارة رفيق. WhatsApp الرسمي للمراسلات اليدوية: https://wa.me/96181506299.");
  return withRafiqDirectoryFollowup("أهلًا بكم في RAFIQ 🌿 أستطيع إرشادكم إلى دليل المختبرات الطبية والأشعة ومراكز العلاج الفيزيائي وبيع وتأجير المعدات الطبية، أو إلى خدمة CV وCover Letter.");
 };
