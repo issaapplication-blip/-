@@ -17,12 +17,12 @@ export const RAFIQ_DIRECTORY_FOLLOWUP = [
   "📌 مجموعة WhatsApp الأولى: " + RAFIQ_WHATSAPP_GROUP_ONE,
   "📌 مجموعة WhatsApp الثانية: " + RAFIQ_WHATSAPP_GROUP_TWO,
   "📞 للمزيد من المعلومات والتواصل المباشر مع إدارة RAFIQ: " + RAFIQ_WHATSAPP
-].join("\\n");
+].join(String.fromCharCode(10));
 
 export const withRafiqDirectoryFollowup = (body:string) => {
   const clean=String(body||"").trim();
   if(!clean || clean.includes(RAFIQ_WHATSAPP_GROUP_ONE)) return clean;
-  return clean + "\\n\\n" + RAFIQ_DIRECTORY_FOLLOWUP;
+  return clean + String.fromCharCode(10,10) + RAFIQ_DIRECTORY_FOLLOWUP;
 };
 
 export const RAFIQ_SERVICE_KNOWLEDGE = `
