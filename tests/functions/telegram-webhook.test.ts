@@ -41,7 +41,7 @@ test("Telegram bot exposes only approved medical-directory categories and no app
   expect(source).not.toContain('from("rafiq_telegram_request_sessions")');
   expect(source).not.toContain("telegram_request_start_failed");
   expect(source).toContain("لا تُنشر إلا بعد موافقة الإدارة");
-  expect(source).toContain('url: "https://t.me/+a7CDblNyGkw1Yjg8"');
+  expect(source).toContain('url: "https://t.me/+a7CDblNyGKw1Yjg8"');
   expect(source).toContain('url: "https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z"');
   expect(source).toContain('url: "https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc"');
 });
@@ -102,4 +102,27 @@ test("legacy Telegram webhook verifier fails closed when the secret is absent or
   expect(legacyTelegram).toContain("expected.length < 32");
   expect(legacyTelegram).toContain("difference |= expected.charCodeAt(i) ^ provided.charCodeAt(i)");
   expect(legacyTelegram).not.toContain("if (!expected) return true");
+});
+
+test("general policy questions are answered without unnecessary manager escalation", () => {
+  expect(source).toContain("لا يوجد سعر موحّد لكل الخدمات");
+  expect(source).toContain("لا ينشئ حجوزات أو مواعيد عبر البوت");
+  expect(source).toContain("لا أستطيع تأكيد خصم أو إصدار كود قبل اعتماد المركز");
+  const matcher = source.slice(source.indexOf("function requiresManagerReview"), source.indexOf("async function notifyManagers"));
+  expect(matcher).not.toContain("|قديش|");
+  expect(matcher).not.toContain("|خصم|");
+  expect(matcher).not.toContain("|حجز|");
+  expect(source).toContain('String(chatId) + "\\n"');
+});
+
+test("Telegram assistant supports safe manager escalation and direct WhatsApp contact", () => {
+  expect(source).toContain('TELEGRAM_MANAGER_CHAT_IDS');
+  expect(source).toContain('function requiresManagerReview');
+  expect(source).toContain('async function notifyManagers');
+  expect(source).toContain('if (!MANAGER_CHAT_IDS.length) return 0');
+  expect(source).toContain('تم إرسال استفسارك إلى إدارة RAFIQ');
+  expect(source).toContain('https://wa.me/96181506299');
+  expect(source).toContain('يتضمن الاستفسار تفاصيل صحية');
+  expect(source).toContain('افهم اللهجة اللبنانية');
+  expect(source).not.toContain('api.whatsapp.com');
 });

@@ -42,6 +42,18 @@ th{background:#f7fbf9;color:#087f58}
 .live{font-weight:900}.live.ok{background:#edf8f2;color:#176b49;display:inline-block}.live.bad{background:#fff0f0;color:#8b1e1e;display:inline-block}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){main{padding:8px}.card{padding:14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-grid{grid-template-columns:1fr}.actions .btn{flex:1 1 100%;text-align:center}}
+
+/* Directory and contracting administration */
+.admin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.admin-metric{background:#f8fbf9;border:1px solid #dce9e2;border-radius:12px;padding:12px;text-align:center}
+.admin-metric b{display:block;font-size:23px;color:#087f58}
+.admin-table{min-width:980px}
+.admin-table select{min-width:135px;padding:8px;border:1px solid #cbdad3;border-radius:8px;background:#fff;color:#17372d}
+.admin-note{padding:12px;border:1px solid #ead7a8;background:#fff8e8;border-radius:10px;margin:10px 0}
+.admin-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.admin-links a,.admin-links button{width:100%;text-align:center}
+@media(max-width:700px){.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -49,7 +61,7 @@ th{background:#f7fbf9;color:#087f58}
 <section class="card" style="text-align:center">
 <img class="brand" src="/assets/rafig-logo.png?v=20261004" alt="RAFIQ | رفيق">
 <h1>لوحة مدير RAFIQ</h1>
-<p><strong>مراجعة طلبات CV وCover Letter وملفاتها</strong></p>
+<p><strong>إدارة RAFIQ: طلبات التعاقد، دليل المراكز، وطلبات CV وCover Letter</strong></p>
 <p class="small">الوصول الفعلي محمي بتسجيل دخول حساب المدير وصلاحية Admin نشطة في Supabase. لا تعتمد المنصة على إخفاء الرابط لحماية البيانات.</p><div class="actions" style="justify-content:center;margin-top:10px"><a class="btn alt" href="https://t.me/RAFIQ_Care_Bot" target="_blank" rel="noopener">🤖 Telegram Bot</a><a class="btn alt" href="https://t.me/+a7CDblNyGkw1Yjg8" target="_blank" rel="noopener">📢 Telegram Channel</a><a class="btn alt" href="https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K" target="_blank" rel="noopener">📢 WhatsApp Channel</a><a class="btn alt" href="https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z" target="_blank" rel="noopener">👥 WhatsApp Group 1</a><a class="btn alt" href="https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc" target="_blank" rel="noopener">👥 WhatsApp Group 2</a><a class="btn alt" href="https://wa.me/96181506299" target="_blank" rel="noopener">💬 WhatsApp</a></div>
 </section>
 
@@ -99,6 +111,38 @@ th{background:#f7fbf9;color:#087f58}
 <p class="small">تظهر هنا ملفات CV وCover Letter التي اعتمدتها الإدارة بعد مراجعة الدفع والملفات.</p>
 <div id="acceptedFolders"></div>
 </section>
+
+<section class="card hidden" id="partnerInvitesSection">
+  <h2>📨 دعوة المختبرات والمراكز لتقديم طلب التعاقد</h2>
+  <p class="small">أرسل الرابط المناسب للمؤسسة. تقديم الطلب لا يعني الموافقة أو نشر المركز؛ كل طلب يخضع لمراجعة الإدارة.</p>
+  <div class="admin-links">
+    <button class="btn alt" type="button" data-copy-path="/join-laboratory.html">نسخ رابط طلب المختبرات</button>
+    <button class="btn alt" type="button" data-copy-path="/join-radiology.html">نسخ رابط طلب مراكز التصوير</button>
+    <button class="btn alt" type="button" data-copy-path="/join-physiotherapy.html">نسخ رابط طلب العلاج الفيزيائي</button>
+    <button class="btn alt" type="button" data-copy-path="/join-medical-equipment.html">نسخ رابط طلب المعدات الطبية</button>
+  </div>
+  <div class="admin-note">لا ترسل للمركز تأكيداً بالتعاقد قبل مراجعة بياناته والاتفاق واعتماده. لا توجد حالياً مساحة مخصصة لإرفاق نسخة العقد الموقّع في هذه اللوحة.</div>
+</section>
+<section class="card hidden" id="partnerApplicationsSection">
+  <div class="actions" style="justify-content:space-between">
+    <div><h2 style="margin:0">🏥 طلبات تعاقد المختبرات والمراكز</h2><p class="small">طلبات المختبرات والتصوير والعلاج الفيزيائي والمعدات الطبية الواردة من نماذج RAFIQ.</p></div>
+    <button class="btn alt" id="refreshPartnerApplications" type="button">تحديث الطلبات</button>
+  </div>
+  <div class="admin-grid">
+    <div class="admin-metric"><b id="cPartnerApps">0</b>إجمالي الطلبات</div>
+    <div class="admin-metric"><b id="cPartnerPending">0</b>بانتظار المراجعة</div>
+    <div class="admin-metric"><b id="cPartnerApproved">0</b>طلبات معتمدة</div>
+    <div class="admin-metric"><b id="cPartnerActive">0</b>مراكز بعقود سارية</div>
+  </div>
+  <div class="table-wrap"><table class="admin-table"><thead><tr><th>المؤسسة والفئة</th><th>المنطقة والعنوان</th><th>مسؤول التواصل</th><th>الخدمات</th><th>تاريخ الطلب</th><th>الحالة</th><th>إجراءات الإدارة</th></tr></thead><tbody id="partnerApplicationRows"><tr><td colspan="7">جارٍ التحميل…</td></tr></tbody></table></div>
+</section>
+<section class="card hidden" id="directoryPartnersSection">
+  <div class="actions" style="justify-content:space-between">
+    <div><h2 style="margin:0">📚 إدارة المراكز في الدليل</h2><p class="small">لا يُنشر المركز إلا إذا كان العقد سارياً وحالة النشر معتمدة.</p></div>
+    <button class="btn alt" id="refreshDirectoryPartners" type="button">تحديث الدليل</button>
+  </div>
+  <div class="table-wrap"><table class="admin-table"><thead><tr><th>المركز</th><th>الفئة</th><th>المنطقة</th><th>الهاتف</th><th>حالة التعاقد</th><th>حالة النشر</th><th>حفظ</th></tr></thead><tbody id="directoryPartnerRows"><tr><td colspan="7">جارٍ التحميل…</td></tr></tbody></table></div>
+</section>
 </main>
 
 <div id="modal" class="modal hidden">
@@ -115,7 +159,7 @@ const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let allRequests=[]; let allFiles=[]; let legacyDocuments=[]; let acceptedMembers=[]; let liveChannel=null; let showPendingOnly=false; let refreshTimer=null;
+let allRequests=[]; let directoryApplications=[]; let directoryPartners=[]; let managerUserId=null; let allFiles=[]; let legacyDocuments=[]; let acceptedMembers=[]; let liveChannel=null; let showPendingOnly=false; let refreshTimer=null;
 
 function showAuthError(text){$('authMsg').innerHTML='<div class="err">'+esc(text)+'</div>'}
 function showMsg(text,ok=false){$('dashMsg').innerHTML='<div class="'+(ok?'ok':'err')+'">'+esc(text)+'</div>'}
@@ -243,10 +287,43 @@ async function loadAccepted(){
 }
 
 
+
+async function loadDirectoryManagement(){
+  const [appsResult,partnersResult]=await Promise.all([
+    db.from('rafiq_partner_applications').select('id,category,name,region,address,public_phone,public_whatsapp,website,logo_url,services,contact_name,contact_email,contact_phone,staff_email,billing_contact_name,billing_email,billing_whatsapp,description,notes,status,reviewed_by,reviewed_at,created_partner_id,submitted_at').order('submitted_at',{ascending:false}).limit(200),
+    db.from('rafiq_partners').select('id,name,category,region,public_phone,contract_status,publication_status,created_at,updated_at').order('created_at',{ascending:false}).limit(300)
+  ]);
+  if(appsResult.error){showMsg('تعذر تحميل طلبات تعاقد المراكز: '+appsResult.error.message);$('partnerApplicationRows').innerHTML='<tr><td colspan="7">تعذر تحميل الطلبات.</td></tr>';return;}
+  if(partnersResult.error){showMsg('تعذر تحميل دليل المراكز: '+partnersResult.error.message);$('directoryPartnerRows').innerHTML='<tr><td colspan="7">تعذر تحميل المراكز.</td></tr>';return;}
+  directoryApplications=appsResult.data||[];
+  directoryPartners=partnersResult.data||[];
+  $('cPartnerApps').textContent=directoryApplications.length;
+  $('cPartnerPending').textContent=directoryApplications.filter(x=>['pending','review'].includes(x.status)).length;
+  $('cPartnerApproved').textContent=directoryApplications.filter(x=>x.status==='approved').length;
+  $('cPartnerActive').textContent=directoryPartners.filter(x=>x.contract_status==='active').length;
+  $('partnerApplicationRows').innerHTML=directoryApplications.map(a=>{
+    const category=({laboratory:'مختبر طبي',radiology_center:'مركز تصوير طبي',physiotherapy:'مركز علاج فيزيائي',medical_equipment_center:'مركز معدات طبية'})[a.category]||a.category||'—';
+    const status=({pending:'طلب جديد',review:'قيد المراجعة',approved:'معتمد أولياً',rejected:'مرفوض'})[a.status]||a.status||'—';
+    const detailButton='<button class="btn alt" type="button" data-partner-action="details" data-id="'+esc(a.id)+'">عرض التفاصيل</button>';
+    const actions=a.created_partner_id
+      ? '<div class="actions">'+detailButton+'<span class="badge approved">أُنشئ سجل المركز</span></div>'
+      : a.status==='rejected'
+        ? '<div class="actions">'+detailButton+'<span class="badge rejected">مرفوض — محفوظ</span></div>'
+        : '<div class="actions">'+detailButton+'<button class="btn alt" type="button" data-partner-action="review" data-id="'+esc(a.id)+'">بدء المراجعة</button><button class="btn" type="button" data-partner-action="approve" data-id="'+esc(a.id)+'">اعتماد وإنشاء سجل</button><button class="btn danger" type="button" data-partner-action="reject" data-id="'+esc(a.id)+'">رفض الطلب</button></div>';
+    return '<tr><td><strong>'+esc(a.name)+'</strong><br><span class="small">'+esc(category)+'</span></td><td>'+esc(a.region||'—')+'<br><span class="small">'+esc(a.address||'—')+'</span></td><td>'+esc(a.contact_name||'—')+'<br><span dir="ltr">'+esc(a.contact_phone||'—')+'</span><br><span class="small">'+esc(a.contact_email||'—')+'</span></td><td>'+esc((a.services||[]).join('، ')||a.description||'—')+'</td><td>'+esc(formatDate(a.submitted_at))+'</td><td><span class="badge '+(a.status==='rejected'?'rejected':a.status==='approved'?'approved':'pending')+'">'+esc(status)+'</span></td><td>'+actions+'</td></tr>';
+  }).join('')||'<tr><td colspan="7">لا توجد طلبات تعاقد حتى الآن.</td></tr>';
+  $('directoryPartnerRows').innerHTML=directoryPartners.map(p=>{
+    const contractOptions=[['pending','بانتظار الاتفاق'],['negotiating','قيد التفاوض'],['active','عقد ساري'],['suspended','موقوف'],['ended','منتهٍ']].map(([v,l])=>'<option value="'+v+'" '+(p.contract_status===v?'selected':'')+'>'+l+'</option>').join('');
+    const publicationOptions=[['draft','مسودة'],['published','منشور'],['hidden','مخفي']].map(([v,l])=>'<option value="'+v+'" '+(p.publication_status===v?'selected':'')+'>'+l+'</option>').join('');
+    const category=({laboratory:'مختبرات',radiology_center:'تصوير طبي',physiotherapy:'علاج فيزيائي',medical_equipment_center:'معدات طبية'})[p.category]||p.category||'—';
+    return '<tr data-partner-row="'+esc(p.id)+'"><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(category)+'</td><td>'+esc(p.region||'—')+'</td><td dir="ltr">'+esc(p.public_phone||'—')+'</td><td><select data-contract-status>'+contractOptions+'</select></td><td><select data-publication-status>'+publicationOptions+'</select></td><td><button class="btn" type="button" data-save-directory-partner="'+esc(p.id)+'">حفظ الحالة</button></td></tr>';
+  }).join('')||'<tr><td colspan="7">لا توجد مراكز مسجلة في الدليل بعد.</td></tr>';
+}
+
 async function loadAll(){
   await loadCounts();
   await loadRequests();
-  await Promise.all([loadFiles(),loadRejected(),loadCompletion(),loadAccepted()]);
+  await Promise.all([loadFiles(),loadRejected(),loadCompletion(),loadAccepted(),loadDirectoryManagement()]);
   $('lastUpdate').textContent='آخر تحديث: '+new Date().toLocaleString('ar-LB');
 }
 
@@ -269,15 +346,18 @@ function subscribeLive(){
   channel.on('postgres_changes',{event:'*',schema:'public',table:'application_intakes'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'application_intake_files'},handler);
     channel.on('postgres_changes',{event:'*',schema:'public',table:'pwa_install_events'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_applications'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partners'},handler);
   liveChannel=channel;
   channel.subscribe((status)=>setLive(status==='SUBSCRIBED'));
 }
 
 async function enterDashboard(){
   const gate=await isAdmin();
-  if(!gate){$('dashboard').classList.add('hidden');$('requestsSection').classList.add('hidden');$('documentsSection').classList.add('hidden');$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
+  if(!gate){['dashboard','requestsSection','documentsSection','rejectedSection','completionSection','acceptedSection','partnerInvitesSection','partnerApplicationsSection','directoryPartnersSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
+  managerUserId=gate.user.id;
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
-  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('rejectedSection').classList.remove('hidden');$('completionSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');
+  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('rejectedSection').classList.remove('hidden');$('completionSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('partnerApplicationsSection').classList.remove('hidden');$('directoryPartnersSection').classList.remove('hidden');
   await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
   clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadAll().catch(()=>{}),30000);
 }
@@ -287,6 +367,57 @@ $('googleLogin').onclick=async()=>{ $('googleLogin').disabled=true; $('googleLog
 $('logout').onclick=async()=>{if(liveChannel)await db.removeChannel(liveChannel);clearInterval(refreshTimer);await db.auth.signOut();location.reload()};
 $('refresh').onclick=()=>loadAll();
 $('showPending').onclick=()=>{showPendingOnly=!showPendingOnly;$('showPending').textContent=showPendingOnly?'عرض جميع الطلبات':'عرض المعلّقة فقط';renderRequests()};
+
+$('partnerApplicationRows').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-partner-action]');if(!b)return;
+  const id=b.dataset.id,action=b.dataset.partnerAction;
+  const app=directoryApplications.find(x=>x.id===id);if(!app)return;
+  if(action==='details'){
+    const fields=[['اسم المؤسسة',app.name],['الفئة',app.category],['المنطقة',app.region],['العنوان',app.address],['الهاتف العام',app.public_phone],['واتساب العام',app.public_whatsapp],['الموقع الإلكتروني',app.website],['مسؤول التواصل',app.contact_name],['بريد التواصل',app.contact_email],['هاتف التواصل',app.contact_phone],['بريد الموظفين',app.staff_email],['مسؤول الفواتير',app.billing_contact_name],['بريد الفواتير',app.billing_email],['واتساب الفواتير',app.billing_whatsapp],['الخدمات',(app.services||[]).join('، ')],['الوصف',app.description],['ملاحظات مقدم الطلب',app.notes],['تاريخ التقديم',formatDate(app.submitted_at)]];
+    $('modalTitle').textContent='تفاصيل طلب التعاقد — '+app.name;
+    $('modalBody').innerHTML='<div class="detail-grid">'+fields.map(([label,value])=>'<div class="detail"><b>'+esc(label)+'</b><br>'+esc(value||'—')+'</div>').join('')+'</div>';
+    $('modal').classList.remove('hidden');return;
+  }
+  if(action==='review'){
+    const {error}=await db.from('rafiq_partner_applications').update({status:'review',reviewed_by:managerUserId,reviewed_at:new Date().toISOString()}).eq('id',id);
+    if(error){showMsg('تعذر تحويل الطلب إلى قيد المراجعة: '+error.message);return;}
+    showMsg('سُجّل الطلب قيد المراجعة.',true);await loadDirectoryManagement();return;
+  }
+  if(action==='reject'){
+    if(!confirm('تأكيد رفض طلب '+app.name+'؟ سيبقى الطلب محفوظاً في الأرشيف.'))return;
+    const {error}=await db.from('rafiq_partner_applications').update({status:'rejected',reviewed_by:managerUserId,reviewed_at:new Date().toISOString()}).eq('id',id);
+    if(error){showMsg('تعذر حفظ رفض الطلب: '+error.message);return;}
+    showMsg('حُفظ رفض الطلب في السجل.',true);await loadDirectoryManagement();return;
+  }
+  if(action==='approve'){
+    if(!confirm('اعتماد بيانات '+app.name+' وإنشاء سجل مركز بحالة عقد بانتظار الاتفاق ومسودة غير منشورة؟'))return;
+    b.disabled=true;
+    const {data,error}=await db.rpc('rafiq_approve_partner_application',{p_application_id:id});
+    if(error){showMsg('تعذر اعتماد الطلب: '+error.message);b.disabled=false;return;}
+    showMsg('أُنشئ سجل المركز بحالة بانتظار الاتفاق، ولم يُنشر في الدليل.',true);
+    await loadDirectoryManagement();
+  }
+});
+$('directoryPartnerRows').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-save-directory-partner]');if(!b)return;
+  const row=b.closest('tr'),id=b.dataset.saveDirectoryPartner;
+  const contract=row.querySelector('[data-contract-status]').value;
+  const publication=row.querySelector('[data-publication-status]').value;
+  if(publication==='published'&&contract!=='active'){showMsg('لا يمكن نشر المركز قبل تفعيل العقد واعتماد الإدارة.');return;}
+  if(!confirm('حفظ حالة التعاقد والنشر لهذا المركز؟'))return;
+  b.disabled=true;
+  const {error}=await db.from('rafiq_partners').update({contract_status:contract,publication_status:publication}).eq('id',id);
+  if(error){showMsg('تعذر حفظ بيانات المركز: '+error.message);b.disabled=false;return;}
+  showMsg('حُفظت حالة التعاقد والنشر.',true);await loadDirectoryManagement();
+});
+document.querySelectorAll('[data-copy-path]').forEach(b=>b.addEventListener('click',async()=>{
+  const url=new URL(b.dataset.copyPath,window.location.origin).href;
+  try{await navigator.clipboard.writeText(url);showMsg('نُسخ رابط الطلب: '+url,true);}
+  catch(_){showMsg('تعذر النسخ التلقائي. انسخ الرابط يدوياً: '+url);}
+}));
+$('refreshPartnerApplications').onclick=loadDirectoryManagement;
+$('refreshDirectoryPartners').onclick=loadDirectoryManagement;
+
 $('closeModal').onclick=()=>$('modal').classList.add('hidden');
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
 db.auth.onAuthStateChange(()=>{setTimeout(()=>enterDashboard(),0)});
