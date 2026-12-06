@@ -1,4 +1,5 @@
 -- Every redemption request must explicitly name the partner center; token ownership is checked in SQL.
+-- This branch is used to run the same CI suite against the complete admin/QR implementation.
 begin;
 
 create or replace function private.redeem_partner_coupon_at_center(
