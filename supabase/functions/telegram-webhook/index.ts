@@ -10,6 +10,12 @@ const CLOUDFLARE_ACCOUNT_ID = (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") || "").trim
 const CLOUDFLARE_API_TOKEN = (Deno.env.get("CLOUDFLARE_API_TOKEN") || "").trim();
 const CLOUDFLARE_AI_MODEL = (Deno.env.get("CLOUDFLARE_AI_MODEL") || "@cf/meta/llama-3.1-8b-instruct").trim();
 const SIGNATURE = "— فريق رفيق | RAFIQ 🇱🇧";
+const MANAGER_CHAT_IDS = [...new Set(
+  (Deno.env.get("TELEGRAM_MANAGER_CHAT_IDS") || "")
+    .split(/[\s,;]+/)
+    .map((id) => id.trim())
+    .filter((id) => /^-?\d+$/.test(id))
+)].slice(0, 20);
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
   console.error(JSON.stringify({ event: "telegram_webhook_missing_supabase_configuration" }));
@@ -84,10 +90,11 @@ const serviceKeyboard = {
     [{ text: "🦽 تأجير المعدات الطبية", callback_data: "dir:equipment_rent" }],
     [{ text: "📍 المناطق", callback_data: "dir:areas" }],
     [{ text: "📄 خدمة CV وCover Letter", callback_data: "cv:service" }],
-    [{ text: "📢 قناة RAFIQ على Telegram", url: "https://t.me/+a7CDblNyGkw1Yjg8" }],
+    [{ text: "📢 قناة RAFIQ على Telegram", url: "https://t.me/+a7CDblNyGKw1Yjg8" }],
     [{ text: "📢 قناة RAFIQ على WhatsApp", url: "https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K" }],
     [{ text: "👥 مجموعة WhatsApp الأولى", url: "https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z" }],
     [{ text: "👥 مجموعة WhatsApp الثانية", url: "https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc" }],
+      [{ text: "💬 التواصل مع الإدارة عبر WhatsApp", url: "https://wa.me/96181506299" }],
   ],
 };
 function faq(text: string): string {
@@ -99,15 +106,15 @@ function faq(text: string): string {
   if (/(خصم|تخفيض|كود|رمز|قسيمه|قسيمة|discount|coupon)/.test(t)) {
     return "لا أستطيع تأكيد خصم أو إصدار كود قبل اعتماد المركز وقيمة الخصم وشروطه من إدارة RAFIQ. سيظهر فقط العرض الذي تمت الموافقة عليه رسميًا.";
   }
-  if (/(مختبر|تحاليل|فحوص|laborator)/.test(t)) return "فئة المختبرات الطبية ضمن دليل رفيق. ستُعرض بيانات المراكز بعد مراجعتها واعتمادها من الإدارة.";
-  if (/(اشعه|أشعة|تصوير|رنين|طبقي|radiolog|imaging)/.test(t)) return "فئة مراكز الأشعة والتصوير الطبي ضمن دليل رفيق. لن يظهر أي مركز قبل اعتماد بياناته من الإدارة.";
-  if (/(فيزيائي|طبيعي|فيزيو|physio)/.test(t)) return "فئة مراكز العلاج الفيزيائي ضمن دليل رفيق. ستُنشر المراكز المعتمدة فقط.";
-  if (/(معدات|كرسي|سرير طبي|جهاز طبي|بيع|تأجير)/.test(t)) return "يشمل دليل رفيق مراكز بيع المعدات الطبية وتأجيرها. تُعرض بيانات المركز بعد موافقة الإدارة.";
+  if (/(مختبر|مخبر|تحاليل|تحليل|فحوص|فحص|laborator)/.test(t)) return "فئة المختبرات الطبية ضمن دليل رفيق. ستُعرض بيانات المراكز بعد مراجعتها واعتمادها من الإدارة.";
+  if (/(اشعه|أشعة|تصوير|رنين|طبقي|سكانر|scan|x.?ray|radiolog|imaging)/.test(t)) return "فئة مراكز الأشعة والتصوير الطبي ضمن دليل رفيق. لن يظهر أي مركز قبل اعتماد بياناته من الإدارة.";
+  if (/(فيزيائي|طبيعي|فيزيو|علاج حركي|physio)/.test(t)) return "فئة مراكز العلاج الفيزيائي ضمن دليل رفيق. ستُنشر المراكز المعتمدة فقط.";
+  if (/(معدات|كرسي متحرك|سرير طبي|جهاز طبي|اوكسجين|عكاز|بيع معدات|تأجير معدات)/.test(t)) return "يشمل دليل رفيق مراكز بيع المعدات الطبية وتأجيرها. تُعرض بيانات المركز بعد موافقة الإدارة.";
   if (/(منطقه|منطقة|وين|اين|تغطيه|تغطية|لبنان|طرابلس|الضنيه|ضنيه|زغرتا|الكوره|البترون|بيروت)/.test(t)) {
     return "مناطق الدليل: طرابلس، الضنية، زغرتا، الكورة، البترون، بيروت، وباقي لبنان. ظهور أي مركز مرتبط باعتماد الإدارة.";
   }
   if (/(واتساب|whatsapp|تواصل|رقم الاداره)/.test(t)) {
-    return "قنوات RAFIQ الرسمية:\nقناة Telegram: https://t.me/+a7CDblNyGkw1Yjg8\nقناة WhatsApp: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K\nمجموعة WhatsApp الأولى: https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z\nمجموعة WhatsApp الثانية: https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc\nالتواصل الإداري: +961 81 506 299";
+    return "قنوات RAFIQ الرسمية:\nقناة Telegram: https://t.me/+a7CDblNyGKw1Yjg8\nقناة WhatsApp: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K\nمجموعة WhatsApp الأولى: https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z\nمجموعة WhatsApp الثانية: https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc\nالتواصل الإداري عبر WhatsApp: https://wa.me/96181506299";
   }
   return "";
 }
@@ -117,6 +124,36 @@ function redactPhones(text: string): string {
     .replace(/\b(?:\+?\d[\d\s().-]{7,}\d)\b/g, "[رقم محجوب]")
     .slice(0, 1500);
 }
+function requiresManagerReview(text: string): boolean {
+  const t = normalize(text);
+  return /(متوفر|متوافر|موجود|في مركز|اسم مركز|اسم المختبر|وين في|وين بلاقي|قديش|كم السعر|السعر|الاسعار|أسعار|تكلف|حجز|موعد|تعاقد|متعاقد|خصم|شكوى|اعتراض|الادارة|الإدارة|المسؤول|احكي مع|بدي احكي|بدي تواصل)/i.test(t);
+}
+
+async function notifyManagers(chatId: string | number, text: string): Promise<number> {
+  if (!MANAGER_CHAT_IDS.length) return 0;
+  const sensitive = /(مرض|مريض|دواء|جرعه|جرعة|تشخيص|عملية|سرطان|حامل|حمل|ضغط|سكري|تحاليل|نتيجة فحص)/i.test(text);
+  const safeText = sensitive
+    ? "يتضمن الاستفسار تفاصيل صحية؛ لم تُنقل التفاصيل حفاظًا على الخصوصية."
+    : redactPhones(text).slice(0, 500);
+  const notice = "📩 استفسار يحتاج مراجعة إدارية — RAFIQ\n"
+    + "معرّف محادثة Telegram: " + String(chatId) + "\\n"
+    + "نص الاستفسار: " + safeText;
+  let delivered = 0;
+  for (const managerId of MANAGER_CHAT_IDS) {
+    try {
+      await telegram("sendMessage", {
+        chat_id: managerId,
+        text: notice,
+        disable_web_page_preview: true,
+      });
+      delivered++;
+    } catch {
+      // Continue to other configured managers without logging identifiers.
+    }
+  }
+  return delivered;
+}
+
 async function generateFaqReply(text: string): Promise<string> {
   const known = faq(text);
   if (known) return known;
@@ -131,7 +168,7 @@ async function generateFaqReply(text: string): Promise<string> {
         headers: { "authorization": "Bearer " + CLOUDFLARE_API_TOKEN, "content-type": "application/json" },
         body: JSON.stringify({
           messages: [
-            { role: "system", content: "أنت مساعد معلومات ودليل خدمات لمنصة RAFIQ في لبنان. أجب عن المختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، مراكز بيع وتأجير المعدات الطبية، ومناطق الخدمة: طرابلس، الضنية، زغرتا، الكورة، البترون، بيروت وباقي لبنان. لا تجمع بيانات شخصية، ولا تفتح طلبات، ولا تقبل ملفات أو طلبات انتساب، ولا تنشئ حجوزات. لا تخترع أسماء مراكز أو أسعارًا أو خصومات أو أكوادًا أو توفرًا. أكد أن المراكز والعروض لا تظهر إلا بعد اعتماد الإدارة. المريض يدفع للمركز مباشرة. لا تستقبل RAFIQ أموال العملاء. أجب باختصار، ولا توجه المستخدم إلى /request." },
+            { role: "system", content: "أنت مساعد معلومات ودليل خدمات لمنصة RAFIQ في لبنان. أجب عن المختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، مراكز بيع وتأجير المعدات الطبية، ومناطق الخدمة: طرابلس، الضنية، زغرتا، الكورة، البترون، بيروت وباقي لبنان. لا تجمع بيانات شخصية، ولا تفتح طلبات، ولا تقبل ملفات أو طلبات انتساب، ولا تنشئ حجوزات. لا تخترع أسماء مراكز أو أسعارًا أو خصومات أو أكوادًا أو توفرًا. أكد أن المراكز والعروض لا تظهر إلا بعد اعتماد الإدارة. المريض يدفع للمركز مباشرة. لا تستقبل RAFIQ أموال العملاء. افهم اللهجة اللبنانية والأخطاء الإملائية والصيغ العامية والأسئلة القصيرة. أجب باختصار، ولا توجه المستخدم إلى /request. إذا لم تكن المعلومة مؤكدة فصرّح بذلك ولا تخمّن." },
             { role: "user", content: redactPhones(text) }
           ],
           max_tokens: 300,
@@ -186,7 +223,7 @@ async function processUpdate(update: any) {
   }
   const command = text.toLowerCase().split(/\s+/)[0];
   if (command === "/start" || command === "/help") {
-    await sendText(chatId, "أهلًا بك في RAFIQ | رفيق 🇱🇧\n\nنصل بالحب والأمان لرعاية العائلة.\n\nهذا البوت دليل معلومات للمختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، ومراكز بيع وتأجير المعدات الطبية.\n\nلا يستقبل البوت طلبات رعاية أو انتساب أو تسجيل مراكز. خدمة CV وCover Letter مستقلة ويمكن الوصول إليها عبر /cv. المراكز والعروض والخصومات لا تُنشر إلا بعد موافقة الإدارة.\n\nقناة Telegram: https://t.me/+a7CDblNyGkw1Yjg8\nقناة WhatsApp: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K\nمجموعة WhatsApp الأولى: https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z\nمجموعة WhatsApp الثانية: https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc\nWhatsApp الإدارة: +961 81 506 299", serviceKeyboard);
+    await sendText(chatId, "أهلًا بك في RAFIQ | رفيق 🇱🇧\n\nنصل بالحب والأمان لرعاية العائلة.\n\nهذا البوت دليل معلومات للمختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، ومراكز بيع وتأجير المعدات الطبية.\n\nلا يستقبل البوت طلبات رعاية أو انتساب أو تسجيل مراكز. خدمة CV وCover Letter مستقلة ويمكن الوصول إليها عبر /cv. المراكز والعروض والخصومات لا تُنشر إلا بعد موافقة الإدارة.\n\nقناة Telegram: https://t.me/+a7CDblNyGKw1Yjg8\nقناة WhatsApp: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K\nمجموعة WhatsApp الأولى: https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z\nمجموعة WhatsApp الثانية: https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc\nWhatsApp الإدارة: https://wa.me/96181506299", serviceKeyboard);
     return;
   }
   if (command === "/cv" || command === "/coverletter") {
@@ -203,6 +240,14 @@ async function processUpdate(update: any) {
   }
   if (command === "/request" || command === "/stop" || command === "/apply" || command === "/register") {
     await sendText(chatId, "تم إيقاف مسار الطلبات والتقديم عبر البوت. استخدم /services لتصفح فئات دليل RAFIQ أو /areas لعرض المناطق.");
+    return;
+  }
+  if (requiresManagerReview(text)) {
+    const delivered = await notifyManagers(chatId, text);
+    const handoffReply = delivered > 0
+      ? "تم إرسال استفسارك إلى إدارة RAFIQ للمراجعة. لا يُعد ذلك تأكيدًا لتوفر مركز أو سعر أو خصم."
+      : "يحتاج استفسارك إلى مراجعة الإدارة، لكن تعذّر تحويله تلقائيًا الآن. يمكنك التواصل عبر WhatsApp: https://wa.me/96181506299";
+    await sendText(chatId, handoffReply, serviceKeyboard);
     return;
   }
   await sendText(chatId, await generateFaqReply(text), serviceKeyboard);
