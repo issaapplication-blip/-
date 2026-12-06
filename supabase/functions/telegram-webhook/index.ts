@@ -132,7 +132,7 @@ function redactPhones(text: string): string {
 }
 function requiresManagerReview(text: string): boolean {
   const t = normalize(text);
-  return /(متوفر|متوافر|موجود|وين في (?:مختبر|مخبر|مركز|اشعه|تصوير)|وين بلاقي|اسم مركز|اسم المركز|اسم المختبر|اسم المخبر|مركز [\\u0621-\\u064a]+|مختبر [\\u0621-\\u064a]+|تعاقد|متعاقد|شكوى|اعتراض|الادارة|المسؤول|احكي مع|بدي احكي|بدي تواصل)/i.test(t);
+  return /(متوفر|متوافر|موجود|وين في (?:مختبر|مخبر|مركز|اشعه|تصوير)|وين بلاقي|اسم مركز|اسم المركز|اسم المختبر|اسم المخبر|مركز \\s+\\S+|مختبر \\s+\\S+|تعاقد|متعاقد|شكوى|اعتراض|الادارة|المسؤول|احكي مع|بدي احكي|بدي تواصل)/i.test(t);
 }
 
 async function notifyManagers(chatId: string | number, text: string): Promise<number> {
