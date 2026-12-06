@@ -104,6 +104,17 @@ test("legacy Telegram webhook verifier fails closed when the secret is absent or
   expect(legacyTelegram).not.toContain("if (!expected) return true");
 });
 
+test("general policy questions are answered without unnecessary manager escalation", () => {
+  expect(source).toContain("لا يوجد سعر موحّد لكل الخدمات");
+  expect(source).toContain("لا ينشئ حجوزات أو مواعيد عبر البوت");
+  expect(source).toContain("لا أستطيع تأكيد خصم أو إصدار كود قبل اعتماد المركز");
+  const matcher = source.slice(source.indexOf("function requiresManagerReview"), source.indexOf("async function notifyManagers"));
+  expect(matcher).not.toContain("|قديش|");
+  expect(matcher).not.toContain("|خصم|");
+  expect(matcher).not.toContain("|حجز|");
+  expect(source).toContain('String(chatId) + "\\n"');
+});
+
 test("Telegram assistant supports safe manager escalation and direct WhatsApp contact", () => {
   expect(source).toContain('TELEGRAM_MANAGER_CHAT_IDS');
   expect(source).toContain('function requiresManagerReview');
