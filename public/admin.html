@@ -223,6 +223,27 @@ th{background:#f7fbf9;color:#087f58}
   <h3>القسائم الصادرة</h3><div class="table-wrap"><table class="qr-table"><thead><tr><th>الرمز المختصر</th><th>المركز</th><th>العرض</th><th>تاريخ الإصدار</th><th>الصلاحية</th><th>الحالة</th></tr></thead><tbody id="couponRows"><tr><td colspan="6">جارٍ التحميل…</td></tr></tbody></table></div>
   <h3>سجل الاستعمال</h3><div class="table-wrap"><table class="qr-table"><thead><tr><th>المركز</th><th>الخدمة</th><th>المبلغ</th><th>خصم العميل</th><th>صافي المركز</th><th>تاريخ الاستعمال</th></tr></thead><tbody id="redemptionRows"><tr><td colspan="6">جارٍ التحميل…</td></tr></tbody></table></div>
 </section>
+
+<section class="card hidden" id="contractDocsSection">
+  <h2>📁 أرشيف العقود والملاحق والأسعار</h2>
+  <p class="small">ملفات خاصة لا يراها إلا مدير RAFIQ. تُحفظ في مساحة تخزين خاصة ولا تُعرض للعامة أو لمراكز أخرى.</p>
+  <div class="qr-grid">
+    <label class="qr-field">المركز <select id="contractDocPartner"></select></label>
+    <label class="qr-field">نوع المستند
+      <select id="contractDocType"><option value="signed_contract">عقد موقّع</option><option value="amendment">ملحق عقد</option><option value="pricing_schedule">جدول أسعار متفق عليه</option><option value="other">مستند آخر</option></select>
+    </label>
+    <label class="qr-field">ملف PDF أو صورة (حد أقصى 15MB)
+      <input id="contractDocFile" type="file" accept="application/pdf,image/jpeg,image/png">
+    </label>
+    <label class="qr-field">ملاحظات
+      <textarea id="contractDocNotes" rows="2" maxlength="1000"></textarea>
+    </label>
+  </div>
+  <button class="btn" id="uploadContractDoc" type="button">رفع المستند إلى الأرشيف الخاص</button>
+  <div id="contractDocMsg"></div>
+  <h3>المستندات المحفوظة</h3>
+  <div class="table-wrap"><table class="qr-table"><thead><tr><th>المركز</th><th>المستند</th><th>النوع</th><th>الحجم</th><th>تاريخ الرفع</th><th>فتح / تنزيل</th></tr></thead><tbody id="contractDocRows"><tr><td colspan="6">جارٍ التحميل…</td></tr></tbody></table></div>
+</section>
 </main>
 
 <div id="modal" class="modal hidden">
@@ -407,7 +428,7 @@ function offerName(id){return rafiqOffers.find(o=>o.id===id)?.title||'—'}
 function fillPartnerSelects(){
   const eligible=directoryPartners.filter(p=>p.contract_status==='active');
   const opts=eligible.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
-  ['offerPartner','couponPartner','staffPartner'].forEach(id=>$(id).innerHTML=opts||'<option value="">لا توجد مراكز بعقود سارية</option>');
+  ['offerPartner','couponPartner','staffPartner','contractDocPartner'].forEach(id=>$(id).innerHTML=opts||'<option value="">لا توجد مراكز بعقود سارية</option>');
   fillOfferSelect();
 }
 function fillOfferSelect(){
@@ -415,6 +436,31 @@ function fillOfferSelect(){
   const eligible=rafiqOffers.filter(o=>o.partner_id===partnerId&&o.is_active);
   $('couponOffer').innerHTML=eligible.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.title)+' — '+esc(o.service_label)+'</option>').join('')||'<option value="">لا توجد عروض نشطة لهذا المركز</option>';
 }
+async function loadContractDocuments(){
+  const {data,error}=await db.from('rafiq_partner_contract_documents').select('id,partner_id,storage_path,file_name,mime_type,file_size,document_type,notes,uploaded_at').order('uploaded_at',{ascending:false}).limit(500);
+  if(error){$('contractDocRows').innerHTML='<tr><td colspan="6">تعذر تحميل أرشيف العقود: '+esc(error.message)+'</td></tr>';return;}
+  const labels={signed_contract:'عقد موقّع',amendment:'ملحق عقد',pricing_schedule:'جدول أسعار',other:'مستند آخر'};
+  $('contractDocRows').innerHTML=(data||[]).map(d=>'<tr><td>'+esc(partnerName(d.partner_id))+'</td><td>'+esc(d.file_name)+'<br><span class="small">'+esc(d.notes||'')+'</span></td><td>'+esc(labels[d.document_type]||d.document_type)+'</td><td>'+Math.ceil(Number(d.file_size||0)/1024)+' KB</td><td>'+esc(formatDate(d.uploaded_at))+'</td><td><button class="btn alt" data-contract-doc="'+esc(d.storage_path)+'" data-contract-name="'+esc(d.file_name)+'">فتح / تنزيل</button></td></tr>').join('')||'<tr><td colspan="6">لا توجد مستندات محفوظة.</td></tr>';
+}
+$('uploadContractDoc').onclick=async()=>{
+  const partnerId=$('contractDocPartner').value,file=$('contractDocFile').files?.[0];
+  if(!partnerId||!file){$('contractDocMsg').innerHTML='<div class="err">اختر المركز والملف أولاً.</div>';return;}
+  if(file.size>15*1024*1024||!['application/pdf','image/jpeg','image/png'].includes(file.type)){$('contractDocMsg').innerHTML='<div class="err">الملف غير مدعوم. ارفع PDF أو JPG أو PNG بحد أقصى 15MB.</div>';return;}
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
+  const path=partnerId+'/'+crypto.randomUUID()+'-'+safeName;
+  $('uploadContractDoc').disabled=true;
+  const {error:uploadError}=await db.storage.from('rafiq-contracts').upload(path,file,{upsert:false,contentType:file.type});
+  if(uploadError){$('uploadContractDoc').disabled=false;$('contractDocMsg').innerHTML='<div class="err">تعذر رفع الملف: '+esc(uploadError.message)+'</div>';return;}
+  const {error:metaError}=await db.from('rafiq_partner_contract_documents').insert({partner_id:partnerId,storage_path:path,file_name:file.name,mime_type:file.type,file_size:file.size,document_type:$('contractDocType').value,notes:$('contractDocNotes').value.trim()||null,uploaded_by:managerUserId});
+  if(metaError){await db.storage.from('rafiq-contracts').remove([path]);$('uploadContractDoc').disabled=false;$('contractDocMsg').innerHTML='<div class="err">رُفع الملف لكن تعذر حفظ بياناته: '+esc(metaError.message)+'</div>';return;}
+  $('uploadContractDoc').disabled=false;$('contractDocFile').value='';$('contractDocNotes').value='';$('contractDocMsg').innerHTML='<div class="ok">حُفظ المستند في الأرشيف الخاص.</div>';await loadContractDocuments();
+};
+$('contractDocRows').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-contract-doc]');if(!b)return;
+  const {data,error}=await db.storage.from('rafiq-contracts').createSignedUrl(b.dataset.contractDoc,300,{download:b.dataset.contractName});
+  if(error){showMsg('تعذر فتح المستند: '+error.message);return;}
+  window.open(data.signedUrl,'_blank','noopener,noreferrer');
+});
 async function loadQrManagement(){
   const [offers,coupons,redemptions]=await Promise.all([
     db.from('rafiq_partner_offers').select('id,partner_id,title,service_label,terms,agreed_discount_percent,customer_discount_percent,platform_fee_percent,currency,starts_at,ends_at,is_active,price_details,created_at').order('created_at',{ascending:false}).limit(300),
@@ -505,17 +551,17 @@ function subscribeLive(){
   channel.on('postgres_changes',{event:'*',schema:'public',table:'application_intake_files'},handler);
     channel.on('postgres_changes',{event:'*',schema:'public',table:'pwa_install_events'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_applications'},handler);
-  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partners'},handler);\n  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_offers'},handler);\n  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_coupons'},handler);\n  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_redemptions'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partners'},handler);\n  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_offers'},handler);\n  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_coupons'},handler);\n  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_redemptions'},handler);\n  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_contract_documents'},handler);
   liveChannel=channel;
   channel.subscribe((status)=>setLive(status==='SUBSCRIBED'));
 }
 
 async function enterDashboard(){
   const gate=await isAdmin();
-  if(!gate){['dashboard','requestsSection','documentsSection','rejectedSection','completionSection','acceptedSection','partnerInvitesSection','partnerApplicationsSection','directoryPartnersSection','qrManagementSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
+  if(!gate){['dashboard','requestsSection','documentsSection','rejectedSection','completionSection','acceptedSection','partnerInvitesSection','partnerApplicationsSection','directoryPartnersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
   managerUserId=gate.user.id;
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
-  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('rejectedSection').classList.remove('hidden');$('completionSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('partnerApplicationsSection').classList.remove('hidden');$('directoryPartnersSection').classList.remove('hidden');$('qrManagementSection').classList.remove('hidden');
+  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('rejectedSection').classList.remove('hidden');$('completionSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('partnerApplicationsSection').classList.remove('hidden');$('directoryPartnersSection').classList.remove('hidden');$('qrManagementSection').classList.remove('hidden');$('contractDocsSection').classList.remove('hidden');
   await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
   clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadAll().catch(()=>{}),30000);
 }
