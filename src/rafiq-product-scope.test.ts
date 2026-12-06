@@ -89,4 +89,28 @@ describe("RAFIQ current product scope", () => {
     expect(publicIntake).toContain("status:410");
     expect(applicationIntake).toContain('new Set(["CV + Cover Letter"])');
   });
+
+  test("admin dashboard includes authenticated directory contracting and partner review workflows", () => {
+    expect(adminHtml).toContain('id="partnerInvitesSection"');
+    expect(adminHtml).toContain('id="partnerApplicationsSection"');
+    expect(adminHtml).toContain('id="directoryPartnersSection"');
+    expect(adminHtml).toContain("db.from('rafiq_partner_applications')");
+    expect(adminHtml).toContain("db.rpc('rafiq_approve_partner_application'");
+    expect(adminHtml).toContain("db.from('rafiq_partners').update");
+    expect(adminHtml).toContain("publication==='published'&&contract!=='active'");
+    expect(adminHtml).toContain("profile?.role!=='admin'||profile?.status!=='active'");
+    expect(adminHtml).toContain("directoryPartnersSection'].forEach");
+    expect(adminHtml).not.toContain("institution_intakes");
+  });
+
+  test("partner approval creates a draft partner and does not publish it automatically", () => {
+    expect(adminHtml).toContain("اعتماد وإنشاء سجل");
+    expect(adminHtml).toContain("بحالة عقد بانتظار الاتفاق ومسودة غير منشورة");
+    expect(adminHtml).toContain("لا يُنشر المركز إلا إذا كان العقد سارياً");
+    expect(adminHtml).toContain("data-copy-path=\"/join-laboratory.html\"");
+    expect(adminHtml).toContain("data-copy-path=\"/join-radiology.html\"");
+    expect(adminHtml).toContain("data-copy-path=\"/join-physiotherapy.html\"");
+    expect(adminHtml).toContain("data-copy-path=\"/join-medical-equipment.html\"");
+  });
+
 });
