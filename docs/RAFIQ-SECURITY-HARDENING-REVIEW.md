@@ -53,5 +53,5 @@ MFA enrollment is not complete. Do not enforce AAL2 until the administrator regi
 
 - Database changes were applied only to `nyrwfxqitxrspfvshejb`.
 - This review does not prove end-to-end protection of the live website until its project linkage and deployed Edge Functions are verified.
-- No application deployment, Cloudflare deployment, production merge, or main-branch write was performed.
+- No production deployment, production merge, or main-branch write was performed. Pull-request checks may build a preview environment only.
 - Do not attribute findings from the other Supabase project `qmuxaehrahfsnabyjens` to this project.
