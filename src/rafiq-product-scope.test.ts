@@ -121,6 +121,7 @@ describe("RAFIQ current product scope", () => {
     expect(adminHtml).toContain('id="qrManagementSection"');
     expect(adminHtml).toContain("db.rpc('rafiq_issue_partner_coupon'");
     expect(adminHtml).toContain("QRCode.toCanvas");
+    expect(adminHtml).toContain("qrcode@1.5.4/lib/browser.min.js");
     expect(adminHtml).toContain("rafiq_partner_coupons");
     expect(adminHtml).toContain('id="contractDocsSection"');
     expect(adminHtml).toContain("db.storage.from('rafiq-contracts').upload");
