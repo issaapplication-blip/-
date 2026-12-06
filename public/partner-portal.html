@@ -99,7 +99,7 @@ $('redeem').onclick=async()=>{
  const token=$('token').value.trim(),gross=Number($('gross').value);
  if(!token||!Number.isFinite(gross)||gross<=0){msg('redeemResult','أدخل الرمز وقيمة الخدمة الأصلية بصورة صحيحة.','error');return;}
  $('redeem').disabled=true;
- const {data,error}=await db.rpc('rafiq_redeem_partner_coupon',{p_token:token,p_gross_amount:gross});
+ const {data,error}=await db.rpc('rafiq_redeem_partner_coupon_at_center',{p_token:token,p_gross_amount:gross,p_partner_id:partner.id});
  $('redeem').disabled=false;
  if(error){msg('redeemResult','لم يتم تأكيد المعاملة: '+(error.message||'الكود غير صالح أو مستخدم أو لا يخص مؤسستكم.'),'error');return;}
  const d=data;
