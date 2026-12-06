@@ -461,7 +461,7 @@ $('issueCoupon').onclick=async()=>{
   const {data,error}=await db.rpc('rafiq_issue_partner_coupon',{p_partner_id:partnerId,p_offer_id:offerId,p_customer_reference:reference,p_expires_at:expiresAt});
   $('issueCoupon').disabled=false;
   if(error){showMsg('تعذر إصدار الرمز: '+error.message);return;}
-  const redeemUrl=new URL('/partner-redeem.html',location.origin);redeemUrl.searchParams.set('token',data.token);
+  const redeemUrl=new URL('/partner-portal.html',location.origin);redeemUrl.hash=data.token;
   const box=$('couponQrResult');box.innerHTML='<div class="qr-result"><div><canvas id="issuedQrCanvas" width="260" height="260"></canvas></div><div><b>تم إصدار رمز خاص بـ '+esc(data.partner_name)+'</b><p class="small">الخدمة: '+esc(rafiqOffers.find(o=>o.id===offerId)?.service_label||'')+'<br>ينتهي: '+esc(formatDate(data.expires_at))+'<br>مرجع داخلي: '+esc(reference)+'</p><p class="small">الرمز صالح مرة واحدة وفي هذا المركز فقط. أرسل الصورة للعميل ولا تشارك الرمز النصي.</p><button class="btn" id="downloadIssuedQr" type="button">تنزيل صورة QR</button></div></div>';
   const canvas=$('issuedQrCanvas');
   if(!window.QRCode){box.insertAdjacentHTML('beforeend','<div class="err">تعذر تحميل مولّد QR. لم يُفقد الرمز؛ أعد تحميل الصفحة وأصدر رمزاً جديداً بعد إلغاء هذا الرمز من الإدارة.</div>');return;}
