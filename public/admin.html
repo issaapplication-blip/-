@@ -353,7 +353,7 @@ function subscribeLive(){
 
 async function enterDashboard(){
   const gate=await isAdmin();
-  if(!gate){$('dashboard').classList.add('hidden');$('requestsSection').classList.add('hidden');$('documentsSection').classList.add('hidden');$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
+  if(!gate){['dashboard','requestsSection','documentsSection','rejectedSection','completionSection','acceptedSection','partnerInvitesSection','partnerApplicationsSection','directoryPartnersSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
   managerUserId=gate.user.id;
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
   $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('rejectedSection').classList.remove('hidden');$('completionSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('partnerApplicationsSection').classList.remove('hidden');$('directoryPartnersSection').classList.remove('hidden');
