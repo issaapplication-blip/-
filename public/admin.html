@@ -213,7 +213,7 @@ th{background:#f7fbf9;color:#087f58}
         <input id="staffEmail" type="email" placeholder="البريد المسجل في RAFIQ">
       </label>
       <label class="qr-field">الصلاحية
-        <select id="staffRole"><option value="staff">موظف استقبال</option><option value="manager">مدير المركز</option></select>
+        <select id="staffRole"><option value="staff">موظف استقبال</option><option value="owner">مسؤول المؤسسة</option></select>
       </label>
       <div class="actions"><button class="btn" id="assignStaff" type="button">ربط الموظف بالمركز</button></div>
       <div id="staffMsg"></div>
@@ -481,7 +481,7 @@ $('assignStaff').onclick=async()=>{
 \nasync function loadAll(){
   await loadCounts();
   await loadRequests();
-  await Promise.all([loadFiles(),loadRejected(),loadCompletion(),loadAccepted(),loadDirectoryManagement(),loadQrManagement()]);
+  await Promise.all([loadFiles(),loadRejected(),loadCompletion(),loadAccepted()]);\n  await loadDirectoryManagement();\n  await loadQrManagement();
   $('lastUpdate').textContent='آخر تحديث: '+new Date().toLocaleString('ar-LB');
 }
 
