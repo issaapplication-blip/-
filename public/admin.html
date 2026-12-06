@@ -366,6 +366,51 @@ $('googleLogin').onclick=async()=>{ $('googleLogin').disabled=true; $('googleLog
 $('logout').onclick=async()=>{if(liveChannel)await db.removeChannel(liveChannel);clearInterval(refreshTimer);await db.auth.signOut();location.reload()};
 $('refresh').onclick=()=>loadAll();
 $('showPending').onclick=()=>{showPendingOnly=!showPendingOnly;$('showPending').textContent=showPendingOnly?'عرض جميع الطلبات':'عرض المعلّقة فقط';renderRequests()};
+
+$('partnerApplicationRows').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-partner-action]');if(!b)return;
+  const id=b.dataset.id,action=b.dataset.partnerAction;
+  const app=directoryApplications.find(x=>x.id===id);if(!app)return;
+  if(action==='review'){
+    const {error}=await db.from('rafiq_partner_applications').update({status:'review',reviewed_by:managerUserId,reviewed_at:new Date().toISOString()}).eq('id',id);
+    if(error){showMsg('تعذر تحويل الطلب إلى قيد المراجعة: '+error.message);return;}
+    showMsg('سُجّل الطلب قيد المراجعة.',true);await loadDirectoryManagement();return;
+  }
+  if(action==='reject'){
+    if(!confirm('تأكيد رفض طلب '+app.name+'؟ سيبقى الطلب محفوظاً في الأرشيف.'))return;
+    const {error}=await db.from('rafiq_partner_applications').update({status:'rejected',reviewed_by:managerUserId,reviewed_at:new Date().toISOString()}).eq('id',id);
+    if(error){showMsg('تعذر حفظ رفض الطلب: '+error.message);return;}
+    showMsg('حُفظ رفض الطلب في السجل.',true);await loadDirectoryManagement();return;
+  }
+  if(action==='approve'){
+    if(!confirm('اعتماد بيانات '+app.name+' وإنشاء سجل مركز بحالة عقد بانتظار الاتفاق ومسودة غير منشورة؟'))return;
+    b.disabled=true;
+    const {data,error}=await db.rpc('rafiq_approve_partner_application',{p_application_id:id});
+    if(error){showMsg('تعذر اعتماد الطلب: '+error.message);b.disabled=false;return;}
+    showMsg('أُنشئ سجل المركز بحالة بانتظار الاتفاق، ولم يُنشر في الدليل.',true);
+    await loadDirectoryManagement();
+  }
+});
+$('directoryPartnerRows').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-save-directory-partner]');if(!b)return;
+  const row=b.closest('tr'),id=b.dataset.saveDirectoryPartner;
+  const contract=row.querySelector('[data-contract-status]').value;
+  const publication=row.querySelector('[data-publication-status]').value;
+  if(publication==='published'&&contract!=='active'){showMsg('لا يمكن نشر المركز قبل تفعيل العقد واعتماد الإدارة.');return;}
+  if(!confirm('حفظ حالة التعاقد والنشر لهذا المركز؟'))return;
+  b.disabled=true;
+  const {error}=await db.from('rafiq_partners').update({contract_status:contract,publication_status:publication}).eq('id',id);
+  if(error){showMsg('تعذر حفظ بيانات المركز: '+error.message);b.disabled=false;return;}
+  showMsg('حُفظت حالة التعاقد والنشر.',true);await loadDirectoryManagement();
+});
+document.querySelectorAll('[data-copy-path]').forEach(b=>b.addEventListener('click',async()=>{
+  const url=new URL(b.dataset.copyPath,window.location.origin).href;
+  try{await navigator.clipboard.writeText(url);showMsg('نُسخ رابط الطلب: '+url,true);}
+  catch(_){showMsg('تعذر النسخ التلقائي. انسخ الرابط يدوياً: '+url);}
+}));
+$('refreshPartnerApplications').onclick=loadDirectoryManagement;
+$('refreshDirectoryPartners').onclick=loadDirectoryManagement;
+
 $('closeModal').onclick=()=>$('modal').classList.add('hidden');
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
 db.auth.onAuthStateChange(()=>{setTimeout(()=>enterDashboard(),0)});
