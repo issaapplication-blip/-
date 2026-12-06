@@ -54,6 +54,13 @@ th{background:#f7fbf9;color:#087f58}
 .admin-links a,.admin-links button{width:100%;text-align:center}
 @media(max-width:700px){.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.qr-field{display:block;margin:8px 0;font-weight:700}
+.qr-field input,.qr-field select,.qr-field textarea{display:block;width:100%;padding:10px;margin-top:4px;border:1px solid #cbdad3;border-radius:9px;background:#fff;color:#17372d}
+.qr-result{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px;border:1px dashed #9ab8a8;border-radius:12px;margin-top:12px}
+.qr-result canvas{background:#fff;padding:8px;max-width:100%;height:auto}
+.qr-table{min-width:760px}
 </style>
 </head>
 <body>
@@ -143,6 +150,100 @@ th{background:#f7fbf9;color:#087f58}
   </div>
   <div class="table-wrap"><table class="admin-table"><thead><tr><th>المركز</th><th>الفئة</th><th>المنطقة</th><th>الهاتف</th><th>حالة التعاقد</th><th>حالة النشر</th><th>حفظ</th></tr></thead><tbody id="directoryPartnerRows"><tr><td colspan="7">جارٍ التحميل…</td></tr></tbody></table></div>
 </section>
+
+<section class="card hidden" id="qrManagementSection">
+  <h2>🎟️ إدارة العروض ورموز QR ذات الاستخدام الواحد</h2>
+  <p class="small">كل قسيمة مرتبطة بمركز وعرض محددين. لا يستطيع استعمالها إلا موظف مسجل للمركز نفسه، وبعد نجاح العملية تُغلق نهائياً.</p>
+  <div class="qr-grid">
+    <div class="detail">
+      <h3>إنشاء عرض واتفاق سعر</h3>
+      <label class="qr-field">المركز المتعاقد
+        <select id="offerPartner"></select>
+      </label>
+      <label class="qr-field">اسم العرض
+        <input id="offerTitle" maxlength="120" placeholder="مثال: خصم على فحص الدم">
+      </label>
+      <label class="qr-field">الخدمة المشمولة
+        <input id="offerService" maxlength="160" placeholder="اسم الخدمة كما اتفق عليه">
+      </label>
+      <label class="qr-field">تفاصيل الأسعار المتفق عليها
+        <textarea id="offerPriceDetails" rows="2" maxlength="1500" placeholder="السعر قبل الخصم وبعده، أو قائمة الأسعار المتفق عليها"></textarea>
+      </label>
+      <div class="qr-grid">
+        <label class="qr-field">الخصم المتفق عليه %
+          <input id="offerAgreed" type="number" min="0.01" max="100" step="0.01" value="10">
+        </label>
+        <label class="qr-field">خصم العميل %
+          <input id="offerCustomer" type="number" min="0" max="100" step="0.01" value="10">
+        </label>
+        <label class="qr-field">رسم RAFIQ %
+          <input id="offerFee" type="number" min="0" max="100" step="0.01" value="0">
+        </label>
+        <label class="qr-field">العملة
+          <select id="offerCurrency"><option value="USD">USD</option><option value="LBP">LBP</option></select>
+        </label>
+      </div>
+      <label class="qr-field">شروط العرض
+        <textarea id="offerTerms" rows="2" maxlength="1000"></textarea>
+      </label>
+      <label class="qr-field">تاريخ بداية العرض <input id="offerStarts" type="datetime-local"></label>
+      <label class="qr-field">تاريخ نهاية العرض <input id="offerEnds" type="datetime-local"></label>
+      <label><input id="offerActivate" type="checkbox"> تفعيل العرض بعد الحفظ</label>
+      <div class="actions"><button class="btn" id="createOffer" type="button">حفظ العرض</button></div>
+    </div>
+    <div class="detail">
+      <h3>إصدار قسيمة QR لعميل</h3>
+      <label class="qr-field">المركز <select id="couponPartner"></select></label>
+      <label class="qr-field">العرض النشط <select id="couponOffer"></select></label>
+      <label class="qr-field">مرجع داخلي غير شخصي
+        <input id="couponReference" maxlength="80" placeholder="يُنشأ تلقائياً إذا تركته فارغاً">
+      </label>
+      <label class="qr-field">صلاحية الرمز
+        <select id="couponExpiry"><option value="1">24 ساعة</option><option value="3">3 أيام</option><option value="7" selected>7 أيام</option><option value="14">14 يوماً</option><option value="30">30 يوماً</option></select>
+      </label>
+      <div class="admin-note">لا تكتب اسم العميل أو رقم هاتفه هنا. احتفظ بمرجع داخلي غير كاشف للهوية. الرمز الكامل لا يُخزّن في قاعدة البيانات، ويظهر مرة واحدة عند الإصدار.</div>
+      <div class="actions"><button class="btn" id="issueCoupon" type="button">إنشاء رمز QR</button></div>
+      <div id="couponQrResult"></div>
+    </div>
+    <div class="detail">
+      <h3>ربط موظف بمركز</h3>
+      <p class="small">يجب أن يكون الموظف قد أنشأ حساباً في RAFIQ مسبقاً. الربط يمنحه صلاحية استعمال قسائم مركزه فقط.</p>
+      <label class="qr-field">المركز <select id="staffPartner"></select></label>
+      <label class="qr-field">بريد حساب الموظف
+        <input id="staffEmail" type="email" placeholder="البريد المسجل في RAFIQ">
+      </label>
+      <label class="qr-field">الصلاحية
+        <select id="staffRole"><option value="staff">موظف استقبال</option><option value="owner">مسؤول المؤسسة</option></select>
+      </label>
+      <div class="actions"><button class="btn" id="assignStaff" type="button">ربط الموظف بالمركز</button></div>
+      <div id="staffMsg"></div>
+    </div>
+  </div>
+  <h3>العروض المسجلة</h3><div class="table-wrap"><table class="qr-table"><thead><tr><th>المركز</th><th>العرض والخدمة</th><th>الخصم</th><th>الأسعار</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="offerRows"><tr><td colspan="6">جارٍ التحميل…</td></tr></tbody></table></div>
+  <h3>القسائم الصادرة</h3><div class="table-wrap"><table class="qr-table"><thead><tr><th>الرمز المختصر</th><th>المركز</th><th>العرض</th><th>تاريخ الإصدار</th><th>الصلاحية</th><th>الحالة</th></tr></thead><tbody id="couponRows"><tr><td colspan="6">جارٍ التحميل…</td></tr></tbody></table></div>
+  <h3>سجل الاستعمال</h3><div class="table-wrap"><table class="qr-table"><thead><tr><th>المركز</th><th>الخدمة</th><th>المبلغ</th><th>خصم العميل</th><th>صافي المركز</th><th>تاريخ الاستعمال</th></tr></thead><tbody id="redemptionRows"><tr><td colspan="6">جارٍ التحميل…</td></tr></tbody></table></div>
+</section>
+
+<section class="card hidden" id="contractDocsSection">
+  <h2>📁 أرشيف العقود والملاحق والأسعار</h2>
+  <p class="small">ملفات خاصة لا يراها إلا مدير RAFIQ. تُحفظ في مساحة تخزين خاصة ولا تُعرض للعامة أو لمراكز أخرى.</p>
+  <div class="qr-grid">
+    <label class="qr-field">المركز <select id="contractDocPartner"></select></label>
+    <label class="qr-field">نوع المستند
+      <select id="contractDocType"><option value="signed_contract">عقد موقّع</option><option value="amendment">ملحق عقد</option><option value="pricing_schedule">جدول أسعار متفق عليه</option><option value="other">مستند آخر</option></select>
+    </label>
+    <label class="qr-field">ملف PDF أو صورة (حد أقصى 15MB)
+      <input id="contractDocFile" type="file" accept="application/pdf,image/jpeg,image/png">
+    </label>
+    <label class="qr-field">ملاحظات
+      <textarea id="contractDocNotes" rows="2" maxlength="1000"></textarea>
+    </label>
+  </div>
+  <button class="btn" id="uploadContractDoc" type="button">رفع المستند إلى الأرشيف الخاص</button>
+  <div id="contractDocMsg"></div>
+  <h3>المستندات المحفوظة</h3>
+  <div class="table-wrap"><table class="qr-table"><thead><tr><th>المركز</th><th>المستند</th><th>النوع</th><th>الحجم</th><th>تاريخ الرفع</th><th>فتح / تنزيل</th></tr></thead><tbody id="contractDocRows"><tr><td colspan="6">جارٍ التحميل…</td></tr></tbody></table></div>
+</section>
 </main>
 
 <div id="modal" class="modal hidden">
@@ -152,6 +253,7 @@ th{background:#f7fbf9;color:#087f58}
 </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co';
@@ -320,10 +422,126 @@ async function loadDirectoryManagement(){
   }).join('')||'<tr><td colspan="7">لا توجد مراكز مسجلة في الدليل بعد.</td></tr>';
 }
 
+
+let rafiqOffers=[],rafiqCoupons=[],rafiqRedemptions=[];
+function partnerName(id){return directoryPartners.find(p=>p.id===id)?.name||'—'}
+function offerName(id){return rafiqOffers.find(o=>o.id===id)?.title||'—'}
+function fillPartnerSelects(){
+  const eligible=directoryPartners.filter(p=>p.contract_status==='active');
+  const opts=eligible.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
+  ['offerPartner','couponPartner','staffPartner','contractDocPartner'].forEach(id=>$(id).innerHTML=opts||'<option value="">لا توجد مراكز بعقود سارية</option>');
+  fillOfferSelect();
+}
+function fillOfferSelect(){
+  const partnerId=$('couponPartner').value;
+  const eligible=rafiqOffers.filter(o=>o.partner_id===partnerId&&o.is_active);
+  $('couponOffer').innerHTML=eligible.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.title)+' — '+esc(o.service_label)+'</option>').join('')||'<option value="">لا توجد عروض نشطة لهذا المركز</option>';
+}
+async function loadContractDocuments(){
+  const {data,error}=await db.from('rafiq_partner_contract_documents').select('id,partner_id,storage_path,file_name,mime_type,file_size,document_type,notes,uploaded_at').order('uploaded_at',{ascending:false}).limit(500);
+  if(error){$('contractDocRows').innerHTML='<tr><td colspan="6">تعذر تحميل أرشيف العقود: '+esc(error.message)+'</td></tr>';return;}
+  const labels={signed_contract:'عقد موقّع',amendment:'ملحق عقد',pricing_schedule:'جدول أسعار',other:'مستند آخر'};
+  $('contractDocRows').innerHTML=(data||[]).map(d=>'<tr><td>'+esc(partnerName(d.partner_id))+'</td><td>'+esc(d.file_name)+'<br><span class="small">'+esc(d.notes||'')+'</span></td><td>'+esc(labels[d.document_type]||d.document_type)+'</td><td>'+Math.ceil(Number(d.file_size||0)/1024)+' KB</td><td>'+esc(formatDate(d.uploaded_at))+'</td><td><button class="btn alt" data-contract-doc="'+esc(d.storage_path)+'" data-contract-name="'+esc(d.file_name)+'">فتح / تنزيل</button></td></tr>').join('')||'<tr><td colspan="6">لا توجد مستندات محفوظة.</td></tr>';
+}
+$('uploadContractDoc').onclick=async()=>{
+  const partnerId=$('contractDocPartner').value,file=$('contractDocFile').files?.[0];
+  if(!partnerId||!file){$('contractDocMsg').innerHTML='<div class="err">اختر المركز والملف أولاً.</div>';return;}
+  if(file.size>15*1024*1024||!['application/pdf','image/jpeg','image/png'].includes(file.type)){$('contractDocMsg').innerHTML='<div class="err">الملف غير مدعوم. ارفع PDF أو JPG أو PNG بحد أقصى 15MB.</div>';return;}
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
+  const path=partnerId+'/'+crypto.randomUUID()+'-'+safeName;
+  $('uploadContractDoc').disabled=true;
+  const {error:uploadError}=await db.storage.from('rafiq-contracts').upload(path,file,{upsert:false,contentType:file.type});
+  if(uploadError){$('uploadContractDoc').disabled=false;$('contractDocMsg').innerHTML='<div class="err">تعذر رفع الملف: '+esc(uploadError.message)+'</div>';return;}
+  const {error:metaError}=await db.from('rafiq_partner_contract_documents').insert({partner_id:partnerId,storage_path:path,file_name:file.name,mime_type:file.type,file_size:file.size,document_type:$('contractDocType').value,notes:$('contractDocNotes').value.trim()||null,uploaded_by:managerUserId});
+  if(metaError){await db.storage.from('rafiq-contracts').remove([path]);$('uploadContractDoc').disabled=false;$('contractDocMsg').innerHTML='<div class="err">رُفع الملف لكن تعذر حفظ بياناته: '+esc(metaError.message)+'</div>';return;}
+  $('uploadContractDoc').disabled=false;$('contractDocFile').value='';$('contractDocNotes').value='';$('contractDocMsg').innerHTML='<div class="ok">حُفظ المستند في الأرشيف الخاص.</div>';await loadContractDocuments();
+};
+$('contractDocRows').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-contract-doc]');if(!b)return;
+  const {data,error}=await db.storage.from('rafiq-contracts').createSignedUrl(b.dataset.contractDoc,300,{download:b.dataset.contractName});
+  if(error){showMsg('تعذر فتح المستند: '+error.message);return;}
+  window.open(data.signedUrl,'_blank','noopener,noreferrer');
+});
+async function loadQrManagement(){
+  const [offers,coupons,redemptions]=await Promise.all([
+    db.from('rafiq_partner_offers').select('id,partner_id,title,service_label,terms,agreed_discount_percent,customer_discount_percent,platform_fee_percent,currency,starts_at,ends_at,is_active,price_details,created_at').order('created_at',{ascending:false}).limit(300),
+    db.from('rafiq_partner_coupons').select('id,partner_id,referral_id,offer_id,code_prefix,status,issued_at,expires_at,redeemed_at').order('issued_at',{ascending:false}).limit(300),
+    db.from('rafiq_partner_redemptions').select('id,partner_id,offer_id,gross_amount,customer_discount_amount,partner_net_amount,currency,redeemed_at').order('redeemed_at',{ascending:false}).limit(300)
+  ]);
+  if(offers.error||coupons.error||redemptions.error){showMsg('تعذر تحميل إدارة العروض والقسائم: '+(offers.error||coupons.error||redemptions.error).message);return;}
+  rafiqOffers=offers.data||[];rafiqCoupons=coupons.data||[];rafiqRedemptions=redemptions.data||[];
+  fillPartnerSelects();
+  $('offerRows').innerHTML=rafiqOffers.map(o=>'<tr><td>'+esc(partnerName(o.partner_id))+'</td><td><b>'+esc(o.title)+'</b><br>'+esc(o.service_label)+'</td><td>'+esc(o.customer_discount_percent)+'%</td><td>'+esc(o.price_details||'—')+'<br><span class="small">'+esc(o.currency)+'</span></td><td><span class="badge '+(o.is_active?'approved':'pending')+'">'+(o.is_active?'نشط':'غير نشط')+'</span></td><td><button class="btn alt" data-toggle-offer="'+esc(o.id)+'" data-next="'+(!o.is_active)+'">'+(o.is_active?'إيقاف':'تفعيل')+'</button></td></tr>').join('')||'<tr><td colspan="6">لا توجد عروض مسجلة.</td></tr>';
+  $('couponRows').innerHTML=rafiqCoupons.map(c=>'<tr><td dir="ltr">'+esc(c.code_prefix)+'</td><td>'+esc(partnerName(c.partner_id))+'</td><td>'+esc(offerName(c.offer_id))+'</td><td>'+esc(formatDate(c.issued_at))+'</td><td>'+esc(formatDate(c.expires_at))+'</td><td><span class="badge '+(c.status==='redeemed'?'approved':c.status==='issued'?'pending':'rejected')+'">'+esc(({issued:'صادر — لم يستعمل',redeemed:'مستعمل مرة واحدة',cancelled:'ملغى',expired:'منتهي'}[c.status]||c.status))+'</span>'+(c.status==='issued'?' <button class="btn danger" data-cancel-coupon="'+esc(c.id)+'" data-referral="'+esc(c.referral_id)+'">إلغاء الرمز</button>':'')+'</td></tr>').join('')||'<tr><td colspan="6">لا توجد قسائم.</td></tr>';
+  $('redemptionRows').innerHTML=rafiqRedemptions.map(r=>'<tr><td>'+esc(partnerName(r.partner_id))+'</td><td>'+esc(offerName(r.offer_id))+'</td><td>'+esc(r.gross_amount)+' '+esc(r.currency)+'</td><td>'+esc(r.customer_discount_amount)+' '+esc(r.currency)+'</td><td>'+esc(r.partner_net_amount)+' '+esc(r.currency)+'</td><td>'+esc(formatDate(r.redeemed_at))+'</td></tr>').join('')||'<tr><td colspan="6">لم تُسجل عمليات استعمال بعد.</td></tr>';
+}
+
+$('couponRows').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-cancel-coupon]');if(!b)return;
+  if(!confirm('إلغاء هذه القسيمة نهائياً؟ لن يمكن استعمالها بعد ذلك.'))return;
+  const {error}=await db.from('rafiq_partner_coupons').update({status:'cancelled'}).eq('id',b.dataset.cancelCoupon).eq('status','issued');
+  if(error){showMsg('تعذر إلغاء الرمز: '+error.message);return;}
+  const {error:refError}=await db.from('rafiq_referrals').update({status:'cancelled'}).eq('id',b.dataset.referral).eq('status','issued');
+  if(refError){showMsg('أُلغي الرمز لكن تعذر تحديث حالة الإحالة: '+refError.message);return;}
+  showMsg('أُلغي الرمز بنجاح.',true);await loadQrManagement();
+});
+$('couponPartner').addEventListener('change',fillOfferSelect);
+$('createOffer').onclick=async()=>{
+  const partnerId=$('offerPartner').value,title=$('offerTitle').value.trim(),service=$('offerService').value.trim();
+  const agreed=Number($('offerAgreed').value),customer=Number($('offerCustomer').value),fee=Number($('offerFee').value);
+  if(!partnerId||!title||!service||!(agreed>0&&agreed<=100)||customer<0||fee<0||customer+fee>agreed){showMsg('تحقق من المركز والعرض ونسب الخصم والرسوم؛ مجموع خصم العميل ورسوم RAFIQ لا يتجاوز الخصم المتفق عليه.');return;}
+  const starts=$('offerStarts').value?new Date($('offerStarts').value).toISOString():null;
+  const ends=$('offerEnds').value?new Date($('offerEnds').value).toISOString():null;
+  if(starts&&ends&&new Date(ends)<=new Date(starts)){showMsg('تاريخ نهاية العرض يجب أن يكون بعد تاريخ بدايته.');return;}
+  const payload={partner_id:partnerId,title,service_label:service,price_details:$('offerPriceDetails').value.trim()||null,terms:$('offerTerms').value.trim()||null,agreed_discount_percent:agreed,customer_discount_percent:customer,platform_fee_percent:fee,currency:$('offerCurrency').value,starts_at:starts,ends_at:ends,is_active:$('offerActivate').checked,created_by:managerUserId,approved_by:$('offerActivate').checked?managerUserId:null,approved_at:$('offerActivate').checked?new Date().toISOString():null};
+  const {error}=await db.from('rafiq_partner_offers').insert(payload);
+  if(error){showMsg('تعذر حفظ العرض: '+error.message);return;}
+  showMsg('حُفظ العرض بنجاح.',true);$('offerTitle').value='';$('offerService').value='';$('offerPriceDetails').value='';$('offerTerms').value='';await loadQrManagement();
+};
+$('offerRows').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-toggle-offer]');if(!b)return;
+  const o=rafiqOffers.find(x=>x.id===b.dataset.toggleOffer);if(!o)return;
+  const next=b.dataset.next==='true';
+  if(next&&!directoryPartners.some(p=>p.id===o.partner_id&&p.contract_status==='active')){showMsg('لا يمكن تفعيل عرض لمركز لا يملك عقداً سارياً.');return;}
+  if(!confirm(next?'تفعيل هذا العرض؟':'إيقاف هذا العرض؟'))return;
+  const {error}=await db.from('rafiq_partner_offers').update({is_active:next,approved_by:next?managerUserId:o.approved_by,approved_at:next?new Date().toISOString():o.approved_at}).eq('id',o.id);
+  if(error){showMsg('تعذر تحديث العرض: '+error.message);return;}
+  showMsg(next?'تم تفعيل العرض.':'تم إيقاف العرض.',true);await loadQrManagement();
+});
+$('issueCoupon').onclick=async()=>{
+  const partnerId=$('couponPartner').value,offerId=$('couponOffer').value;
+  if(!partnerId||!offerId){showMsg('اختر مركزاً وعرضاً نشطاً أولاً.');return;}
+  const reference=$('couponReference').value.trim()||('RAF-'+crypto.randomUUID().slice(0,8).toUpperCase());
+  const days=Number($('couponExpiry').value);
+  const expiresAt=new Date(Date.now()+days*86400000).toISOString();
+  $('issueCoupon').disabled=true;
+  const {data,error}=await db.rpc('rafiq_issue_partner_coupon',{p_partner_id:partnerId,p_offer_id:offerId,p_customer_reference:reference,p_expires_at:expiresAt});
+  $('issueCoupon').disabled=false;
+  if(error){showMsg('تعذر إصدار الرمز: '+error.message);return;}
+  const redeemUrl=new URL('/partner-portal.html',location.origin);redeemUrl.hash=data.token;
+  const box=$('couponQrResult');box.innerHTML='<div class="qr-result"><div><canvas id="issuedQrCanvas" width="260" height="260"></canvas></div><div><b>تم إصدار رمز خاص بـ '+esc(data.partner_name)+'</b><p class="small">الخدمة: '+esc(rafiqOffers.find(o=>o.id===offerId)?.service_label||'')+'<br>ينتهي: '+esc(formatDate(data.expires_at))+'<br>مرجع داخلي: '+esc(reference)+'</p><p class="small">الرمز صالح مرة واحدة وفي هذا المركز فقط. أرسل الصورة للعميل ولا تشارك الرمز النصي.</p><button class="btn" id="downloadIssuedQr" type="button">تنزيل صورة QR</button></div></div>';
+  const canvas=$('issuedQrCanvas');
+  if(!window.QRCode){box.insertAdjacentHTML('beforeend','<div class="err">تعذر تحميل مولّد QR. لم يُفقد الرمز؛ أعد تحميل الصفحة وأصدر رمزاً جديداً بعد إلغاء هذا الرمز من الإدارة.</div>');return;}
+  await QRCode.toCanvas(canvas,redeemUrl.toString(),{width:260,margin:2,errorCorrectionLevel:'H'});
+  $('downloadIssuedQr').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='RAFIQ-QR-'+reference+'.png';a.click();};
+  $('couponReference').value='';showMsg('أُصدر الرمز. احفظ صورة QR الآن؛ لن يظهر الرمز الكامل مرة أخرى.',true);await loadQrManagement();
+};
+$('assignStaff').onclick=async()=>{
+  const partnerId=$('staffPartner').value,email=$('staffEmail').value.trim().toLowerCase(),role=$('staffRole').value;
+  if(!partnerId||!email){$('staffMsg').innerHTML='<div class="err">اختر المركز وأدخل بريد حساب الموظف.</div>';return;}
+  const {data:user,error:userError}=await db.from('profiles').select('id,email,status').eq('email',email).eq('status','active').maybeSingle();
+  if(userError||!user){$('staffMsg').innerHTML='<div class="err">لم نعثر على حساب RAFIQ نشط بهذا البريد. على الموظف إنشاء حساب وتفعيله أولاً.</div>';return;}
+  const {error}=await db.from('rafiq_partner_users').upsert({partner_id:partnerId,user_id:user.id,role,is_active:true,created_by:managerUserId},{onConflict:'partner_id,user_id'});
+  if(error){$('staffMsg').innerHTML='<div class="err">تعذر ربط الموظف: '+esc(error.message)+'</div>';return;}
+  $('staffMsg').innerHTML='<div class="ok">رُبط حساب الموظف بالمركز. يمكنه استعمال رموز هذا المركز فقط.</div>';$('staffEmail').value='';
+};
+
 async function loadAll(){
   await loadCounts();
   await loadRequests();
-  await Promise.all([loadFiles(),loadRejected(),loadCompletion(),loadAccepted(),loadDirectoryManagement()]);
+  await Promise.all([loadFiles(),loadRejected(),loadCompletion(),loadAccepted()]);
+  await loadDirectoryManagement();
+  await loadQrManagement();
   $('lastUpdate').textContent='آخر تحديث: '+new Date().toLocaleString('ar-LB');
 }
 
@@ -348,16 +566,20 @@ function subscribeLive(){
     channel.on('postgres_changes',{event:'*',schema:'public',table:'pwa_install_events'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_applications'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partners'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_offers'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_coupons'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_redemptions'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_contract_documents'},handler);
   liveChannel=channel;
   channel.subscribe((status)=>setLive(status==='SUBSCRIBED'));
 }
 
 async function enterDashboard(){
   const gate=await isAdmin();
-  if(!gate){['dashboard','requestsSection','documentsSection','rejectedSection','completionSection','acceptedSection','partnerInvitesSection','partnerApplicationsSection','directoryPartnersSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
+  if(!gate){['dashboard','requestsSection','documentsSection','rejectedSection','completionSection','acceptedSection','partnerInvitesSection','partnerApplicationsSection','directoryPartnersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
   managerUserId=gate.user.id;
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
-  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('rejectedSection').classList.remove('hidden');$('completionSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('partnerApplicationsSection').classList.remove('hidden');$('directoryPartnersSection').classList.remove('hidden');
+  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('rejectedSection').classList.remove('hidden');$('completionSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('partnerApplicationsSection').classList.remove('hidden');$('directoryPartnersSection').classList.remove('hidden');$('qrManagementSection').classList.remove('hidden');$('contractDocsSection').classList.remove('hidden');
   await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
   clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadAll().catch(()=>{}),30000);
 }

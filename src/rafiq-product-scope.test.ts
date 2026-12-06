@@ -4,6 +4,9 @@ import { answerRafiqKnowledge, RAFIQ_SERVICE_KNOWLEDGE } from "./rafiq-service-k
 const agentHtml = await Bun.file(new URL("../public/agent.html", import.meta.url)).text();
 const homepage = await Bun.file(new URL("../public/index.html", import.meta.url)).text();
 const adminHtml = await Bun.file(new URL("../public/admin.html", import.meta.url)).text();
+const partnerPortal = await Bun.file(new URL("../public/partner-portal.html", import.meta.url)).text();
+const qrMigration = await Bun.file(new URL("../supabase/migrations/20261207150000_rafiq_partner_coupon_center_binding.sql", import.meta.url)).text();
+const contractMigration = await Bun.file(new URL("../supabase/migrations/20261207151000_rafiq_partner_contract_archive.sql", import.meta.url)).text();
 const telegramSource = await Bun.file(new URL("./index.ts", import.meta.url)).text();
 const publicIntake = await Bun.file(new URL("../supabase/functions/public-intake/index.ts", import.meta.url)).text();
 const applicationIntake = await Bun.file(new URL("../supabase/functions/public-application-intake/index.ts", import.meta.url)).text();
@@ -99,7 +102,7 @@ describe("RAFIQ current product scope", () => {
     expect(adminHtml).toContain("db.from('rafiq_partners').update");
     expect(adminHtml).toContain("publication==='published'&&contract!=='active'");
     expect(adminHtml).toContain("profile?.role!=='admin'||profile?.status!=='active'");
-    expect(adminHtml).toContain("directoryPartnersSection'].forEach");
+    expect(adminHtml).toContain("directoryPartnersSection','qrManagementSection','contractDocsSection'].forEach");
     expect(adminHtml).not.toContain("institution_intakes");
   });
 
@@ -111,6 +114,38 @@ describe("RAFIQ current product scope", () => {
     expect(adminHtml).toContain("data-copy-path=\"/join-radiology.html\"");
     expect(adminHtml).toContain("data-copy-path=\"/join-physiotherapy.html\"");
     expect(adminHtml).toContain("data-copy-path=\"/join-medical-equipment.html\"");
+  });
+
+
+  test("admin issues center-bound one-time QR coupons and manages offers and contract files", () => {
+    expect(adminHtml).toContain('id="qrManagementSection"');
+    expect(adminHtml).toContain("db.rpc('rafiq_issue_partner_coupon'");
+    expect(adminHtml).toContain("QRCode.toCanvas");
+    expect(adminHtml).toContain("rafiq_partner_coupons");
+    expect(adminHtml).toContain('id="contractDocsSection"');
+    expect(adminHtml).toContain("db.storage.from('rafiq-contracts').upload");
+    expect(adminHtml).toContain("data-cancel-coupon");
+  });
+
+  test("partner portal requires a single assigned center and sends that center to redemption", () => {
+    expect(partnerPortal).toContain("links.length!==1");
+    expect(partnerPortal).toContain("rafiq_redeem_partner_coupon_at_center");
+    expect(partnerPortal).toContain("p_partner_id:partner.id");
+  });
+
+  test("database redemption is bound to the supplied center and disables the old endpoint", () => {
+    expect(qrMigration).toContain("c.partner_id=p_partner_id");
+    expect(qrMigration).toContain("private.is_partner_user(p_partner_id)");
+    expect(qrMigration).toContain("for update of c");
+    expect(qrMigration).toContain("revoke all on function public.rafiq_redeem_partner_coupon(text,numeric)");
+    expect(qrMigration).toContain("grant update on public.rafiq_partner_coupons,public.rafiq_referrals to authenticated");
+  });
+
+  test("contract files are stored privately and are admin-only", () => {
+    expect(contractMigration).toContain("public=false");
+    expect(contractMigration).toContain("rafiq_contracts_admin_select");
+    expect(contractMigration).toContain("public.is_admin()");
+    expect(contractMigration).toContain("15728640");
   });
 
 });
