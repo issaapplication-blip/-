@@ -114,6 +114,7 @@ describe("RAFIQ current product scope", () => {
     expect(adminHtml).toContain("data-copy-path=\"/join-radiology.html\"");
     expect(adminHtml).toContain("data-copy-path=\"/join-physiotherapy.html\"");
     expect(adminHtml).toContain("data-copy-path=\"/join-medical-equipment.html\"");
+    expect(adminHtml).toContain("data-copy-path=\"/partner-portal.html\"");
   });
 
 
