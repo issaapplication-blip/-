@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#087f58">
+<title>RAFIQ | اعتماد قسيمة المركز</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f8f5;color:#17372d;font-family:Arial,Tahoma,sans-serif;line-height:1.7}
+main{max-width:620px;margin:20px auto;padding:12px}.card{background:#fff;border:1px solid #dce9e2;border-radius:18px;padding:20px;margin:12px 0;box-shadow:0 6px 24px rgba(20,70,50,.07)}
+h1,h2{color:#087f58}.logo{display:block;width:110px;margin:auto}.small{font-size:13px;color:#65766f}.field{display:block;margin:10px 0;font-weight:700}.field input,.field select{display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #cbdad3;border-radius:9px;font-size:16px}
+.btn{border:0;border-radius:10px;padding:12px 16px;background:#087f58;color:#fff;font-weight:800;cursor:pointer;width:100%;margin:6px 0}.btn.alt{background:#eaf4ef;color:#17372d}
+.msg{padding:12px;border-radius:10px;margin:10px 0;background:#edf8f2}.err{background:#fff0f0;color:#8b1e1e}.hidden{display:none!important}
+</style></head><body><main>
+<section class="card" style="text-align:center"><img class="logo" src="/assets/rafig-logo.png" alt="RAFIQ"><h1>اعتماد قسيمة RAFIQ</h1><p class="small">هذه الصفحة مخصصة لموظفي المراكز المتعاقدة والمصرح لهم فقط.</p></section>
+<section class="card" id="loginCard"><h2>دخول موظف المركز</h2>
+<label class="field">البريد الإلكتروني<input id="email" type="email" autocomplete="username"></label>
+<label class="field">كلمة المرور<input id="password" type="password" autocomplete="current-password"></label>
+<button class="btn" id="login">تسجيل الدخول</button><div id="loginMsg"></div></section>
+<section class="card hidden" id="redeemCard"><h2>تأكيد الاستعمال في المركز</h2>
+<div id="staffInfo" class="msg"></div>
+<label class="field">المركز الذي يتم فيه تقديم الخدمة<select id="center"></select></label>
+<label class="field">قيمة الفاتورة قبل الخصم<input id="gross" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="أدخل قيمة الفاتورة"></label>
+<label class="field">رمز القسيمة<input id="token" type="text" autocomplete="off" spellcheck="false"></label>
+<p class="small">يرتبط الرمز بمركز محدد. إذا لم يكن حساب الموظف مخولاً لهذا المركز، سيرفض النظام العملية. بعد النجاح لا يمكن استخدام الرمز مرة أخرى.</p>
+<button class="btn" id="redeem">تحقق واعتماد الاستعمال مرة واحدة</button>
+<button class="btn alt" id="logout">تسجيل الخروج</button><div id="redeemMsg"></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=supabase.createClient('https://qmuxaehrahfsnabyjens.supabase.co','sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD');
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('token').value=params.get('token')||'';
+function message(id,text,bad=false){$(id).innerHTML='<div class="msg '+(bad?'err':'')+'">'+esc(text)+'</div>'}
+async function showStaff(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){$('loginCard').classList.remove('hidden');$('redeemCard').classList.add('hidden');return}
+ const {data:assignments,error}=await db.from('rafiq_partner_users').select('partner_id,role,is_active').eq('user_id',user.id).eq('is_active',true);
+ if(error||!assignments?.length){await db.auth.signOut();message('loginMsg','هذا الحساب غير مربوط بأي مركز متعاقد. راجع إدارة RAFIQ.',true);return}
+ const ids=assignments.map(x=>x.partner_id);
+ const {data:partners,pError}=await db.from('rafiq_partners').select('id,name,contract_status').in('id',ids).eq('contract_status','active');
+ if(pError||!partners?.length){message('loginMsg','لا يوجد مركز نشط مرتبط بهذا الحساب.',true);return}
+ $('center').innerHTML=partners.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
+ $('staffInfo').textContent='الحساب: '+(user.email||'موظف معتمد')+' — اختر المركز الذي يتم فيه تنفيذ الخدمة فعلياً.';
+ $('loginCard').classList.add('hidden');$('redeemCard').classList.remove('hidden');
+}
+$('login').onclick=async()=>{
+ const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ if(error){message('loginMsg','تعذر تسجيل الدخول: '+error.message,true);return}
+ await showStaff();
+};
+$('redeem').onclick=async()=>{
+ const token=$('token').value.trim(),gross=Number($('gross').value),partnerId=$('center').value;
+ if(!token||token.length<32||!partnerId||!(gross>0)){message('redeemMsg','أدخل رمزاً صحيحاً وقيمة فاتورة أكبر من صفر واختر المركز.',true);return}
+ if(!confirm('تأكيد استعمال القسيمة في المركز المحدد؟ لا يمكن التراجع عن هذه العملية.'))return;
+ $('redeem').disabled=true;
+ const {data,error}=await db.rpc('rafiq_redeem_partner_coupon_at_center',{p_token:token,p_gross_amount:gross,p_partner_id:partnerId});
+ $('redeem').disabled=false;
+ if(error){message('redeemMsg','رُفضت العملية: '+error.message,true);return}
+ const result=data||{};
+ message('redeemMsg','نجح الاستعمال مرة واحدة في '+(result.partner_name||'المركز')+'. قيمة الفاتورة: '+result.gross_amount+' '+result.currency+'، خصم العميل: '+result.customer_discount_amount+' '+result.currency+'، المستحق على العميل: '+result.customer_due_amount+' '+result.currency+'. رقم العملية: '+result.redemption_id);
+ $('token').value='';$('gross').value='';
+};
+$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
+db.auth.getSession().then(showStaff);
+</script></body></html>
