@@ -464,16 +464,26 @@ $('contractDocRows').addEventListener('click',async e=>{
 async function loadQrManagement(){
   const [offers,coupons,redemptions]=await Promise.all([
     db.from('rafiq_partner_offers').select('id,partner_id,title,service_label,terms,agreed_discount_percent,customer_discount_percent,platform_fee_percent,currency,starts_at,ends_at,is_active,price_details,created_at').order('created_at',{ascending:false}).limit(300),
-    db.from('rafiq_partner_coupons').select('id,partner_id,offer_id,code_prefix,status,issued_at,expires_at,redeemed_at').order('issued_at',{ascending:false}).limit(300),
+    db.from('rafiq_partner_coupons').select('id,partner_id,referral_id,offer_id,code_prefix,status,issued_at,expires_at,redeemed_at').order('issued_at',{ascending:false}).limit(300),
     db.from('rafiq_partner_redemptions').select('id,partner_id,offer_id,gross_amount,customer_discount_amount,partner_net_amount,currency,redeemed_at').order('redeemed_at',{ascending:false}).limit(300)
   ]);
   if(offers.error||coupons.error||redemptions.error){showMsg('تعذر تحميل إدارة العروض والقسائم: '+(offers.error||coupons.error||redemptions.error).message);return;}
   rafiqOffers=offers.data||[];rafiqCoupons=coupons.data||[];rafiqRedemptions=redemptions.data||[];
   fillPartnerSelects();
   $('offerRows').innerHTML=rafiqOffers.map(o=>'<tr><td>'+esc(partnerName(o.partner_id))+'</td><td><b>'+esc(o.title)+'</b><br>'+esc(o.service_label)+'</td><td>'+esc(o.customer_discount_percent)+'%</td><td>'+esc(o.price_details||'—')+'<br><span class="small">'+esc(o.currency)+'</span></td><td><span class="badge '+(o.is_active?'approved':'pending')+'">'+(o.is_active?'نشط':'غير نشط')+'</span></td><td><button class="btn alt" data-toggle-offer="'+esc(o.id)+'" data-next="'+(!o.is_active)+'">'+(o.is_active?'إيقاف':'تفعيل')+'</button></td></tr>').join('')||'<tr><td colspan="6">لا توجد عروض مسجلة.</td></tr>';
-  $('couponRows').innerHTML=rafiqCoupons.map(c=>'<tr><td dir="ltr">'+esc(c.code_prefix)+'</td><td>'+esc(partnerName(c.partner_id))+'</td><td>'+esc(offerName(c.offer_id))+'</td><td>'+esc(formatDate(c.issued_at))+'</td><td>'+esc(formatDate(c.expires_at))+'</td><td><span class="badge '+(c.status==='redeemed'?'approved':c.status==='issued'?'pending':'rejected')+'">'+esc(({issued:'صادر — لم يستعمل',redeemed:'مستعمل مرة واحدة',cancelled:'ملغى',expired:'منتهي'}[c.status]||c.status))+'</span></td></tr>').join('')||'<tr><td colspan="6">لا توجد قسائم.</td></tr>';
+  $('couponRows').innerHTML=rafiqCoupons.map(c=>'<tr><td dir="ltr">'+esc(c.code_prefix)+'</td><td>'+esc(partnerName(c.partner_id))+'</td><td>'+esc(offerName(c.offer_id))+'</td><td>'+esc(formatDate(c.issued_at))+'</td><td>'+esc(formatDate(c.expires_at))+'</td><td><span class="badge '+(c.status==='redeemed'?'approved':c.status==='issued'?'pending':'rejected')+'">'+esc(({issued:'صادر — لم يستعمل',redeemed:'مستعمل مرة واحدة',cancelled:'ملغى',expired:'منتهي'}[c.status]||c.status))+'</span>'+(c.status==='issued'?' <button class="btn danger" data-cancel-coupon="'+esc(c.id)+'" data-referral="'+esc(c.referral_id)+'">إلغاء الرمز</button>':'')+'</td></tr>').join('')||'<tr><td colspan="6">لا توجد قسائم.</td></tr>';
   $('redemptionRows').innerHTML=rafiqRedemptions.map(r=>'<tr><td>'+esc(partnerName(r.partner_id))+'</td><td>'+esc(offerName(r.offer_id))+'</td><td>'+esc(r.gross_amount)+' '+esc(r.currency)+'</td><td>'+esc(r.customer_discount_amount)+' '+esc(r.currency)+'</td><td>'+esc(r.partner_net_amount)+' '+esc(r.currency)+'</td><td>'+esc(formatDate(r.redeemed_at))+'</td></tr>').join('')||'<tr><td colspan="6">لم تُسجل عمليات استعمال بعد.</td></tr>';
 }
+
+$('couponRows').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-cancel-coupon]');if(!b)return;
+  if(!confirm('إلغاء هذه القسيمة نهائياً؟ لن يمكن استعمالها بعد ذلك.'))return;
+  const {error}=await db.from('rafiq_partner_coupons').update({status:'cancelled'}).eq('id',b.dataset.cancelCoupon).eq('status','issued');
+  if(error){showMsg('تعذر إلغاء الرمز: '+error.message);return;}
+  const {error:refError}=await db.from('rafiq_referrals').update({status:'cancelled'}).eq('id',b.dataset.referral).eq('status','issued');
+  if(refError){showMsg('أُلغي الرمز لكن تعذر تحديث حالة الإحالة: '+refError.message);return;}
+  showMsg('أُلغي الرمز بنجاح.',true);await loadQrManagement();
+});
 $('couponPartner').addEventListener('change',fillOfferSelect);
 $('createOffer').onclick=async()=>{
   const partnerId=$('offerPartner').value,title=$('offerTitle').value.trim(),service=$('offerService').value.trim();
