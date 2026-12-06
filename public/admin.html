@@ -253,7 +253,8 @@ th{background:#f7fbf9;color:#087f58}
 </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co';
 const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
@@ -534,10 +535,13 @@ $('assignStaff').onclick=async()=>{
   if(error){$('staffMsg').innerHTML='<div class="err">تعذر ربط الموظف: '+esc(error.message)+'</div>';return;}
   $('staffMsg').innerHTML='<div class="ok">رُبط حساب الموظف بالمركز. يمكنه استعمال رموز هذا المركز فقط.</div>';$('staffEmail').value='';
 };
-\nasync function loadAll(){
+
+async function loadAll(){
   await loadCounts();
   await loadRequests();
-  await Promise.all([loadFiles(),loadRejected(),loadCompletion(),loadAccepted()]);\n  await loadDirectoryManagement();\n  await loadQrManagement();
+  await Promise.all([loadFiles(),loadRejected(),loadCompletion(),loadAccepted()]);
+  await loadDirectoryManagement();
+  await loadQrManagement();
   $('lastUpdate').textContent='آخر تحديث: '+new Date().toLocaleString('ar-LB');
 }
 
@@ -561,7 +565,11 @@ function subscribeLive(){
   channel.on('postgres_changes',{event:'*',schema:'public',table:'application_intake_files'},handler);
     channel.on('postgres_changes',{event:'*',schema:'public',table:'pwa_install_events'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_applications'},handler);
-  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partners'},handler);\n  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_offers'},handler);\n  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_coupons'},handler);\n  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_redemptions'},handler);\n  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_contract_documents'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partners'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_offers'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_coupons'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_redemptions'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_contract_documents'},handler);
   liveChannel=channel;
   channel.subscribe((status)=>setLive(status==='SUBSCRIBED'));
 }
