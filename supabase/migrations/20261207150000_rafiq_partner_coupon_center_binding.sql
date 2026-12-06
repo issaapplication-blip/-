@@ -103,4 +103,7 @@ grant execute on function public.rafiq_redeem_partner_coupon_at_center(text,nume
 revoke all on function public.rafiq_redeem_partner_coupon(text,numeric) from public,anon,authenticated;
 revoke all on function private.redeem_partner_coupon(text,numeric) from public,anon,authenticated;
 
--- Allow manager-only cancellation through the existing admin_all RLS policies.\ngrant update on public.rafiq_partner_coupons,public.rafiq_referrals to authenticated;\n\ncommit;
+-- Allow manager-only cancellation through the existing admin_all RLS policies.
+grant update on public.rafiq_partner_coupons,public.rafiq_referrals to authenticated;
+
+commit;
