@@ -173,12 +173,32 @@
           return false;
         }
       }
-      const { data: enrollment, error: enrollError } = await db.auth.mfa.enroll({
+      let { data: enrollment, error: enrollError } = await db.auth.mfa.enroll({
         factorType: "totp",
         friendlyName: "RAFIQ Admin"
       });
+
+      // A stale factor can remain registered even when listFactors() does not
+      // return it. If Supabase rejects the fixed friendly name, retry once with
+      // a unique recovery label instead of trapping the administrator in a loop.
+      if (enrollError && (
+        enrollError.code === "mfa_factor_name_conflict" ||
+        /friendly name.*already exists/i.test(enrollError.message || "")
+      )) {
+        const suffix = (window.crypto && typeof window.crypto.randomUUID === "function")
+          ? window.crypto.randomUUID().slice(0, 8)
+          : String(Date.now());
+        ({ data: enrollment, error: enrollError } = await db.auth.mfa.enroll({
+          factorType: "totp",
+          friendlyName: "RAFIQ Admin Recovery " + suffix
+        }));
+      }
+
       if (enrollError || !enrollment || !enrollment.id || !enrollment.totp) {
-        renderError(box, "تعذر إنشاء عامل TOTP. تأكد من أن TOTP مفعّل في Supabase Auth.");
+        const detail = enrollError && enrollError.code === "mfa_totp_enroll_not_enabled"
+          ? "تسجيل عامل TOTP غير مفعّل في إعدادات Supabase Auth. لا تحذف عوامل المصادقة؛ يلزم تفعيل Enrollment لـ TOTP."
+          : "تعذر إنشاء عامل تحقق جديد. لم تُحذف عوامل المصادقة الموجودة. أعد المحاولة مرة واحدة، وإذا استمر الخطأ أرسل نصه للدعم.";
+        renderError(box, detail);
         return false;
       }
       const { data: challengeData, error: challengeError } = await db.auth.mfa.challenge({ factorId: enrollment.id });
