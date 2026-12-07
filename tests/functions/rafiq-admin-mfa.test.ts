@@ -55,7 +55,7 @@ test("admin pages do not bind event handlers or data to missing DOM ids", () => 
   for (const path of ["public/admin.html", "public/dashboard.html", "public/partner-management.html"]) {
     const page = read(path);
     const ids = new Set([...page.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]));
-    const selectors = [...page.matchAll(/\$\(["']([^"']+)["']\\)/g)].map((match) => match[1]);
+    const selectors = [...page.matchAll(new RegExp("\\$\\(['\"]([^'\"]+)['\"]\\)", "g"))].map((match) => match[1]);
     const missing = [...new Set(selectors.filter((id) => !ids.has(id)))];
     expect(missing).toEqual([]);
   }
