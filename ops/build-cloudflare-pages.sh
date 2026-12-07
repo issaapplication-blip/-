@@ -40,7 +40,7 @@ for here, dirs, files in os.walk(root):
         except UnicodeDecodeError:
             continue
         updated=text.replace("https://rafiq-o6qd.onrender.com",base)
-        if ext == ".html" and name not in {"admin.html","dashboard.html","partner-management.html","partner-portal.html","agent.html"}:
+        if os.path.splitext(name)[1].lower() == ".html" and name not in {"admin.html","dashboard.html","partner-management.html","partner-portal.html","agent.html"}:
             assistant_tag = '<script src="/js/rafiq-navigation-assistant.js?v=1" defer></script>'
             if assistant_tag not in updated and "</body>" in updated:
                 updated = updated.replace("</body>", assistant_tag + "\n</body>", 1)
