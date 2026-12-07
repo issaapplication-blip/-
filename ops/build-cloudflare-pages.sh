@@ -23,6 +23,8 @@ mkdir -p "$OUT_DIR"
 cp -R public/. "$OUT_DIR/"
 # Never publish the legacy browser-side auto-reply script on a static host.
 rm -f "$OUT_DIR/auto-reply.mjs"
+# Do not ship the retired public partner-registration client.
+rm -f "$OUT_DIR/js/rafiq-partner-join.js"
 
 python3 - "$SITE_URL" "$OUT_DIR" <<'PY'
 import os, sys
@@ -40,6 +42,10 @@ for here, dirs, files in os.walk(root):
         except UnicodeDecodeError:
             continue
         updated=text.replace("https://rafiq-o6qd.onrender.com",base)
+        if os.path.splitext(name)[1].lower() == ".html" and name not in {"admin.html","dashboard.html","partner-management.html","partner-portal.html","agent.html"}:
+            assistant_tag = '<script src="/js/rafiq-navigation-assistant.js?v=1" defer></script>'
+            if assistant_tag not in updated and "</body>" in updated:
+                updated = updated.replace("</body>", assistant_tag + "\n</body>", 1)
         if updated != text:
             replaced += text.count("https://rafiq-o6qd.onrender.com")
             with open(path,"w",encoding="utf-8",newline="") as f: f.write(updated)

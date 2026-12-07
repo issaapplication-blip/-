@@ -5,6 +5,7 @@ const agentHtml = await Bun.file(new URL("../public/agent.html", import.meta.url
 const homepage = await Bun.file(new URL("../public/index.html", import.meta.url)).text();
 const adminHtml = await Bun.file(new URL("../public/admin.html", import.meta.url)).text();
 const partnerPortal = await Bun.file(new URL("../public/partner-portal.html", import.meta.url)).text();
+const partnerManagement = await Bun.file(new URL("../public/partner-management.html", import.meta.url)).text();
 const qrMigration = await Bun.file(new URL("../supabase/migrations/20261207150000_rafiq_partner_coupon_center_binding.sql", import.meta.url)).text();
 const contractMigration = await Bun.file(new URL("../supabase/migrations/20261207151000_rafiq_partner_contract_archive.sql", import.meta.url)).text();
 const telegramSource = await Bun.file(new URL("./index.ts", import.meta.url)).text();
@@ -93,28 +94,32 @@ describe("RAFIQ current product scope", () => {
     expect(applicationIntake).toContain('new Set(["CV + Cover Letter"])');
   });
 
-  test("admin dashboard includes authenticated directory contracting and partner review workflows", () => {
+  test("admin dashboard manages the approved directory without public partner applications", () => {
     expect(adminHtml).toContain('id="partnerInvitesSection"');
-    expect(adminHtml).toContain('id="partnerApplicationsSection"');
+    expect(adminHtml).not.toContain('id="partnerApplicationsSection"');
     expect(adminHtml).toContain('id="directoryPartnersSection"');
-    expect(adminHtml).toContain("db.from('rafiq_partner_applications')");
-    expect(adminHtml).toContain("db.rpc('rafiq_approve_partner_application'");
+    expect(adminHtml).not.toContain("rafiq_partner_applications");
+    expect(adminHtml).toContain("db.from('rafiq_partners')");
     expect(adminHtml).toContain("db.from('rafiq_partners').update");
     expect(adminHtml).toContain("publication==='published'&&contract!=='active'");
     expect(adminHtml).toContain("profile?.role!=='admin'||profile?.status!=='active'");
-    expect(adminHtml).toContain("directoryPartnersSection','qrManagementSection','contractDocsSection'].forEach");
+    expect(adminHtml).toContain("data-copy-path=\"/partner-portal.html\"");
+    expect(adminHtml).not.toContain("/join-laboratory.html");
     expect(adminHtml).not.toContain("institution_intakes");
   });
 
-  test("partner approval creates a draft partner and does not publish it automatically", () => {
-    expect(adminHtml).toContain("اعتماد وإنشاء سجل");
-    expect(adminHtml).toContain("بحالة عقد بانتظار الاتفاق ومسودة غير منشورة");
-    expect(adminHtml).toContain("لا يُنشر المركز إلا إذا كان العقد سارياً");
-    expect(adminHtml).toContain("data-copy-path=\"/join-laboratory.html\"");
-    expect(adminHtml).toContain("data-copy-path=\"/join-radiology.html\"");
-    expect(adminHtml).toContain("data-copy-path=\"/join-physiotherapy.html\"");
-    expect(adminHtml).toContain("data-copy-path=\"/join-medical-equipment.html\"");
-    expect(adminHtml).toContain("data-copy-path=\"/partner-portal.html\"");
+  test("public partner registration forms are retired; existing center records remain admin-managed", async () => {
+    for (const path of ["join-laboratory.html","join-radiology.html","join-physiotherapy.html","join-medical-equipment.html"]) {
+      const page = await Bun.file(new URL("../public/" + path, import.meta.url)).text();
+      expect(page).not.toContain("<form");
+      expect(page).not.toContain("rafiq-partner-join.js");
+      expect(page).toContain("تم إيقاف نماذج الانضمام");
+    }
+    expect(partnerManagement).not.toContain("rafiq_partner_applications");
+    expect(partnerManagement).not.toContain("applicationRows");
+    expect(partnerManagement).not.toContain("/join-laboratory.html");
+    expect(partnerManagement).toContain("إدارة الدليل الطبي");
+    expect(adminHtml).toContain("directoryPartnersSection");
   });
 
 

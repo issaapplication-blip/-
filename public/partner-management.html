@@ -90,18 +90,9 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 <div class="actions"><button class="btn" id="linkUser">ربط الحساب</button></div>
 </section>
 <section class="card">
-<h2>روابط تسجيل الشركاء — أرسل الرابط المناسب للمؤسسة</h2>
-<div class="grid">
-<div class="item"><b>المختبرات</b><p><a href="/join-laboratory.html" target="_blank">فتح نموذج المختبرات</a></p></div>
-<div class="item"><b>التصوير الطبي</b><p><a href="/join-radiology.html" target="_blank">فتح نموذج التصوير الطبي</a></p></div>
-<div class="item"><b>العلاج الفيزيائي</b><p><a href="/join-physiotherapy.html" target="_blank">فتح نموذج العلاج الفيزيائي</a></p></div>
-<div class="item"><b>المعدات الطبية</b><p><a href="/join-medical-equipment.html" target="_blank">فتح نموذج المعدات الطبية</a></p></div>
-</div>
-</section>
-<section class="card">
-<h2>طلبات انضمام المؤسسات</h2>
-<p class="muted">تظهر هنا الطلبات الواردة من روابط الفئات الأربع. الموافقة تنشئ سجل مؤسسة بحالة عقد «بانتظار الاتفاق» وإعلان «مسودة»؛ لا تنشر المؤسسة تلقائياً. بريد الموظف لا ينشئ حساباً تلقائياً: بعد الموافقة ادعُه من Supabase Authentication ثم اربط UUID في قسم الموظفين.</p>
-<div class="scroll"><table><thead><tr><th>المؤسسة والفئة</th><th>المسؤول والتواصل</th><th>بريد الموظف</th><th>الخدمات</th><th>تاريخ الطلب</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="applicationRows"></tbody></table></div>
+<h2>إدارة الدليل الطبي</h2>
+<p class="muted">تُضاف المراكز وتُراجع بياناتها مباشرةً من إدارة RAFIQ. لا توجد نماذج انتساب أو طلبات تعاقد عامة. لا يظهر أي مركز في الدليل قبل التحقق من بياناته واعتماد الإدارة واستكمال شروط النشر.</p>
+<p><a class="btn alt" href="/admin.html">العودة إلى لوحة الإدارة</a></p>
 </section>
 <section class="card">
 <h2>نظام التسوية لكل مؤسسة</h2>
@@ -183,11 +174,7 @@ async function loadAll(){
    const action=x.status==='paid'?'تم التحويل':'<button class="btn" data-settle="'+x.id+'">تأكيد التحويل</button>';
    return '<tr><td>'+esc(partner?.name||'—')+'</td><td>'+esc(x.period_start)+' إلى '+esc(x.period_end)+'</td><td>'+caseCount+'</td><td>'+Number(x.total_due).toFixed(2)+'</td><td>'+esc(x.currency)+'</td><td>'+esc(x.status)+'</td><td>'+notify+'</td><td>'+action+'</td></tr>';
  }).join('');
- const [apps,daily]=await Promise.all([
-  db.from('rafiq_partner_applications').select('id,category,name,region,address,public_phone,public_whatsapp,website,services,contact_name,contact_email,contact_phone,staff_email,billing_contact_name,billing_email,billing_whatsapp,description,notes,status,submitted_at,created_partner_id').order('submitted_at',{ascending:false}).limit(100),
-  db.from('rafiq_daily_settlements').select('id,partner_id,statement_date,redemption_count,total_due,currency,status').order('statement_date',{ascending:false}).limit(150)
- ]);
- $('applicationRows').innerHTML=(apps.data||[]).map(a=>'<tr><td><b>'+esc(a.name)+'</b><br>'+esc(a.category)+' · '+esc(a.region)+'</td><td>'+esc(a.contact_name)+'<br>'+esc(a.contact_email)+'<br>'+esc(a.contact_phone)+'</td><td>'+esc(a.staff_email)+'</td><td>'+esc((a.services||[]).join('، '))+'</td><td>'+new Date(a.submitted_at).toLocaleString('ar-LB')+'</td><td>'+esc(a.status)+'</td><td>'+(a.created_partner_id?'تم إنشاء سجل المؤسسة':'<button class="btn" data-approve-app="'+a.id+'">موافقة وإنشاء سجل</button>')+'</td></tr>').join('');
+ const daily=await db.from('rafiq_daily_settlements').select('id,partner_id,statement_date,redemption_count,total_due,currency,status').order('statement_date',{ascending:false}).limit(150);
  $('partnerBillingRows').innerHTML=partners.map(p=>'<tr><td>'+esc(p.name)+'</td><td><select data-frequency="'+p.id+'"><option value="weekly" '+((p.settlement_frequency||'weekly')==='weekly'?'selected':'')+'>أسبوعية</option><option value="daily" '+(p.settlement_frequency==='daily'?'selected':'')+'>يومية</option></select></td><td>16:00 · لبنان</td><td><select data-contract="'+p.id+'"><option value="pending" '+(p.contract_status==='pending'?'selected':'')+'>بانتظار الاتفاق</option><option value="negotiating" '+(p.contract_status==='negotiating'?'selected':'')+'>قيد التفاوض</option><option value="active" '+(p.contract_status==='active'?'selected':'')+'>عقد ساري</option><option value="suspended" '+(p.contract_status==='suspended'?'selected':'')+'>موقوف</option><option value="ended" '+(p.contract_status==='ended'?'selected':'')+'>منتهٍ</option></select></td><td><select data-publication="'+p.id+'"><option value="draft" '+(p.publication_status==='draft'?'selected':'')+'>مسودة</option><option value="published" '+(p.publication_status==='published'?'selected':'')+'>منشور</option><option value="hidden" '+(p.publication_status==='hidden'?'selected':'')+'>مخفي</option></select></td><td><button class="btn" data-save-frequency="'+p.id+'">حفظ</button></td></tr>').join('');
  $('dailyRows').innerHTML=(daily.data||[]).map(x=>{
    const p=partners.find(y=>y.id===x.partner_id),body='كشف RAFIQ اليومي للمؤسسة '+(p?.name||'')+' عن إقفال '+x.statement_date+'. عدد العمليات: '+x.redemption_count+'. عمولة RAFIQ المستحقة: '+Number(x.total_due).toFixed(2)+' '+x.currency+'.';
@@ -233,15 +220,6 @@ $('linkUser').onclick=async()=>{
  const {error}=await db.from('rafiq_partner_users').upsert({partner_id:pid,user_id:uid,role:$('uRole').value,is_active:true,created_by:user.id},{onConflict:'partner_id,user_id'});
  if(error){message('تعذر ربط حساب الموظف: '+error.message,true);return;}message('تم ربط الحساب بالمؤسسة.');
 };
-$('applicationRows').addEventListener('click',async e=>{
- const b=e.target.closest('[data-approve-app]');if(!b)return;
- if(!confirm('هل راجعت بيانات المؤسسة وتريد الموافقة على الطلب وإنشاء سجلها بحالة بانتظار الاتفاق؟'))return;
- b.disabled=true;
- const {data,error}=await db.rpc('rafiq_approve_partner_application',{p_application_id:b.dataset.approveApp});
- if(error){message('تعذر اعتماد الطلب: '+error.message,true);b.disabled=false;return;}
- message('تم إنشاء سجل المؤسسة. يجب استكمال العقد والاتفاق المالي ثم تفعيل النشر.');
- await loadAll();
-});
 $('partnerBillingRows').addEventListener('click',async e=>{
  const b=e.target.closest('[data-save-frequency]');if(!b)return;
  const id=b.dataset.saveFrequency,frequency=$('partnerBillingRows').querySelector('[data-frequency="'+id+'"]').value;

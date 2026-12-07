@@ -165,6 +165,18 @@ jobs:
           test -f dist/index.html
           test -f dist/admin.html
           test -f dist/_routes.json
+          test -f dist/js/rafiq-navigation-assistant.js
+          test -f dist/js/rafiq-approved-offers.js
+          grep -q '/js/rafiq-approved-offers.js?v=1' dist/index.html
+          grep -q '/js/rafiq-navigation-assistant.js?v=1' dist/index.html
+          grep -q '/js/rafiq-navigation-assistant.js?v=1' dist/services.html
+          grep -q 'id="approved-announcements"' dist/index.html
+          if grep -q '/js/rafiq-navigation-assistant.js?v=1' dist/admin.html dist/dashboard.html dist/partner-management.html dist/partner-portal.html dist/agent.html 2>/dev/null; then
+            echo "❌ Navigation assistant must not be injected into protected or dedicated-agent pages."
+            exit 1
+          fi
+          grep -q 'X-Frame-Options: DENY' dist/_headers
+          grep -q "frame-ancestors 'none'" dist/_headers
           test ! -e dist/auto-reply.mjs
           if grep -RniE 'onrender\.com|rafiq-o6qd' dist/; then
             echo "❌ Render reference found in BUILT assets (dist/). Stop for manual review."
