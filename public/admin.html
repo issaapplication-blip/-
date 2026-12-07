@@ -74,9 +74,8 @@ th{background:#f7fbf9;color:#087f58}
 
 <section class="card" id="auth">
 <h2>🔐 دخول المدير</h2>
-<label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" style="display:block;width:100%;padding:11px;margin:5px 0 10px;border:1px solid #cbdad3;border-radius:9px"></label>
-<label>كلمة المرور<input id="password" type="password" autocomplete="current-password" style="display:block;width:100%;padding:11px;margin:5px 0 10px;border:1px solid #cbdad3;border-radius:9px"></label>
-<div class="actions"><button class="btn" id="login">دخول بالبريد الإلكتروني</button><button class="btn alt" id="googleLogin" type="button">الدخول باستخدام Google</button></div>
+<p class="notice">الدخول إلى لوحة الإدارة متاح عبر حساب Google المصرّح به فقط. يجب تفعيل التحقق بخطوتين في حساب Google.</p>
+<div class="actions"><button class="btn" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button></div>
 <div id="authMsg"></div>
 </section>
 <section class="card hidden" id="adminMfaGate"></section>
@@ -599,7 +598,7 @@ async function enterDashboard(){
   clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadAll().catch(()=>{}),30000);
 }
 
-$('login').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;const {error}=await db.auth.signInWithPassword({email,password});if(error){showAuthError(error.message||'تعذر تسجيل الدخول');return}await enterDashboard()};
+
 $('googleLogin').onclick=async()=>{ $('googleLogin').disabled=true; $('googleLogin').textContent='جارٍ التحويل إلى Google…'; const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/admin.html',queryParams:{prompt:'select_account'}}}); if(error){$('googleLogin').disabled=false;$('googleLogin').textContent='الدخول باستخدام Google';showAuthError(error.message||'تعذر بدء تسجيل الدخول باستخدام Google');} };
 $('logout').onclick=async()=>{if(liveChannel)await db.removeChannel(liveChannel);clearInterval(refreshTimer);await db.auth.signOut();location.reload()};
 $('refresh').onclick=()=>loadAll();
