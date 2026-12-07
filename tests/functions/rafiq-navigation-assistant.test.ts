@@ -62,6 +62,8 @@ test("approved Jotform discounts are shown publicly only after admin approval an
   expect(homepage).toContain('id="approved-announcements"');
   expect(homepage).toContain('id="approvedDiscountOffers"');
   expect(homepage).toContain('/js/rafiq-approved-offers.js?v=1');
+  expect(homepage).toContain("supabase-js@2");
+  expect(homepage.indexOf("/i18n.js") < homepage.indexOf("/js/rafiq-approved-offers.js?v=1")).toBe(true);
   expect(approvedOffers).toContain('from("rafig_discount_offers")');
   expect(approvedOffers).toContain('.eq("review_status","approved")');
   expect(approvedOffers).toContain('.eq("publication_status","published")');
@@ -69,6 +71,7 @@ test("approved Jotform discounts are shown publicly only after admin approval an
   expect(approvedOffers).toContain('coupon_code');
   expect(approvedOffers).not.toContain('center_contact_phone');
   expect(approvedOffers).not.toContain('center_contact_name');
+  expect(approvedOffers).not.toContain('offer_description');
   expect(worker).toContain('"/js/rafiq-approved-offers.js"');
   expect(admin).toContain('id="discountOffersSection"');
   expect(admin).toContain("loadDiscountOffers");
