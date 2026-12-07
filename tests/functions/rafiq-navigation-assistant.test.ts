@@ -43,3 +43,15 @@ test("retired partner registration forms are disabled and not shipped as client 
   expect(worker).not.toContain("/js/rafiq-partner-join.js");
   expect(build).toContain('rm -f "$OUT_DIR/js/rafiq-partner-join.js"');
 });
+
+test("public directory category pages no longer expose partner application links", () => {
+  for (const pageName of ["laboratories.html","radiology.html","physiotherapy.html","medical-equipment.html"]) {
+    const page = read("public/" + pageName);
+    expect(page).not.toContain("/join-laboratory.html");
+    expect(page).not.toContain("/join-radiology.html");
+    expect(page).not.toContain("/join-physiotherapy.html");
+    expect(page).not.toContain("/join-medical-equipment.html");
+    expect(page).not.toContain("تعبئة طلب الانضمام");
+    expect(page).toContain("wa.me/96181506299");
+  }
+});
