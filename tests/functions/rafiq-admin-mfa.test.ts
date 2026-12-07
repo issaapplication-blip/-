@@ -39,7 +39,7 @@ test("database admin authorization requires an active admin profile without mand
   expect(migration).toContain("public.is_admin()");
   expect(migration).toContain("p.role");
   expect(migration).toContain("p.status");
-  expect(migration).not.toContain("aal2");
+  expect(migration).not.toContain("auth.jwt()");
   expect(rollback).toContain("public.is_admin()");
   expect(rollback).toContain("'aal2'");
 });
