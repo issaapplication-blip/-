@@ -13,7 +13,7 @@ RAFIQ | رفيق — لبنان 🇱🇧
 الموقع: ${RAFIQ_WEBSITE}
 بوت Telegram الرسمي: ${RAFIQ_TELEGRAM_BOT}
 قناة Telegram الرسمية: ${RAFIQ_TELEGRAM_CHANNEL}
-WhatsApp الإدارة للمراسلات اليدوية فقط: ${RAFIQ_WHATSAPP_NUMBER} (${RAFIQ_WHATSAPP})
+WhatsApp الإدارة للمراسلات اليدوية فقط: ${RAFIQ_WHATSAPP}
 قناة WhatsApp: ${RAFIQ_WHATSAPP_CHANNEL}
 
 نطاق العمل المعتمد:
@@ -41,7 +41,7 @@ const SENSITIVE = [
   /(?:شكوى|نزاع|قانون|دعوى|عقد|اتفاق|شراكة|legal|complaint|dispute|partnership)/i,
   /(?:رقم شخصي|رقم مقدم|وثائق|هوية|ترخيص|مرخص|بيانات خاصة|تحقق من شخص)/i,
 ];
-export const RAFIQ_SAFE_HANDOFF = `هذه النقطة تحتاج مراجعة مباشرة من إدارة رفيق. WhatsApp الرسمي للمراسلات اليدوية: ${RAFIQ_WHATSAPP_NUMBER} — ${RAFIQ_WHATSAPP}`;
+export const RAFIQ_SAFE_HANDOFF = `هذه النقطة تحتاج مراجعة مباشرة من إدارة رفيق. رابط WhatsApp الرسمي للمراسلات اليدوية: ${RAFIQ_WHATSAPP}`;
 
 export function rafiqRequiresHumanReply(message:string): boolean {
   const t=String(message||"").trim();
@@ -56,6 +56,9 @@ export function answerRafiqKnowledge(message:string): string | null {
 
   if(EMERGENCY.test(raw))
     return "🚨 إذا كانت هناك حالة طارئة أو خطر فوري، تواصلوا فورًا مع الإسعاف أو الفريق الطبي المعالج. لا تنتظروا رد رفيق.";
+
+  if(/(?:توفر|متوفر|متوفرة|متاح|متاحة|حجز|احجز|حجوزات|موعد|مواعيد|availability|available|booking|book|appointment|reservation|opening hours|ساعات العمل|دوام|يفتح|مفتوح)/i.test(raw))
+    return `رفيق | RAFIQ لا تستقبل حجوزات عبر الموقع ولا تؤكد توفر الخدمات أو المواعيد؛ يجب التحقق مباشرةً من المركز أو الإدارة.\n\nللمتابعة، تواصل مع إدارة رفيق عبر واتساب: ${RAFIQ_WHATSAPP} وأرسل اسمك ومنطقتك واسم المركز والخدمة أو الموعد المطلوب.\n\nستتابع معك الإدارة مباشرة. شكراً لثقتكم برفيق | RAFIQ 💚`;
 
   if(/(?:\bcv\b|cover\s*letter|cover\s*letters|سيره ذاتيه|السيره الذاتيه|سيرة ذاتية|سيره مهنيه|خطاب تقديم|رساله تقديم)/i.test(raw))
     return `خدمة RAFIQ المتاحة للأفراد هي إعداد CV وCover Letter. التفاصيل والأسعار المنشورة هنا: ${RAFIQ_WEBSITE}caregivers.html. لا نضيف مؤهلات أو خبرات غير موجودة في معلومات العميل.`;
@@ -85,6 +88,7 @@ export function answerRafiqKnowledge(message:string): string | null {
     return `مناطق دليل RAFIQ: طرابلس، الضنية، زغرتا، الكورة، البترون، بيروت، وباقي لبنان. تصفحوا المناطق والفئات المتاحة: ${RAFIQ_WEBSITE}regions.html.`;
 
   if(/(?:واتساب|whatsapp|تواصل|رقم الاداره|telegram|تلغرام|تيليجرام|قناة)/i.test(raw))
+    return `للتواصل اليدوي مع إدارة رفيق عبر WhatsApp: ${RAFIQ_WHATSAPP}\nبوت Telegram: ${RAFIQ_TELEGRAM_BOT}\nقناة Telegram: ${RAFIQ_TELEGRAM_CHANNEL}\nقناة WhatsApp: ${RAFIQ_WHATSAPP_CHANNEL}.`;
     return `للتواصل اليدوي مع إدارة رفيق: ${RAFIQ_WHATSAPP_NUMBER} — ${RAFIQ_WHATSAPP}\nبوت Telegram: ${RAFIQ_TELEGRAM_BOT}\nقناة Telegram: ${RAFIQ_TELEGRAM_CHANNEL}\nقناة WhatsApp: ${RAFIQ_WHATSAPP_CHANNEL}.`;
 
   if(/(?:خدمات|شنو تقدمون|do you do|تقدمون|services)/i.test(t))
