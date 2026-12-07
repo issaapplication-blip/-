@@ -13,7 +13,7 @@
     {id:"equipment",url:"/medical-equipment.html",icon:"🦽",keys:["معدات طبية","المعدات الطبية","بيع المعدات","تأجير المعدات","كرسي متحرك","سرير طبي","equipment","medical equipment","rent equipment","matériel médical","équipement médical","attrezzature mediche","medizinische geräte"]},
     {id:"regions",url:"/regions.html",icon:"📍",keys:["المناطق","منطقة","مناطق","طرابلس","الضنية","ضنية","زغرتا","الكورة","البترون","بيروت","regions","region","areas","area","régions","regioni","regionen"]},
     {id:"map",url:"/map.html",icon:"🗺️",keys:["الخريطة","خريطة","خريطة لبنان","map","maps","interactive map","carte","mappa","karte"]},
-    {id:"announcements",url:"/announcements.html",icon:"📢",keys:["الإعلانات","اعلانات","العروض","الخصومات","خصم","discount","offer","offers","announcements","annonces","offerte","angebote"]},
+    {id:"announcements",url:"/#approved-announcements",icon:"📢",keys:["الإعلانات","اعلانات","العروض","الخصومات","خصم","discount","offer","offers","announcements","annonces","offerte","angebote"]},
     {id:"cv",url:"/caregivers.html#cv-service",icon:"📄",keys:["cv","سيرة ذاتية","السيرة الذاتية","cover letter","خطاب تقديم","رسالة تقديم","cv service","curriculum vitae","lettre de motivation","lettera di presentazione","anschreiben"]},
     {id:"faq",url:"/faq.html",icon:"❓",keys:["الأسئلة الشائعة","اسئلة","سؤال","faq","questions","questions fréquentes","domande frequenti","häufige fragen"]},
     {id:"guide",url:"/guide.html",icon:"📖",keys:["دليل الاستخدام","كيف استخدم","طريقة الاستخدام","guide","how to use","comment utiliser","come usare","anleitung"]}
