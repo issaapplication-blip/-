@@ -119,30 +119,30 @@ th{background:#f7fbf9;color:#087f58}
 <div class="table-wrap"><table><thead><tr><th>#</th><th>المتقدم</th><th>نوع الخدمة</th><th>الهاتف</th><th>المنطقة</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody id="requestRows"></tbody></table></div>
 </section>
 
-<section class="card hidden" id="documentsSection" class="card hidden admin-section">
+<section class="card hidden admin-section" id="documentsSection">
 <h2>📎 الملفات الحديثة</h2>
 <p class="small">تظهر الملفات المرتبطة بالطلبات مع حالتها. الرفض يحفظ السجل ولا يحذف الملف.</p>
 <div id="fileList"></div>
 </section>
-<section class="card hidden" id="rejectedSection" class="card hidden admin-section"><h2>❌ المرفوضون — أرشيف محفوظ</h2><p class="small">طلبات CV المرفوضة محفوظة في السجل ولا تعود إلى قائمة المراجعة النشطة.</p><div id="rejectedList"></div></section>
-<section class="card hidden" id="completionSection" class="card hidden admin-section">
+<section class="card hidden admin-section" id="rejectedSection"><h2>❌ المرفوضون — أرشيف محفوظ</h2><p class="small">طلبات CV المرفوضة محفوظة في السجل ولا تعود إلى قائمة المراجعة النشطة.</p><div id="rejectedList"></div></section>
+<section class="card hidden admin-section" id="completionSection">
 <h2>🟡 طلبات CV تحتاج استكمال الملفات</h2>
 <p class="small">طلبات CV التي لم تكتمل ملفاتها تحتاج متابعة المدير. لا تُعتبر مقبولة حتى استكمال المستندات ومراجعتها.</p>
 <div id="completionList"></div>
 </section>
-<section class="card hidden" id="acceptedSection" class="card hidden admin-section">
+<section class="card hidden admin-section" id="acceptedSection">
 <h2>✅ ملفات CV وCover Letter المعتمدة</h2>
 <p class="small">تظهر هنا ملفات CV وCover Letter التي اعتمدتها الإدارة بعد مراجعة الدفع والملفات.</p>
 <div id="acceptedFolders"></div>
 </section>
 
-<section class="card hidden" id="partnerInvitesSection" class="card hidden admin-section">
+<section class="card hidden admin-section" id="partnerInvitesSection">
   <h2>🏥 بوابة المراكز المتعاقدة</h2>
   <p class="small">تُضاف المراكز إلى الدليل وتُراجع بياناتها من الإدارة مباشرة. لا توجد نماذج انتساب عامة. بوابة الموظفين مخصصة للمراكز التي تم ربط حساباتها واعتمادها.</p>
   <div class="admin-links"><button class="btn" type="button" data-copy-path="/partner-portal.html">نسخ رابط بوابة الموظفين للمراكز المتعاقدة</button></div>
 </section>
 
-<section class="card hidden" id="directoryPartnersSection" class="card hidden admin-section">
+<section class="card hidden admin-section" id="directoryPartnersSection">
   <div class="actions" style="justify-content:space-between">
     <div><h2 style="margin:0">📚 إدارة المراكز في الدليل</h2><p class="small">لا يُنشر المركز إلا إذا كان العقد سارياً وحالة النشر معتمدة.</p></div>
     <button class="btn alt" id="refreshDirectoryPartners" type="button">تحديث الدليل</button>
@@ -150,7 +150,7 @@ th{background:#f7fbf9;color:#087f58}
   <div class="table-wrap"><table class="admin-table"><thead><tr><th>المركز</th><th>الفئة</th><th>المنطقة</th><th>الهاتف</th><th>حالة التعاقد</th><th>حالة النشر</th><th>حفظ</th></tr></thead><tbody id="directoryPartnerRows"><tr><td colspan="7">جارٍ التحميل…</td></tr></tbody></table></div>
 </section>
 
-<section class="card hidden" id="discountOffersSection" class="card hidden admin-section">
+<section class="card hidden admin-section" id="discountOffersSection">
   <div class="actions" style="justify-content:space-between">
     <div><h2 style="margin:0">🏷️ مراجعة عروض الخصومات الواردة من Jotform</h2><p class="small">تظهر هنا العروض المقترحة فقط. لا يُنشر أي عرض قبل مراجعة الإدارة واعتماد قيمة الخصم والرمز والتواريخ.</p></div>
     <button class="btn alt" id="refreshDiscountOffers" type="button">تحديث العروض</button>
@@ -158,7 +158,7 @@ th{background:#f7fbf9;color:#087f58}
   <div id="discountOffersList"><p class="small">جارٍ تحميل العروض…</p></div>
 </section>
 
-<section class="card hidden" id="qrManagementSection" class="card hidden admin-section">
+<section class="card hidden admin-section" id="qrManagementSection">
   <h2>🎟️ إدارة العروض ورموز QR ذات الاستخدام الواحد</h2>
   <p class="small">كل قسيمة مرتبطة بمركز وعرض محددين. لا يستطيع استعمالها إلا موظف مسجل للمركز نفسه، وبعد نجاح العملية تُغلق نهائياً.</p>
   <div class="qr-grid">
@@ -231,7 +231,7 @@ th{background:#f7fbf9;color:#087f58}
   <h3>سجل الاستعمال</h3><div class="table-wrap"><table class="qr-table"><thead><tr><th>المركز</th><th>الخدمة</th><th>المبلغ</th><th>خصم العميل</th><th>صافي المركز</th><th>تاريخ الاستعمال</th></tr></thead><tbody id="redemptionRows"><tr><td colspan="6">جارٍ التحميل…</td></tr></tbody></table></div>
 </section>
 
-<section class="card hidden" id="contractDocsSection" class="card hidden admin-section">
+<section class="card hidden admin-section" id="contractDocsSection">
   <h2>📁 أرشيف العقود والملاحق والأسعار</h2>
   <p class="small">ملفات خاصة لا يراها إلا مدير RAFIQ. تُحفظ في مساحة تخزين خاصة ولا تُعرض للعامة أو لمراكز أخرى.</p>
   <div class="qr-grid">
