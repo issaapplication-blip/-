@@ -463,7 +463,7 @@ $('googleLogin').onclick=async()=>{
   $('googleLogin').disabled=true;
   try{sessionStorage.setItem('rafiq_admin_return_path','/dashboard.html');}catch(_){}
   const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});
-  if(error){lmsg('تعذر بدء الدخول عبر Google.');$('googleLogin').disabled=false;}
+  if(error){try{sessionStorage.removeItem('rafiq_admin_return_path');}catch(_){}lmsg('تعذر بدء الدخول عبر Google.');$('googleLogin').disabled=false;}
 };
 db.auth.onAuthStateChange(()=>setTimeout(activateAdminDashboard,0));
 activateAdminDashboard();
