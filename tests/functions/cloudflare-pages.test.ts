@@ -58,10 +58,18 @@ test("legacy Cloudflare Telegram receiver is disabled and points to the sole Sup
   expect(legacyTelegram).not.toContain("telegram_request_sessions");
 });
 
-test("legacy web intake assistant is retired", () => {
-  expect(webAgent).toContain("status:410");
-  expect(webAgent).toContain("Legacy web intake assistant is retired");
-  expect(webAgent).not.toContain("function redactPhones");
+test("public guide assistant runs on Cloudflare without paid AI, database access, or outbound messaging", () => {
+  expect(webAgent).toContain("rafiq-guided-free");
+  expect(webAgent).toContain("MAX_BODY_BYTES");
+  expect(webAgent).toContain("MAX_MESSAGE_CHARS");
+  expect(webAgent).toContain("origin_not_allowed");
+  expect(webAgent).toContain("emergencyPattern");
+  expect(webAgent).toContain("medicalAdvicePattern");
+  expect(webAgent).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+  expect(webAgent).not.toContain("OPENAI_API_KEY");
+  expect(webAgent).not.toContain("GEMINI_API_KEY");
+  expect(webAgent).not.toContain("api.telegram.org");
+  expect(webAgent).not.toContain("api.whatsapp.com");
 });
 
 
