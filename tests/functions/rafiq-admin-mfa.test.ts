@@ -22,7 +22,7 @@ test("all administrative dashboards load the TOTP gate before checking admin pri
     expect(page).toContain('/js/rafiq-admin-mfa.js?v=1');
     expect(page).toContain('id="adminMfaGate"');
     expect(page).toContain("RAFIQAdminMFA.ensure");
-    expect(page.indexOf("rafiq-admin-mfa.js") < page.indexOf("const db=")).toBe(true);
+    expect(page.indexOf("rafiq-admin-mfa.js") < page.indexOf("supabase.createClient")).toBe(true);
   }
 });
 
@@ -30,4 +30,13 @@ test("admin MFA gate uses DOM text APIs for user-facing messages", () => {
   expect(mfa).toContain("textContent =");
   expect(mfa).not.toContain("innerHTML");
   expect(mfa).toContain('qrCode.startsWith("data:image/svg+xml")');
+});
+test("database admin authorization requires AAL2 and has a rollback", () => {
+  const migration = read("supabase/migrations/20261207153000_require_aal2_for_admin_access.sql");
+  const rollback = read("supabase/rollback/20261207153000_require_aal2_for_admin_access.sql");
+  expect(migration).toContain("auth.jwt() ->> 'aal'");
+  expect(migration).toContain("'aal2'");
+  expect(migration).toContain("public.is_admin()");
+  expect(rollback).toContain("public.is_admin()");
+  expect(rollback).not.toContain("aal2");
 });
