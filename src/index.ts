@@ -160,7 +160,7 @@ const TELEGRAM_ANNOUNCEMENT = [
 ].join("\n");
 const draftInboundReply = async (message: string, _senderPhone?: string) => {
   if (/(?:توفر|متوفر|متوفرة|متاح|متاحة|حجز|احجز|حجوزات|موعد|مواعيد|availability|available|booking|book|appointment|reservation|opening hours|ساعات العمل|دوام|يفتح|مفتوح)/i.test(message)) {
-    return { reply: "رفيق | RAFIQ لا تستقبل حجوزات عبر الموقع ولا تؤكد توفر الخدمات أو المواعيد؛ يجب التحقق مباشرةً من المركز أو الإدارة.\\n\\nللمتابعة، تواصل مع إدارة رفيق عبر واتساب: https://wa.me/96181506299 وأرسل اسمك ومنطقتك واسم المركز والخدمة أو الموعد المطلوب.\\n\\nستتابع معك الإدارة مباشرة. شكراً لثقتكم برفيق | RAFIQ 💚", model: "rafiq-approved-booking-policy" };
+    return { reply: "رفيق | RAFIQ لا تستقبل حجوزات عبر الموقع ولا تؤكد توفر الخدمات أو المواعيد؛ يجب التحقق مباشرةً من المركز أو الإدارة.\n\nللمتابعة، تواصل مع إدارة رفيق عبر واتساب: https://wa.me/96181506299 وأرسل اسمك ومنطقتك واسم المركز والخدمة أو الموعد المطلوب.\n\nستتابع معك الإدارة مباشرة. شكراً لثقتكم برفيق | RAFIQ 💚", model: "rafiq-approved-booking-policy" };
   }
   try {
     return await draftAgentReply(message);
