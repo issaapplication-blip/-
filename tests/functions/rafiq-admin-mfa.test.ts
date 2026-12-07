@@ -5,7 +5,10 @@ import { resolve } from "node:path";
 const read = (path: string) => readFileSync(resolve(import.meta.dir, "../../" + path), "utf8");
 const mfa = read("public/js/rafiq-admin-mfa.js");
 
-test("admin access gate requires an active admin profile without forcing TOTP", () => {
+test("admin gate requires Google OAuth session and an active admin profile without forcing TOTP", () => {
+  expect(mfa).toContain('db.auth.getClaims()');
+  expect(mfa).toContain('providers.includes("google")');
+  expect(mfa).toContain('item.method === "oauth"');
   expect(mfa).toContain('from("profiles")');
   expect(mfa).toContain('profile.role !== "admin"');
   expect(mfa).toContain('profile.status !== "active"');
@@ -13,8 +16,18 @@ test("admin access gate requires an active admin profile without forcing TOTP", 
   expect(mfa).not.toContain("mfa.enroll");
   expect(mfa).not.toContain("mfa.challenge");
   expect(mfa).not.toContain("mfa.verify");
+  expect(mfa).not.toContain("signInWithPassword");
   expect(mfa).not.toContain("localStorage");
   expect(mfa).not.toContain("sessionStorage");
+});
+
+test("all admin entry pages expose Google OAuth and no password sign-in", () => {
+  for (const path of ["public/admin.html", "public/dashboard.html", "public/partner-management.html"]) {
+    const page = read(path);
+    expect(page).toContain("signInWithOAuth");
+    expect(page).toContain("provider:'google'");
+    expect(page).not.toContain("signInWithPassword");
+  }
 });
 
 test("all administrative dashboards load the active-admin gate before checking admin privileges", () => {
