@@ -5,6 +5,8 @@ const read = (path: string) => readFileSync(resolve(import.meta.dir, "../../" + 
 const assistant = read("public/js/rafiq-navigation-assistant.js");
 const build = read("ops/build-cloudflare-pages.sh");
 const worker = read("public/sw.js");
+const admin = read("public/admin.html");
+const partnerManagement = read("public/partner-management.html");
 test("universal RAFIQ assistant is a navigation-only local widget", () => {
   for (const route of ["/services.html","/hospitals.html","/laboratories.html","/radiology.html","/physiotherapy.html","/medical-equipment.html","/regions.html","/map.html","/#approved-announcements","/caregivers.html#cv-service","/faq.html","/guide.html"]) expect(assistant).toContain('url:"' + route + '"');
   expect(assistant).toContain("RAFIQ navigation assistant");
@@ -21,5 +23,23 @@ test("Pages build injects assistant into public pages and excludes protected das
 });
 test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
   expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
-  expect(worker).toContain('var CACHE = "rafig-v94-20261207"');
+  expect(worker).toContain('var CACHE = "rafig-v95-20261207"');
+});
+test("retired partner registration forms are disabled and not shipped as client code", () => {
+  for (const route of ["join-laboratory.html","join-radiology.html","join-physiotherapy.html","join-medical-equipment.html"]) {
+    const page = read("public/" + route);
+    expect(page).not.toContain("<form");
+    expect(page).not.toContain("rafiq-partner-join.js");
+    expect(page).toContain("تم إيقاف نماذج الانضمام");
+  }
+  expect(admin).not.toContain("partnerApplicationsSection");
+  expect(admin).not.toContain("rafiq_partner_applications");
+  expect(admin).not.toContain("/join-laboratory.html");
+  expect(admin).toContain("id=\"directoryPartnersSection\"");
+  expect(partnerManagement).not.toContain("rafiq_partner_applications");
+  expect(partnerManagement).not.toContain("applicationRows");
+  expect(partnerManagement).not.toContain("/join-laboratory.html");
+  expect(worker).not.toContain("/join-laboratory.html");
+  expect(worker).not.toContain("/js/rafiq-partner-join.js");
+  expect(build).toContain('rm -f "$OUT_DIR/js/rafiq-partner-join.js"');
 });
