@@ -166,6 +166,8 @@ jobs:
           test -f dist/admin.html
           test -f dist/_routes.json
           test -f dist/js/rafiq-navigation-assistant.js
+          test -f dist/js/rafiq-approved-offers.js
+          grep -q '/js/rafiq-approved-offers.js?v=1' dist/index.html
           grep -q '/js/rafiq-navigation-assistant.js?v=1' dist/index.html
           grep -q '/js/rafiq-navigation-assistant.js?v=1' dist/services.html
           grep -q 'id="approved-announcements"' dist/index.html
