@@ -158,12 +158,19 @@ const TELEGRAM_ANNOUNCEMENT = [
   "🌐 الموقع: " + RAFIQ_WEBSITE,
   "📱 WhatsApp الإدارة للمراسلات اليدوية: " + RAFIQ_WHATSAPP
 ].join("\n");
+const normalizeRafiqWhatsAppLinks = (text: string) => String(text || "")
+  .replace(/https?:\/\/(?:wa\.me|api\.whatsapp\.com)\/[^\s<>"']+/gi, RAFIQ_WHATSAPP)
+  .replace(/\+?961[\s().-]+0?81[\s().-]+506[\s().-]+299/g, RAFIQ_WHATSAPP);
 const draftInboundReply = async (message: string, _senderPhone?: string) => {
+  if (/(?:واتساب|whatsapp|تواصل|رقم الإدارة|رقم الادارة)/i.test(message)) {
+    return { reply: "للتواصل اليدوي مع إدارة رفيق عبر WhatsApp: https://wa.me/96181506299", model: "rafiq-approved-contact-policy" };
+  }
   if (/(?:توفر|متوفر|متوفرة|متاح|متاحة|حجز|احجز|حجوزات|موعد|مواعيد|availability|available|booking|book|appointment|reservation|opening hours|ساعات العمل|دوام|يفتح|مفتوح)/i.test(message)) {
     return { reply: "رفيق | RAFIQ لا تستقبل حجوزات عبر الموقع ولا تؤكد توفر الخدمات أو المواعيد؛ يجب التحقق مباشرةً من المركز أو الإدارة.\n\nللمتابعة، تواصل مع إدارة رفيق عبر واتساب: https://wa.me/96181506299 وأرسل اسمك ومنطقتك واسم المركز والخدمة أو الموعد المطلوب.\n\nستتابع معك الإدارة مباشرة. شكراً لثقتكم برفيق | RAFIQ 💚", model: "rafiq-approved-booking-policy" };
   }
   try {
-    return await draftAgentReply(message);
+    const result = await draftAgentReply(message);
+    return { ...result, reply: normalizeRafiqWhatsAppLinks(result.reply) };
   } catch (error) {
     console.error(JSON.stringify({event:"rafig_agent_provider_failed",reason:String(error).slice(0,160)}));
     return {reply:rafiqFallback(message),model:"rafig-local-fallback"};
