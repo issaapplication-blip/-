@@ -1,5 +1,5 @@
-/* RAFIQ admin gate: email/password or Google sign-in; no mandatory TOTP on phone.
-   Admin authorization remains enforced by the active-admin profile check and public.is_admin(). */
+/* RAFIQ admin gate: Google OAuth only. Database authorization independently enforces
+   Google-linked identity + OAuth session + active admin profile. No browser-stored secrets. */
 (function () {
   "use strict";
 
@@ -30,6 +30,21 @@
         box.classList.add("hidden");
       }
       if (login) login.classList.remove("hidden");
+      return false;
+    }
+
+    const { data: claimsData, error: claimsError } = await db.auth.getClaims();
+    const claims = claimsData && claimsData.claims;
+    const providers = claims && claims.app_metadata && Array.isArray(claims.app_metadata.providers)
+      ? claims.app_metadata.providers : [];
+    const methods = claims && Array.isArray(claims.amr) ? claims.amr : [];
+    const googleOAuthSession = !claimsError && providers.includes("google") &&
+      methods.some((item) => item && item.method === "oauth");
+
+    if (!googleOAuthSession) {
+      await db.auth.signOut();
+      if (login) login.classList.remove("hidden");
+      showError(box, "يجب الدخول باستخدام حساب Google المصرّح به. تم إنهاء الجلسة.");
       return false;
     }
 
