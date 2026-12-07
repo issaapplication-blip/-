@@ -46,15 +46,20 @@ test("admin access gate uses DOM text APIs for user-facing messages", () => {
   expect(mfa).toContain('window.RAFIQAdminMFA = { ensure }');
 });
 
-test("database admin authorization requires an active admin profile without mandatory AAL2 and has a rollback", () => {
-  const migration = read("supabase/migrations/20261207190000_restore_phone_friendly_admin_auth.sql");
-  const rollback = read("supabase/rollback/20261207190000_restore_admin_aal2_requirement.sql");
+test("database admin authorization requires Google OAuth and an active admin profile, with a safe rollback", () => {
+  const migration = read("supabase/migrations/20261208090000_require_google_oauth_for_admin.sql");
+  const rollback = read("supabase/rollback/20261208090000_require_google_oauth_for_admin.sql");
   expect(migration).toContain("public.is_admin()");
+  expect(migration).toContain("'providers'");
+  expect(migration).toContain("'google'");
+  expect(migration).toContain("'amr'");
+  expect(migration).toContain("'oauth'");
   expect(migration).toContain("p.role");
   expect(migration).toContain("p.status");
-  expect(migration).not.toContain("auth.jwt()");
   expect(rollback).toContain("public.is_admin()");
-  expect(rollback).toContain("'aal2'");
+  expect(rollback).toContain("p.role");
+  expect(rollback).toContain("p.status");
+  expect(rollback).not.toContain("'aal2'");
 });
 
 test("private RAFIQ dashboards are not cached by browsers or indexed", () => {
