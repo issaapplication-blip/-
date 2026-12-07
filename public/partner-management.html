@@ -29,9 +29,8 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 <body><main>
 <section class="card" id="login">
 <h1>لوحة إدارة المؤسسات والخصومات</h1><p class="muted">دخول مخصص لحساب المدير النشط فقط.</p>
-<label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username">
-<label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password">
-<div class="actions"><button class="btn" id="loginBtn">دخول آمن</button><a class="btn alt" href="/dashboard.html">العودة إلى لوحة RAFIQ</a></div>
+<p class="notice">الدخول إلى الإدارة عبر حساب Google المصرّح به فقط. فعّل التحقق بخطوتين في حساب Google.</p>
+<div class="actions"><button class="btn" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button><a class="btn alt" href="/dashboard.html">العودة إلى لوحة RAFIQ</a></div>
 </section>
 <section class="card hidden" id="adminMfaGate"></section>
 <section id="app" class="hidden">
@@ -187,7 +186,11 @@ async function loadAll(){
    return '<tr><td>'+esc(p?.name||'—')+'</td><td>'+esc(x.statement_date)+'</td><td>'+x.redemption_count+'</td><td>'+Number(x.total_due).toFixed(2)+' '+esc(x.currency)+'</td><td>'+esc(x.status)+'</td><td>'+links+'</td><td>'+(x.status==='paid'?'تم الدفع':'<button class="btn" data-daily-settle="'+x.id+'">تأكيد الدفع</button>')+'</td></tr>';
  }).join('');
 }
-$('loginBtn').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){message('تعذر تسجيل الدخول: '+error.message,true);return;}await guard();};
+$('googleLogin').onclick=async()=>{
+ $('googleLogin').disabled=true;
+ const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});
+ if(error){message('تعذر بدء الدخول عبر Google.',true);$('googleLogin').disabled=false;}
+};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
 $('reload').onclick=loadAll;
 $('addPartner').onclick=async()=>{
