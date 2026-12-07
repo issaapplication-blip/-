@@ -6,6 +6,8 @@ const assistant = read("public/js/rafiq-navigation-assistant.js");
 const build = read("ops/build-cloudflare-pages.sh");
 const worker = read("public/sw.js");
 const admin = read("public/admin.html");
+const homepage = read("public/index.html");
+const approvedOffers = read("public/js/rafiq-approved-offers.js");
 const partnerManagement = read("public/partner-management.html");
 test("universal RAFIQ assistant is a navigation-only local widget", () => {
   for (const route of ["/services.html","/hospitals.html","/laboratories.html","/radiology.html","/physiotherapy.html","/medical-equipment.html","/regions.html","/map.html","/#approved-announcements","/caregivers.html#cv-service","/faq.html","/guide.html"]) expect(assistant).toContain('url:"' + route + '"');
@@ -23,7 +25,7 @@ test("Pages build injects assistant into public pages and excludes protected das
 });
 test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
   expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
-  expect(worker).toContain('var CACHE = "rafig-v95-20261207"');
+  expect(worker).toContain('var CACHE = "rafig-v96-20261207"');
 });
 test("retired partner registration forms are disabled and not shipped as client code", () => {
   for (const route of ["join-laboratory.html","join-radiology.html","join-physiotherapy.html","join-medical-equipment.html"]) {
@@ -54,4 +56,22 @@ test("public directory category pages no longer expose partner application links
     expect(page).not.toContain("تعبئة طلب الانضمام");
     expect(page).toContain("wa.me/96181506299");
   }
+});
+
+test("approved Jotform discounts are shown publicly only after admin approval and publication", () => {
+  expect(homepage).toContain('id="approved-announcements"');
+  expect(homepage).toContain('id="approvedDiscountOffers"');
+  expect(homepage).toContain('/js/rafiq-approved-offers.js?v=1');
+  expect(approvedOffers).toContain('from("rafig_discount_offers")');
+  expect(approvedOffers).toContain('.eq("review_status","approved")');
+  expect(approvedOffers).toContain('.eq("publication_status","published")');
+  expect(approvedOffers).toContain('approved_discount_label');
+  expect(approvedOffers).toContain('coupon_code');
+  expect(approvedOffers).not.toContain('center_contact_phone');
+  expect(approvedOffers).not.toContain('center_contact_name');
+  expect(worker).toContain('"/js/rafiq-approved-offers.js"');
+  expect(admin).toContain('id="discountOffersSection"');
+  expect(admin).toContain("loadDiscountOffers");
+  expect(admin).toContain("rafig_discount_manager_decide_offer");
+  expect(admin).toContain("rafig_discount_offers");
 });
