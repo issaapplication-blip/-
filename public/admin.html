@@ -647,7 +647,6 @@ document.querySelectorAll('[data-copy-path]').forEach(b=>b.addEventListener('cli
   try{await navigator.clipboard.writeText(url);showMsg('نُسخ الرابط: '+url,true);}
   catch(_){showMsg('تعذر النسخ التلقائي. انسخ الرابط يدوياً: '+url);}
 }));
-$('refreshPartnerApplications').onclick=loadDirectoryManagement;
 $('refreshDirectoryPartners').onclick=loadDirectoryManagement;
 
 $('closeModal').onclick=()=>$('modal').classList.add('hidden');
