@@ -400,10 +400,11 @@ async function loadDiscountOffers(){
     .select('id,center_name,center_contact_name,center_contact_phone,service_type,offer_title,offer_description,discount_type,proposed_discount_value,proposed_discount_label,proposed_minimum,proposed_maximum,proposed_coupon_code,approved_discount_label,coupon_code,branches,regions,terms,starts_on,ends_on,review_status,reviewer_recommendation,reviewer_note,manager_note,publication_status,scheduled_at,created_at')
     .order('created_at',{ascending:false}).limit(100);
   if(error){$('discountOffersList').innerHTML='<div class="err">تعذر تحميل عروض الخصومات: '+esc(error.message)+'</div>';return;}
-  const reviewOptions=[['pending_review','بانتظار المراجعة'],['needs_changes','تحتاج تعديلاً'],['approved','معتمد'],['rejected','مرفوض']];
+  const reviewOptions=[['needs_changes','تحتاج تعديلاً'],['approved','معتمد'],['rejected','مرفوض']];
   const publicationOptions=[['draft','مسودة'],['scheduled','مجدول'],['published','منشور'],['paused','متوقف'],['expired','منتهي']];
   const opts=(items,current)=>items.map(([v,l])=>'<option value="'+v+'" '+(current===v?'selected':'')+'>'+l+'</option>').join('');
   const arr=v=>Array.isArray(v)?v.join('، '):'';
+  const reviewCurrent=v=>['needs_changes','approved','rejected'].includes(v)?v:'';
   const dateValue=v=>v?String(v).slice(0,10):'';
   const localDateTime=v=>{if(!v)return '';const d=new Date(v);if(!Number.isFinite(d.getTime()))return '';const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());};
   $('discountOffersList').innerHTML=(data||[]).map(o=>{
@@ -418,7 +419,7 @@ async function loadDiscountOffers(){
         '<label>رمز الكوبون المعتمد<input data-coupon-code maxlength="100" value="'+esc(o.coupon_code||o.proposed_coupon_code||'')+'"></label>'+
         '<label>بداية العرض<input data-starts-on type="date" value="'+dateValue(o.starts_on)+'"></label>'+
         '<label>نهاية العرض<input data-ends-on type="date" value="'+dateValue(o.ends_on)+'"></label>'+
-        '<label>حالة المراجعة<select data-review-status>'+opts(reviewOptions,o.review_status)+'</select></label>'+
+        '<label>حالة المراجعة<select data-review-status>'+(reviewCurrent(o.review_status)?'':'<option value="" selected disabled>اختر قرار المراجعة</option>')+opts(reviewOptions,reviewCurrent(o.review_status))+'</select></label>'+
         '<label>حالة النشر<select data-publication-status>'+opts(publicationOptions,o.publication_status)+'</select></label>'+
         '<label>موعد النشر المجدول<input data-scheduled-at type="datetime-local" value="'+localDateTime(o.scheduled_at)+'"></label>'+
       '</div>'+
@@ -606,6 +607,7 @@ $('discountOffersList').addEventListener('click',async e=>{
   const value=selector=>card.querySelector(selector)?.value.trim()||'';
   const review=value('[data-review-status]');
   const publication=value('[data-publication-status]');
+  if(!review){showMsg('اختر قرار المراجعة قبل حفظ العرض.');return;}
   if(publication==='published'&&review!=='approved'){showMsg('اعتمد العرض أولاً قبل نشره.');return;}
   const start=value('[data-starts-on]'),end=value('[data-ends-on]');
   if(publication==='published'&&(!start||!end||end<start)){showMsg('أدخل تاريخ بداية ونهاية صحيحين قبل النشر.');return;}
