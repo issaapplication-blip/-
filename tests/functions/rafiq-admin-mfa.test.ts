@@ -53,7 +53,7 @@ test("database admin authorization requires Google OAuth and an active admin pro
   expect(migration).toContain("'providers'");
   expect(migration).toContain("'google'");
   expect(migration).toContain("'amr'");
-  expect(migration).toContain("'oauth'");
+  expect(migration).toContain('"oauth"');
   expect(migration).toContain("p.role");
   expect(migration).toContain("p.status");
   expect(rollback).toContain("public.is_admin()");
