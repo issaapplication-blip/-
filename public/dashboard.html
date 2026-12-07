@@ -76,11 +76,8 @@ th{color:var(--muted);font-size:11px;font-weight:800}
   <h1>لوحة المدير</h1>
   <p class="small center">دخولManagers فقط. كل محاولة تُسجَّل.</p>
   <div style="margin-top:14px">
-    <label for="email">البريد الإلكتروني</label>
-    <input id="email" type="email" autocomplete="username" inputmode="email">
-    <label for="password">كلمة المرور</label>
-    <input id="password" type="password" autocomplete="current-password">
-    <button class="btn wide" id="loginBtn" type="button">دخول آمن</button>
+    <p class="notice">الدخول إلى الإدارة عبر حساب Google المصرّح به فقط. فعّل التحقق بخطوتين في حساب Google.</p>
+    <button class="btn wide" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button>
     <div id="loginMsg"></div>
   </div>
   <p class="lock" style="margin-top:14px">🔒 اتصال مشفّر · الجلسة تنتهي بعد 15 دقيقة خمول</p>
@@ -461,15 +458,11 @@ async function activateAdminDashboard(){
   $('dash').classList.remove('hidden');
   load();
 }
-$('loginBtn').onclick=async()=>{
+$('googleLogin').onclick=async()=>{
   lmsg('');
-  const email=$('email').value.trim(), password=$('password').value;
-  if(!email||!password){lmsg('أدخل البريد وكلمة المرور.');return}
-  $('loginBtn').disabled=true;
-  const {error}=await db.auth.signInWithPassword({email,password});
-  if(error){lmsg('بيانات الدخول غير صحيحة.');$('loginBtn').disabled=false;return}
-  await activateAdminDashboard();
-  $('loginBtn').disabled=false;
+  $('googleLogin').disabled=true;
+  const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});
+  if(error){lmsg('تعذر بدء الدخول عبر Google.');$('googleLogin').disabled=false;}
 };
 window.addEventListener('rafiq-admin-mfa-verified',activateAdminDashboard);
 
