@@ -76,7 +76,7 @@ th{color:var(--muted);font-size:11px;font-weight:800}
   <h1>لوحة المدير</h1>
   <p class="small center">دخولManagers فقط. كل محاولة تُسجَّل.</p>
   <div style="margin-top:14px">
-    <p class="notice">الدخول إلى الإدارة عبر حساب Google المصرّح به فقط. فعّل التحقق بخطوتين في حساب Google.</p>
+    <p class="notice">الدخول عبر حساب Google المصرّح به فقط. فعّل التحقق بخطوتين في إعدادات Google؛ لا تستطيع RAFIQ التحقق من حالته عبر OAuth.</p>
     <button class="btn wide" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button>
     <div id="loginMsg"></div>
   </div>
@@ -461,6 +461,7 @@ async function activateAdminDashboard(){
 $('googleLogin').onclick=async()=>{
   lmsg('');
   $('googleLogin').disabled=true;
+  try{sessionStorage.setItem('rafiq_admin_return_path','/dashboard.html');}catch(_){}
   const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});
   if(error){lmsg('تعذر بدء الدخول عبر Google.');$('googleLogin').disabled=false;}
 };
