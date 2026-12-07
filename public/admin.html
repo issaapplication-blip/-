@@ -79,6 +79,7 @@ th{background:#f7fbf9;color:#087f58}
 <div class="actions"><button class="btn" id="login">دخول بالبريد الإلكتروني</button><button class="btn alt" id="googleLogin" type="button">الدخول باستخدام Google</button></div>
 <div id="authMsg"></div>
 </section>
+<section class="card hidden" id="adminMfaGate"></section>
 
 <section class="card hidden" id="dashboard">
 <div class="actions" style="justify-content:space-between">
@@ -245,6 +246,7 @@ th{background:#f7fbf9;color:#087f58}
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/lib/browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/rafiq-admin-mfa.js?v=1"></script>
 <script>
 const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co';
 const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
@@ -586,6 +588,8 @@ function subscribeLive(){
 }
 
 async function enterDashboard(){
+  const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"auth"});
+  if(!mfaReady){["dashboard","requestsSection","documentsSection","rejectedSection","completionSection","acceptedSection","partnerInvitesSection","directoryPartnersSection","discountOffersSection","qrManagementSection","contractDocsSection"].forEach(id=>$(id).classList.add("hidden"));managerUserId=null;return;}
   const gate=await isAdmin();
   if(!gate){['dashboard','requestsSection','documentsSection','rejectedSection','completionSection','acceptedSection','partnerInvitesSection','directoryPartnersSection','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
   managerUserId=gate.user.id;
@@ -652,6 +656,7 @@ $('refreshDirectoryPartners').onclick=loadDirectoryManagement;
 $('closeModal').onclick=()=>$('modal').classList.add('hidden');
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
 db.auth.onAuthStateChange(()=>{setTimeout(()=>enterDashboard(),0)});
+window.addEventListener("rafiq-admin-mfa-verified",()=>{setTimeout(()=>enterDashboard(),0)});
 enterDashboard();
 </script>
 </body></html>
