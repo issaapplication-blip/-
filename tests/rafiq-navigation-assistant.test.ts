@@ -6,7 +6,7 @@ const assistant = read("public/js/rafiq-navigation-assistant.js");
 const build = read("ops/build-cloudflare-pages.sh");
 const worker = read("public/sw.js");
 test("universal RAFIQ assistant is a navigation-only local widget", () => {
-  for (const route of ["/services.html","/hospitals.html","/laboratories.html","/radiology.html","/physiotherapy.html","/medical-equipment.html","/regions.html","/map.html","/announcements.html","/caregivers.html#cv-service","/faq.html","/guide.html"]) expect(assistant).toContain('url:"' + route + '"');
+  for (const route of ["/services.html","/hospitals.html","/laboratories.html","/radiology.html","/physiotherapy.html","/medical-equipment.html","/regions.html","/map.html","/#approved-announcements","/caregivers.html#cv-service","/faq.html","/guide.html"]) expect(assistant).toContain('url:"' + route + '"');
   expect(assistant).toContain("RAFIQ navigation assistant");
   expect(assistant).not.toContain("fetch(");
   expect(assistant).not.toContain("localStorage");
