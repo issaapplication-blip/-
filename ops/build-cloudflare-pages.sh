@@ -23,6 +23,8 @@ mkdir -p "$OUT_DIR"
 cp -R public/. "$OUT_DIR/"
 # Never publish the legacy browser-side auto-reply script on a static host.
 rm -f "$OUT_DIR/auto-reply.mjs"
+# Do not ship the retired public partner-registration client.
+rm -f "$OUT_DIR/js/rafiq-partner-join.js"
 
 python3 - "$SITE_URL" "$OUT_DIR" <<'PY'
 import os, sys
