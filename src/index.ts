@@ -55,7 +55,7 @@ const TELEGRAM_ONBOARDING_MESSAGE = [
   "",
   "🤖 بوت RAFIQ: " + RAFIQ_TELEGRAM_BOT,
   "📢 قناة رفيق: " + RAFIQ_TELEGRAM_CHANNEL,
-  "📱 للتواصل اليدوي مع الإدارة: WhatsApp +961 81 506 299",
+  "📱 للتواصل اليدوي مع الإدارة عبر WhatsApp: " + RAFIQ_WHATSAPP,
   "",
   "لا يستقبل RAFIQ طلبات رعاية أو انتساب أو توظيف أو تسجيل مراكز أو حجوزات.",
   "— فريق رفيق | RAFIQ 🇱🇧"
@@ -138,7 +138,7 @@ const TELEGRAM_WELCOME = [
   "",
   "📢 قناة رفيق: " + RAFIQ_TELEGRAM_CHANNEL,
   "🤖 رابط البوت: " + RAFIQ_TELEGRAM_INVITE,
-  "📱 للتواصل اليدوي مع الإدارة: WhatsApp +961 81 506 299"
+  "📱 للتواصل اليدوي مع الإدارة: WhatsApp link https://wa.me/96181506299"
 ].join("\n");
 const TELEGRAM_ANNOUNCEMENT_CUTOFF = "2026-10-05T00:00:00.000Z";
 const TELEGRAM_ANNOUNCEMENT = [
@@ -159,6 +159,9 @@ const TELEGRAM_ANNOUNCEMENT = [
   "📱 WhatsApp الإدارة للمراسلات اليدوية: " + RAFIQ_WHATSAPP_NUMBER + " — " + RAFIQ_WHATSAPP
 ].join("\n");
 const draftInboundReply = async (message: string, _senderPhone?: string) => {
+  if (/(?:توفر|متوفر|متوفرة|متاح|متاحة|حجز|احجز|حجوزات|موعد|مواعيد|availability|available|booking|book|appointment|reservation|opening hours|ساعات العمل|دوام|يفتح|مفتوح)/i.test(message)) {
+    return { reply: "رفيق | RAFIQ لا تستقبل حجوزات عبر الموقع ولا تؤكد توفر الخدمات أو المواعيد؛ يجب التحقق مباشرةً من المركز أو الإدارة.\\n\\nللمتابعة، تواصل مع إدارة رفيق عبر واتساب: https://wa.me/96181506299 وأرسل اسمك ومنطقتك واسم المركز والخدمة أو الموعد المطلوب.\\n\\nستتابع معك الإدارة مباشرة. شكراً لثقتكم برفيق | RAFIQ 💚", model: "rafiq-approved-booking-policy" };
+  }
   try {
     return await draftAgentReply(message);
   } catch (error) {
@@ -825,7 +828,7 @@ const handleTelegramWebhook = async({request,set}:any)=>{
     if(knowledgeReply){
       result={reply:knowledgeReply,model:"rafiq-knowledge-base"};
     }else{
-      try{result=await draftAgentReply(textBody,language,"TELEGRAM ACTIVE CASE | Chat ID: "+chatId+" | Customer: "+(senderName||"unknown")+" | Recent conversation:\n"+conversationHistory+" | POLICY: Reply in clear natural Arabic. Understand meaning, answer first, ask at most ONE useful next question. Never repeat information already supplied. For human/admin action, clearly provide WhatsApp +961 81 506 299. Never claim payment, approval, transfer, booking or availability without confirmation.")}
+      try{result=await draftAgentReply(textBody,language,"TELEGRAM ACTIVE CASE | Chat ID: "+chatId+" | Customer: "+(senderName||"unknown")+" | Recent conversation:\n"+conversationHistory+" | POLICY: Reply in clear natural Arabic. Understand meaning, answer first, ask at most ONE useful next question. Never repeat information already supplied. For human/admin action, clearly provide WhatsApp link https://wa.me/96181506299. Never claim payment, approval, transfer, booking or availability without confirmation.")}
       catch(agentError){
         console.error(JSON.stringify({event:"rafig_telegram_agent_failed",error:String(agentError).slice(0,300)}));
         result={reply:rafiqFallback(textBody,conversationHistory),model:"rafig-local-fallback"};
