@@ -222,10 +222,12 @@ th{color:var(--muted);font-size:11px;font-weight:800}
     <a class="btn alt" href="./barcode.html">صفحة الباركود</a>
   </div>
 </section>
+<section class="card hidden" id="adminMfaGate"></section>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/rafiq-admin-mfa.js?v=1"></script>
 <script>
 const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co',
       KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD',
@@ -313,6 +315,8 @@ async function loadStats(){
 }
 
 async function requireAdmin(){
+  const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"login"});
+  if(!mfaReady) return false;
   const {data:{user},error:authError}=await db.auth.getUser();
   if(authError||!user) return false;
   const [{data:isAdminFlag,error:adminError},{data:p,error:profileError}]=await Promise.all([
@@ -450,6 +454,12 @@ $('tabs').addEventListener('click',e=>{
   $('t-'+b.dataset.t).classList.remove('hidden');
 });
 
+async function activateAdminDashboard(){
+  if(!await requireAdmin()) return;
+  $('login').classList.add('hidden');
+  $('dash').classList.remove('hidden');
+  load();
+}
 $('loginBtn').onclick=async()=>{
   lmsg('');
   const email=$('email').value.trim(), password=$('password').value;
@@ -457,11 +467,10 @@ $('loginBtn').onclick=async()=>{
   $('loginBtn').disabled=true;
   const {error}=await db.auth.signInWithPassword({email,password});
   if(error){lmsg('بيانات الدخول غير صحيحة.');$('loginBtn').disabled=false;return}
-  if(!await requireAdmin()){return}
-  $('login').classList.add('hidden');
-  $('dash').classList.remove('hidden');
-  load();
+  await activateAdminDashboard();
+  $('loginBtn').disabled=false;
 };
+window.addEventListener('rafiq-admin-mfa-verified',activateAdminDashboard);
 
 $('refresh').onclick=load;
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
