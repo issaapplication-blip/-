@@ -40,3 +40,13 @@ test("database admin authorization requires AAL2 and has a rollback", () => {
   expect(rollback).toContain("public.is_admin()");
   expect(rollback).not.toContain("aal2");
 });
+
+test("private RAFIQ dashboards are not cached by browsers or indexed", () => {
+  const headers = read("public/_headers");
+  for (const route of ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]) {
+    const i = headers.indexOf(route);
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(headers.slice(i, i + 260)).toContain("Cache-Control: no-store");
+    expect(headers.slice(i, i + 260)).toContain("X-Robots-Tag: noindex");
+  }
+});
