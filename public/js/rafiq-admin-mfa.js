@@ -113,6 +113,21 @@
         if (login) login.classList.remove("hidden");
         return false;
       }
+      const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("role,status")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (profileError) {
+        renderError(box, "تعذر التحقق من صلاحية حساب الإدارة.");
+        return false;
+      }
+      if (!profile || profile.role !== "admin" || profile.status !== "active") {
+        await db.auth.signOut();
+        if (login) login.classList.remove("hidden");
+        renderError(box, "هذا الحساب ليس حساب مدير نشطاً. تم إنهاء الجلسة.");
+        return false;
+      }
       if (login) login.classList.add("hidden");
 
       const { data: aalData, error: aalError } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
