@@ -1,0 +1,33 @@
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const read = (path: string) => readFileSync(resolve(import.meta.dir, "../../" + path), "utf8");
+const mfa = read("public/js/rafiq-admin-mfa.js");
+
+test("admin TOTP gate uses Supabase MFA enrollment, challenge and verification", () => {
+  expect(mfa).toContain("getAuthenticatorAssuranceLevel");
+  expect(mfa).toContain("listFactors");
+  expect(mfa).toContain("mfa.enroll");
+  expect(mfa).toContain("mfa.challenge");
+  expect(mfa).toContain("mfa.verify");
+  expect(mfa).toContain("currentLevel === \"aal2\"");
+  expect(mfa).not.toContain("localStorage");
+  expect(mfa).not.toContain("sessionStorage");
+});
+
+test("all administrative dashboards load the TOTP gate before checking admin privileges", () => {
+  for (const path of ["public/admin.html", "public/dashboard.html", "public/partner-management.html"]) {
+    const page = read(path);
+    expect(page).toContain('/js/rafiq-admin-mfa.js?v=1');
+    expect(page).toContain('id="adminMfaGate"');
+    expect(page).toContain("RAFIQAdminMFA.ensure");
+    expect(page.indexOf("rafiq-admin-mfa.js") < page.indexOf("const db=")).toBe(true);
+  }
+});
+
+test("admin MFA gate uses DOM text APIs for user-facing messages", () => {
+  expect(mfa).toContain("textContent =");
+  expect(mfa).not.toContain("innerHTML");
+  expect(mfa).toContain('qrCode.startsWith("data:image/svg+xml")');
+});
