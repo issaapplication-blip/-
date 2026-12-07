@@ -23,6 +23,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 @media(max-width:560px){main{padding:8px}.card{padding:13px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/rafiq-admin-mfa.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 </head>
 <body><main>
@@ -32,6 +33,7 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 <label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password">
 <div class="actions"><button class="btn" id="loginBtn">دخول آمن</button><a class="btn alt" href="/dashboard.html">العودة إلى لوحة RAFIQ</a></div>
 </section>
+<section class="card hidden" id="adminMfaGate"></section>
 <section id="app" class="hidden">
 <header class="card"><h1>إدارة المؤسسات المتعاقدة</h1><p class="muted">إدارة الإعلانات والاتفاقات والأكواد والإحالات والتسويات الأسبوعية.</p><div class="actions"><a class="btn alt" href="/dashboard.html">لوحة المدير الرئيسية</a><button class="btn alt" id="reload">تحديث البيانات</button><button class="btn red" id="logout">خروج</button></div></header>
 <div id="message" role="status"></div><div id="liveAlerts" aria-live="polite"></div>
@@ -134,6 +136,8 @@ function subscribeNotifications(){
   }).subscribe();
 }
 async function guard(){
+ const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"login"});
+ if(!mfaReady){$("app").classList.add("hidden");return false;}
  const {data:{session}}=await db.auth.getSession();user=session?.user||null;
  if(!user){$('login').classList.remove('hidden');$('app').classList.add('hidden');return false;}
  const [a,p]=await Promise.all([db.rpc('is_admin'),db.from('profiles').select('role,status').eq('id',user.id).maybeSingle()]);
@@ -248,6 +252,7 @@ $('makeSettlements').onclick=async()=>{
  const {data,error}=await db.rpc('rafiq_create_weekly_partner_settlements',{p_period_start:d});
  if(error){message('تعذر إنشاء التسويات: '+error.message,true);return;}message('تم إنشاء أو تحديث كشوف التسوية. عدد السجلات المتأثرة: '+data);await loadAll();
 };
+window.addEventListener("rafiq-admin-mfa-verified",()=>setTimeout(guard,0));
 db.auth.onAuthStateChange(()=>setTimeout(guard,0));guard();
 </script>
 </body></html>

@@ -136,6 +136,7 @@
         return false;
       }
       if (aalData.currentLevel === "aal2") {
+        if (box) box.replaceChildren();
         setGate(box, false);
         return true;
       }
