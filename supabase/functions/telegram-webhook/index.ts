@@ -37,6 +37,11 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+function normalizeWhatsAppLinks(text: string): string {
+  return String(text || "")
+    .replace(/https?:\/\/(?:wa\.me|api\.whatsapp\.com)\/[^\s<>"']+/gi, "https://wa.me/96181506299")
+    .replace(/\+?961[\s().-]+0?81[\s().-]+506[\s().-]+299/g, "https://wa.me/96181506299");
+}
 function signed(text: string): string {
   return text.includes(SIGNATURE) ? text : text + "\n\n" + SIGNATURE;
 }
@@ -59,7 +64,7 @@ async function telegram(method: string, payload: Record<string, unknown>) {
 async function sendText(chatId: string | number, text: string, replyMarkup?: Record<string, unknown>) {
   return telegram("sendMessage", {
     chat_id: chatId,
-    text: signed(text),
+    text: signed(normalizeWhatsAppLinks(text)),
     disable_web_page_preview: true,
     ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
   });
