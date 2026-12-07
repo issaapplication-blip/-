@@ -6,6 +6,7 @@ export const rafiqFallback=(message:string, _conversationContext?:string)=>{
  const m=message.trim();
  if(!m)return "أهلًا بك في رفيق 🌿 يمكنني مساعدتك في معلومات دليل المراكز أو خدمة CV وCover Letter.";
  if(emergency.test(m))return "🚨 إذا كانت هناك حالة طارئة أو خطر فوري، تواصلوا فورًا مع الإسعاف أو الفريق الطبي المعالج. لا تنتظروا رد رفيق.";
+ if(/(?:توفر|متوفر|متوفرة|متاح|متاحة|حجز|احجز|حجوزات|موعد|مواعيد|availability|available|booking|book|appointment|reservation|opening hours|ساعات العمل|دوام|يفتح|مفتوح)/i.test(m))return "رفيق | RAFIQ لا تستقبل حجوزات عبر الموقع ولا تؤكد توفر الخدمات أو المواعيد؛ يجب التحقق مباشرةً من المركز أو الإدارة.\n\nللمتابعة، تواصل مع إدارة رفيق عبر واتساب: https://wa.me/96181506299 وأرسل اسمك ومنطقتك واسم المركز والخدمة أو الموعد المطلوب.\n\nستتابع معك الإدارة مباشرة. شكراً لثقتكم برفيق | RAFIQ 💚";
  if(medical.test(m))return "رفيق لا يشخّص ولا يفسّر النتائج الطبية تشخيصيًا ولا يصف الأدوية أو يغيّر العلاج. راجع الطبيب أو الفريق الطبي المعالج.";
  if(/(?:\bcv\b|سيرة|سيره|cover|خطاب تقديم|رسالة تقديم)/i.test(m))return `خدمة RAFIQ المتاحة للأفراد هي إعداد CV وCover Letter. للتفاصيل والأسعار المنشورة: ${RAFIQ_WEBSITE}caregivers.html.`;
  if(/(?:رعاية منزلية|مقدم رعاية|مسن|كبار السن|مريض|تمريض منزلي|ممرض|ممرضة|caregiver|home care|nurse)/i.test(m))return "لا يستقبل RAFIQ حاليًا طلبات رعاية منزلية أو تمريض أو حجز خدمات، ولا يوفر مقدمي رعاية مباشرة. المنصة مخصصة لدليل المراكز الطبية المعتمدة وخدمة CV وCover Letter.";
@@ -16,9 +17,9 @@ export const rafiqFallback=(message:string, _conversationContext?:string)=>{
  if(/(?:علاج فيزيائي|علاج طبيعي|فيزيائي|فيزيو|physio)/i.test(m))return "دليل RAFIQ يشمل مراكز العلاج الفيزيائي المعتمدة، ولا يقدم جلسات علاجية مباشرة أو تقييمًا طبيًا.";
  if(/(?:معدات|كرسي|سرير طبي|جهاز طبي|بيع|تأجير)/i.test(m))return "دليل RAFIQ يشمل مراكز بيع وتأجير المعدات الطبية بعد اعتماد بياناتها.";
  if(/(?:منطقه|منطقة|وين|اين|تغطيه|تغطية|لبنان|طرابلس|الضنيه|ضنيه|زغرتا|الكوره|البترون|بيروت)/i.test(m))return "مناطق دليل RAFIQ: طرابلس، الضنية، زغرتا، الكورة، البترون، بيروت، وباقي لبنان. التغطية الفعلية تعتمد على المراكز المعتمدة المنشورة.";
- if(/(?:واتساب|whatsapp|تواصل|رقم الاداره|telegram|تلغرام|تيليجرام|قناة)/i.test(m))return "قنوات RAFIQ الرسمية:\n• WhatsApp الإدارة: +961 81 506 299 — https://wa.me/96181506299\n• Telegram Bot: https://t.me/RAFIQ_Care_Bot\n• Telegram Channel: https://t.me/+a7CDblNyGKw1Yjg8\n• WhatsApp Channel: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K";
+ if(/(?:واتساب|whatsapp|تواصل|رقم الاداره|telegram|تلغرام|تيليجرام|قناة)/i.test(m))return "قنوات RAFIQ الرسمية:\n• WhatsApp الإدارة: https://wa.me/96181506299\n• Telegram Bot: https://t.me/RAFIQ_Care_Bot\n• Telegram Channel: https://t.me/+a7CDblNyGKw1Yjg8\n• WhatsApp Channel: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K";
  if(/(?:خدمات|ماذا تقدم|شو بتقدم|شو خدماتكم|ما الخدمات|services)/i.test(m))return "خدمات دليل RAFIQ: المختبرات الطبية، الأشعة والتصوير، مراكز العلاج الفيزيائي، بيع وتأجير المعدات الطبية. كما نقدم إعداد CV وCover Letter.";
  if(/(?:مرحبا|اهلا|السلام عليكم|hello|hi)/i.test(m))return "أهلًا وسهلًا بكم في RAFIQ 🌿 تصفحوا دليل المراكز المعتمدة أو اسألوا عن خدمة CV وCover Letter.";
- if(sensitive.test(m))return "هذه النقطة تحتاج مراجعة مباشرة من إدارة رفيق. WhatsApp الرسمي للمراسلات اليدوية: +961 81 506 299 — https://wa.me/96181506299.";
+ if(sensitive.test(m))return "هذه النقطة تحتاج مراجعة مباشرة من إدارة رفيق. WhatsApp الرسمي للمراسلات اليدوية: https://wa.me/96181506299.";
  return "أهلًا بكم في RAFIQ 🌿 أستطيع إرشادكم إلى دليل المختبرات الطبية والأشعة ومراكز العلاج الفيزيائي وبيع وتأجير المعدات الطبية، أو إلى خدمة CV وCover Letter.";
 };

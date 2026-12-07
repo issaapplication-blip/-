@@ -11,7 +11,7 @@ import { sendMessage } from "./messaging-service";
 import { RAFIQ_CONFIG } from "./rafiq-config";
 import QRCode from "qrcode";
 import { handleManagerCommand, parseManagerChatIds } from "./telegram-manager";
-import { RAFIQ_TELEGRAM_BOT, RAFIQ_TELEGRAM_CHANNEL, RAFIQ_WEBSITE, RAFIQ_WHATSAPP, RAFIQ_WHATSAPP_CHANNEL, RAFIQ_WHATSAPP_NUMBER, rafiqRequiresHumanReply } from "./rafiq-service-knowledge";
+import { RAFIQ_TELEGRAM_BOT, RAFIQ_TELEGRAM_CHANNEL, RAFIQ_WEBSITE, RAFIQ_WHATSAPP, RAFIQ_WHATSAPP_CHANNEL, rafiqRequiresHumanReply } from "./rafiq-service-knowledge";
 
 const port = Number(process.env.PORT ?? 7860);
 const startedAt = new Date().toISOString();
@@ -55,7 +55,7 @@ const TELEGRAM_ONBOARDING_MESSAGE = [
   "",
   "🤖 بوت RAFIQ: " + RAFIQ_TELEGRAM_BOT,
   "📢 قناة رفيق: " + RAFIQ_TELEGRAM_CHANNEL,
-  "📱 للتواصل اليدوي مع الإدارة: WhatsApp +961 81 506 299",
+  "📱 للتواصل اليدوي مع الإدارة عبر WhatsApp: " + RAFIQ_WHATSAPP,
   "",
   "لا يستقبل RAFIQ طلبات رعاية أو انتساب أو توظيف أو تسجيل مراكز أو حجوزات.",
   "— فريق رفيق | RAFIQ 🇱🇧"
@@ -138,7 +138,7 @@ const TELEGRAM_WELCOME = [
   "",
   "📢 قناة رفيق: " + RAFIQ_TELEGRAM_CHANNEL,
   "🤖 رابط البوت: " + RAFIQ_TELEGRAM_INVITE,
-  "📱 للتواصل اليدوي مع الإدارة: WhatsApp +961 81 506 299"
+  "📱 للتواصل اليدوي مع الإدارة: WhatsApp link https://wa.me/96181506299"
 ].join("\n");
 const TELEGRAM_ANNOUNCEMENT_CUTOFF = "2026-10-05T00:00:00.000Z";
 const TELEGRAM_ANNOUNCEMENT = [
@@ -156,11 +156,21 @@ const TELEGRAM_ANNOUNCEMENT = [
   "🤖 بوت Telegram: " + RAFIQ_TELEGRAM_BOT,
   "📢 قناة Telegram: " + RAFIQ_TELEGRAM_CHANNEL,
   "🌐 الموقع: " + RAFIQ_WEBSITE,
-  "📱 WhatsApp الإدارة للمراسلات اليدوية: " + RAFIQ_WHATSAPP_NUMBER + " — " + RAFIQ_WHATSAPP
+  "📱 WhatsApp الإدارة للمراسلات اليدوية: " + RAFIQ_WHATSAPP
 ].join("\n");
+const normalizeRafiqWhatsAppLinks = (text: string) => String(text || "")
+  .replace(/https?:\/\/(?:wa\.me|api\.whatsapp\.com)\/[^\s<>"']+/gi, RAFIQ_WHATSAPP)
+  .replace(/\+?961[\s().-]+0?81[\s().-]+506[\s().-]+299/g, RAFIQ_WHATSAPP);
 const draftInboundReply = async (message: string, _senderPhone?: string) => {
+  if (/(?:واتساب|whatsapp|تواصل|رقم الإدارة|رقم الادارة)/i.test(message)) {
+    return { reply: "للتواصل اليدوي مع إدارة رفيق عبر WhatsApp: https://wa.me/96181506299", model: "rafiq-approved-contact-policy" };
+  }
+  if (/(?:توفر|متوفر|متوفرة|متاح|متاحة|حجز|احجز|حجوزات|موعد|مواعيد|availability|available|booking|book|appointment|reservation|opening hours|ساعات العمل|دوام|يفتح|مفتوح)/i.test(message)) {
+    return { reply: "رفيق | RAFIQ لا تستقبل حجوزات عبر الموقع ولا تؤكد توفر الخدمات أو المواعيد؛ يجب التحقق مباشرةً من المركز أو الإدارة.\n\nللمتابعة، تواصل مع إدارة رفيق عبر واتساب: https://wa.me/96181506299 وأرسل اسمك ومنطقتك واسم المركز والخدمة أو الموعد المطلوب.\n\nستتابع معك الإدارة مباشرة. شكراً لثقتكم برفيق | RAFIQ 💚", model: "rafiq-approved-booking-policy" };
+  }
   try {
-    return await draftAgentReply(message);
+    const result = await draftAgentReply(message);
+    return { ...result, reply: normalizeRafiqWhatsAppLinks(result.reply) };
   } catch (error) {
     console.error(JSON.stringify({event:"rafig_agent_provider_failed",reason:String(error).slice(0,160)}));
     return {reply:rafiqFallback(message),model:"rafig-local-fallback"};
@@ -316,35 +326,35 @@ const telegramCommandReply = (command: string, language="ar") => {
       services:"دليل RAFIQ: المختبرات الطبية، الأشعة والتصوير، مراكز العلاج الفيزيائي، وبيع وتأجير المعدات الطبية. خدمة CV وCover Letter متاحة بشكل مستقل.",
       request:"لا يستقبل RAFIQ طلبات رعاية أو انتساب أو توظيف أو تسجيل مراكز أو حجوزات. استخدم /services لدليل المراكز أو /cv لخدمة CV وCover Letter.",
       help:"أهلًا بك في رفيق 🌿\nيمكنك استخدام هذا البوت لاستعراض دليل المراكز الطبية المعتمدة وخدمات المختبرات والأشعة والعلاج الفيزيائي والمعدات الطبية. كما تتوفر خدمة إعداد السيرة الذاتية CV ورسالة التغطية Cover Letter.\n\n/services دليل المراكز والخدمات\n/cv خدمة السيرة الذاتية ورسالة التغطية\n/contact التواصل مع إدارة رفيق.\n\nلا يستقبل البوت طلبات الرعاية أو الحجوزات أو تسجيل مقدمي الخدمات والمراكز.",
-      contact:"للتواصل مع إدارة رفيق: +961 81 506 299"
+      contact:"للتواصل مع إدارة رفيق عبر WhatsApp: " + RAFIQ_WHATSAPP
     },
     en:{
       start:"Welcome to RAFIQ | رفيق 🇱🇧\nThis bot is the RAFIQ information directory for approved medical labs, imaging centers, physiotherapy centers, and medical equipment sales/rental. CV and Cover Letter preparation is a separate service.\n\n/services Directory\n/cv CV service\n/help Help\n/contact Contact",
       services:"RAFIQ directory: medical laboratories, radiology/imaging, physiotherapy centers, and medical equipment sales/rental. CV and Cover Letter preparation is a separate service.",
       request:"RAFIQ does not accept care, provider-registration, employment, institution-registration, or booking requests. Use /services for the directory or /cv for the CV service.",
       help:"Ask about the approved directory or CV and Cover Letter service. RAFIQ does not accept care or registration requests or bookings.",
-      contact:"RAFIQ administration: +961 81 506 299"
+      contact:"RAFIQ administration via WhatsApp: " + RAFIQ_WHATSAPP
     },
     fr:{
       start:"Bienvenue chez RAFIQ | رفيق 🇱🇧\nCet outil est un annuaire d’information pour les laboratoires médicaux, centres d’imagerie, centres de physiothérapie et la vente/location de matériel médical. Le CV et la lettre de motivation sont un service séparé.",
       services:"Annuaire RAFIQ : laboratoires médicaux, radiologie/imagerie, centres de physiothérapie et vente/location de matériel médical. Le CV et la lettre de motivation sont un service séparé.",
       request:"RAFIQ ne reçoit pas de demandes de soins, d’inscription, d’emploi ou de réservation. Utilisez /services pour l’annuaire ou /cv pour le service CV.",
       help:"Posez vos questions sur l’annuaire approuvé ou le service CV et lettre de motivation. RAFIQ ne reçoit pas de demandes de soins ou de réservation.",
-      contact:"Administration RAFIQ : +961 81 506 299"
+      contact:"Administration RAFIQ via WhatsApp : " + RAFIQ_WHATSAPP
     },
     it:{
       start:"Benvenuto in RAFIQ | رفيق 🇱🇧\nQuesta è la directory informativa RAFIQ per laboratori medici, radiologia, centri di fisioterapia e vendita/noleggio di attrezzature mediche. CV e lettera di presentazione sono un servizio separato.",
       services:"Directory RAFIQ: laboratori medici, radiologia/diagnostica per immagini, centri di fisioterapia e vendita/noleggio di attrezzature mediche.",
       request:"RAFIQ non accetta richieste di assistenza, registrazione, lavoro o prenotazione. Usa /services per la directory o /cv per il servizio CV.",
       help:"Chiedi informazioni sulla directory approvata o sul servizio CV. RAFIQ non accetta richieste di assistenza o prenotazioni.",
-      contact:"Amministrazione RAFIQ: +961 81 506 299"
+      contact:"Amministrazione RAFIQ via WhatsApp: " + RAFIQ_WHATSAPP
     },
     de:{
       start:"Willkommen bei RAFIQ | رفيق 🇱🇧\nDieses Angebot ist ein Informationsverzeichnis für medizinische Labore, Radiologie/Bildgebung, Physiotherapiezentren sowie Verkauf und Vermietung medizinischer Geräte. CV und Anschreiben sind ein separater Service.",
       services:"RAFIQ-Verzeichnis: medizinische Labore, Radiologie/Bildgebung, Physiotherapiezentren sowie Verkauf und Vermietung medizinischer Geräte.",
       request:"RAFIQ nimmt keine Pflege-, Registrierungs-, Beschäftigungs- oder Buchungsanfragen an. Verwenden Sie /services für das Verzeichnis oder /cv für den CV-Service.",
       help:"Fragen Sie nach dem freigegebenen Verzeichnis oder dem CV-Service. RAFIQ nimmt keine Pflege- oder Buchungsanfragen an.",
-      contact:"RAFIQ-Verwaltung: +961 81 506 299"
+      contact:"RAFIQ-Verwaltung via WhatsApp: " + RAFIQ_WHATSAPP
     }
   };
   const tr=translations[language]||translations.ar;
@@ -825,7 +835,7 @@ const handleTelegramWebhook = async({request,set}:any)=>{
     if(knowledgeReply){
       result={reply:knowledgeReply,model:"rafiq-knowledge-base"};
     }else{
-      try{result=await draftAgentReply(textBody,language,"TELEGRAM ACTIVE CASE | Chat ID: "+chatId+" | Customer: "+(senderName||"unknown")+" | Recent conversation:\n"+conversationHistory+" | POLICY: Reply in clear natural Arabic. Understand meaning, answer first, ask at most ONE useful next question. Never repeat information already supplied. For human/admin action, clearly provide WhatsApp +961 81 506 299. Never claim payment, approval, transfer, booking or availability without confirmation.")}
+      try{result=await draftAgentReply(textBody,language,"TELEGRAM ACTIVE CASE | Chat ID: "+chatId+" | Customer: "+(senderName||"unknown")+" | Recent conversation:\n"+conversationHistory+" | POLICY: Reply in clear natural Arabic. Understand meaning, answer first, ask at most ONE useful next question. Never repeat information already supplied. For human/admin action, clearly provide WhatsApp link https://wa.me/96181506299. Never claim payment, approval, transfer, booking or availability without confirmation.")}
       catch(agentError){
         console.error(JSON.stringify({event:"rafig_telegram_agent_failed",error:String(agentError).slice(0,300)}));
         result={reply:rafiqFallback(textBody,conversationHistory),model:"rafig-local-fallback"};

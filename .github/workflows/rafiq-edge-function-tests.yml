@@ -173,6 +173,15 @@ jobs:
           echo "✅ No Render references in built assets."
       - name: Run mocked, offline Supabase Edge Function tests
         if: always()
+        shell: bash
         run: |
+          set +e
           bun test tests/functions
+          functions_status=$?
           bun test src
+          src_status=$?
+          echo "Supabase function tests exit code: ${functions_status}"
+          echo "Source tests exit code: ${src_status}"
+          if [ "${functions_status}" -ne 0 ] || [ "${src_status}" -ne 0 ]; then
+            exit 1
+          fi

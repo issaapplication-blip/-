@@ -37,6 +37,11 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+function normalizeWhatsAppLinks(text: string): string {
+  return String(text || "")
+    .replace(/https?:\/\/(?:wa\.me|api\.whatsapp\.com)\/[^\s<>"']+/gi, "https://wa.me/96181506299")
+    .replace(/\+?961[\s().-]+0?81[\s().-]+506[\s().-]+299/g, "https://wa.me/96181506299");
+}
 function signed(text: string): string {
   return text.includes(SIGNATURE) ? text : text + "\n\n" + SIGNATURE;
 }
@@ -59,7 +64,7 @@ async function telegram(method: string, payload: Record<string, unknown>) {
 async function sendText(chatId: string | number, text: string, replyMarkup?: Record<string, unknown>) {
   return telegram("sendMessage", {
     chat_id: chatId,
-    text: signed(text),
+    text: signed(normalizeWhatsAppLinks(text)),
     disable_web_page_preview: true,
     ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
   });
@@ -109,8 +114,8 @@ function faq(text: string): string {
   if (/(قديش|كم|السعر|اسعار|الاسعار|تكلف|price)/.test(t)) {
     return "لا يوجد سعر موحّد لكل الخدمات. لا ننشر أسعارًا غير مؤكدة؛ وأي سعر يظهر في دليل RAFIQ يجب أن يكون قد تم التحقق منه واعتماده. للاستفسار عن سعر مركز محدد، تواصل مع الإدارة عبر WhatsApp: https://wa.me/96181506299.";
   }
-  if (/(حجز|احجز|موعد|booking|appointment)/.test(t)) {
-    return "RAFIQ دليل للتعرّف إلى المراكز والخدمات المعتمدة، ولا ينشئ حجوزات أو مواعيد عبر البوت. بعد اختيار المركز، يتم التواصل معه مباشرة وفق بياناته المنشورة.";
+  if (/(توفر|متوفر|متوفرة|متاح|متاحة|حجز|احجز|حجوزات|موعد|مواعيد|availability|available|booking|book|appointment|reservation|opening hours|ساعات العمل|دوام|يفتح|مفتوح)/i.test(t)) {
+    return "رفيق | RAFIQ لا تستقبل حجوزات عبر الموقع ولا تؤكد توفر الخدمات أو المواعيد؛ يجب التحقق مباشرةً من المركز أو الإدارة.\n\nللمتابعة، تواصل مع إدارة رفيق عبر واتساب: https://wa.me/96181506299 وأرسل اسمك ومنطقتك واسم المركز والخدمة أو الموعد المطلوب.\n\nستتابع معك الإدارة مباشرة. شكراً لثقتكم برفيق | RAFIQ 💚";
   }
   if (/(مختبر|مخبر|تحاليل|تحليل|فحوص|فحص|laborator)/.test(t)) return "فئة المختبرات الطبية ضمن دليل رفيق. ستُعرض بيانات المراكز بعد مراجعتها واعتمادها من الإدارة.";
   if (/(اشعه|أشعة|تصوير|رنين|طبقي|سكانر|scan|x.?ray|radiolog|imaging)/.test(t)) return "فئة مراكز الأشعة والتصوير الطبي ضمن دليل رفيق. لن يظهر أي مركز قبل اعتماد بياناته من الإدارة.";
@@ -174,7 +179,7 @@ async function generateFaqReply(text: string): Promise<string> {
         headers: { "authorization": "Bearer " + CLOUDFLARE_API_TOKEN, "content-type": "application/json" },
         body: JSON.stringify({
           messages: [
-            { role: "system", content: "أنت مساعد معلومات ودليل خدمات لمنصة RAFIQ في لبنان. أجب عن المختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، مراكز بيع وتأجير المعدات الطبية، ومناطق الخدمة: طرابلس، الضنية، زغرتا، الكورة، البترون، بيروت وباقي لبنان. لا تجمع بيانات شخصية، ولا تفتح طلبات، ولا تقبل ملفات أو طلبات انتساب، ولا تنشئ حجوزات. لا تخترع أسماء مراكز أو أسعارًا أو خصومات أو أكوادًا أو توفرًا. أكد أن المراكز والعروض لا تظهر إلا بعد اعتماد الإدارة. المريض يدفع للمركز مباشرة. لا تستقبل RAFIQ أموال العملاء. افهم اللهجة اللبنانية والأخطاء الإملائية والصيغ العامية والأسئلة القصيرة. أجب باختصار، ولا توجه المستخدم إلى /request. إذا لم تكن المعلومة مؤكدة فصرّح بذلك ولا تخمّن." },
+            { role: "system", content: "أنت مساعد معلومات ودليل خدمات لمنصة RAFIQ في لبنان. أجب عن المختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، مراكز بيع وتأجير المعدات الطبية، ومناطق الخدمة: طرابلس، الضنية، زغرتا، الكورة، البترون، بيروت وباقي لبنان. لا تجمع بيانات شخصية، ولا تفتح طلبات، ولا تقبل ملفات أو طلبات انتساب، ولا ينشئ حجوزات أو مواعيد عبر البوت. لا تخترع أسماء مراكز أو أسعارًا أو خصومات أو أكوادًا أو توفرًا. أكد أن المراكز والعروض لا تظهر إلا بعد اعتماد الإدارة. المريض يدفع للمركز مباشرة. لا تستقبل RAFIQ أموال العملاء. افهم اللهجة اللبنانية والأخطاء الإملائية والصيغ العامية والأسئلة القصيرة. أجب باختصار، ولا توجه المستخدم إلى /request. إذا لم تكن المعلومة مؤكدة فصرّح بذلك ولا تخمّن." },
             { role: "user", content: redactPhones(text) }
           ],
           max_tokens: 300,
