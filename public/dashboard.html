@@ -464,7 +464,8 @@ $('googleLogin').onclick=async()=>{
   const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});
   if(error){lmsg('تعذر بدء الدخول عبر Google.');$('googleLogin').disabled=false;}
 };
-window.addEventListener('rafiq-admin-mfa-verified',activateAdminDashboard);
+db.auth.onAuthStateChange(()=>setTimeout(activateAdminDashboard,0));
+activateAdminDashboard();
 
 $('refresh').onclick=load;
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
