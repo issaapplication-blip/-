@@ -89,7 +89,7 @@ export function answerRafiqKnowledge(message:string): string | null {
 
   if(/(?:واتساب|whatsapp|تواصل|رقم الاداره|telegram|تلغرام|تيليجرام|قناة)/i.test(raw))
     return `للتواصل اليدوي مع إدارة رفيق عبر WhatsApp: ${RAFIQ_WHATSAPP}\nبوت Telegram: ${RAFIQ_TELEGRAM_BOT}\nقناة Telegram: ${RAFIQ_TELEGRAM_CHANNEL}\nقناة WhatsApp: ${RAFIQ_WHATSAPP_CHANNEL}.`;
-    return `للتواصل اليدوي مع إدارة رفيق: ${RAFIQ_WHATSAPP_NUMBER} — ${RAFIQ_WHATSAPP}\nبوت Telegram: ${RAFIQ_TELEGRAM_BOT}\nقناة Telegram: ${RAFIQ_TELEGRAM_CHANNEL}\nقناة WhatsApp: ${RAFIQ_WHATSAPP_CHANNEL}.`;
+    return `للتواصل اليدوي مع إدارة رفيق عبر WhatsApp: ${RAFIQ_WHATSAPP}\nبوت Telegram: ${RAFIQ_TELEGRAM_BOT}\nقناة Telegram: ${RAFIQ_TELEGRAM_CHANNEL}\nقناة WhatsApp: ${RAFIQ_WHATSAPP_CHANNEL}.`;
 
   if(/(?:خدمات|شنو تقدمون|do you do|تقدمون|services)/i.test(t))
     return `دليل RAFIQ يشمل المختبرات الطبية، الأشعة والتصوير، مراكز العلاج الفيزيائي، وبيع وتأجير المعدات الطبية. الخدمة الفردية المتاحة هي إعداد CV وCover Letter. تصفحوا الدليل: ${RAFIQ_WEBSITE}services.html.`;
