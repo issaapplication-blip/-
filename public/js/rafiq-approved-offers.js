@@ -79,7 +79,7 @@
     try {
       const db = window.supabase.createClient(SUPABASE_URL,PUBLISHABLE_KEY);
       const {data,error} = await db.from("rafig_discount_offers")
-        .select("center_name,service_type,offer_title,offer_description,approved_discount_label,coupon_code,branches,regions,terms,starts_on,ends_on")
+        .select("center_name,service_type,offer_title,approved_discount_label,coupon_code,branches,regions,terms,starts_on,ends_on")
         .eq("review_status","approved")
         .eq("publication_status","published")
         .order("starts_on",{ascending:true});
