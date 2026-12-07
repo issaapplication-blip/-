@@ -590,7 +590,7 @@ async function enterDashboard(){
   const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"auth"});
   if(!mfaReady){["dashboard","requestsSection","documentsSection","rejectedSection","completionSection","acceptedSection","partnerInvitesSection","directoryPartnersSection","discountOffersSection","qrManagementSection","contractDocsSection"].forEach(id=>$(id).classList.add("hidden"));managerUserId=null;return;}
   const gate=await isAdmin();
-  if(!gate){['dashboard','requestsSection','documentsSection','rejectedSection','completionSection','acceptedSection','partnerInvitesSection','directoryPartnersSection','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
+  if(!gate){sessionStorage.removeItem('rafiq_admin_return_path');['dashboard','requestsSection','documentsSection','rejectedSection','completionSection','acceptedSection','partnerInvitesSection','directoryPartnersSection','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
   managerUserId=gate.user.id;
   const adminReturnPath=sessionStorage.getItem('rafiq_admin_return_path');
   if(adminReturnPath){
