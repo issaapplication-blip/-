@@ -90,7 +90,7 @@ th{background:#f7fbf9;color:#087f58}
 <body data-rafiq-internal>
 <main>
 <header class="topbar" aria-label="شريط RAFIQ الرئيسي"></header>
-<section class="card" style="text-align:center">
+<section class="card" id="adminBrandIntro" style="text-align:center">
 <img class="brand" src="/assets/rafig-logo.png?v=20261004" alt="RAFIQ | رفيق">
 <h1>لوحة مدير RAFIQ</h1>
 <p><strong>إدارة RAFIQ: طلبات التعاقد، دليل المراكز، وطلبات CV وCover Letter</strong></p>
@@ -776,7 +776,7 @@ async function enterDashboard(){
     }
   }
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
-  $('auth').classList.add('hidden');$('dashboard').classList.add('hidden');$('cvServiceFile').classList.add('hidden');$('adminQuickNav').classList.add('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.add('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.add('hidden');restoreManagementPanels();
+  $('auth').classList.add('hidden');$('adminBrandIntro').classList.add('hidden');$('dashboard').classList.add('hidden');$('cvServiceFile').classList.add('hidden');$('adminQuickNav').classList.add('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.add('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.add('hidden');restoreManagementPanels();
   await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
   clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadAll().catch(()=>{}),30000);
 }
