@@ -278,6 +278,11 @@ test("admin CV and Cover Letter remain grouped and each center opens an isolated
   expect(adminHtml).toContain("activeServicePartnerId=openFile.dataset.openCenterFile");
   expect(adminHtml).toContain("activeServicePartnerId=null");
   expect(adminHtml).toContain("p.id===activeServicePartnerId");
+  expect(adminHtml).toContain("db.from('rafiq_partner_users').select('partner_id,user_id,role,is_active,created_at')");
+  expect(adminHtml).toContain("المسؤولون المرتبطون بهذا المركز");
+  expect(adminHtml).toContain("فروع المركز");
+  expect(adminHtml).toContain("const contractOpts=visible.map");
+  expect(adminHtml).toContain("const offers=rafiqOffers.filter(o=>o.partner_id===p.id)");
   expect(adminHtml).toContain("const visibleIds=new Set(visibleServicePartners().map(p=>p.id))");
   expect(adminHtml).toContain("page.appendChild($('qrManagementSection'))");
   expect(adminHtml).toContain("page.appendChild($('contractDocsSection'))");
