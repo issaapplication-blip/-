@@ -133,7 +133,8 @@ th{background:#f7fbf9;color:#087f58}
 <section class="card hidden admin-section" id="partnerInvitesSection">
   <h2>🏥 بوابة المراكز المتعاقدة</h2>
   <p class="small">تُضاف المراكز إلى الدليل وتُراجع بياناتها من الإدارة مباشرة. لا توجد نماذج انتساب عامة. بوابة الموظفين مخصصة للمراكز التي تم ربط حساباتها واعتمادها.</p>
-  <div class="admin-links"><button class="btn" type="button" data-copy-path="/partner-portal.html">نسخ رابط بوابة الموظفين للمراكز المتعاقدة</button></div>
+  <div class="admin-links"><button class="btn" type="button" data-copy-path="/partner-portal.html">نسخ رابط بوابة الموظفين للمراكز المتعاقدة</button><button class="btn alt" type="button" id="refreshPartnerDevices">تحديث الأجهزة المرتبطة</button></div>
+  <div class="service-subpanel"><h3>أجهزة بوابة المراكز — جهازان كحد أقصى لكل مركز</h3><p class="small">تعرض الإدارة الأجهزة المرتبطة بالمراكز. عند تبديل هاتف أو كمبيوتر، ألغِ ربط الجهاز القديم أولاً ثم سجّل الجهاز الجديد.</p><div id="partnerDeviceList"><p class="small">جارٍ تحميل الأجهزة…</p></div></div>
 </section>
 
 <section class="card hidden admin-section" id="servicesHubSection">
@@ -749,11 +750,37 @@ $('assignStaff').onclick=async()=>{
   $('staffMsg').innerHTML='<div class="ok">رُبط حساب الموظف بالمركز. يمكنه استعمال رموز هذا المركز فقط.</div>';$('staffEmail').value='';
 };
 
+
+async function loadPartnerDevices(){
+  const host=$('partnerDeviceList');if(!host)return;
+  const [devices,partners]=await Promise.all([
+    db.from('rafiq_partner_devices').select('id,partner_id,user_id,device_label,is_active,first_seen_at,last_seen_at').order('last_seen_at',{ascending:false}).limit(1000),
+    db.from('rafiq_partners').select('id,name,category').limit(1000)
+  ]);
+  if(devices.error||partners.error){host.textContent='تعذر تحميل قائمة الأجهزة. تحقق من صلاحيات الإدارة.';return;}
+  const names=new Map((partners.data||[]).map(p=>[p.id,p.name]));
+  const rows=devices.data||[];
+  if(!rows.length){host.innerHTML='<p class="small">لم تُسجّل أجهزة للمراكز بعد.</p>';return;}
+  host.innerHTML='<div class="scroll"><table><thead><tr><th>المركز</th><th>الجهاز</th><th>آخر اتصال</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>'+
+    rows.map(d=>'<tr><td>'+esc(names.get(d.partner_id)||'مركز غير معروف')+'</td><td>'+esc(d.device_label||'جهاز')+'</td><td>'+new Date(d.last_seen_at).toLocaleString('ar-LB')+'</td><td>'+(d.is_active?'مرتبط':'ملغى')+'</td><td>'+(d.is_active?'<button class="btn red" type="button" data-revoke-partner-device="'+d.id+'">إلغاء الربط</button>':'—')+'</td></tr>').join('')+
+    '</tbody></table></div>';
+}
+$('refreshPartnerDevices')?.addEventListener('click',loadPartnerDevices);
+$('partnerDeviceList')?.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-revoke-partner-device]');if(!b)return;
+  if(!confirm('إلغاء ربط هذا الجهاز؟ سيتمكن المركز من تسجيل جهاز بديل ضمن الحد المسموح.'))return;
+  b.disabled=true;
+  const {data,error}=await db.rpc('rafiq_admin_revoke_partner_device',{p_device_id:b.dataset.revokePartnerDevice});
+  if(error||data!==true){showMsg('تعذر إلغاء ربط الجهاز: '+(error?.message||'الجهاز غير نشط أو غير موجود.'));b.disabled=false;return;}
+  showMsg('تم إلغاء ربط الجهاز. يمكن للمركز تسجيل جهاز بديل.',true);await loadPartnerDevices();
+});
+
 async function loadAll(){
   await loadCounts();
   await loadRequests();
   await Promise.all([loadFiles(),loadAccepted()]);
   await loadDirectoryManagement();
+  await loadPartnerDevices();
   await loadDiscountOffers();
   await loadQrManagement();
   await loadContractDocuments();
