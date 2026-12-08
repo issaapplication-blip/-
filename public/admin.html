@@ -67,6 +67,11 @@ th{background:#f7fbf9;color:#087f58}
 .center-file-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-height:142px;padding:14px;border:1px solid #dce9e2;border-radius:14px;background:#fff;color:#17372d;text-align:right;font:inherit;cursor:pointer}
 .center-file-tile:focus-visible{outline:3px solid #b88a22;outline-offset:2px}
 .center-file-icon{font-size:24px}.center-file-name{font-weight:900;color:#087f58}.center-file-meta{font-size:12px;color:#66756f}.center-file-open{margin-top:auto;color:#087f58;font-size:13px;font-weight:800}
+.admin-service-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.admin-service-link{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:92px;padding:15px;border:1px solid #dce9e2;border-radius:13px;background:#f8fbf9;color:#17372d;text-align:right;font:inherit;cursor:pointer}
+.admin-service-link span{font-weight:900;color:#087f58}.admin-service-link small{font-size:12px;color:#65766f}.admin-service-link b{position:absolute;left:12px;top:12px;color:#087f58}
+.admin-growth{margin-top:18px;padding-top:14px;border-top:1px solid #e1ece7}.admin-growth h3{margin:0 0 10px}
+@media(max-width:620px){.admin-service-list{grid-template-columns:1fr}}
 .service-center-file{border-color:#b8d9c8;box-shadow:0 4px 18px #0000000b}
 
 
@@ -112,7 +117,7 @@ th{background:#f7fbf9;color:#087f58}
 <div class="stat"><b id="cApproved">0</b>طلبات مقبولة</div>
 <div class="stat"><b id="cRejected">0</b>طلبات مرفوضة</div>
 <div class="stat"><b id="cFiles">0</b>ملفات مقدمة</div>
-<div class="stat"><b id="cInstalls">0</b>عمليات تثبيت مسجلة</div>
+
 </div>
 <p class="small" id="lastUpdate"></p>
 </section>
@@ -128,6 +133,7 @@ th{background:#f7fbf9;color:#087f58}
 </nav>
 
 <div class="card hidden admin-section" id="cvServiceFile">
+<div class="service-page-head"><button class="btn alt" type="button" data-back-admin-services>← قائمة الخدمات</button><h2>📄 ملف خدمة CV &amp; Cover Letter</h2></div>
 <section class="card admin-section" id="requestsSection">
 <div class="actions" style="justify-content:space-between"><div><h2 style="margin:0">📄 إنشاء CV &amp; Cover Letter</h2><p class="small">ملف خدمة إعداد السيرة الذاتية ورسالة التغطية: الطلبات، الملفات المرفقة، مراجعة الدفع، والملفات المعتمدة.</p></div><button class="btn alt" id="showPending">عرض المعلّقة فقط</button></div>
 <div class="table-wrap"><table><thead><tr><th>#</th><th>المتقدم</th><th>نوع الخدمة</th><th>الهاتف</th><th>المنطقة</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody id="requestRows"></tbody></table></div>
@@ -154,11 +160,25 @@ th{background:#f7fbf9;color:#087f58}
 
 <section class="card hidden admin-section" id="servicesHubSection">
   <div class="actions" style="justify-content:space-between">
-    <div><h2 style="margin:0">🏥 خدمات RAFIQ</h2><p class="small">اختر نوع المركز لفتح ملفه الإداري الموحد: بيانات المراكز، عروضها، رموز QR، العقود والأسعار.</p></div>
-    <button class="btn alt" id="refreshDirectoryPartners" type="button">تحديث بيانات المراكز</button>
+    <div><h2 style="margin:0">لوحة خدمات RAFIQ</h2><p class="small" id="who"></p></div>
+    <div class="actions"><span id="liveStatus" class="live ok">● اتصال حي</span><button class="btn alt" id="refresh" type="button">🔄 تحديث</button><button class="btn alt" id="logout" type="button">تسجيل الخروج</button></div>
   </div>
-  <p class="small">اختر الاختصاص من شريط التنقل العلوي لفتح ملفه الموحد. يحتوي ملف كل مركز على بياناته وعروضه ورموز QR والعقود والأسعار والمستندات المرتبطة به.</p>
-  <p class="small">كل مركز يظهر داخل فئته مع بياناته وعروضه ورموزه وسجل مستنداته. استخدم أزرار الملف للانتقال مباشرةً إلى أدوات الإدارة المرتبطة به.</p>
+  <div class="admin-service-list">
+    <button class="admin-service-link" type="button" data-open-cv-service><span>📄 إنشاء CV &amp; Cover Letter</span><small>ملف الخدمة والطلبات والملفات والعقود الخاصة بها</small></button>
+    <button class="admin-service-link" type="button" data-service-category="laboratory"><span>🧪 المختبرات</span><small>ملفات المختبرات وعروضها وأسعارها وعقودها</small><b id="count-laboratory">0</b></button>
+    <button class="admin-service-link" type="button" data-service-category="radiology_center"><span>🩻 مراكز التصوير الطبي</span><small>ملفات المراكز وعروضها وعقودها</small><b id="count-radiology_center">0</b></button>
+    <button class="admin-service-link" type="button" data-service-category="physiotherapy"><span>🏃 مراكز العلاج الفيزيائي</span><small>ملفات المراكز وعروضها وعقودها</small><b id="count-physiotherapy">0</b></button>
+    <button class="admin-service-link" type="button" data-service-category="medical_equipment_center"><span>🩺 بيع وتأجير المعدات الطبية</span><small>ملفات المراكز وعروضها وعقودها</small><b id="count-medical_equipment_center">0</b></button>
+  </div>
+  <div class="admin-growth">
+    <h3>مؤشرات المنصة المسجّلة</h3>
+    <div class="stats">
+      <div class="stat"><b id="cInstalls">0</b>عمليات تثبيت التطبيق المسجّلة</div>
+      <div class="stat"><b id="cTotal">0</b>طلبات CV وCover Letter</div>
+      <div class="stat"><b id="cFiles">0</b>ملفات CV المقدّمة</div>
+    </div>
+    <p class="small">عداد التثبيت يعرض عمليات PWA المسجّلة في النظام، وليس عدد الهواتف الفريدة. لا تُعرض نسبة مئوية قبل توفر مقام موثوق لعدد الزوار أو الهواتف.</p>
+  </div>
 </section>
 <section class="card hidden admin-section service-category-page" id="service-laboratory"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🧪 ملف المختبرات</h2></div><div id="service-list-laboratory"></div></section>
 <section class="card hidden admin-section service-category-page" id="service-radiology_center"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🩻 ملف مراكز التصوير الطبي</h2></div><div id="service-list-radiology_center"></div></section>
@@ -461,15 +481,24 @@ function restoreAdminOverview(){
   restoreManagementPanels();
   activeServiceCategory=null;
   activeServicePartnerId=null;
-  ['dashboard','cvServiceFile','partnerInvitesSection','servicesHubSection','discountOffersSection'].forEach(id=>$(id).classList.remove('hidden'));
+  ['dashboard','cvServiceFile','partnerInvitesSection','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));
+  $('servicesHubSection').classList.remove('hidden');
   fillPartnerSelects();
+}
+function openCvService(){
+  document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));
+  ['dashboard','partnerInvitesSection','servicesHubSection','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));
+  $('cvServiceFile').classList.remove('hidden');
+  activeServiceCategory=null;
+  activeServicePartnerId=null;
+  location.hash='cvServiceFile';
 }
 function openServiceCategory(category){
   if(!['laboratory','radiology_center','physiotherapy','medical_equipment_center'].includes(category))return;
   activeServiceCategory=category;
   activeServicePartnerId=null;
   document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));
-  ['dashboard','cvServiceFile','partnerInvitesSection','servicesHubSection','discountOffersSection'].forEach(id=>$(id).classList.add('hidden'));
+  ['dashboard','cvServiceFile','partnerInvitesSection','servicesHubSection','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));
   const page=$('service-'+category);
   if(page){
     page.classList.remove('hidden');
@@ -484,10 +513,12 @@ function openServiceCategory(category){
   }
 }
 document.querySelectorAll('[data-service-category]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();openServiceCategory(link.dataset.serviceCategory);}));
+document.querySelectorAll('[data-open-cv-service]').forEach(button=>button.addEventListener('click',openCvService));
 document.querySelectorAll('#adminQuickNav a:not([data-service-category])').forEach(link=>link.addEventListener('click',()=>{
   if(activeServiceCategory)restoreAdminOverview();
 }));
 document.querySelectorAll('[data-back-services]').forEach(button=>button.addEventListener('click',()=>{restoreAdminOverview();location.hash='servicesHubSection';}));
+document.querySelectorAll('[data-back-admin-services]').forEach(button=>button.addEventListener('click',()=>{restoreAdminOverview();location.hash='servicesHubSection';}));
 document.addEventListener('click',e=>{
   const openFile=e.target.closest('[data-open-center-file]');
   const closeFile=e.target.closest('[data-close-center-file]');
@@ -765,7 +796,7 @@ async function enterDashboard(){
     }
   }
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
-  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('cvServiceFile').classList.remove('hidden');$('adminQuickNav').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.remove('hidden');restoreManagementPanels();
+  $('auth').classList.add('hidden');$('dashboard').classList.add('hidden');$('cvServiceFile').classList.add('hidden');$('adminQuickNav').classList.add('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.add('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.add('hidden');restoreManagementPanels();
   await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
   clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadAll().catch(()=>{}),30000);
 }
