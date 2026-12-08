@@ -281,6 +281,15 @@ test("public medical service categories use one horizontal row and render centre
   expect(directory).toContain("للاستفادة من الخدمة، تواصل مع الإدارة");
 });
 
+test("Cloudflare Pages provides explicit private manager rewrites to the admin asset", () => {
+  const redirects = read("public/_redirects");
+  expect(redirects).toContain("/manager /admin.html 200");
+  expect(redirects).toContain("/manager/ /admin.html 200");
+  expect(redirects).toContain("/admin /admin.html 200");
+  expect(redirects).toContain("/admin/ /admin.html 200");
+  expect(adminHtml).toContain('<meta name="robots" content="noindex,nofollow,noarchive">');
+});
+
 test("admin CV and Cover Letter remain grouped and each center opens an isolated management file", () => {
   expect(adminHtml).toContain('id="cvServiceFile"');
   expect(adminHtml).toContain('href="#cvServiceFile"');
