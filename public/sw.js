@@ -6,7 +6,7 @@ self.addEventListener("message", function (e) {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-var CACHE = "rafig-v96-20261207";
+var CACHE = "rafig-v97-20261208";
 var ASSETS = [
   "/",
   "/index.html",
@@ -17,8 +17,11 @@ var ASSETS = [
   "/services.html",
   "/hospitals.html",
   "/laboratories.html",
+  "/laboratories.webmanifest",
   "/radiology.html",
+  "/radiology.webmanifest",
   "/medical-equipment.html",
+  "/medical-equipment.webmanifest",
   "/caregivers.html",
   "/regions.html",
   "/map.html",
@@ -32,6 +35,7 @@ var ASSETS = [
   "/home-physiotherapy.html",
   "/home-services-menu.js",
   "/physiotherapy.html",
+  "/physiotherapy.webmanifest",
   "/js/rafiq-partner-directory.js",
   "/manifest.webmanifest",
   "/manifest.json",
