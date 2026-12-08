@@ -278,7 +278,7 @@ test("public medical service categories use one horizontal row and render centre
   expect(directory).toContain("قائمة الأسعار المقدمة من المختبر");
   expect(directory).toContain("customer_discount_percent");
   expect(directory).toContain("كل المناطق");
-  expect(directory).toContain("الاستفادة من الخدمة، تواصل مع الإدارة");
+  expect(directory).toContain("للاستفادة من الخدمة، تواصل مع الإدارة");
 });
 
 test("admin CV and Cover Letter remain grouped and each center opens an isolated management file", () => {
