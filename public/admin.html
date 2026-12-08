@@ -105,32 +105,9 @@ th{background:#f7fbf9;color:#087f58}
 </section>
 <section class="card hidden" id="adminMfaGate"></section>
 
-<section class="card hidden" id="dashboard">
-<div class="actions" style="justify-content:space-between">
-<div><h2 style="margin:0">📊 مركز الإدارة</h2><p class="small" id="who"></p></div>
-<div class="actions"><span id="liveStatus" class="live ok">● اتصال حي</span><button class="btn alt" id="refresh">🔄 تحديث الآن</button><button class="btn alt" id="logout">تسجيل الخروج</button></div>
-</div>
-<div id="dashMsg"></div>
-<div class="stats" style="margin-top:12px">
-<div class="stat"><b id="cTotal">0</b>طلبات CV وCover Letter</div>
-<div class="stat"><b id="cPending">0</b>طلبات قيد المراجعة</div>
-<div class="stat"><b id="cApproved">0</b>طلبات مقبولة</div>
-<div class="stat"><b id="cRejected">0</b>طلبات مرفوضة</div>
-<div class="stat"><b id="cFiles">0</b>ملفات مقدمة</div>
+<section class="hidden" id="dashboard" aria-hidden="true"></section>
 
-</div>
-<p class="small" id="lastUpdate"></p>
-</section>
-
-<nav class="admin-nav hidden" id="adminQuickNav" aria-label="التنقل السريع في لوحة الإدارة">
-  <a href="#dashboard">نظرة عامة</a>
-  <a href="#cvServiceFile">إنشاء CV &amp; Cover Letter</a>
-  <a href="#service-laboratory" data-service-category="laboratory">🧪 المختبرات <small id="count-laboratory">0</small></a>
-  <a href="#service-radiology_center" data-service-category="radiology_center">🩻 مراكز التصوير الطبي <small id="count-radiology_center">0</small></a>
-  <a href="#service-physiotherapy" data-service-category="physiotherapy">🏃 مراكز العلاج الفيزيائي <small id="count-physiotherapy">0</small></a>
-  <a href="#service-medical_equipment_center" data-service-category="medical_equipment_center">🩺 مراكز بيع وتأجير المعدات الطبية <small id="count-medical_equipment_center">0</small></a>
-  <a href="#discountOffersSection">عروض الخصم الواردة</a>
-</nav>
+<nav class="admin-nav hidden" id="adminQuickNav" aria-hidden="true"></nav>
 
 <div class="card hidden admin-section" id="cvServiceFile">
 <div class="service-page-head"><button class="btn alt" type="button" data-back-admin-services>← قائمة الخدمات</button><h2>📄 ملف خدمة CV &amp; Cover Letter</h2></div>
@@ -170,6 +147,8 @@ th{background:#f7fbf9;color:#087f58}
     <button class="admin-service-link" type="button" data-service-category="physiotherapy"><span>🏃 مراكز العلاج الفيزيائي</span><small>ملفات المراكز وعروضها وعقودها</small><b id="count-physiotherapy">0</b></button>
     <button class="admin-service-link" type="button" data-service-category="medical_equipment_center"><span>🩺 بيع وتأجير المعدات الطبية</span><small>ملفات المراكز وعروضها وعقودها</small><b id="count-medical_equipment_center">0</b></button>
   </div>
+  <div id="dashMsg"></div>
+  <p class="small" id="lastUpdate"></p>
   <div class="admin-growth">
     <h3>مؤشرات المنصة المسجّلة</h3>
     <div class="stats">
