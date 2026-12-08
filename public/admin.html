@@ -68,7 +68,7 @@ th{background:#f7fbf9;color:#087f58}
 .center-file-tile:focus-visible{outline:3px solid #b88a22;outline-offset:2px}
 .center-file-icon{font-size:24px}.center-file-name{font-weight:900;color:#087f58}.center-file-meta{font-size:12px;color:#66756f}.center-file-open{margin-top:auto;color:#087f58;font-size:13px;font-weight:800}
 .admin-service-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
-.admin-service-link{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:92px;padding:15px;border:1px solid #dce9e2;border-radius:13px;background:#f8fbf9;color:#17372d;text-align:right;font:inherit;cursor:pointer}
+.admin-service-link{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:92px;padding:15px;border:1px solid #dce9e2;border-radius:13px;background:#f8fbf9;color:#17372d;text-align:right;text-decoration:none;font:inherit;cursor:pointer}
 .admin-service-link span{font-weight:900;color:#087f58}.admin-service-link small{font-size:12px;color:#65766f}.admin-service-link b{position:absolute;left:12px;top:12px;color:#087f58}
 .admin-growth{margin-top:18px;padding-top:14px;border-top:1px solid #e1ece7}.admin-growth h3{margin:0 0 10px}
 @media(max-width:620px){.admin-service-list{grid-template-columns:1fr}}
@@ -141,7 +141,7 @@ th{background:#f7fbf9;color:#087f58}
     <div class="actions"><span id="liveStatus" class="live ok">● اتصال حي</span><button class="btn alt" id="refresh" type="button">🔄 تحديث</button><button class="btn alt" id="logout" type="button">تسجيل الخروج</button></div>
   </div>
   <div class="admin-service-list">
-    <button class="admin-service-link" type="button" data-open-cv-service><span>📄 إنشاء CV &amp; Cover Letter</span><small>ملف الخدمة والطلبات والملفات والعقود الخاصة بها</small></button>
+    <a class="admin-service-link" href="#cvServiceFile" data-open-cv-service><span>📄 إنشاء CV &amp; Cover Letter</span><small>ملف الخدمة والطلبات والملفات الخاصة بها</small></a>
     <button class="admin-service-link" type="button" data-service-category="laboratory"><span>🧪 المختبرات</span><small>ملفات المختبرات وعروضها وأسعارها وعقودها</small><b id="count-laboratory">0</b></button>
     <button class="admin-service-link" type="button" data-service-category="radiology_center"><span>🩻 مراكز التصوير الطبي</span><small>ملفات المراكز وعروضها وعقودها</small><b id="count-radiology_center">0</b></button>
     <button class="admin-service-link" type="button" data-service-category="physiotherapy"><span>🏃 مراكز العلاج الفيزيائي</span><small>ملفات المراكز وعروضها وعقودها</small><b id="count-physiotherapy">0</b></button>
