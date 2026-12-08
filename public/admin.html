@@ -72,7 +72,7 @@ th{background:#f7fbf9;color:#087f58}
 .admin-service-link{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:92px;padding:15px;border:1px solid #dce9e2;border-radius:13px;background:#f8fbf9;color:#17372d;text-align:right;text-decoration:none;font:inherit;cursor:pointer}
 .admin-service-link span{font-weight:900;color:#087f58}.admin-service-link small{font-size:12px;color:#65766f}.admin-service-link b{position:absolute;left:12px;top:12px;color:#087f58}
 .admin-growth{margin-top:18px;padding-top:14px;border-top:1px solid #e1ece7}.admin-growth h3{margin:0 0 10px}
-@media(max-width:620px){.admin-service-list{grid-template-columns:1fr}}\n.mobile-install{display:none!important}@media(max-width:700px) and (pointer:coarse){.mobile-install{display:inline-flex!important}}
+@media(max-width:620px){.admin-service-list{grid-template-columns:1fr}}\n.admin-install-btn{display:inline-flex!important}
 .service-center-file{border-color:#b8d9c8;box-shadow:0 4px 18px #0000000b}
 
 
@@ -86,6 +86,8 @@ th{background:#f7fbf9;color:#087f58}
 .qr-result{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px;border:1px dashed #9ab8a8;border-radius:12px;margin-top:12px}
 .qr-result canvas{background:#fff;padding:8px;max-width:100%;height:auto}
 .qr-table{min-width:760px}
+
+.admin-device-panel{border:1px solid #c6dfd2;background:#fbfefc}.device-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px;margin:8px 0;border:1px solid #dce9e2;border-radius:10px;background:#fff}.device-row small{display:block;color:#65766f;font-size:12px}.device-row.pending{border-color:#e7cf91;background:#fffaf0}.admin-install-btn{display:inline-flex!important}
 </style>
 </head>
 <body data-rafiq-internal>
@@ -101,7 +103,7 @@ th{background:#f7fbf9;color:#087f58}
 <section class="card" id="auth">
 <h2>🔐 دخول المدير</h2>
 <p class="notice">الدخول إلى لوحة الإدارة متاح عبر حساب Google المصرّح به فقط. فعّل التحقق بخطوتين في إعدادات حساب Google؛ لا يتيح Google OAuth لـ RAFIQ التحقق بشكل مستقل من حالة تفعيله.</p>
-<div class="actions"><button class="btn" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button><button class="btn alt mobile-install" type="button" data-rafiq-install>⬇️ تثبيت صفحة الإدارة على الهاتف</button></div>
+<div class="actions"><button class="btn" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button><button class="btn alt admin-install-btn" type="button" data-rafiq-install>⬇️ تثبيت صفحة الإدارة على الهاتف</button></div>
 <div id="authMsg"></div>
 </section>
 <section class="card hidden" id="adminMfaGate"></section>
@@ -140,7 +142,7 @@ th{background:#f7fbf9;color:#087f58}
 <section class="card hidden admin-section" id="servicesHubSection">
   <div class="actions" style="justify-content:space-between">
     <div><h2 style="margin:0">لوحة خدمات RAFIQ</h2><p class="small" id="who"></p></div>
-    <div class="actions"><span id="liveStatus" class="live ok">● اتصال حي</span><a class="btn alt" href="/partner-portal.html?mode=supervisor">🏥 بوابة المراكز والإشراف</a><button class="btn alt mobile-install" type="button" data-rafiq-install>⬇️ تثبيت لوحة المدير على الهاتف</button><button class="btn alt" id="refresh" type="button">🔄 تحديث</button><button class="btn alt" id="logout" type="button">تسجيل الخروج</button></div>
+    <div class="actions"><span id="liveStatus" class="live ok">● اتصال حي</span><a class="btn alt" href="/partner-portal.html?mode=supervisor">🏥 بوابة المراكز والإشراف</a><button class="btn alt admin-install-btn" type="button" data-rafiq-install>⬇️ تثبيت لوحة المدير على الهاتف</button><button class="btn alt" id="refresh" type="button">🔄 تحديث</button><button class="btn alt" id="logout" type="button">تسجيل الخروج</button></div>
   </div>
   <div class="admin-service-list">
     <a class="admin-service-link" href="#cvServiceFile" data-open-cv-service><span>📄 إنشاء CV &amp; Cover Letter</span><small>فتح الملف الخاص بالخدمة</small></a>
@@ -150,6 +152,11 @@ th{background:#f7fbf9;color:#087f58}
     <button class="admin-service-link" type="button" data-service-category="medical_equipment_center"><span>🩺 بيع وتأجير المعدات الطبية</span><small>فتح الملف الخاص بالخدمة</small><b id="count-medical_equipment_center">0</b></button>
   </div>
   <div id="dashMsg"></div>
+  <section class="card admin-device-panel" id="adminDevicePanel">
+  <h3>🔐 الأجهزة المعتمدة للمدير</h3>
+  <p class="small">يسمح النظام بجهازين فقط: الهاتف والكمبيوتر. اعتماد الكمبيوتر يتم من الهاتف المسجّل، ولا يُستخدم QR.</p>
+  <div id="adminDeviceList"><p class="small">جارٍ تحميل الأجهزة…</p></div>
+</section>
   <p class="small" id="lastUpdate"></p>
   <div hidden aria-hidden="true"><span id="cPending">0</span><span id="cApproved">0</span><span id="cRejected">0</span></div>
   <div class="admin-growth">
@@ -793,6 +800,55 @@ function setLive(ok){
   const el=$('liveStatus');el.textContent=ok?'● اتصال حي':'● وضع التحديث الدوري';el.className='live '+(ok?'ok':'bad');
 }
 
+const ADMIN_DEVICE_KEY='rafig-admin-device-key-v1';
+let adminDeviceApprovalTimer=null;
+function getAdminDeviceKey(){
+  try{
+    let key=localStorage.getItem(ADMIN_DEVICE_KEY);
+    if(!key){key=crypto.randomUUID();localStorage.setItem(ADMIN_DEVICE_KEY,key);}
+    return key;
+  }catch(_){return null;}
+}
+function getAdminDeviceLabel(){
+  const ua=navigator.userAgent||'';
+  if(/Android/i.test(ua))return 'هاتف Android';
+  if(/iPhone|iPad|iPod/i.test(ua))return 'هاتف/جهاز Apple';
+  return 'كمبيوتر';
+}
+async function registerCurrentAdminDevice(){
+  const key=getAdminDeviceKey();
+  if(!key)throw new Error('تعذر إنشاء معرّف آمن لهذا الجهاز. افتح الصفحة عبر HTTPS.');
+  const {data,error}=await db.rpc('rafiq_register_admin_device',{p_device_key:key,p_device_label:getAdminDeviceLabel()});
+  if(error)throw error;
+  return data||{};
+}
+function showDeviceApprovalPending(){
+  $('auth').classList.remove('hidden');
+  showAuthError('هذا الجهاز غير معتمد بعد. اترك هذه الصفحة مفتوحة، ثم وافق على طلب الكمبيوتر من لوحة المدير على هاتفك. لن تظهر بيانات الإدارة قبل الموافقة.');
+  if(adminDeviceApprovalTimer)clearInterval(adminDeviceApprovalTimer);
+  adminDeviceApprovalTimer=setInterval(async()=>{
+    try{
+      const state=await registerCurrentAdminDevice();
+      if(state.allowed===true){
+        clearInterval(adminDeviceApprovalTimer);adminDeviceApprovalTimer=null;
+        await enterDashboard();
+      }
+    }catch(error){console.warn('[RAFIQ admin device] approval check failed',error);}
+  },7000);
+}
+async function loadAdminDevices(){
+  const host=$('adminDeviceList');if(!host)return;
+  const [devices,requests]=await Promise.all([
+    db.from('rafiq_admin_devices').select('id,device_key,device_label,is_active,last_seen_at').eq('is_active',true).order('last_seen_at',{ascending:false}),
+    db.from('rafiq_admin_device_requests').select('id,device_label,requested_at,status').eq('status','pending').order('requested_at',{ascending:false})
+  ]);
+  if(devices.error||requests.error){host.innerHTML='<p class="err">تعذر تحميل قائمة الأجهزة المعتمدة.</p>';return;}
+  const currentKey=getAdminDeviceKey();
+  const active=(devices.data||[]).map(d=>'<div class="device-row"><div><b>'+esc(d.device_label)+'</b><small>آخر استخدام: '+esc(formatDate(d.last_seen_at))+(d.device_key===currentKey?' · هذا الجهاز':'')+'</small></div>'+(d.device_key===currentKey?'<span class="badge approved">الجهاز الحالي</span>':'<button class="btn danger" type="button" data-revoke-admin-device="'+esc(d.id)+'">إلغاء الاعتماد</button>')+'</div>').join('');
+  const pending=(requests.data||[]).map(r=>'<div class="device-row pending"><div><b>'+esc(r.device_label)+'</b><small>طلب اعتماد: '+esc(formatDate(r.requested_at))+'</small></div><button class="btn" type="button" data-approve-admin-device="'+esc(r.id)+'">الموافقة على الجهاز</button></div>').join('');
+  host.innerHTML='<p class="small">الأجهزة النشطة: '+(devices.data||[]).length+' من 2</p>'+(active||'<p class="small">لا توجد أجهزة معتمدة بعد.</p>')+(pending?'<h4>طلبات اعتماد جديدة</h4>'+pending:'<p class="small">لا توجد طلبات اعتماد معلّقة.</p>');
+}
+
 function notifyNewApplication(){
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext;
@@ -824,19 +880,45 @@ async function enterDashboardInternal(){
   const gate=await isAdmin();
   if(!gate){sessionStorage.removeItem('rafiq_admin_return_path');['dashboard','requestsSection','documentsSection','acceptedSection','partnerInvitesSection','servicesHubSection','service-laboratory','service-radiology_center','service-medical_equipment_center','service-physiotherapy','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
   managerUserId=gate.user.id;
+  let deviceState;
+  try{deviceState=await registerCurrentAdminDevice();}
+  catch(error){
+    $('auth').classList.remove('hidden');
+    showAuthError('تعذر التحقق من اعتماد هذا الجهاز. لم نفتح لوحة الإدارة: '+(error?.message||'خطأ في خدمة حماية الأجهزة')+'.');
+    return;
+  }
+  if(deviceState.allowed!==true){showDeviceApprovalPending();return;}
+  if(adminDeviceApprovalTimer){clearInterval(adminDeviceApprovalTimer);adminDeviceApprovalTimer=null;}
   // Always keep successful manager sign-in on this protected admin page.
   // Old dashboard return paths can point to retired pages that redirect to the public home page.
   sessionStorage.removeItem('rafiq_admin_return_path');
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
   $('auth').classList.add('hidden');$('adminBrandIntro').classList.add('hidden');$('dashboard').classList.add('hidden');$('cvServiceFile').classList.add('hidden');$('adminQuickNav').classList.add('hidden');$('requestsSection').classList.add('hidden');$('documentsSection').classList.add('hidden');$('acceptedSection').classList.add('hidden');$('partnerInvitesSection').classList.add('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.add('hidden');restoreManagementPanels();
-  await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
-  clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadAll().catch(()=>{}),30000);
+  await loadAll();await loadAdminDevices();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
+  clearInterval(refreshTimer);refreshTimer=setInterval(()=>{loadAll().catch(()=>{});loadAdminDevices().catch(()=>{});},30000);
 }
 
 
 $('googleLogin').onclick=async()=>{const b=$('googleLogin');b.disabled=true;b.textContent='جارٍ التحويل إلى Google…';showAuthError('جارٍ فتح صفحة اختيار حساب Google…');try{const {data,error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:new URL('/admin.html',window.location.origin).toString(),queryParams:{prompt:'select_account'},skipBrowserRedirect:true}});if(error)throw error;if(!data?.url)throw new Error('لم تُرجع خدمة المصادقة رابط Google.');window.location.assign(data.url);}catch(error){b.disabled=false;b.textContent='الدخول الآمن باستخدام Google';showAuthError('تعذر فتح Google: '+(error?.message||'خطأ غير معروف')+'. لم يتم تغيير إعدادات الأمان.');}};
 $('logout').onclick=async()=>{if(liveChannel)await db.removeChannel(liveChannel);clearInterval(refreshTimer);await db.auth.signOut();location.reload()};
-$('refresh').onclick=()=>loadAll();
+$('refresh').onclick=()=>{loadAll();loadAdminDevices();};
+$('adminDeviceList').addEventListener('click',async e=>{
+  const approve=e.target.closest('[data-approve-admin-device]');
+  const revoke=e.target.closest('[data-revoke-admin-device]');
+  if(approve){
+    approve.disabled=true;
+    const {data,error}=await db.rpc('rafiq_approve_admin_device',{p_request_id:approve.dataset.approveAdminDevice,p_approver_device_key:getAdminDeviceKey()});
+    if(error){showMsg('تعذرت الموافقة على الجهاز: '+error.message);approve.disabled=false;return;}
+    if(data?.approved!==true){showMsg('لم تتم الموافقة: بلغ عدد الأجهزة الحد الأقصى.');approve.disabled=false;return;}
+    showMsg('تم اعتماد الجهاز الجديد. يمكنه الآن فتح لوحة المدير.',true);await loadAdminDevices();
+  }
+  if(revoke){
+    revoke.disabled=true;
+    const {data,error}=await db.rpc('rafiq_revoke_admin_device',{p_device_id:revoke.dataset.revokeAdminDevice,p_current_device_key:getAdminDeviceKey()});
+    if(error){showMsg('تعذر إلغاء اعتماد الجهاز: '+error.message);revoke.disabled=false;return;}
+    showMsg(data?'تم إلغاء اعتماد الجهاز المحدد.':'لم يتم العثور على الجهاز أو أنه غير نشط.',!!data);await loadAdminDevices();
+  }
+});
 $('showPending').onclick=()=>{showPendingOnly=!showPendingOnly;$('showPending').textContent=showPendingOnly?'عرض جميع الطلبات':'عرض المعلّقة فقط';renderRequests()};
 
 $('discountOffersList').addEventListener('click',async e=>{
