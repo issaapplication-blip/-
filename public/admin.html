@@ -167,7 +167,7 @@ th{background:#f7fbf9;color:#087f58}
 </section>
 
 <section class="card hidden admin-section" id="qrManagementSection">
-  <h2>🎟️ إدارة العروض ورموز QR ذات الاستخدام الواحد</h2>
+  <h2>🎟️ إدارة العروض ورموز QR لهذا الاختصاص</h2>
   <p class="small">كل قسيمة مرتبطة بمركز وعرض محددين. لا يستطيع استعمالها إلا موظف مسجل للمركز نفسه، وبعد نجاح العملية تُغلق نهائياً.</p>
   <div class="qr-grid">
     <div class="detail">
@@ -240,7 +240,7 @@ th{background:#f7fbf9;color:#087f58}
 </section>
 
 <section class="card hidden admin-section" id="contractDocsSection">
-  <h2>📁 أرشيف العقود والملاحق والأسعار</h2>
+  <h2>📁 عقود هذا الاختصاص وملاحقه وأسعاره</h2>
   <p class="small">ملفات خاصة لا يراها إلا مدير RAFIQ. تُحفظ في مساحة تخزين خاصة ولا تُعرض للعامة أو لمراكز أخرى.</p>
   <div class="qr-grid">
     <label class="qr-field">المركز <select id="contractDocPartner"></select></label>
@@ -453,6 +453,14 @@ function openServiceCategory(category){
   }
 }
 document.querySelectorAll('[data-service-category]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();openServiceCategory(link.dataset.serviceCategory);}));
+document.querySelectorAll('#adminQuickNav a:not([data-service-category])').forEach(link=>link.addEventListener('click',()=>{
+  if(!activeServiceCategory)return;
+  document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));
+  restoreManagementPanels();
+  activeServiceCategory=null;
+  $('servicesHubSection').classList.remove('hidden');
+  fillPartnerSelects();
+}));
 document.querySelectorAll('[data-back-services]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));restoreManagementPanels();activeServiceCategory=null;$('servicesHubSection').classList.remove('hidden');fillPartnerSelects();location.hash='servicesHubSection';}));
 document.addEventListener('click',e=>{
   const qr=e.target.closest('[data-open-qr-center]');
@@ -701,7 +709,7 @@ async function enterDashboard(){
     }
   }
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
-  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('cvServiceFile').classList.remove('hidden');$('adminQuickNav').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.remove('hidden');$('qrManagementSection').classList.remove('hidden');$('contractDocsSection').classList.remove('hidden');
+  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('cvServiceFile').classList.remove('hidden');$('adminQuickNav').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.remove('hidden');restoreManagementPanels();
   await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
   clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadAll().catch(()=>{}),30000);
 }
