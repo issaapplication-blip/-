@@ -57,6 +57,16 @@ th{background:#f7fbf9;color:#087f58}
 .admin-nav a{flex:0 0 auto;padding:9px 12px;border-radius:9px;background:#eaf4ef;color:#17372d;text-decoration:none;font-weight:800;font-size:13px}
 .admin-nav a:focus-visible{outline:3px solid #b88a22;outline-offset:2px}
 .admin-section{scroll-margin-top:82px}
+.service-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.service-category{display:grid;gap:7px;align-content:start;text-decoration:none;color:#17372d;background:#f8fbf9;border:1px solid #dce9e2;border-radius:15px;padding:16px;min-height:128px}
+.service-category span{font-size:27px}.service-category strong{color:#087f58}.service-category small{color:#66756f}
+.service-page-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.service-page-head h2{margin:0}
+.service-center{border:1px solid #dce9e2;border-radius:14px;padding:14px;margin:12px 0;background:#fff}
+.service-center-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.service-subpanel{background:#f8fbf9;border-radius:10px;padding:10px;margin-top:10px}
+.service-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:760px){.service-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.service-category-grid{grid-template-columns:1fr}}
 @media(max-width:620px){.admin-nav{top:4px;margin:8px -2px}.admin-nav a{font-size:12px;padding:8px 10px}}
 
 
@@ -108,8 +118,8 @@ th{background:#f7fbf9;color:#087f58}
   <a href="#requestsSection">طلبات CV</a>
   <a href="#documentsSection">الملفات</a>
   <a href="#acceptedSection">الملفات المعتمدة</a>
-  <a href="#directoryPartnersSection">دليل المراكز</a>
-  <a href="#discountOffersSection">عروض الخصم</a>
+  <a href="#servicesHubSection">خدمات RAFIQ</a>
+  <a href="#discountOffersSection">عروض الخصم الواردة</a>
   <a href="#qrManagementSection">رموز QR</a>
   <a href="#contractDocsSection">العقود والأسعار</a>
 </nav>
@@ -124,12 +134,7 @@ th{background:#f7fbf9;color:#087f58}
 <p class="small">تظهر الملفات المرتبطة بالطلبات مع حالتها. الرفض يحفظ السجل ولا يحذف الملف.</p>
 <div id="fileList"></div>
 </section>
-<section class="card hidden admin-section" id="rejectedSection"><h2>❌ المرفوضون — أرشيف محفوظ</h2><p class="small">طلبات CV المرفوضة محفوظة في السجل ولا تعود إلى قائمة المراجعة النشطة.</p><div id="rejectedList"></div></section>
-<section class="card hidden admin-section" id="completionSection">
-<h2>🟡 طلبات CV تحتاج استكمال الملفات</h2>
-<p class="small">طلبات CV التي لم تكتمل ملفاتها تحتاج متابعة المدير. لا تُعتبر مقبولة حتى استكمال المستندات ومراجعتها.</p>
-<div id="completionList"></div>
-</section>
+
 <section class="card hidden admin-section" id="acceptedSection">
 <h2>✅ ملفات CV وCover Letter المعتمدة</h2>
 <p class="small">تظهر هنا ملفات CV وCover Letter التي اعتمدتها الإدارة بعد مراجعة الدفع والملفات.</p>
@@ -142,13 +147,23 @@ th{background:#f7fbf9;color:#087f58}
   <div class="admin-links"><button class="btn" type="button" data-copy-path="/partner-portal.html">نسخ رابط بوابة الموظفين للمراكز المتعاقدة</button></div>
 </section>
 
-<section class="card hidden admin-section" id="directoryPartnersSection">
+<section class="card hidden admin-section" id="servicesHubSection">
   <div class="actions" style="justify-content:space-between">
-    <div><h2 style="margin:0">📚 إدارة المراكز في الدليل</h2><p class="small">لا يُنشر المركز إلا إذا كان العقد سارياً وحالة النشر معتمدة.</p></div>
-    <button class="btn alt" id="refreshDirectoryPartners" type="button">تحديث الدليل</button>
+    <div><h2 style="margin:0">🏥 خدمات RAFIQ</h2><p class="small">اختر نوع المركز لفتح ملفه الإداري الموحد: بيانات المراكز، عروضها، رموز QR، العقود والأسعار.</p></div>
+    <button class="btn alt" id="refreshDirectoryPartners" type="button">تحديث بيانات المراكز</button>
   </div>
-  <div class="table-wrap"><table class="admin-table"><thead><tr><th>المركز</th><th>الفئة</th><th>المنطقة</th><th>الهاتف</th><th>حالة التعاقد</th><th>حالة النشر</th><th>حفظ</th></tr></thead><tbody id="directoryPartnerRows"><tr><td colspan="7">جارٍ التحميل…</td></tr></tbody></table></div>
+  <div class="service-category-grid">
+    <a class="service-category" href="#service-laboratory" data-service-category="laboratory"><span>🧪</span><strong>المختبرات</strong><small id="count-laboratory">0 مركز</small></a>
+    <a class="service-category" href="#service-radiology_center" data-service-category="radiology_center"><span>🩻</span><strong>مراكز التصوير الطبي</strong><small id="count-radiology_center">0 مركز</small></a>
+    <a class="service-category" href="#service-medical_equipment_center" data-service-category="medical_equipment_center"><span>🩺</span><strong>بيع وتأجير المعدات الطبية</strong><small id="count-medical_equipment_center">0 مركز</small></a>
+    <a class="service-category" href="#service-physiotherapy" data-service-category="physiotherapy"><span>🏃</span><strong>مراكز العلاج الفيزيائي</strong><small id="count-physiotherapy">0 مركز</small></a>
+  </div>
+  <p class="small">كل مركز يظهر داخل فئته مع بياناته وعروضه ورموزه وسجل مستنداته. استخدم أزرار الملف للانتقال مباشرةً إلى أدوات الإدارة المرتبطة به.</p>
 </section>
+<section class="card hidden admin-section service-category-page" id="service-laboratory"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🧪 ملف المختبرات</h2></div><div id="service-list-laboratory"></div></section>
+<section class="card hidden admin-section service-category-page" id="service-radiology_center"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🩻 ملف مراكز التصوير الطبي</h2></div><div id="service-list-radiology_center"></div></section>
+<section class="card hidden admin-section service-category-page" id="service-medical_equipment_center"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🩺 ملف بيع وتأجير المعدات الطبية</h2></div><div id="service-list-medical_equipment_center"></div></section>
+<section class="card hidden admin-section service-category-page" id="service-physiotherapy"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🏃 ملف مراكز العلاج الفيزيائي</h2></div><div id="service-list-physiotherapy"></div></section>
 
 <section class="card hidden admin-section" id="discountOffersSection">
   <div class="actions" style="justify-content:space-between">
@@ -269,7 +284,7 @@ const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let allRequests=[]; let directoryPartners=[]; let managerUserId=null; let allFiles=[]; let legacyDocuments=[]; let acceptedMembers=[]; let liveChannel=null; let showPendingOnly=false; let refreshTimer=null;
+let allRequests=[]; let directoryPartners=[]; let managerUserId=null; let allFiles=[]; let legacyDocuments=[]; let acceptedMembers=[]; let liveChannel=null; let showPendingOnly=false; let refreshTimer=null; let partnerContractDocs=[];
 
 function showAuthError(text){$('authMsg').innerHTML='<div class="err">'+esc(text)+'</div>'}
 function showMsg(text,ok=false){$('dashMsg').innerHTML='<div class="'+(ok?'ok':'err')+'">'+esc(text)+'</div>'}
@@ -398,12 +413,62 @@ async function loadAccepted(){
 
 
 
+function renderServiceCategory(category){
+  const names={laboratory:'المختبرات',radiology_center:'مراكز التصوير الطبي',medical_equipment_center:'بيع وتأجير المعدات الطبية',physiotherapy:'مراكز العلاج الفيزيائي'};
+  const partners=directoryPartners.filter(p=>p.category===category);
+  const target=$('service-list-'+category);
+  if(!target)return;
+  target.innerHTML=partners.map(p=>{
+    const offers=rafiqOffers.filter(o=>o.partner_id===p.id);
+    const coupons=rafiqCoupons.filter(c=>c.partner_id===p.id);
+    const docs=partnerContractDocs.filter(d=>d.partner_id===p.id);
+    const redemptions=rafiqRedemptions.filter(x=>x.partner_id===p.id);
+    const contract={active:'عقد ساري',pending:'بانتظار الاتفاق',negotiating:'قيد التفاوض',suspended:'موقوف',ended:'منتهٍ'}[p.contract_status]||p.contract_status||'غير محدد';
+    const publication={published:'منشور',draft:'مسودة',hidden:'مخفي'}[p.publication_status]||p.publication_status||'غير محدد';
+    return '<article class="service-center"><h3>'+esc(p.name)+'</h3><div class="service-center-grid"><div><b>المنطقة:</b> '+esc(p.region||'—')+'</div><div><b>الهاتف:</b> <span dir="ltr">'+esc(p.public_phone||'—')+'</span></div><div><b>التعاقد:</b> '+esc(contract)+'</div><div><b>النشر:</b> '+esc(publication)+'</div><div><b>العروض:</b> '+offers.length+'</div><div><b>رموز QR:</b> '+coupons.length+'</div><div><b>المستندات:</b> '+docs.length+'</div><div><b>عمليات الاستعمال:</b> '+redemptions.length+'</div></div>'+
+    '<div class="service-subpanel"><strong>العروض والأسعار</strong>'+(offers.length?offers.map(o=>'<p>'+esc(o.title)+' — '+esc(o.service_label||'')+' · خصم العميل '+esc(o.customer_discount_percent)+'% · '+esc(o.price_details||'لا توجد تفاصيل أسعار')+' · '+(o.is_active?'نشط':'غير نشط')+'</p>').join(''):'<p class="small">لا توجد عروض مسجلة لهذا المركز.</p>')+'</div>'+
+    '<div class="service-subpanel"><strong>العقود والمستندات</strong>'+(docs.length?docs.map(d=>'<p>'+esc(d.file_name)+' · '+esc(d.document_type)+' · '+esc(formatDate(d.uploaded_at))+'</p>').join(''):'<p class="small">لا توجد مستندات محفوظة لهذا المركز.</p>')+'</div>'+
+    '<div class="service-actions"><button class="btn alt" type="button" data-open-qr-center="'+esc(p.id)+'">إدارة العروض والرموز</button><button class="btn alt" type="button" data-open-contract-center="'+esc(p.id)+'">العقود والأسعار</button><button class="btn alt" type="button" data-edit-center-status="'+esc(p.id)+'">حالة المركز والنشر</button></div></article>';
+  }).join('')||'<p class="small">لا توجد '+names[category]+' مسجلة حالياً.</p>';
+}
+function renderAllServiceCategories(){
+  const categories=['laboratory','radiology_center','medical_equipment_center','physiotherapy'];
+  categories.forEach(category=>{
+    const count=directoryPartners.filter(p=>p.category===category).length;
+    $('count-'+category).textContent=count+' مركز';
+    renderServiceCategory(category);
+  });
+}
+function openServiceCategory(category){
+  document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));
+  $('servicesHubSection').classList.add('hidden');
+  const page=$('service-'+category);
+  if(page){page.classList.remove('hidden');location.hash='service-'+category;}
+}
+document.querySelectorAll('[data-service-category]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();openServiceCategory(link.dataset.serviceCategory);}));
+document.querySelectorAll('[data-back-services]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));$('servicesHubSection').classList.remove('hidden');location.hash='servicesHubSection';}));
+document.addEventListener('click',e=>{
+  const qr=e.target.closest('[data-open-qr-center]');
+  const docs=e.target.closest('[data-open-contract-center]');
+  const status=e.target.closest('[data-edit-center-status]');
+  if(qr){$('offerPartner').value=qr.dataset.openQrCenter;$('couponPartner').value=qr.dataset.openQrCenter;fillOfferSelect();$('qrManagementSection').scrollIntoView({behavior:'smooth'});location.hash='qrManagementSection';}
+  if(docs){$('contractDocPartner').value=docs.dataset.openContractCenter;$('contractDocsSection').scrollIntoView({behavior:'smooth'});location.hash='contractDocsSection';}
+  if(status){const p=directoryPartners.find(x=>x.id===status.dataset.editCenterStatus);if(!p)return;const contract=prompt('حالة العقد: active / pending / negotiating / suspended / ended',p.contract_status||'pending');if(contract===null)return;const publication=prompt('حالة النشر: published / draft / hidden',p.publication_status||'draft');if(publication===null)return;savePartnerStatus(p.id,contract,publication);}
+});
+async function savePartnerStatus(id,contract,publication){
+  if(publication==='published'&&contract!=='active'){showMsg('لا يمكن نشر المركز قبل تفعيل العقد.');return;}
+  const {error}=await db.from('rafiq_partners').update({contract_status:contract,publication_status:publication}).eq('id',id);
+  if(error){showMsg('تعذر حفظ حالة المركز: '+error.message);return;}
+  showMsg('تم تحديث حالة المركز.',true);await loadDirectoryManagement();
+}
+
 async function loadDirectoryManagement(){
   const {data:partners,error}=await db.from('rafiq_partners')
     .select('id,name,category,region,public_phone,contract_status,publication_status,created_at,updated_at')
     .order('created_at',{ascending:false}).limit(300);
   if(error){showMsg('تعذر تحميل دليل المراكز: '+error.message);$('directoryPartnerRows').innerHTML='<tr><td colspan="7">تعذر تحميل المراكز.</td></tr>';return;}
   directoryPartners=partners||[];
+  renderAllServiceCategories();
   $('directoryPartnerRows').innerHTML=directoryPartners.map(p=>{
     const contractOptions=[['pending','بانتظار الاتفاق'],['negotiating','قيد التفاوض'],['active','عقد ساري'],['suspended','موقوف'],['ended','منتهٍ']].map(([v,l])=>'<option value="'+v+'" '+(p.contract_status===v?'selected':'')+'>'+l+'</option>').join('');
     const publicationOptions=[['draft','مسودة'],['published','منشور'],['hidden','مخفي']].map(([v,l])=>'<option value="'+v+'" '+(p.publication_status===v?'selected':'')+'>'+l+'</option>').join('');
@@ -467,6 +532,7 @@ function fillOfferSelect(){
 async function loadContractDocuments(){
   const {data,error}=await db.from('rafiq_partner_contract_documents').select('id,partner_id,storage_path,file_name,mime_type,file_size,document_type,notes,uploaded_at').order('uploaded_at',{ascending:false}).limit(500);
   if(error){$('contractDocRows').innerHTML='<tr><td colspan="6">تعذر تحميل أرشيف العقود: '+esc(error.message)+'</td></tr>';return;}
+  partnerContractDocs=data||[];
   const labels={signed_contract:'عقد موقّع',amendment:'ملحق عقد',pricing_schedule:'جدول أسعار',other:'مستند آخر'};
   $('contractDocRows').innerHTML=(data||[]).map(d=>'<tr><td>'+esc(partnerName(d.partner_id))+'</td><td>'+esc(d.file_name)+'<br><span class="small">'+esc(d.notes||'')+'</span></td><td>'+esc(labels[d.document_type]||d.document_type)+'</td><td>'+Math.ceil(Number(d.file_size||0)/1024)+' KB</td><td>'+esc(formatDate(d.uploaded_at))+'</td><td><button class="btn alt" data-contract-doc="'+esc(d.storage_path)+'" data-contract-name="'+esc(d.file_name)+'">فتح / تنزيل</button></td></tr>').join('')||'<tr><td colspan="6">لا توجد مستندات محفوظة.</td></tr>';
 }
@@ -566,10 +632,12 @@ $('assignStaff').onclick=async()=>{
 async function loadAll(){
   await loadCounts();
   await loadRequests();
-  await Promise.all([loadFiles(),loadRejected(),loadCompletion(),loadAccepted()]);
+  await Promise.all([loadFiles(),loadAccepted()]);
   await loadDirectoryManagement();
   await loadDiscountOffers();
   await loadQrManagement();
+  await loadContractDocuments();
+  await loadContractDocuments();
   $('lastUpdate').textContent='آخر تحديث: '+new Date().toLocaleString('ar-LB');
 }
 
@@ -605,9 +673,9 @@ function subscribeLive(){
 
 async function enterDashboard(){
   const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"auth"});
-  if(!mfaReady){["dashboard","adminQuickNav","requestsSection","documentsSection","rejectedSection","completionSection","acceptedSection","partnerInvitesSection","directoryPartnersSection","discountOffersSection","qrManagementSection","contractDocsSection"].forEach(id=>$(id).classList.add("hidden"));managerUserId=null;return;}
+  if(!mfaReady){["dashboard","adminQuickNav","requestsSection","documentsSection","acceptedSection","partnerInvitesSection","servicesHubSection","service-laboratory","service-radiology_center","service-medical_equipment_center","service-physiotherapy","discountOffersSection","qrManagementSection","contractDocsSection"].forEach(id=>$(id).classList.add("hidden"));managerUserId=null;return;}
   const gate=await isAdmin();
-  if(!gate){sessionStorage.removeItem('rafiq_admin_return_path');['dashboard','requestsSection','documentsSection','rejectedSection','completionSection','acceptedSection','partnerInvitesSection','directoryPartnersSection','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
+  if(!gate){sessionStorage.removeItem('rafiq_admin_return_path');['dashboard','requestsSection','documentsSection','acceptedSection','partnerInvitesSection','servicesHubSection','service-laboratory','service-radiology_center','service-medical_equipment_center','service-physiotherapy','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
   managerUserId=gate.user.id;
   const adminReturnPath=sessionStorage.getItem('rafiq_admin_return_path');
   if(adminReturnPath){
@@ -618,7 +686,7 @@ async function enterDashboard(){
     }
   }
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
-  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('adminQuickNav').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('rejectedSection').classList.remove('hidden');$('completionSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('directoryPartnersSection').classList.remove('hidden');$('discountOffersSection').classList.remove('hidden');$('qrManagementSection').classList.remove('hidden');$('contractDocsSection').classList.remove('hidden');
+  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('adminQuickNav').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.remove('hidden');$('qrManagementSection').classList.remove('hidden');$('contractDocsSection').classList.remove('hidden');
   await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
   clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadAll().catch(()=>{}),30000);
 }
