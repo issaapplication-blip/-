@@ -101,7 +101,7 @@ th{background:#f7fbf9;color:#087f58}
 <section class="card" id="auth">
 <h2>🔐 دخول المدير</h2>
 <p class="notice">الدخول إلى لوحة الإدارة متاح عبر حساب Google المصرّح به فقط. فعّل التحقق بخطوتين في إعدادات حساب Google؛ لا يتيح Google OAuth لـ RAFIQ التحقق بشكل مستقل من حالة تفعيله.</p>
-<div class="actions"><button class="btn" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button></div>
+<div class="actions"><button class="btn" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button><button class="btn alt" type="button" data-rafiq-install hidden>⬇️ تثبيت صفحة الإدارة على الجهاز</button></div>
 <div id="authMsg"></div>
 </section>
 <section class="card hidden" id="adminMfaGate"></section>
@@ -829,5 +829,6 @@ window.addEventListener("rafiq-admin-mfa-verified",()=>{setTimeout(()=>enterDash
 enterDashboard();
 </script>
 <script src="/i18n.js?v=8" defer></script>
+<script src="/install-app.js?v=93" defer></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{}));}</script>
 </body></html>
