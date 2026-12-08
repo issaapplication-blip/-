@@ -23,7 +23,7 @@
   function parsePricedLine(line,fallbackCurrency){
     const amount='([0-9][0-9,]*(?:\\.[0-9]{1,2})?)';
     const currency='(USD|LBP|\\$|ل\\.ل|دولار|ليرة لبنانية)';
-    const m=line.match(new RegExp('^(.+?)(?:\\s*[:：\\-–—]\\s*|\\s+)(?:'+currency+'\\s*)?'+amount+'\\s*(?:'+currency+')?
+    const m=line.match(/^(.+?)(?:\s*[:：\-–—]\s*|\s+)(?:(USD|LBP|\$|ل\.ل|دولار|ليرة لبنانية)\s*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(USD|LBP|\$|ل\.ل|دولار|ليرة لبنانية)?$/i);
   function currencyLabel(value){
     const v=String(value||'').toUpperCase();
     if(v==='USD'||v==='$'||v==='دولار')return 'USD';
