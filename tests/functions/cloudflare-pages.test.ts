@@ -290,12 +290,13 @@ test("manager.html is a static private admin entry and never falls back to publi
   expect(serviceWorker).toContain("manager(?:\\.html|\\/)?");
 });
 
-test("Cloudflare Pages provides explicit private manager rewrites to the admin asset", () => {
+test("Cloudflare Pages provides stable private manager rewrites without an admin redirect loop", () => {
   const redirects = read("public/_redirects");
   expect(redirects).toContain("/manager /admin.html 200");
   expect(redirects).toContain("/manager/ /admin.html 200");
-  expect(redirects).toContain("/admin /admin.html 200");
-  expect(redirects).toContain("/admin/ /admin.html 200");
+  // Pages automatically resolves /admin to admin.html; an explicit reverse rewrite loops.
+  expect(redirects).not.toContain("/admin /admin.html 200");
+  expect(redirects).not.toContain("/admin/ /admin.html 200");
   expect(adminHtml).toContain('<meta name="robots" content="noindex,nofollow,noarchive">');
 });
 
