@@ -134,6 +134,13 @@ function subscribeNotifications(){
     loadAll();
   }).subscribe();
 }
+async function requireApprovedManagerDevice(){
+  let key;
+  try{key=localStorage.getItem('rafig-admin-device-key-v1');if(!key){key=crypto.randomUUID();localStorage.setItem('rafig-admin-device-key-v1',key);}}catch(_){return false;}
+  const {data,error}=await db.rpc('rafiq_register_admin_device',{p_device_key:key,p_device_label:(navigator.userAgentData?.platform||navigator.platform||'جهاز المدير').slice(0,80)});
+  return !error && data?.allowed===true;
+}
+
 async function guard(){
  const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"login"});
  if(!mfaReady){$("app").classList.add("hidden");return false;}
@@ -142,6 +149,10 @@ async function guard(){
  const [a,p]=await Promise.all([db.rpc('is_admin'),db.from('profiles').select('role,status').eq('id',user.id).maybeSingle()]);
  if(a.error||a.data!==true||p.data?.role!=='admin'||p.data?.status!=='active'){
    await db.auth.signOut();message('هذا الحساب غير مخوّل لإدارة المؤسسات.',true);$('login').classList.remove('hidden');$('app').classList.add('hidden');return false;
+ }
+ if(!await requireApprovedManagerDevice()){
+  message('هذا الجهاز غير معتمد. افتح لوحة المدير من الهاتف المسجّل للموافقة على الجهاز الجديد.',true);
+  $('login').classList.remove('hidden');$('app').classList.add('hidden');return false;
  }
  $('login').classList.add('hidden');$('app').classList.remove('hidden');await loadAll();subscribeNotifications();return true;
 }
