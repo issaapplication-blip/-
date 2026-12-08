@@ -287,7 +287,7 @@ const contractDocsAnchor=document.createComment('RAFIQ contract tools original p
 $('qrManagementSection').parentNode.insertBefore(qrManagementAnchor,$('qrManagementSection'));
 $('contractDocsSection').parentNode.insertBefore(contractDocsAnchor,$('contractDocsSection'));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let allRequests=[]; let directoryPartners=[]; let managerUserId=null; let allFiles=[]; let legacyDocuments=[]; let acceptedMembers=[]; let liveChannel=null; let showPendingOnly=false; let refreshTimer=null; let partnerContractDocs=[]; let activeServiceCategory=null; let activeServicePartnerId=null;
+let allRequests=[]; let directoryPartners=[]; let managerUserId=null; let allFiles=[]; let legacyDocuments=[]; let acceptedMembers=[]; let liveChannel=null; let showPendingOnly=false; let refreshTimer=null; let partnerContractDocs=[]; let activeServiceCategory=null; let activeServicePartnerId=null; let directoryPartnerUsers=[]; let directoryUserProfiles=[];
 
 function showAuthError(text){$('authMsg').innerHTML='<div class="err">'+esc(text)+'</div>'}
 function showMsg(text,ok=false){$('dashMsg').innerHTML='<div class="'+(ok?'ok':'err')+'">'+esc(text)+'</div>'}
@@ -429,9 +429,12 @@ function renderServiceCategory(category){
   const coupons=rafiqCoupons.filter(x=>x.partner_id===p.id);
   const docs=partnerContractDocs.filter(d=>d.partner_id===p.id);
   const redemptions=rafiqRedemptions.filter(x=>x.partner_id===p.id);
+  const linkedUsers=directoryPartnerUsers.filter(x=>x.partner_id===p.id&&x.is_active);
   const contract={active:'عقد ساري',pending:'بانتظار الاتفاق',negotiating:'قيد التفاوض',suspended:'موقوف',ended:'منتهٍ'}[p.contract_status]||p.contract_status||'غير محدد';
   const publication={published:'منشور',draft:'مسودة',hidden:'مخفي'}[p.publication_status]||p.publication_status||'غير محدد';
   target.innerHTML='<article class="service-center service-center-file" data-service-center="'+esc(p.id)+'"><div class="service-page-head"><button class="btn alt" type="button" data-close-center-file>← قائمة المراكز</button><h3>'+esc(p.name)+'</h3></div><div class="service-center-grid"><div><b>الاختصاص:</b> '+esc(names[category])+'</div><div><b>المنطقة:</b> '+esc(p.region||'—')+'</div><div><b>العنوان:</b> '+esc(p.address||'—')+'</div><div><b>الهاتف:</b> <span dir="ltr">'+esc(p.public_phone||'—')+'</span></div><div><b>واتساب:</b> <span dir="ltr">'+esc(p.public_whatsapp||'—')+'</span></div><div><b>الموقع:</b> '+(p.website?'<a href="'+esc(p.website)+'" target="_blank" rel="noopener">فتح الموقع</a>':'—')+'</div><div><b>مسؤول الفواتير:</b> '+esc(p.billing_contact_name||'—')+'</div><div><b>بريد الفواتير:</b> '+esc(p.billing_email||'—')+'</div><div><b>واتساب الفواتير:</b> <span dir="ltr">'+esc(p.billing_whatsapp||'—')+'</span></div><div><b>التعاقد:</b> '+esc(contract)+'</div><div><b>النشر:</b> '+esc(publication)+'</div><div><b>التسوية:</b> '+esc(p.settlement_frequency==='daily'?'يومية':p.settlement_frequency==='weekly'?'أسبوعية':p.settlement_frequency||'—')+'</div></div><div class="service-subpanel"><b>وصف المركز:</b> '+esc(p.description||'—')+'<br><b>الخدمات:</b> '+esc(Array.isArray(p.services)?p.services.join('، '):p.services||'—')+'</div>'+
+    '<div class="service-subpanel"><strong>المسؤولون المرتبطون بهذا المركز</strong>'+(linkedUsers.length?linkedUsers.map(u=>{const profile=directoryUserProfiles.find(x=>x.id===u.user_id);return '<p>'+esc(u.role==='owner'?'مسؤول المؤسسة':'موظف المركز')+' · '+esc(profile?.email||'حساب مرتبط')+'</p>';}).join(''):'<p class="small">لا توجد حسابات مسؤولين أو موظفين مرتبطة بهذا المركز حالياً.</p>')+'</div>'+
+    '<div class="service-subpanel"><strong>فروع المركز</strong>'+(Array.isArray(p.branches)&&p.branches.length?p.branches.map(b=>'<p>'+esc(typeof b==='string'?b:(b.name||b.address||JSON.stringify(b)))+'</p>').join(''):typeof p.branches==='string'&&p.branches.trim()?'<p>'+esc(p.branches)+'</p>':'<p class="small">لا توجد بيانات فروع محفوظة في سجل هذا المركز حالياً.</p>')+'</div>'+
     '<div class="service-subpanel"><strong>عروض هذا المركز وأسعاره فقط</strong>'+(offers.length?offers.map(o=>'<p>'+esc(o.title)+' — '+esc(o.service_label||'')+' · خصم العميل '+esc(o.customer_discount_percent)+'% · '+esc(o.price_details||'لا توجد تفاصيل أسعار')+' · '+(o.is_active?'نشط':'غير نشط')+'</p>').join(''):'<p class="small">لا توجد عروض مسجلة لهذا المركز.</p>')+'</div>'+
     '<div class="service-subpanel"><strong>رموز QR الخاصة بهذا المركز</strong>'+(coupons.length?coupons.map(x=>'<p><span dir="ltr">'+esc(x.code_prefix||'QR')+'</span> · '+esc(({issued:'صادر',redeemed:'مستعمل',cancelled:'ملغى',expired:'منتهي'}[x.status]||x.status))+' · '+esc(formatDate(x.issued_at))+'</p>').join(''):'<p class="small">لا توجد رموز صادرة لهذا المركز.</p>')+'</div>'+
     '<div class="service-subpanel"><strong>سجل استعمال هذا المركز</strong>'+(redemptions.length?redemptions.map(x=>'<p>'+esc(offerName(x.offer_id))+' · '+esc(x.gross_amount)+' '+esc(x.currency)+' · صافي المركز '+esc(x.partner_net_amount)+' · '+esc(formatDate(x.redeemed_at))+'</p>').join(''):'<p class="small">لا توجد عمليات استعمال مسجلة.</p>')+'</div>'+
@@ -520,11 +523,18 @@ async function savePartnerStatus(id,contract,publication){
 }
 
 async function loadDirectoryManagement(){
-  const {data:partners,error}=await db.from('rafiq_partners')
-    .select('*')
-    .order('created_at',{ascending:false}).limit(300);
-  if(error){showMsg('تعذر تحميل دليل المراكز: '+error.message);return;}
-  directoryPartners=partners||[];
+  const [partners,links]=await Promise.all([
+    db.from('rafiq_partners').select('*').order('created_at',{ascending:false}).limit(300),
+    db.from('rafiq_partner_users').select('partner_id,user_id,role,is_active,created_at').eq('is_active',true).limit(500)
+  ]);
+  if(partners.error){showMsg('تعذر تحميل دليل المراكز: '+partners.error.message);return;}
+  directoryPartners=partners.data||[];
+  directoryPartnerUsers=links.error?[]:(links.data||[]);
+  const userIds=[...new Set(directoryPartnerUsers.map(x=>x.user_id).filter(Boolean))];
+  if(userIds.length){
+    const profiles=await db.from('profiles').select('id,email').in('id',userIds);
+    directoryUserProfiles=profiles.error?[]:(profiles.data||[]);
+  }else directoryUserProfiles=[];
   renderAllServiceCategories();
 }
 
