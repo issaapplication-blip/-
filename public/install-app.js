@@ -69,6 +69,10 @@
       return;
     }
     if(isIos){iosInstructions();return;}
+    if(document.querySelector("[data-rafiq-install-web-only]")){
+      showHint("إذا لم تظهر نافذة التثبيت تلقائياً، افتح قائمة المتصفح ⋮ واختر «تثبيت التطبيق» أو «إنشاء اختصار» على الكمبيوتر. لا حاجة إلى تنزيل APK.");
+      return;
+    }
     var apk=await apkFallback();
     if(!apk){
       showHint("لإضافة هذه الصفحة إلى الهاتف: افتح قائمة المتصفح ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، استخدم Chrome وافتح الرابط عبر HTTPS."); 
