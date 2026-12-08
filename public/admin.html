@@ -57,10 +57,7 @@ th{background:#f7fbf9;color:#087f58}
 .admin-nav a{flex:0 0 auto;padding:9px 12px;border-radius:9px;background:#eaf4ef;color:#17372d;text-decoration:none;font-weight:800;font-size:13px}
 .admin-nav a:focus-visible{outline:3px solid #b88a22;outline-offset:2px}
 .admin-section{scroll-margin-top:82px}
-.service-nav{margin:14px 0;position:static;top:auto}
-.service-nav a{white-space:nowrap;display:flex;align-items:center;gap:6px}
-.service-nav a small{font-size:11px;color:#66756f}
-.service-nav a:active{background:#dcefe5}
+
 .service-page-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.service-page-head h2{margin:0}
 .service-center{border:1px solid #dce9e2;border-radius:14px;padding:14px;margin:12px 0;background:#fff}
 .service-center-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
@@ -116,12 +113,11 @@ th{background:#f7fbf9;color:#087f58}
 <nav class="admin-nav hidden" id="adminQuickNav" aria-label="التنقل السريع في لوحة الإدارة">
   <a href="#dashboard">نظرة عامة</a>
   <a href="#requestsSection">إنشاء CV &amp; Cover Letter</a>
-  <a href="#documentsSection">الملفات</a>
-  <a href="#acceptedSection">الملفات المعتمدة</a>
-  <a href="#servicesHubSection">خدمات RAFIQ</a>
+  <a href="#service-laboratory" data-service-category="laboratory">🧪 المختبرات <small id="count-laboratory">0</small></a>
+  <a href="#service-radiology_center" data-service-category="radiology_center">🩻 مراكز التصوير الطبي <small id="count-radiology_center">0</small></a>
+  <a href="#service-physiotherapy" data-service-category="physiotherapy">🏃 مراكز العلاج الفيزيائي <small id="count-physiotherapy">0</small></a>
+  <a href="#service-medical_equipment_center" data-service-category="medical_equipment_center">🩺 مراكز بيع وتأجير المعدات الطبية <small id="count-medical_equipment_center">0</small></a>
   <a href="#discountOffersSection">عروض الخصم الواردة</a>
-  <a href="#qrManagementSection">رموز QR</a>
-  <a href="#contractDocsSection">العقود والأسعار</a>
 </nav>
 
 <section class="card hidden admin-section" id="requestsSection">
@@ -152,13 +148,7 @@ th{background:#f7fbf9;color:#087f58}
     <div><h2 style="margin:0">🏥 خدمات RAFIQ</h2><p class="small">اختر نوع المركز لفتح ملفه الإداري الموحد: بيانات المراكز، عروضها، رموز QR، العقود والأسعار.</p></div>
     <button class="btn alt" id="refreshDirectoryPartners" type="button">تحديث بيانات المراكز</button>
   </div>
-  <nav class="admin-nav service-nav" aria-label="ملفات خدمات RAFIQ">
-    <a href="#service-laboratory" data-service-category="laboratory">🧪 المختبرات <small id="count-laboratory">0</small></a>
-    <a href="#service-radiology_center" data-service-category="radiology_center">🩻 مراكز التصوير الطبي <small id="count-radiology_center">0</small></a>
-    <a href="#service-physiotherapy" data-service-category="physiotherapy">🏃 مراكز العلاج الفيزيائي <small id="count-physiotherapy">0</small></a>
-    <a href="#service-medical_equipment_center" data-service-category="medical_equipment_center">🩺 مراكز بيع وتأجير المعدات الطبية <small id="count-medical_equipment_center">0</small></a>
-    <a href="#requestsSection">📄 إنشاء CV &amp; Cover Letter</a>
-  </nav>
+  <p class="small">اختر الاختصاص من شريط التنقل العلوي لفتح ملفه الموحد. يحتوي ملف كل مركز على بياناته وعروضه ورموز QR والعقود والأسعار والمستندات المرتبطة به.</p>
   <p class="small">كل مركز يظهر داخل فئته مع بياناته وعروضه ورموزه وسجل مستنداته. استخدم أزرار الملف للانتقال مباشرةً إلى أدوات الإدارة المرتبطة به.</p>
 </section>
 <section class="card hidden admin-section service-category-page" id="service-laboratory"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🧪 ملف المختبرات</h2></div><div id="service-list-laboratory"></div></section>
