@@ -770,14 +770,9 @@ async function enterDashboard(){
   const gate=await isAdmin();
   if(!gate){sessionStorage.removeItem('rafiq_admin_return_path');['dashboard','requestsSection','documentsSection','acceptedSection','partnerInvitesSection','servicesHubSection','service-laboratory','service-radiology_center','service-medical_equipment_center','service-physiotherapy','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
   managerUserId=gate.user.id;
-  const adminReturnPath=sessionStorage.getItem('rafiq_admin_return_path');
-  if(adminReturnPath){
-    sessionStorage.removeItem('rafiq_admin_return_path');
-    if(['/dashboard.html','/partner-management.html'].includes(adminReturnPath)){
-      window.location.replace(new URL(adminReturnPath,window.location.origin).href);
-      return;
-    }
-  }
+  // Always keep successful manager sign-in on this protected admin page.
+  // Old dashboard return paths can point to retired pages that redirect to the public home page.
+  sessionStorage.removeItem('rafiq_admin_return_path');
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
   $('auth').classList.add('hidden');$('adminBrandIntro').classList.add('hidden');$('dashboard').classList.add('hidden');$('cvServiceFile').classList.add('hidden');$('adminQuickNav').classList.add('hidden');$('requestsSection').classList.add('hidden');$('documentsSection').classList.add('hidden');$('acceptedSection').classList.add('hidden');$('partnerInvitesSection').classList.add('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.add('hidden');restoreManagementPanels();
   await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
