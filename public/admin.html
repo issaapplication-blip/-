@@ -489,6 +489,8 @@ document.addEventListener('click',e=>{
   const closeFile=e.target.closest('[data-close-center-file]');
   if(openFile&&activeServiceCategory){
     activeServicePartnerId=openFile.dataset.openCenterFile;
+    $('qrManagementSection').classList.remove('hidden');
+    $('contractDocsSection').classList.remove('hidden');
     renderServiceCategory(activeServiceCategory);
     fillPartnerSelects();
     renderQrManagementRows();
