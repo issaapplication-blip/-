@@ -248,6 +248,39 @@ test("public language engine parses as valid JavaScript", () => {
   expect(() => new Function(directoryI18n)).not.toThrow();
 });
 
+test("shared language engine creates the RAFIQ topbar with left menu and right language control", () => {
+  expect(directoryI18n).toContain("function ensureTopbar()");
+  expect(directoryI18n).toContain("host.insertBefore(details, host.firstChild)");
+  expect(directoryI18n).toContain("host.insertBefore(bar, host.firstChild)");
+  expect(directoryI18n).toContain(".topbar>.topbar-menu{order:1");
+  expect(directoryI18n).toContain(".topbar>.ra-lang{order:2");
+  expect(directoryI18n).toContain(".topbar>.ra-lang .ra-lang-menu button{display:flex;width:100%");
+  for (const path of ["public/index.html","public/services.html","public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"]) {
+    expect(read(path)).toContain("/i18n.js");
+  }
+  expect(adminHtml).toContain('data-rafiq-internal');
+  expect(adminHtml).toContain('/i18n.js?v=7');
+});
+
+test("admin CV and Cover Letter files are grouped and specialty tools are isolated by selected category", () => {
+  expect(adminHtml).toContain('id="cvServiceFile"');
+  expect(adminHtml).toContain('href="#cvServiceFile"');
+  for (const category of ["laboratory","radiology_center","physiotherapy","medical_equipment_center"]) {
+    expect(adminHtml).toContain('data-service-category="'+category+'"');
+    expect(adminHtml).toContain('id="service-'+category+'"');
+    expect(adminHtml).toContain('id="service-list-'+category+'"');
+  }
+  expect(adminHtml).toContain("function visibleServicePartners()");
+  expect(adminHtml).toContain("p.category===activeServiceCategory");
+  expect(adminHtml).toContain("const visibleIds=new Set(visibleServicePartners().map(p=>p.id))");
+  expect(adminHtml).toContain("page.appendChild($('qrManagementSection'))");
+  expect(adminHtml).toContain("page.appendChild($('contractDocsSection'))");
+  expect(adminHtml).toContain("restoreManagementPanels()");
+  const inlineScript = adminHtml.match(/<script>\\s*([\\s\\S]*?)<\\/script>/);
+  expect(inlineScript).not.toBeNull();
+  expect(() => new Function(inlineScript![1])).not.toThrow();
+});
+
 test("switching the directory language back to Arabic restores the original page title", () => {
   expect(directoryI18n).toContain("if (code === DEFAULT) document.title = originalDocumentTitle;");
 });
