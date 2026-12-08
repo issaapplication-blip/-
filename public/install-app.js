@@ -1,118 +1,159 @@
-/* RAFIQ | رفيق — direct PWA installer */
-(function(){
+/* RAFIQ | رفيق — reliable PWA install controller */
+(function () {
   "use strict";
-  if(window.__RAFIQ_INSTALL_CONTROLLER_V96__) return;
-  window.__RAFIQ_INSTALL_CONTROLLER_V96__=true;
-  var deferredPrompt=null;
-  var installedMedia=window.matchMedia("(display-mode: standalone)");
-  var isIos=/iPad|iPhone|iPod/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if (window.__RAFIQ_INSTALL_CONTROLLER_V97__) return;
+  window.__RAFIQ_INSTALL_CONTROLLER_V97__ = true;
 
-  function installed(){
-    try{return installedMedia.matches||navigator.standalone===true||window.matchMedia("(display-mode: fullscreen)").matches;}catch(_){return false;}
-  }
-  function buttons(){return document.querySelectorAll("[data-rafiq-install],#installApp");}
-  function hints(){return document.querySelectorAll("[data-rafiq-install-hint],#installHint");}
-  function hide(){
-    buttons().forEach(function(b){b.hidden=true;});
-    hints().forEach(function(h){h.hidden=true;});
-    var apk=document.querySelectorAll("[data-rafiq-apk]");
-    apk.forEach(function(a){a.hidden=true;});
-  }
-  function ensureHint(){
-    var h=document.querySelector("[data-rafiq-install-hint],#installHint");
-    if(h)return h;
-    h=document.createElement("div");h.id="installHint";h.setAttribute("role","status");h.setAttribute("aria-live","polite");
-    h.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100001;width:min(92vw,560px);padding:12px 15px;background:#17372d;color:#fff;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.22);text-align:center;font:700 14px/1.7 Arial,Tahoma,sans-serif;direction:rtl";
-    document.body.appendChild(h);return h;
-  }
-  function showHint(text){
-    if(installed()){hide();return;}
-    var h=ensureHint();h.textContent=text;h.hidden=false;
-    hints().forEach(function(x){x.textContent=text;x.hidden=false;});
-  }
-  function showInstallButton(){
-    if(installed()){hide();return;}
-    buttons().forEach(function(b){b.hidden=false;});
-  }
-  function iosInstructions(){
-    showInstallButton();
-    showHint("على iPhone/iPad: اضغط مشاركة ⬆︎ ثم «إضافة إلى الشاشة الرئيسية» ثم «إضافة».");
-  }
-  async function apkFallback(){
-    var candidates=["/rafig.apk","/downloads/rafig.apk"];
-    for(var i=0;i<candidates.length;i++){
-      try{
-        var r=await fetch(candidates[i],{method:"HEAD",cache:"no-store"});
-        if(r.ok){
-          var links=document.querySelectorAll("[data-rafiq-apk]");
-          if(!links.length){
-            var a=document.createElement("a");a.href=candidates[i];a.download="RAFIQ.apk";a.textContent="📦 تنزيل RAFIQ APK";a.setAttribute("data-rafiq-apk","");
-            a.style.cssText="display:inline-flex;align-items:center;justify-content:center;margin:6px;padding:10px 15px;border-radius:12px;background:#edf6f2;color:#087f58;font-weight:900;text-decoration:none";
-            (document.querySelector("[data-rafiq-install-container]")||document.body).appendChild(a);
-          }else links.forEach(function(a){a.href=candidates[i];a.hidden=false;});
-          return true;
-        }
-      }catch(_){}
-    }
-    return false;
-  }
-  async function install(){
-    if(installed()){hide();return;}
-    if(deferredPrompt){
-      var prompt=deferredPrompt;deferredPrompt=null;
-      try{
-        await prompt.prompt();
-        var choice=await prompt.userChoice;
-        if(choice&&choice.outcome==="accepted"){hide();return;}
-      }catch(_){}
-      await apkFallback();
-      return;
-    }
-    if(isIos){iosInstructions();return;}
-    if(document.querySelector("[data-rafiq-install-web-only]")){
-      showHint("إذا لم تظهر نافذة التثبيت تلقائياً، افتح قائمة المتصفح ⋮ واختر «تثبيت التطبيق» أو «إنشاء اختصار» على الكمبيوتر. لا حاجة إلى تنزيل APK.");
-      return;
-    }
-    var apk=await apkFallback();
-    if(!apk){
-      showHint("لإضافة هذه الصفحة إلى الهاتف: افتح قائمة المتصفح ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، استخدم Chrome وافتح الرابط عبر HTTPS."); 
-    }
-  }
+  var deferredPrompt = null;
+  var installBusy = false;
+  var installedMedia = window.matchMedia ? window.matchMedia("(display-mode: standalone)") : { matches: false };
+  var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent || "") ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(navigator.userAgent || "");
+  var isChromium = /Chrome|CriOS|Edg\//i.test(navigator.userAgent || "");
 
-  window.addEventListener("beforeinstallprompt",function(e){
-    e.preventDefault();
-    deferredPrompt=e;
-    showInstallButton();
-    showHint("هذه الصفحة جاهزة للتثبيت. اضغط «تثبيت الصفحة» لإضافتها إلى شاشة جهازك.");
-  },{passive:false});
-
-  window.addEventListener("appinstalled",function(){
-    deferredPrompt=null;
-    hide();
-    window.dispatchEvent(new CustomEvent("rafig:pwa-installed"));
-  });
-  try{installedMedia.addEventListener("change",function(){if(installed())hide();});}catch(_){}
-
-  function bind(){
-    buttons().forEach(function(b){
-      if(b.__rafigBound)return;
-      b.__rafigBound=true;
-      b.addEventListener("click",function(e){e.preventDefault();install();});
+  function log() {
+    try { console.info.apply(console, ["[RAFIQ_INSTALL]"].concat([].slice.call(arguments))); } catch (_) {}
+  }
+  function installed() {
+    try {
+      return !!(installedMedia.matches || navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches));
+    } catch (_) { return false; }
+  }
+  function installButtons() {
+    return document.querySelectorAll("[data-rafiq-install], #installApp, .admin-install-btn");
+  }
+  function hintNode() {
+    var node = document.querySelector("[data-rafiq-install-hint], #installHint");
+    if (node) return node;
+    node = document.createElement("div");
+    node.id = "installHint";
+    node.setAttribute("role", "status");
+    node.setAttribute("aria-live", "polite");
+    node.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;width:min(92vw,560px);padding:14px 16px;background:#17372d;color:#fff;border:2px solid #b88a22;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.28);text-align:center;font:700 15px/1.8 Arial,Tahoma,sans-serif;direction:rtl;display:block";
+    document.body.appendChild(node);
+    return node;
+  }
+  function showHint(message) {
+    if (installed()) return;
+    var node = hintNode();
+    node.textContent = message;
+    node.hidden = false;
+    node.style.display = "block";
+    log("hint:", message);
+  }
+  function hideInstallUI() {
+    installButtons().forEach(function (button) { button.hidden = true; });
+    document.querySelectorAll("[data-rafiq-install-hint], #installHint").forEach(function (node) {
+      node.hidden = true;
     });
   }
-
-  if("serviceWorker" in navigator){
-    navigator.serviceWorker.register("/sw.js?v=92",{scope:"/",updateViaCache:"none"}).then(function(reg){if(reg&&reg.update)reg.update();}).catch(function(e){console.warn("[RAFIQ PWA] Service Worker registration failed",e);});
+  function showInstallButtons() {
+    if (installed()) { hideInstallUI(); return; }
+    installButtons().forEach(function (button) { button.hidden = false; });
+  }
+  function manualInstructions() {
+    if (isIos) {
+      showHint("لتثبيت RAFIQ على iPhone: اضغط زر المشاركة ⬆︎ في Safari، ثم «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».");
+    } else if (isAndroid) {
+      showHint("التثبيت المباشر غير متاح من المتصفح حالياً. افتح قائمة Chrome ⋮ أعلى الشاشة ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». لا تنسخ الرابط ولا تحتاج إلى APK.");
+    } else {
+      showHint("لتثبيت RAFIQ على الكمبيوتر: افتح قائمة Chrome أو Edge ⋮ ثم اختر «تثبيت RAFIQ» أو «التطبيقات ← تثبيت هذا الموقع كتطبيق».");
+    }
+  }
+  async function install() {
+    if (installBusy) return;
+    if (installed()) {
+      showHint("تطبيق RAFIQ مثبت بالفعل على هذا الجهاز.");
+      return;
+    }
+    if (deferredPrompt) {
+      installBusy = true;
+      var promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      try {
+        log("calling native install prompt");
+        await promptEvent.prompt();
+        var choice = await promptEvent.userChoice;
+        log("native prompt result:", choice && choice.outcome);
+        if (choice && choice.outcome === "accepted") {
+          showHint("تم قبول تثبيت RAFIQ. انتظر اكتمال الإضافة إلى جهازك.");
+          return;
+        }
+        manualInstructions();
+      } catch (error) {
+        log("native prompt failed:", error && (error.message || error));
+        manualInstructions();
+      } finally {
+        installBusy = false;
+      }
+      return;
+    }
+    log("native prompt unavailable; showing browser-specific instructions", {
+      secure: window.isSecureContext,
+      serviceWorker: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+      manifest: !!document.querySelector('link[rel="manifest"]'),
+      chromium: isChromium
+    });
+    manualInstructions();
   }
 
-  function boot(){
-    bind();
-    if(installed()){hide();return;}
-    showInstallButton();
-    if(isIos){showHint("على iPhone/iPad: مشاركة ⬆︎ ← إضافة إلى الشاشة الرئيسية ← إضافة.");return;}
-    /* Keep the action visible before Chromium exposes its native install prompt. */
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
+  window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    deferredPrompt = event;
+    log("beforeinstallprompt captured");
+    showInstallButtons();
+    showHint("أصبح RAFIQ جاهزاً للتثبيت. اضغط زر «تثبيت لوحة المدير» لفتح نافذة التثبيت المباشرة.");
+  }, { passive: false });
 
-  window.RAFIQ_INSTALL={install:install,show:showInstallButton,hide:hide,isInstalled:installed,canPrompt:function(){return !!deferredPrompt;}};
+  window.addEventListener("appinstalled", function () {
+    deferredPrompt = null;
+    log("appinstalled event received");
+    hideInstallUI();
+    showHint("تم تثبيت RAFIQ بنجاح على هذا الجهاز.");
+    window.dispatchEvent(new CustomEvent("rafig:pwa-installed"));
+  });
+
+  /* Delegated click handling catches every install button, including dynamically rendered buttons. */
+  document.addEventListener("click", function (event) {
+    var target = event.target && event.target.closest
+      ? event.target.closest("[data-rafiq-install], #installApp, .admin-install-btn")
+      : null;
+    if (!target) return;
+    event.preventDefault();
+    event.stopPropagation();
+    log("install button clicked", target.id || target.className || "button");
+    install();
+  }, true);
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js?v=92", { scope: "/", updateViaCache: "none" })
+        .then(function (registration) {
+          log("service worker registered", registration.scope);
+          if (registration && registration.update) registration.update().catch(function () {});
+        })
+        .catch(function (error) { log("service worker registration failed", error && error.message); });
+    }, { once: true });
+  }
+
+  function boot() {
+    if (installed()) { hideInstallUI(); return; }
+    showInstallButtons();
+    log("controller ready", { secure: window.isSecureContext, ios: isIos, android: isAndroid });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
+  } else {
+    boot();
+  }
+
+  window.RAFIQ_INSTALL = {
+    install: install,
+    show: showInstallButtons,
+    hide: hideInstallUI,
+    isInstalled: installed,
+    canPrompt: function () { return !!deferredPrompt; }
+  };
 })();
