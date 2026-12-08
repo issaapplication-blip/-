@@ -276,6 +276,9 @@ test("admin CV and Cover Letter files are grouped and specialty tools are isolat
   expect(adminHtml).toContain("page.appendChild($('qrManagementSection'))");
   expect(adminHtml).toContain("page.appendChild($('contractDocsSection'))");
   expect(adminHtml).toContain("restoreManagementPanels()");
+  expect(adminHtml).toContain("function restoreAdminOverview()");
+  expect(adminHtml).toContain("['dashboard','cvServiceFile','partnerInvitesSection','servicesHubSection','discountOffersSection'].forEach(id=>$(id).classList.add('hidden'))");
+  expect(adminHtml).toContain("restoreAdminOverview();location.hash='servicesHubSection';");
   const inlineScript = adminHtml.match(/<script>\\s*([\\s\\S]*?)<\\/script>/);
   expect(inlineScript).not.toBeNull();
   expect(() => new Function(inlineScript![1])).not.toThrow();
