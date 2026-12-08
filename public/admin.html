@@ -582,9 +582,12 @@ function visibleServicePartners(){
   return directoryPartners.filter(p=>(!activeServiceCategory||p.category===activeServiceCategory)&&(!activeServicePartnerId||p.id===activeServicePartnerId));
 }
 function fillPartnerSelects(){
-  const eligible=visibleServicePartners().filter(p=>p.contract_status==='active');
+  const visible=visibleServicePartners();
+  const eligible=visible.filter(p=>p.contract_status==='active');
   const opts=eligible.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
-  ['offerPartner','couponPartner','staffPartner','contractDocPartner'].forEach(id=>$(id).innerHTML=opts||'<option value="">لا توجد مراكز بعقود سارية ضمن هذا الاختصاص</option>');
+  const contractOpts=visible.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
+  ['offerPartner','couponPartner','staffPartner'].forEach(id=>$(id).innerHTML=opts||'<option value="">لا توجد مراكز بعقود سارية ضمن هذا الملف</option>');
+  $('contractDocPartner').innerHTML=contractOpts||'<option value="">لا توجد مراكز ضمن هذا الملف</option>';
   fillOfferSelect();
 }
 function fillOfferSelect(){
