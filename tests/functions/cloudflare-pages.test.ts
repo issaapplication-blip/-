@@ -262,7 +262,7 @@ test("shared language engine creates the RAFIQ topbar with left menu and right l
   expect(adminHtml).toContain('/i18n.js?v=7');
 });
 
-test("admin CV and Cover Letter files are grouped and specialty tools are isolated by selected category", () => {
+test("admin CV and Cover Letter remain grouped and each center opens an isolated management file", () => {
   expect(adminHtml).toContain('id="cvServiceFile"');
   expect(adminHtml).toContain('href="#cvServiceFile"');
   for (const category of ["laboratory","radiology_center","physiotherapy","medical_equipment_center"]) {
@@ -270,16 +270,23 @@ test("admin CV and Cover Letter files are grouped and specialty tools are isolat
     expect(adminHtml).toContain('id="service-'+category+'"');
     expect(adminHtml).toContain('id="service-list-'+category+'"');
   }
-  expect(adminHtml).toContain("function visibleServicePartners()");
-  expect(adminHtml).toContain("p.category===activeServiceCategory");
+  expect(adminHtml).toContain("function renderServiceCategory(category)");
+  expect(adminHtml).toContain("data-open-center-file");
+  expect(adminHtml).toContain("data-close-center-file");
+  expect(adminHtml).toContain("let activeServicePartnerId=null");
+  expect(adminHtml).toContain("activeServicePartnerId=openFile.dataset.openCenterFile");
+  expect(adminHtml).toContain("activeServicePartnerId=null");
+  expect(adminHtml).toContain("p.id===activeServicePartnerId");
   expect(adminHtml).toContain("const visibleIds=new Set(visibleServicePartners().map(p=>p.id))");
   expect(adminHtml).toContain("page.appendChild($('qrManagementSection'))");
   expect(adminHtml).toContain("page.appendChild($('contractDocsSection'))");
   expect(adminHtml).toContain("restoreManagementPanels()");
   expect(adminHtml).toContain("function restoreAdminOverview()");
-  expect(adminHtml).toContain("['dashboard','cvServiceFile','partnerInvitesSection','servicesHubSection','discountOffersSection'].forEach(id=>$(id).classList.add('hidden'))");
+  expect(adminHtml).toContain("data-open-center-file");
+  expect(adminHtml).toContain("$('qrManagementSection').classList.add('hidden')");
+  expect(adminHtml).toContain("$('contractDocsSection').classList.add('hidden')");
   expect(adminHtml).toContain("restoreAdminOverview();location.hash='servicesHubSection';");
-  const inlineScript = adminHtml.match(/<script>\s*([\s\S]*?)<\/script>/);
+  const inlineScript = adminHtml.match(/<script>\\s*([\\s\\S]*?)<\\/script>/);
   expect(inlineScript).not.toBeNull();
   expect(() => new Function(inlineScript![1])).not.toThrow();
 });
