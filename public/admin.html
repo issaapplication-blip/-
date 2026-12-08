@@ -466,17 +466,10 @@ async function loadDirectoryManagement(){
   const {data:partners,error}=await db.from('rafiq_partners')
     .select('id,name,category,region,public_phone,contract_status,publication_status,created_at,updated_at')
     .order('created_at',{ascending:false}).limit(300);
-  if(error){showMsg('تعذر تحميل دليل المراكز: '+error.message);$('directoryPartnerRows').innerHTML='<tr><td colspan="7">تعذر تحميل المراكز.</td></tr>';return;}
+  if(error){showMsg('تعذر تحميل دليل المراكز: '+error.message);return;}
   directoryPartners=partners||[];
   renderAllServiceCategories();
-  $('directoryPartnerRows').innerHTML=directoryPartners.map(p=>{
-    const contractOptions=[['pending','بانتظار الاتفاق'],['negotiating','قيد التفاوض'],['active','عقد ساري'],['suspended','موقوف'],['ended','منتهٍ']].map(([v,l])=>'<option value="'+v+'" '+(p.contract_status===v?'selected':'')+'>'+l+'</option>').join('');
-    const publicationOptions=[['draft','مسودة'],['published','منشور'],['hidden','مخفي']].map(([v,l])=>'<option value="'+v+'" '+(p.publication_status===v?'selected':'')+'>'+l+'</option>').join('');
-    const category=({laboratory:'مختبرات',radiology_center:'تصوير طبي',physiotherapy:'علاج فيزيائي',medical_equipment_center:'معدات طبية'})[p.category]||p.category||'—';
-    return '<tr data-partner-row="'+esc(p.id)+'"><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(category)+'</td><td>'+esc(p.region||'—')+'</td><td dir="ltr">'+esc(p.public_phone||'—')+'</td><td><select data-contract-status>'+contractOptions+'</select></td><td><select data-publication-status>'+publicationOptions+'</select></td><td><button class="btn" type="button" data-save-directory-partner="'+esc(p.id)+'">حفظ الحالة</button></td></tr>';
-  }).join('')||'<tr><td colspan="7">لا توجد مراكز مسجلة في الدليل بعد.</td></tr>';
 }
-
 
 async function loadDiscountOffers(){
   const {data,error}=await db.from('rafig_discount_offers')
@@ -726,18 +719,6 @@ $('discountOffersList').addEventListener('click',async e=>{
   await loadDiscountOffers();
 });
 $('refreshDiscountOffers').onclick=()=>loadDiscountOffers();
-$('directoryPartnerRows').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-save-directory-partner]');if(!b)return;
-  const row=b.closest('tr'),id=b.dataset.saveDirectoryPartner;
-  const contract=row.querySelector('[data-contract-status]').value;
-  const publication=row.querySelector('[data-publication-status]').value;
-  if(publication==='published'&&contract!=='active'){showMsg('لا يمكن نشر المركز قبل تفعيل العقد واعتماد الإدارة.');return;}
-  if(!confirm('حفظ حالة التعاقد والنشر لهذا المركز؟'))return;
-  b.disabled=true;
-  const {error}=await db.from('rafiq_partners').update({contract_status:contract,publication_status:publication}).eq('id',id);
-  if(error){showMsg('تعذر حفظ بيانات المركز: '+error.message);b.disabled=false;return;}
-  showMsg('حُفظت حالة التعاقد والنشر.',true);await loadDirectoryManagement();
-});
 document.querySelectorAll('[data-copy-path]').forEach(b=>b.addEventListener('click',async()=>{
   const url=new URL(b.dataset.copyPath,window.location.origin).href;
   try{await navigator.clipboard.writeText(url);showMsg('نُسخ الرابط: '+url,true);}
