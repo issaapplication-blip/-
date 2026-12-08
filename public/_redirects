@@ -2,3 +2,4 @@
 /manager /admin.html 200
 /manager/ /admin.html 200
 /admin /admin.html 200
+/admin/ /admin.html 200
