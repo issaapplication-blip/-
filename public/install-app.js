@@ -1,8 +1,8 @@
 /* RAFIQ | رفيق — direct PWA installer */
 (function(){
   "use strict";
-  if(window.__RAFIQ_INSTALL_CONTROLLER_V93__) return;
-  window.__RAFIQ_INSTALL_CONTROLLER_V92__=true;
+  if(window.__RAFIQ_INSTALL_CONTROLLER_V95__) return;
+  window.__RAFIQ_INSTALL_CONTROLLER_V95__=true;
   var deferredPrompt=null;
   var installedMedia=window.matchMedia("(display-mode: standalone)");
   var isIos=/iPad|iPhone|iPod/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -79,7 +79,7 @@
     e.preventDefault();
     deferredPrompt=e;
     showInstallButton();
-    showHint("التطبيق جاهز للتثبيت. اضغط «تثبيت منصة رفيق» لإضافته مباشرة إلى جهازك.");
+    showHint("هذه الصفحة جاهزة للتثبيت. اضغط «تثبيت الصفحة» لإضافتها إلى شاشة جهازك.");
   },{passive:false});
 
   window.addEventListener("appinstalled",function(){
