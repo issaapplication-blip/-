@@ -434,11 +434,18 @@ function restoreManagementPanels(){
   if(qrManagementAnchor.parentNode)qrManagementAnchor.parentNode.insertBefore($('qrManagementSection'),qrManagementAnchor.nextSibling);
   if(contractDocsAnchor.parentNode)contractDocsAnchor.parentNode.insertBefore($('contractDocsSection'),contractDocsAnchor.nextSibling);
 }
+function restoreAdminOverview(){
+  document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));
+  restoreManagementPanels();
+  activeServiceCategory=null;
+  ['dashboard','cvServiceFile','partnerInvitesSection','servicesHubSection','discountOffersSection'].forEach(id=>$(id).classList.remove('hidden'));
+  fillPartnerSelects();
+}
 function openServiceCategory(category){
   if(!['laboratory','radiology_center','physiotherapy','medical_equipment_center'].includes(category))return;
   activeServiceCategory=category;
   document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));
-  $('servicesHubSection').classList.add('hidden');
+  ['dashboard','cvServiceFile','partnerInvitesSection','servicesHubSection','discountOffersSection'].forEach(id=>$(id).classList.add('hidden'));
   const page=$('service-'+category);
   if(page){
     page.classList.remove('hidden');
@@ -454,14 +461,9 @@ function openServiceCategory(category){
 }
 document.querySelectorAll('[data-service-category]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();openServiceCategory(link.dataset.serviceCategory);}));
 document.querySelectorAll('#adminQuickNav a:not([data-service-category])').forEach(link=>link.addEventListener('click',()=>{
-  if(!activeServiceCategory)return;
-  document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));
-  restoreManagementPanels();
-  activeServiceCategory=null;
-  $('servicesHubSection').classList.remove('hidden');
-  fillPartnerSelects();
+  if(activeServiceCategory)restoreAdminOverview();
 }));
-document.querySelectorAll('[data-back-services]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));restoreManagementPanels();activeServiceCategory=null;$('servicesHubSection').classList.remove('hidden');fillPartnerSelects();location.hash='servicesHubSection';}));
+document.querySelectorAll('[data-back-services]').forEach(button=>button.addEventListener('click',()=>{restoreAdminOverview();location.hash='servicesHubSection';}));
 document.addEventListener('click',e=>{
   const qr=e.target.closest('[data-open-qr-center]');
   const docs=e.target.closest('[data-open-contract-center]');
