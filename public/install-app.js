@@ -1,7 +1,7 @@
 /* RAFIQ | رفيق — direct PWA installer */
 (function(){
   "use strict";
-  if(window.__RAFIQ_INSTALL_CONTROLLER_V92__) return;
+  if(window.__RAFIQ_INSTALL_CONTROLLER_V93__) return;
   window.__RAFIQ_INSTALL_CONTROLLER_V92__=true;
   var deferredPrompt=null;
   var installedMedia=window.matchMedia("(display-mode: standalone)");
@@ -71,7 +71,7 @@
     if(isIos){iosInstructions();return;}
     var apk=await apkFallback();
     if(!apk){
-      showHint("التثبيت المباشر غير متاح من هذا المتصفح الآن. افتح RAFIQ في Chrome أو Edge عبر HTTPS ثم اضغط «تثبيت»."); 
+      showHint("لإضافة هذه الصفحة إلى الهاتف: افتح قائمة المتصفح ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، استخدم Chrome وافتح الرابط عبر HTTPS."); 
     }
   }
 
@@ -104,9 +104,9 @@
   function boot(){
     bind();
     if(installed()){hide();return;}
-    if(isIos){showInstallButton();showHint("على iPhone/iPad: مشاركة ⬆︎ ← إضافة إلى الشاشة الرئيسية ← إضافة.");return;}
-    /* On Chromium, the button remains hidden until beforeinstallprompt fires. */
-    buttons().forEach(function(b){b.hidden=true;});
+    showInstallButton();
+    if(isIos){showHint("على iPhone/iPad: مشاركة ⬆︎ ← إضافة إلى الشاشة الرئيسية ← إضافة.");return;}
+    /* Keep the action visible before Chromium exposes its native install prompt. */
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 
