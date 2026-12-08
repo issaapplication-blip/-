@@ -23,11 +23,19 @@ table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:right
 <section id="portal" class="hidden">
 <header class="card"><h1 id="partnerName">بوابة المؤسسة</h1><p id="partnerCategory" class="muted"></p><div class="actions"><button class="btn alt" id="refresh">تحديث</button><button class="btn red" id="logout">خروج</button></div></header>
 <div id="notice" class="notice">استخدم كاميرا الهاتف لمسح رمز QR الذي أصدرته إدارة RAFIQ. تأكد من ظهور اسم مؤسستك قبل تأكيد المعاملة.</div>
-<section class="card" id="redeemCard"><h2>التحقق من كود الإحالة وإتمام المعاملة</h2>
-<p class="muted">عند مسح QR يملأ النظام الكود تلقائياً. أدخل قيمة الخدمة الأصلية كما في فاتورة المركز ثم اضغط «تأكيد إتمام المعاملة». الكود لا يعمل إلا لمؤسسته ولمرة واحدة.</p>
+<section class="card" id="redeemCard"><h2>قراءة QR الخاص بإحالة العميل</h2>
+<p class="muted">امسح الرمز الذي أصدرته إدارة RAFIQ. ستظهر بيانات الخدمة والخصم المعتمد للقراءة فقط؛ لا يستطيع المركز تغييرها.</p>
+<div class="actions"><button class="btn" id="startScanner" type="button">📷 تشغيل كاميرا QR</button><button class="btn alt hidden" id="stopScanner" type="button">إيقاف الكاميرا</button></div>
+<video id="qrVideo" class="hidden" playsinline style="width:100%;max-height:320px;background:#101010;border-radius:12px;margin-top:10px"></video>
+<p id="scannerMessage" class="muted" role="status" aria-live="polite">يمكن أيضاً فتح رابط QR أو إدخال الرمز يدوياً.</p>
 <label>رمز الإحالة</label><input id="token" autocomplete="off" spellcheck="false" placeholder="يتم تعبئته من QR">
-<label>قيمة الخدمة قبل الخصم</label><input id="gross" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="مثال: 100.00">
-<div class="actions"><button class="btn" id="redeem">تأكيد إتمام المعاملة</button></div><div id="redeemResult"></div>
+<div class="actions"><button class="btn alt" id="lookupToken" type="button">عرض تفاصيل الإحالة</button></div>
+<div id="referralPreview" class="notice hidden" aria-live="polite"></div>
+<div id="redeemControls" class="hidden">
+<label>قيمة الخدمة الفعلية قبل الخصم</label><input id="gross" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="تُدخل القيمة الفعلية للفاتورة">
+<p class="muted">يحسب النظام الخصم والرسوم تلقائياً حسب الاتفاق المعتمد. لا يمكن تعديل نسب الخصم من هذه الصفحة.</p>
+<div class="actions"><button class="btn" id="redeem">تأكيد إتمام المعاملة</button></div>
+</div><div id="redeemResult"></div>
 </section>
 <section class="card"><h2>الاتفاقات والأسعار المعتمدة</h2><div class="scroll"><table><thead><tr><th>العرض</th><th>الخدمة</th><th>خصم المؤسسة</th><th>خصم العميل</th><th>حصة RAFIQ</th><th>قائمة الأسعار</th></tr></thead><tbody id="offerRows"></tbody></table></div></section>\n<section class="card"><h2>ملخص الإحالات والأكواد</h2><div class="grid" id="stats"></div><div class="scroll"><table><thead><tr><th>مرجع الحالة</th><th>الخدمة</th><th>حالة الإحالة</th><th>حالة الكود</th><th>تاريخ الإصدار</th></tr></thead><tbody id="refRows"></tbody></table></div></section>
 <section class="card"><h2>المعاملات المكتملة</h2><div class="scroll"><table><thead><tr><th>التاريخ</th><th>قيمة الخدمة</th><th>خصم العميل</th><th>المستحق لـ RAFIQ</th><th>صافي المركز بعد التسوية</th></tr></thead><tbody id="redemptionRows"></tbody></table></div></section>
@@ -38,7 +46,19 @@ table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:right
 <script>
 const URL='https://qmuxaehrahfsnabyjens.supabase.co',KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
-let user=null,partner=null,partnerChannel=null;
+let user=null,partner=null,partnerChannel=null,scannerStream=null,scannerActive=false,deviceKey=null,previewedCoupon=null;
+const DEVICE_STORAGE_KEY='rafig_partner_device_v1';
+function getDeviceKey(){
+ try{let v=localStorage.getItem(DEVICE_STORAGE_KEY);if(!v){v=crypto.randomUUID();localStorage.setItem(DEVICE_STORAGE_KEY,v);}return v;}catch{return null;}
+}
+async function registerPartnerDevice(){
+ deviceKey=getDeviceKey();if(!deviceKey){msg('notice','تعذر تسجيل هذا الجهاز. فعّل التخزين المحلي في المتصفح ثم أعد المحاولة.','error');return false;}
+ const {data,error}=await db.rpc('rafiq_register_partner_device',{p_partner_id:partner.id,p_device_key:deviceKey,p_device_label:(navigator.userAgentData?.platform||navigator.platform||'جهاز غير محدد').slice(0,80)});
+ if(error){msg('notice','تعذر التحقق من حد الأجهزة المسموح به. لا يمكن استخدام البوابة حتى تفعيل تسجيل الجهازين من الإدارة.','error');return false;}
+ if(data?.allowed!==true){msg('notice','وصل المركز إلى الحد الأقصى: جهازان مسجلان. تواصل مع الإدارة لإلغاء ربط جهاز قديم.','error');return false;}
+ return true;
+}
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(id,s,cls='muted'){ $(id).textContent=s;$(id).className=cls; }
 async function enter(){
@@ -49,9 +69,11 @@ async function enter(){
  if(links.length!==1){await db.auth.signOut();msg('loginMessage','هذا الحساب مرتبط بأكثر من مؤسسة. يجب تخصيص حساب مستقل لكل مؤسسة.','error');return;}
  const {data:p,error:pe}=await db.from('rafiq_partners').select('id,name,category,region,contract_status,settlement_frequency').eq('id',links[0].partner_id).single();
  if(pe||!p||p.contract_status!=='active'){await db.auth.signOut();msg('loginMessage','المؤسسة غير مفعّلة حالياً.','error');return;}
- partner=p;$('login').classList.add('hidden');$('portal').classList.remove('hidden');
+ partner=p;
+ if(!await registerPartnerDevice()){await db.auth.signOut();return;}
+ $('login').classList.add('hidden');$('portal').classList.remove('hidden');
  $('partnerName').textContent=p.name;$('partnerCategory').textContent=p.category+' · '+(p.region||'لبنان');
- const raw=location.hash.slice(1);if(raw){$('token').value=raw;history.replaceState(null,'',location.pathname);}
+ const raw=location.hash.slice(1);if(raw){$('token').value=raw;history.replaceState(null,'',location.pathname);await lookupReferral();}
  await load();
  if(partnerChannel)db.removeChannel(partnerChannel);
  partnerChannel=db.channel('rafiq-partner-portal-'+partner.id)
@@ -80,6 +102,45 @@ async function load(){
  $('dailyStatementRows').innerHTML=(daily.data||[]).map(x=>'<tr><td>'+esc(x.statement_date)+'</td><td>'+x.redemption_count+'</td><td>'+Number(x.total_due).toFixed(2)+' '+esc(x.currency)+'</td><td>'+esc(x.status)+'</td></tr>').join('');
  $('settlementRows').innerHTML=(sets.data||[]).map(x=>'<tr><td>'+esc(x.period_start)+' – '+esc(x.period_end)+'</td><td>'+esc(x.due_on)+'</td><td>'+Number(x.total_due).toFixed(2)+' '+esc(x.currency)+'</td><td>'+esc(x.status)+'</td></tr>').join('');
 }
+
+function extractToken(value){
+ const raw=String(value||'').trim();if(!raw)return '';
+ try{const u=new URL(raw);return (u.hash||'').replace(/^#/,'')||u.searchParams.get('token')||raw;}catch{return raw.replace(/^#/,'');}
+}
+async function lookupReferral(){
+ const token=extractToken($('token').value);
+ if(!token||token.length<32){msg('scannerMessage','رمز QR غير مكتمل أو غير صالح.','error');return;}
+ $('token').value=token;previewedCoupon=null;$('redeemControls').classList.add('hidden');$('referralPreview').classList.add('hidden');
+ const bytes=new TextEncoder().encode(token),digest=await crypto.subtle.digest('SHA-256',bytes);
+ const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+ const {data:coupons,error}=await db.from('rafiq_partner_coupons').select('id,partner_id,referral_id,offer_id,status,expires_at').eq('token_hash',hash).eq('partner_id',partner.id).limit(1);
+ if(error||!coupons?.length){msg('scannerMessage','لم يتم العثور على إحالة صالحة لهذا المركز. تحقق من الرمز أو تواصل مع الإدارة.','error');return;}
+ const coupon=coupons[0];
+ if(coupon.status!=='issued'||new Date(coupon.expires_at)<=new Date()){msg('scannerMessage','هذا الرمز منتهي الصلاحية أو سبق استخدامه.','error');return;}
+ const [ref,offer]=await Promise.all([
+  db.from('rafiq_referrals').select('customer_reference,service_label,status').eq('id',coupon.referral_id).eq('partner_id',partner.id).maybeSingle(),
+  db.from('rafiq_partner_offers').select('title,service_label,agreed_discount_percent,customer_discount_percent,platform_fee_percent,currency,price_details,terms,is_active').eq('id',coupon.offer_id).eq('partner_id',partner.id).maybeSingle()
+ ]);
+ if(ref.error||offer.error||!ref.data||!offer.data||!offer.data.is_active){msg('scannerMessage','تعذر قراءة بيانات الإحالة أو أن العرض لم يعد معتمداً. راجع الإدارة.','error');return;}
+ previewedCoupon={id:coupon.id,referral_id:coupon.referral_id,offer_id:coupon.offer_id};
+ const o=offer.data,r=ref.data;
+ $('referralPreview').innerHTML='<b>إحالة معتمدة من إدارة RAFIQ</b><br>المركز: '+esc(partner.name)+'<br>مرجع العميل: '+esc(r.customer_reference)+'<br>الخدمة المطلوبة: '+esc(r.service_label)+'<br>العرض: '+esc(o.title)+'<br>الخصم المعتمد للعميل: <b>'+Number(o.customer_discount_percent)+'%</b><br>نسبة الاتفاق الكلية: '+Number(o.agreed_discount_percent)+'%<br>حصة RAFIQ: '+Number(o.platform_fee_percent)+'%<br>الأسعار/التفاصيل المعتمدة: '+esc(o.price_details||'حسب الاتفاق')+'<br>الشروط: '+esc(o.terms||'—')+'<br>صلاحية الرمز حتى: '+new Date(coupon.expires_at).toLocaleString('ar-LB');
+ $('referralPreview').classList.remove('hidden');$('redeemControls').classList.remove('hidden');msg('scannerMessage','تم التحقق من الرمز. راجع تفاصيل الإحالة قبل تنفيذ الخدمة.','success');
+}
+async function startScanner(){
+ if(!('BarcodeDetector' in window)){msg('scannerMessage','ميزة قراءة QR بالكاميرا غير مدعومة في هذا المتصفح. استخدم كاميرا الهاتف لمسح الرمز وفتح الرابط، أو أدخل الرمز يدوياً.','error');return;}
+ try{
+  const detector=new BarcodeDetector({formats:['qr_code']});
+  scannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  $('qrVideo').srcObject=scannerStream;$('qrVideo').classList.remove('hidden');$('stopScanner').classList.remove('hidden');$('startScanner').classList.add('hidden');
+  await $('qrVideo').play();scannerActive=true;msg('scannerMessage','وجّه الكاميرا إلى رمز QR الصادر عن الإدارة.','muted');
+  const scan=async()=>{if(!scannerActive)return;try{const codes=await detector.detect($('qrVideo'));if(codes.length){$('token').value=extractToken(codes[0].rawValue);stopScanner();await lookupReferral();return;}}catch{}requestAnimationFrame(scan);};
+  requestAnimationFrame(scan);
+ }catch{stopScanner();msg('scannerMessage','تعذر تشغيل الكاميرا. اسمح للمتصفح باستخدام الكاميرا وتأكد من فتح الصفحة عبر HTTPS.','error');}
+}
+function stopScanner(){scannerActive=false;if(scannerStream){scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null;}$('qrVideo').pause();$('qrVideo').srcObject=null;$('qrVideo').classList.add('hidden');$('stopScanner').classList.add('hidden');$('startScanner').classList.remove('hidden');}
+$('startScanner').onclick=startScanner;$('stopScanner').onclick=stopScanner;$('lookupToken').onclick=lookupReferral;
+
 $('signupBtn').onclick=async()=>{
  const email=$('signupEmail').value.trim(),password=$('signupPassword').value;
  if(!email||password.length<8){msg('signupMessage','أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.','error');return;}
@@ -96,8 +157,8 @@ $('loginBtn').onclick=async()=>{const {error}=await db.auth.signInWithPassword({
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
 $('refresh').onclick=load;
 $('redeem').onclick=async()=>{
- const token=$('token').value.trim(),gross=Number($('gross').value);
- if(!token||!Number.isFinite(gross)||gross<=0){msg('redeemResult','أدخل الرمز وقيمة الخدمة الأصلية بصورة صحيحة.','error');return;}
+ const token=extractToken($('token').value),gross=Number($('gross').value);
+ if(!previewedCoupon||!token||!Number.isFinite(gross)||gross<=0){msg('redeemResult','اقرأ QR وتحقق من بيانات الإحالة أولاً، ثم أدخل قيمة الفاتورة الفعلية.','error');return;}
  $('redeem').disabled=true;
  const {data,error}=await db.rpc('rafiq_redeem_partner_coupon_at_center',{p_token:token,p_gross_amount:gross,p_partner_id:partner.id});
  $('redeem').disabled=false;
@@ -106,5 +167,6 @@ $('redeem').onclick=async()=>{
  $('redeemResult').innerHTML='<div class="notice"><b>تم تسجيل المعاملة بنجاح.</b><br>خصم العميل: '+Number(d.customer_discount_amount).toFixed(2)+' '+esc(d.currency)+'<br>المبلغ الذي يدفعه العميل: '+Number(d.customer_due_amount).toFixed(2)+' '+esc(d.currency)+'<br>مستحق RAFIQ على المؤسسة: <b>'+Number(d.platform_fee_amount).toFixed(2)+' '+esc(d.currency)+'</b><br>صافي المؤسسة بعد احتساب الخصم وحصة RAFIQ: '+Number(d.partner_net_amount).toFixed(2)+' '+esc(d.currency)+'</div>';
  $('token').value='';$('gross').value='';await load();
 };
+window.addEventListener('pagehide',stopScanner);
 db.auth.onAuthStateChange(()=>setTimeout(enter,0));enter();
 </script></body></html>
