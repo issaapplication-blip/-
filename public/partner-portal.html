@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:right
  <section class="card">
   <div class="actions" style="justify-content:space-between;align-items:center">
    <div><h1>إشراف مدير RAFIQ على المراكز</h1><p class="muted">وضع إشرافي للمدير المعتمد عبر Google. عرض شامل للاتفاقات والإحالات والتسويات؛ لا يسمح بتعديل بيانات المراكز أو تنفيذ معاملات نيابة عنها.</p></div>
-   <div class="actions"><button class="btn alt" id="supervisorRefresh" type="button">تحديث البيانات</button><button class="btn red" id="supervisorLogout" type="button">خروج المدير</button></div>
+   <div class="actions"><a class="btn alt" href="/admin.html">العودة إلى لوحة المدير</a><button class="btn alt" id="supervisorRefresh" type="button">تحديث البيانات</button><button class="btn red" id="supervisorLogout" type="button">خروج المدير</button></div>
   </div>
   <div class="grid" id="supervisorStats"></div>
   <div class="scroll"><table><thead><tr><th>المركز</th><th>الاختصاص والمنطقة</th><th>حالة التعاقد</th><th>العروض النشطة</th><th>الإحالات</th><th>المعاملات</th><th>إجمالي حصة RAFIQ</th></tr></thead><tbody id="supervisorRows"></tbody></table></div>
@@ -206,7 +206,7 @@ $('signupBtn').onclick=async()=>{
  $('signupPassword').value='';
 };
 $('loginBtn').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('loginMessage','تعذر الدخول: '+error.message,'error');return;}await enter();};
-$('managerGoogleLogin').onclick=async()=>{const b=$('managerGoogleLogin');b.disabled=true;b.textContent='جارٍ التحويل إلى Google…';msg('loginMessage','جارٍ الاتصال بخدمة تسجيل الدخول الآمن…');try{const {data,error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/partner-portal.html?mode=supervisor',queryParams:{prompt:'select_account'},skipBrowserRedirect:true}});if(error)throw error;if(!data?.url)throw new Error('لم تُرجع خدمة الدخول رابط Google.');window.location.assign(data.url);}catch(error){b.disabled=false;b.textContent='دخول مدير RAFIQ والإشراف عبر Google';msg('loginMessage','تعذر فتح Google: '+(error?.message||'خطأ غير معروف')+'. لم يتم تغيير إعدادات الأمان.','error');}};
+$('managerGoogleLogin').onclick=async()=>{const b=$('managerGoogleLogin');b.disabled=true;b.textContent='جارٍ التحويل إلى Google…';msg('loginMessage','جارٍ فتح صفحة اختيار حساب Google…');try{const redirectTo=new URL('/partner-portal.html?mode=supervisor',window.location.origin).toString();const {data,error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo,queryParams:{prompt:'select_account'},skipBrowserRedirect:true}});if(error)throw error;if(!data?.url)throw new Error('لم تُرجع خدمة المصادقة رابط Google.');window.location.assign(data.url);}catch(error){b.disabled=false;b.textContent='دخول مدير RAFIQ والإشراف عبر Google';msg('loginMessage','تعذر فتح Google: '+(error?.message||'خطأ غير معروف')+'. لم يتم تغيير إعدادات الأمان.','error');}};
 $('supervisorRefresh').onclick=loadSupervisorDashboard;
 $('supervisorLogout').onclick=async()=>{await db.auth.signOut();location.reload();};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
