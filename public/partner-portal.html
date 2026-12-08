@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#087f58"><title>بوابة المؤسسة المعتمدة | RAFIQ</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#087f58"><link rel="manifest" href="/supervisor-manifest.webmanifest"><title>بوابة المؤسسة المعتمدة | RAFIQ</title>
 <style>
 :root{--g:#087f58;--ink:#17372d;--muted:#66756f;--line:#dce8e2;--bg:#f3f8f5;--red:#a52b2b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Arial,Tahoma,sans-serif}main{max-width:1000px;margin:auto;padding:14px}.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;margin:12px 0}
@@ -8,12 +8,12 @@ label{display:block;font-weight:700;font-size:13px;margin:8px 0 3px}input{width:
 .btn{border:0;border-radius:10px;padding:11px 16px;background:var(--g);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;min-height:42px}.btn.alt{background:#eaf4ef;color:var(--g)}.btn.red{background:var(--red)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.stat{background:#f7fbf9;border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{display:block;color:var(--g);font-size:22px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}.notice{background:#fff8e8;border:1px solid #ead7a8;border-radius:12px;padding:12px}.error{color:var(--red)}.success{color:var(--g)}
 table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--g)}.scroll{overflow:auto}
-@media(max-width:560px){main{padding:8px}.card{padding:13px}}
+@media(max-width:560px){main{padding:8px}.card{padding:13px}}\n.mobile-install{display:none!important}@media(max-width:700px) and (pointer:coarse){.mobile-install{display:inline-flex!important}}
 </style><script src="/js/rafiq-admin-mfa.js?v=2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body><main>
 <section class="card" id="login"><h1>بوابة المؤسسة المتعاقدة</h1><p class="muted">سجّل الدخول بحساب المؤسسة المعتمد. لا يمكن لحساب مؤسسة الاطلاع على بيانات مؤسسة أخرى.</p>
 <label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password">
-<div class="actions"><button class="btn" id="loginBtn">دخول</button><button class="btn alt" id="managerGoogleLogin" type="button">دخول مدير RAFIQ والإشراف عبر Google</button><a class="btn alt" href="/">منصة RAFIQ</a></div><p id="loginMessage" class="muted"></p>
+<div class="actions"><button class="btn" id="loginBtn">دخول</button><button class="btn alt" id="managerGoogleLogin" type="button">دخول مدير RAFIQ والإشراف عبر Google</button><button class="btn alt mobile-install" type="button" data-rafiq-install>⬇️ تثبيت بوابة المدير على الهاتف</button><a class="btn alt" href="/">منصة RAFIQ</a></div><p id="loginMessage" class="muted"></p>
 <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
 <h2>إنشاء حساب الموظف</h2><p class="muted">أدخل البريد الإلكتروني الذي قدمته إدارة المؤسسة وكلمة مرور تختارها. إنشاء الحساب لا يمنح صلاحية الدخول تلقائياً؛ يجب أن تربط إدارة RAFIQ الحساب بالمؤسسة بعد التحقق من الطلب.</p>
 <label>البريد الإلكتروني</label><input id="signupEmail" type="email" autocomplete="email">
@@ -206,7 +206,7 @@ $('signupBtn').onclick=async()=>{
  $('signupPassword').value='';
 };
 $('loginBtn').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('loginMessage','تعذر الدخول: '+error.message,'error');return;}await enter();};
-$('managerGoogleLogin').onclick=async()=>{const b=$('managerGoogleLogin');b.disabled=true;b.textContent='جارٍ التحويل إلى Google…';const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/partner-portal.html?mode=supervisor',queryParams:{prompt:'select_account'}}});if(error){b.disabled=false;b.textContent='دخول مدير RAFIQ والإشراف عبر Google';msg('loginMessage','تعذر بدء دخول المدير: '+error.message,'error');}};
+$('managerGoogleLogin').onclick=async()=>{const b=$('managerGoogleLogin');b.disabled=true;b.textContent='جارٍ التحويل إلى Google…';msg('loginMessage','جارٍ الاتصال بخدمة تسجيل الدخول الآمن…');try{const {data,error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/partner-portal.html?mode=supervisor',queryParams:{prompt:'select_account'},skipBrowserRedirect:true}});if(error)throw error;if(!data?.url)throw new Error('لم تُرجع خدمة الدخول رابط Google.');window.location.assign(data.url);}catch(error){b.disabled=false;b.textContent='دخول مدير RAFIQ والإشراف عبر Google';msg('loginMessage','تعذر فتح Google: '+(error?.message||'خطأ غير معروف')+'. لم يتم تغيير إعدادات الأمان.','error');}};
 $('supervisorRefresh').onclick=loadSupervisorDashboard;
 $('supervisorLogout').onclick=async()=>{await db.auth.signOut();location.reload();};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
@@ -226,4 +226,4 @@ window.addEventListener('pagehide',stopScanner);
 db.auth.onAuthStateChange((event)=>{
  if(event==="INITIAL_SESSION"||event==="SIGNED_IN"||event==="SIGNED_OUT")setTimeout(enter,0);
 });enter();
-</script></body></html>
+</script><script src="/install-app.js?v=96" defer></script></body></html>
