@@ -73,7 +73,7 @@ async function registerPartnerDevice(){
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(id,s,cls='muted'){ $(id).textContent=s;$(id).className=cls; }
-async function enter(){
+async function enterInternal(){
  const {data:{session}}=await db.auth.getSession();user=session?.user||null;
  if(!user){$('login').classList.remove('hidden');$('portal').classList.add('hidden');$('supervisorPortal').classList.add('hidden');$('supervisorMfaGate').classList.add('hidden');return;}
  const [{data:adminFlag,error:adminError},{data:profile,error:profileError}]=await Promise.all([
@@ -103,6 +103,13 @@ async function enter(){
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>{msg('partnerNotifications','لديكم إشعار جديد من RAFIQ.','success');load();})
   .subscribe();
 }
+let partnerEntryPromise=null;
+async function enter(){
+ if(partnerEntryPromise)return partnerEntryPromise;
+ partnerEntryPromise=enterInternal();
+ try{return await partnerEntryPromise;}finally{partnerEntryPromise=null;}
+}
+
 async function loadSupervisorDashboard(){
  msg('supervisorMessage','جارٍ تحميل بيانات الإشراف…');
  const [partners,offers,refs,reds]=await Promise.all([
@@ -216,5 +223,7 @@ $('redeem').onclick=async()=>{
  $('token').value='';$('gross').value='';await load();
 };
 window.addEventListener('pagehide',stopScanner);
-db.auth.onAuthStateChange(()=>setTimeout(enter,0));enter();
+db.auth.onAuthStateChange((event)=>{
+ if(event==="INITIAL_SESSION"||event==="SIGNED_IN"||event==="SIGNED_OUT")setTimeout(enter,0);
+});enter();
 </script></body></html>
