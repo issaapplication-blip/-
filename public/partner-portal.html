@@ -8,12 +8,12 @@ label{display:block;font-weight:700;font-size:13px;margin:8px 0 3px}input{width:
 .btn{border:0;border-radius:10px;padding:11px 16px;background:var(--g);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;min-height:42px}.btn.alt{background:#eaf4ef;color:var(--g)}.btn.red{background:var(--red)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.stat{background:#f7fbf9;border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{display:block;color:var(--g);font-size:22px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}.notice{background:#fff8e8;border:1px solid #ead7a8;border-radius:12px;padding:12px}.error{color:var(--red)}.success{color:var(--g)}
 table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--g)}.scroll{overflow:auto}
-@media(max-width:560px){main{padding:8px}.card{padding:13px}}\n.mobile-install{display:none!important}@media(max-width:700px) and (pointer:coarse){.mobile-install{display:inline-flex!important}}
+@media(max-width:560px){main{padding:8px}.card{padding:13px}}\n.admin-install-btn{display:inline-flex!important}
 </style><script src="/js/rafiq-admin-mfa.js?v=2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body><main>
 <section class="card" id="login"><h1>بوابة المؤسسة المتعاقدة</h1><p class="muted">سجّل الدخول بحساب المؤسسة المعتمد. لا يمكن لحساب مؤسسة الاطلاع على بيانات مؤسسة أخرى.</p>
 <label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password">
-<div class="actions"><button class="btn" id="loginBtn">دخول</button><button class="btn alt" id="managerGoogleLogin" type="button">دخول مدير RAFIQ والإشراف عبر Google</button><button class="btn alt mobile-install" type="button" data-rafiq-install>⬇️ تثبيت بوابة المدير على الهاتف</button><a class="btn alt" href="/">منصة RAFIQ</a></div><p id="loginMessage" class="muted"></p>
+<div class="actions"><button class="btn" id="loginBtn">دخول</button><button class="btn alt" id="managerGoogleLogin" type="button">دخول مدير RAFIQ والإشراف عبر Google</button><button class="btn alt admin-install-btn" type="button" data-rafiq-install>⬇️ تثبيت بوابة المدير على الهاتف</button><a class="btn alt" href="/">منصة RAFIQ</a></div><p id="loginMessage" class="muted"></p>
 <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
 <h2>إنشاء حساب الموظف</h2><p class="muted">أدخل البريد الإلكتروني الذي قدمته إدارة المؤسسة وكلمة مرور تختارها. إنشاء الحساب لا يمنح صلاحية الدخول تلقائياً؛ يجب أن تربط إدارة RAFIQ الحساب بالمؤسسة بعد التحقق من الطلب.</p>
 <label>البريد الإلكتروني</label><input id="signupEmail" type="email" autocomplete="email">
@@ -60,6 +60,17 @@ const URL='https://qmuxaehrahfsnabyjens.supabase.co',KEY='sb_publishable_AYoQSOT
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
 let user=null,partner=null,partnerChannel=null,scannerStream=null,scannerActive=false,deviceKey=null,previewedCoupon=null;
 const DEVICE_STORAGE_KEY='rafig_partner_device_v1';
+const ADMIN_DEVICE_STORAGE_KEY='rafig-admin-device-key-v1';
+function getAdminDeviceKey(){
+ try{let v=localStorage.getItem(ADMIN_DEVICE_STORAGE_KEY);if(!v){v=crypto.randomUUID();localStorage.setItem(ADMIN_DEVICE_STORAGE_KEY,v);}return v;}catch{return null;}
+}
+async function verifyManagerDevice(){
+ const key=getAdminDeviceKey();
+ if(!key)return {allowed:false,error:'تعذر إنشاء معرّف آمن لهذا الجهاز.'};
+ const {data,error}=await db.rpc('rafiq_register_admin_device',{p_device_key:key,p_device_label:(navigator.userAgentData?.platform||navigator.platform||'جهاز المدير').slice(0,80)});
+ if(error)return {allowed:false,error:error.message};
+ return data||{allowed:false};
+}
 function getDeviceKey(){
  try{let v=localStorage.getItem(DEVICE_STORAGE_KEY);if(!v){v=crypto.randomUUID();localStorage.setItem(DEVICE_STORAGE_KEY,v);}return v;}catch{return null;}
 }
@@ -83,6 +94,12 @@ async function enterInternal(){
  if(!adminError&&!profileError&&adminFlag===true&&profile?.role==='admin'&&profile?.status==='active'){
   const allowed=await window.RAFIQAdminMFA.ensure(db,{containerId:'supervisorMfaGate',loginContainerId:'login'});
   if(!allowed){$('portal').classList.add('hidden');$('supervisorPortal').classList.add('hidden');return;}
+  const managerDevice=await verifyManagerDevice();
+  if(managerDevice.allowed!==true){
+   $('portal').classList.add('hidden');$('supervisorPortal').classList.add('hidden');$('login').classList.remove('hidden');
+   msg('loginMessage',managerDevice.approval_required?'هذا الجهاز غير معتمد بعد. افتح لوحة المدير من هاتفك ووافق على طلب اعتماد الكمبيوتر.':'تعذر التحقق من اعتماد جهاز المدير: '+(managerDevice.error||'الجهاز غير معتمد') ,'error');
+   return;
+  }
   $('login').classList.add('hidden');$('portal').classList.add('hidden');$('supervisorPortal').classList.remove('hidden');
   await loadSupervisorDashboard();return;
  }
