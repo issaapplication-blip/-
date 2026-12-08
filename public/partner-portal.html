@@ -9,16 +9,28 @@ label{display:block;font-weight:700;font-size:13px;margin:8px 0 3px}input{width:
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.stat{background:#f7fbf9;border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{display:block;color:var(--g);font-size:22px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}.notice{background:#fff8e8;border:1px solid #ead7a8;border-radius:12px;padding:12px}.error{color:var(--red)}.success{color:var(--g)}
 table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--g)}.scroll{overflow:auto}
 @media(max-width:560px){main{padding:8px}.card{padding:13px}}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+</style><script src="/js/rafiq-admin-mfa.js?v=2"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body><main>
 <section class="card" id="login"><h1>بوابة المؤسسة المتعاقدة</h1><p class="muted">سجّل الدخول بحساب المؤسسة المعتمد. لا يمكن لحساب مؤسسة الاطلاع على بيانات مؤسسة أخرى.</p>
 <label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password">
-<div class="actions"><button class="btn" id="loginBtn">دخول</button><a class="btn alt" href="/">منصة RAFIQ</a></div><p id="loginMessage" class="muted"></p>
+<div class="actions"><button class="btn" id="loginBtn">دخول</button><button class="btn alt" id="managerGoogleLogin" type="button">دخول مدير RAFIQ والإشراف عبر Google</button><a class="btn alt" href="/">منصة RAFIQ</a></div><p id="loginMessage" class="muted"></p>
 <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
 <h2>إنشاء حساب الموظف</h2><p class="muted">أدخل البريد الإلكتروني الذي قدمته إدارة المؤسسة وكلمة مرور تختارها. إنشاء الحساب لا يمنح صلاحية الدخول تلقائياً؛ يجب أن تربط إدارة RAFIQ الحساب بالمؤسسة بعد التحقق من الطلب.</p>
 <label>البريد الإلكتروني</label><input id="signupEmail" type="email" autocomplete="email">
 <label>إنشاء كلمة مرور (8 أحرف على الأقل)</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password">
 <div class="actions"><button class="btn alt" id="signupBtn">إنشاء حساب الموظف</button></div><p id="signupMessage" class="muted" role="status" aria-live="polite"></p>
+</section>
+<section id="supervisorMfaGate" class="card hidden" aria-live="polite"></section>
+<section id="supervisorPortal" class="hidden">
+ <section class="card">
+  <div class="actions" style="justify-content:space-between;align-items:center">
+   <div><h1>إشراف مدير RAFIQ على المراكز</h1><p class="muted">وضع إشرافي للمدير المعتمد عبر Google. عرض شامل للاتفاقات والإحالات والتسويات؛ لا يسمح بتعديل بيانات المراكز أو تنفيذ معاملات نيابة عنها.</p></div>
+   <div class="actions"><button class="btn alt" id="supervisorRefresh" type="button">تحديث البيانات</button><button class="btn red" id="supervisorLogout" type="button">خروج المدير</button></div>
+  </div>
+  <div class="grid" id="supervisorStats"></div>
+  <div class="scroll"><table><thead><tr><th>المركز</th><th>الاختصاص والمنطقة</th><th>حالة التعاقد</th><th>العروض النشطة</th><th>الإحالات</th><th>المعاملات</th><th>إجمالي حصة RAFIQ</th></tr></thead><tbody id="supervisorRows"></tbody></table></div>
+  <p id="supervisorMessage" class="muted" role="status" aria-live="polite"></p>
+ </section>
 </section>
 <section id="portal" class="hidden">
 <header class="card"><h1 id="partnerName">بوابة المؤسسة</h1><p id="partnerCategory" class="muted"></p><div class="actions"><button class="btn alt" id="refresh">تحديث</button><button class="btn red" id="logout">خروج</button></div></header>
@@ -63,7 +75,18 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function msg(id,s,cls='muted'){ $(id).textContent=s;$(id).className=cls; }
 async function enter(){
  const {data:{session}}=await db.auth.getSession();user=session?.user||null;
- if(!user){$('login').classList.remove('hidden');$('portal').classList.add('hidden');return;}
+ if(!user){$('login').classList.remove('hidden');$('portal').classList.add('hidden');$('supervisorPortal').classList.add('hidden');$('supervisorMfaGate').classList.add('hidden');return;}
+ const [{data:adminFlag,error:adminError},{data:profile,error:profileError}]=await Promise.all([
+  db.rpc('is_admin'),
+  db.from('profiles').select('role,status').eq('id',user.id).maybeSingle()
+ ]);
+ if(!adminError&&!profileError&&adminFlag===true&&profile?.role==='admin'&&profile?.status==='active'){
+  const allowed=await window.RAFIQAdminMFA.ensure(db,{containerId:'supervisorMfaGate',loginContainerId:'login'});
+  if(!allowed){$('portal').classList.add('hidden');$('supervisorPortal').classList.add('hidden');return;}
+  $('login').classList.add('hidden');$('portal').classList.add('hidden');$('supervisorPortal').classList.remove('hidden');
+  await loadSupervisorDashboard();return;
+ }
+ $('supervisorPortal').classList.add('hidden');
  const {data:links,error}=await db.from('rafiq_partner_users').select('partner_id,role,is_active').eq('user_id',user.id).eq('is_active',true);
  if(error||!links?.length){await db.auth.signOut();msg('loginMessage','هذا الحساب غير مربوط بمؤسسة معتمدة. تواصل مع إدارة RAFIQ.','error');return;}
  if(links.length!==1){await db.auth.signOut();msg('loginMessage','هذا الحساب مرتبط بأكثر من مؤسسة. يجب تخصيص حساب مستقل لكل مؤسسة.','error');return;}
@@ -79,6 +102,28 @@ async function enter(){
  partnerChannel=db.channel('rafiq-partner-portal-'+partner.id)
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>{msg('partnerNotifications','لديكم إشعار جديد من RAFIQ.','success');load();})
   .subscribe();
+}
+async function loadSupervisorDashboard(){
+ msg('supervisorMessage','جارٍ تحميل بيانات الإشراف…');
+ const [partners,offers,refs,reds]=await Promise.all([
+  db.from('rafiq_partners').select('id,name,category,region,contract_status,publication_status').order('name').limit(2000),
+  db.from('rafiq_partner_offers').select('partner_id,is_active').limit(10000),
+  db.from('rafiq_referrals').select('partner_id,status').limit(10000),
+  db.from('rafiq_partner_redemptions').select('partner_id,platform_fee_amount,redeemed_at').limit(10000)
+ ]);
+ const failed=[partners,offers,refs,reds].find(x=>x.error);
+ if(failed){msg('supervisorMessage','تعذر تحميل بيانات الإشراف: '+(failed.error.message||'تحقق من صلاحيات قاعدة البيانات.'),'error');return;}
+ const ps=partners.data||[],os=offers.data||[],rs=refs.data||[],ds=reds.data||[];
+ const totalFees=ds.reduce((n,x)=>n+Number(x.platform_fee_amount||0),0);
+ $('supervisorStats').innerHTML='<div class="stat"><b>'+ps.length+'</b><span>المراكز المسجلة</span></div><div class="stat"><b>'+ps.filter(x=>x.contract_status==='active').length+'</b><span>مراكز بعقود فعالة</span></div><div class="stat"><b>'+os.filter(x=>x.is_active).length+'</b><span>العروض النشطة</span></div><div class="stat"><b>'+rs.length+'</b><span>الإحالات</span></div><div class="stat"><b>'+ds.length+'</b><span>المعاملات المكتملة</span></div><div class="stat"><b>'+totalFees.toFixed(2)+'</b><span>إجمالي حصة RAFIQ</span></div>';
+ $('supervisorRows').innerHTML=ps.map(p=>{
+  const po=os.filter(x=>x.partner_id===p.id&&x.is_active).length;
+  const pr=rs.filter(x=>x.partner_id===p.id).length;
+  const pd=ds.filter(x=>x.partner_id===p.id);
+  const fees=pd.reduce((n,x)=>n+Number(x.platform_fee_amount||0),0);
+  return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(p.category||'—')+' · '+esc(p.region||'لبنان')+'</td><td>'+esc(p.contract_status||'—')+'</td><td>'+po+'</td><td>'+pr+'</td><td>'+pd.length+'</td><td>'+fees.toFixed(2)+'</td></tr>';
+ }).join('')||'<tr><td colspan="7">لا توجد مراكز مسجلة.</td></tr>';
+ msg('supervisorMessage','تم تحديث بيانات الإشراف. هذا العرض للقراءة فقط؛ جميع عمليات تعديل الاتفاقات والموافقات تبقى من لوحة المدير.');
 }
 async function load(){
  if(!partner)return;
@@ -154,6 +199,9 @@ $('signupBtn').onclick=async()=>{
  $('signupPassword').value='';
 };
 $('loginBtn').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('loginMessage','تعذر الدخول: '+error.message,'error');return;}await enter();};
+$('managerGoogleLogin').onclick=async()=>{const b=$('managerGoogleLogin');b.disabled=true;b.textContent='جارٍ التحويل إلى Google…';const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/partner-portal.html?mode=supervisor',queryParams:{prompt:'select_account'}}});if(error){b.disabled=false;b.textContent='دخول مدير RAFIQ والإشراف عبر Google';msg('loginMessage','تعذر بدء دخول المدير: '+error.message,'error');}};
+$('supervisorRefresh').onclick=loadSupervisorDashboard;
+$('supervisorLogout').onclick=async()=>{await db.auth.signOut();location.reload();};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
 $('refresh').onclick=load;
 $('redeem').onclick=async()=>{
