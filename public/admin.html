@@ -174,7 +174,7 @@ th{background:#f7fbf9;color:#087f58}
 </section>
 
 <section class="card hidden admin-section" id="qrManagementSection">
-  <h2>🎟️ إدارة العروض ورموز QR لهذا الاختصاص</h2>
+  <h2>🎟️ إدارة العروض ورموز QR لهذا المركز</h2>
   <p class="small">كل قسيمة مرتبطة بمركز وعرض محددين. لا يستطيع استعمالها إلا موظف مسجل للمركز نفسه، وبعد نجاح العملية تُغلق نهائياً.</p>
   <div class="qr-grid">
     <div class="detail">
@@ -247,7 +247,7 @@ th{background:#f7fbf9;color:#087f58}
 </section>
 
 <section class="card hidden admin-section" id="contractDocsSection">
-  <h2>📁 عقود هذا الاختصاص وملاحقه وأسعاره</h2>
+  <h2>📁 عقود هذا المركز وملاحقه وأسعاره</h2>
   <p class="small">ملفات خاصة لا يراها إلا مدير RAFIQ. تُحفظ في مساحة تخزين خاصة ولا تُعرض للعامة أو لمراكز أخرى.</p>
   <div class="qr-grid">
     <label class="qr-field">المركز <select id="contractDocPartner"></select></label>
@@ -415,6 +415,7 @@ function renderServiceCategory(category){
   const selected=activeServicePartnerId?partners.find(p=>p.id===activeServicePartnerId):null;
   if(activeServicePartnerId&&!selected)activeServicePartnerId=null;
   if(!selected){
+    restoreManagementPanels();
     target.innerHTML='<div class="center-file-grid">'+partners.map(p=>{
       const offers=rafiqOffers.filter(o=>o.partner_id===p.id);
       const coupons=rafiqCoupons.filter(x=>x.partner_id===p.id);
@@ -440,7 +441,9 @@ function renderServiceCategory(category){
     '<div class="service-subpanel"><strong>رموز QR الخاصة بهذا المركز</strong>'+(coupons.length?coupons.map(x=>'<p><span dir="ltr">'+esc(x.code_prefix||'QR')+'</span> · '+esc(({issued:'صادر',redeemed:'مستعمل',cancelled:'ملغى',expired:'منتهي'}[x.status]||x.status))+' · '+esc(formatDate(x.issued_at))+'</p>').join(''):'<p class="small">لا توجد رموز صادرة لهذا المركز.</p>')+'</div>'+
     '<div class="service-subpanel"><strong>سجل استعمال هذا المركز</strong>'+(redemptions.length?redemptions.map(x=>'<p>'+esc(offerName(x.offer_id))+' · '+esc(x.gross_amount)+' '+esc(x.currency)+' · صافي المركز '+esc(x.partner_net_amount)+' · '+esc(formatDate(x.redeemed_at))+'</p>').join(''):'<p class="small">لا توجد عمليات استعمال مسجلة.</p>')+'</div>'+
     '<div class="service-subpanel"><strong>عقود ومستندات وأسعار هذا المركز</strong>'+(docs.length?docs.map(d=>'<p>'+esc(d.file_name)+' · '+esc(d.document_type)+' · '+esc(formatDate(d.uploaded_at))+'</p>').join(''):'<p class="small">لا توجد مستندات محفوظة لهذا المركز.</p>')+'</div>'+
-    '<div class="service-actions"><button class="btn alt" type="button" data-open-qr-center="'+esc(p.id)+'">إدارة عروض ورموز هذا المركز</button><button class="btn alt" type="button" data-open-contract-center="'+esc(p.id)+'">عقود وأسعار هذا المركز</button><button class="btn alt" type="button" data-edit-center-status="'+esc(p.id)+'">حالة المركز والنشر</button></div></article>';
+    '<div class="service-actions"><button class="btn alt" type="button" data-open-qr-center="'+esc(p.id)+'">إدارة عروض ورموز هذا المركز</button><button class="btn alt" type="button" data-open-contract-center="'+esc(p.id)+'">عقود وأسعار هذا المركز</button><button class="btn alt" type="button" data-edit-center-status="'+esc(p.id)+'">حالة المركز والنشر</button></div></article>'
+  const centerArticle=target.querySelector('.service-center-file');
+  if(centerArticle){centerArticle.appendChild($('qrManagementSection'));centerArticle.appendChild($('contractDocsSection'));$('qrManagementSection').classList.remove('hidden');$('contractDocsSection').classList.remove('hidden');}
 }
 function renderAllServiceCategories(){
   const categories=['laboratory','radiology_center','medical_equipment_center','physiotherapy'];
@@ -469,6 +472,7 @@ function openCvService(){
   document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));
   ['dashboard','partnerInvitesSection','servicesHubSection','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));
   $('cvServiceFile').classList.remove('hidden');
+  $('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');
   activeServiceCategory=null;
   activeServicePartnerId=null;
   location.hash='cvServiceFile';
@@ -482,10 +486,7 @@ function openServiceCategory(category){
   const page=$('service-'+category);
   if(page){
     page.classList.remove('hidden');
-    page.appendChild($('qrManagementSection'));
-    page.appendChild($('contractDocsSection'));
-    $('qrManagementSection').classList.add('hidden');
-    $('contractDocsSection').classList.add('hidden');
+    restoreManagementPanels();
     fillPartnerSelects();
     renderQrManagementRows();
     renderContractDocumentRows();
@@ -504,8 +505,6 @@ document.addEventListener('click',e=>{
   const closeFile=e.target.closest('[data-close-center-file]');
   if(openFile&&activeServiceCategory){
     activeServicePartnerId=openFile.dataset.openCenterFile;
-    $('qrManagementSection').classList.remove('hidden');
-    $('contractDocsSection').classList.remove('hidden');
     renderServiceCategory(activeServiceCategory);
     fillPartnerSelects();
     renderQrManagementRows();
@@ -515,8 +514,7 @@ document.addEventListener('click',e=>{
   }
   if(closeFile&&activeServiceCategory){
     activeServicePartnerId=null;
-    $('qrManagementSection').classList.add('hidden');
-    $('contractDocsSection').classList.add('hidden');
+    restoreManagementPanels();
     renderServiceCategory(activeServiceCategory);
     return;
   }
@@ -600,6 +598,11 @@ function fillPartnerSelects(){
   const contractOpts=visible.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
   ['offerPartner','couponPartner','staffPartner'].forEach(id=>$(id).innerHTML=opts||'<option value="">لا توجد مراكز بعقود سارية ضمن هذا الملف</option>');
   $('contractDocPartner').innerHTML=contractOpts||'<option value="">لا توجد مراكز ضمن هذا الملف</option>';
+  if(activeServicePartnerId){
+    ['offerPartner','couponPartner','staffPartner','contractDocPartner'].forEach(id=>{const select=$(id);if(select){select.value=activeServicePartnerId;const label=select.closest('label');if(label)label.hidden=true;}});
+  }else{
+    ['offerPartner','couponPartner','staffPartner','contractDocPartner'].forEach(id=>{const select=$(id);if(select){const label=select.closest('label');if(label)label.hidden=false;}});
+  }
   fillOfferSelect();
 }
 function fillOfferSelect(){
@@ -616,8 +619,8 @@ async function loadContractDocuments(){
 function renderContractDocumentRows(){
   const labels={signed_contract:'عقد موقّع',amendment:'ملحق عقد',pricing_schedule:'جدول أسعار',other:'مستند آخر'};
   const visibleIds=new Set(visibleServicePartners().map(p=>p.id));
-  const rows=partnerContractDocs.filter(d=>!activeServiceCategory||visibleIds.has(d.partner_id));
-  $('contractDocRows').innerHTML=rows.map(d=>'<tr><td>'+esc(partnerName(d.partner_id))+'</td><td>'+esc(d.file_name)+'<br><span class="small">'+esc(d.notes||'')+'</span></td><td>'+esc(labels[d.document_type]||d.document_type)+'</td><td>'+Math.ceil(Number(d.file_size||0)/1024)+' KB</td><td>'+esc(formatDate(d.uploaded_at))+'</td><td><button class="btn alt" data-contract-doc="'+esc(d.storage_path)+'" data-contract-name="'+esc(d.file_name)+'">فتح / تنزيل</button></td></tr>').join('')||'<tr><td colspan="6">لا توجد مستندات محفوظة لهذا الاختصاص.</td></tr>';
+  const rows=partnerContractDocs.filter(d=>visibleIds.has(d.partner_id));
+  $('contractDocRows').innerHTML=rows.map(d=>'<tr><td>'+esc(partnerName(d.partner_id))+'</td><td>'+esc(d.file_name)+'<br><span class="small">'+esc(d.notes||'')+'</span></td><td>'+esc(labels[d.document_type]||d.document_type)+'</td><td>'+Math.ceil(Number(d.file_size||0)/1024)+' KB</td><td>'+esc(formatDate(d.uploaded_at))+'</td><td><button class="btn alt" data-contract-doc="'+esc(d.storage_path)+'" data-contract-name="'+esc(d.file_name)+'">فتح / تنزيل</button></td></tr>').join('')||'<tr><td colspan="6">لا توجد مستندات محفوظة لهذا المركز.</td></tr>';
 }
 $('uploadContractDoc').onclick=async()=>{
   const partnerId=$('contractDocPartner').value,file=$('contractDocFile').files?.[0];
@@ -776,7 +779,7 @@ async function enterDashboard(){
     }
   }
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
-  $('auth').classList.add('hidden');$('adminBrandIntro').classList.add('hidden');$('dashboard').classList.add('hidden');$('cvServiceFile').classList.add('hidden');$('adminQuickNav').classList.add('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.add('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.add('hidden');restoreManagementPanels();
+  $('auth').classList.add('hidden');$('adminBrandIntro').classList.add('hidden');$('dashboard').classList.add('hidden');$('cvServiceFile').classList.add('hidden');$('adminQuickNav').classList.add('hidden');$('requestsSection').classList.add('hidden');$('documentsSection').classList.add('hidden');$('acceptedSection').classList.add('hidden');$('partnerInvitesSection').classList.add('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.add('hidden');restoreManagementPanels();
   await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
   clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadAll().catch(()=>{}),30000);
 }
