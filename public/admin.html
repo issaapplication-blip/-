@@ -818,7 +818,7 @@ function subscribeLive(){
   channel.subscribe((status)=>setLive(status==='SUBSCRIBED'));
 }
 
-async function enterDashboard(){
+async function enterDashboardInternal(){
   const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"auth"});
   if(!mfaReady){["dashboard","cvServiceFile","adminQuickNav","requestsSection","documentsSection","acceptedSection","partnerInvitesSection","servicesHubSection","service-laboratory","service-radiology_center","service-medical_equipment_center","service-physiotherapy","discountOffersSection","qrManagementSection","contractDocsSection"].forEach(id=>$(id).classList.add("hidden"));managerUserId=null;return;}
   const gate=await isAdmin();
@@ -877,7 +877,15 @@ document.querySelectorAll('[data-copy-path]').forEach(b=>b.addEventListener('cli
 
 $('closeModal').onclick=()=>$('modal').classList.add('hidden');
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
-db.auth.onAuthStateChange(()=>{setTimeout(()=>enterDashboard(),0)});
+let dashboardEntryPromise=null;
+async function enterDashboard(){
+  if(dashboardEntryPromise)return dashboardEntryPromise;
+  dashboardEntryPromise=enterDashboardInternal();
+  try{return await dashboardEntryPromise;}finally{dashboardEntryPromise=null;}
+}
+db.auth.onAuthStateChange((event)=>{
+  if(event==="INITIAL_SESSION"||event==="SIGNED_IN"||event==="SIGNED_OUT")setTimeout(()=>enterDashboard(),0);
+});
 window.addEventListener("rafiq-admin-mfa-verified",()=>{setTimeout(()=>enterDashboard(),0)});
 enterDashboard();
 </script>
