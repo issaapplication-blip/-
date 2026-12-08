@@ -764,11 +764,23 @@ function subscribeLive(){
   channel.subscribe((status)=>setLive(status==='SUBSCRIBED'));
 }
 
+async function requireApprovedManagerDevice(){
+  let key;
+  try{key=localStorage.getItem('rafig-admin-device-key-v1');if(!key){key=crypto.randomUUID();localStorage.setItem('rafig-admin-device-key-v1',key);}}catch(_){return false;}
+  const {data,error}=await db.rpc('rafiq_register_admin_device',{p_device_key:key,p_device_label:(navigator.userAgentData?.platform||navigator.platform||'جهاز المدير').slice(0,80)});
+  return !error && data?.allowed===true;
+}
+
 async function enterDashboard(){
   const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"auth"});
   if(!mfaReady){["dashboard","cvServiceFile","adminQuickNav","requestsSection","documentsSection","acceptedSection","partnerInvitesSection","servicesHubSection","service-laboratory","service-radiology_center","service-medical_equipment_center","service-physiotherapy","discountOffersSection","qrManagementSection","contractDocsSection"].forEach(id=>$(id).classList.add("hidden"));managerUserId=null;return;}
   const gate=await isAdmin();
   if(!gate){sessionStorage.removeItem('rafiq_admin_return_path');['dashboard','requestsSection','documentsSection','acceptedSection','partnerInvitesSection','servicesHubSection','service-laboratory','service-radiology_center','service-medical_equipment_center','service-physiotherapy','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
+  if(!await requireApprovedManagerDevice()){
+    $('auth').classList.remove('hidden');
+    showAuthError('هذا الجهاز غير معتمد. افتح لوحة المدير من الهاتف المسجّل للموافقة على الجهاز الجديد.');
+    return;
+  }
   managerUserId=gate.user.id;
   // Always keep successful manager sign-in on this protected admin page.
   // Old dashboard return paths can point to retired pages that redirect to the public home page.
