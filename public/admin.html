@@ -103,7 +103,7 @@ th{background:#f7fbf9;color:#087f58}
 <section class="card" id="auth">
 <h2>🔐 دخول المدير</h2>
 <p class="notice">الدخول إلى لوحة الإدارة متاح عبر حساب Google المصرّح به فقط. فعّل التحقق بخطوتين في إعدادات حساب Google؛ لا يتيح Google OAuth لـ RAFIQ التحقق بشكل مستقل من حالة تفعيله.</p>
-<div class="actions"><button class="btn" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button><button class="btn alt admin-install-btn" type="button" data-rafiq-install>⬇️ تثبيت صفحة الإدارة على الهاتف</button></div>
+<div class="actions"><button class="btn" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button><button class="btn alt admin-install-btn" type="button" data-rafiq-install data-rafiq-install-web-only>⬇️ تثبيت لوحة المدير</button></div>
 <div id="authMsg"></div>
 </section>
 <section class="card hidden" id="adminMfaGate"></section>
@@ -142,7 +142,7 @@ th{background:#f7fbf9;color:#087f58}
 <section class="card hidden admin-section" id="servicesHubSection">
   <div class="actions" style="justify-content:space-between">
     <div><h2 style="margin:0">لوحة خدمات RAFIQ</h2><p class="small" id="who"></p></div>
-    <div class="actions"><span id="liveStatus" class="live ok">● اتصال حي</span><a class="btn alt" href="/partner-portal.html?mode=supervisor">🏥 بوابة المراكز والإشراف</a><button class="btn alt admin-install-btn" type="button" data-rafiq-install>⬇️ تثبيت لوحة المدير على الهاتف</button><button class="btn alt" id="refresh" type="button">🔄 تحديث</button><button class="btn alt" id="logout" type="button">تسجيل الخروج</button></div>
+    <div class="actions"><span id="liveStatus" class="live ok">● اتصال حي</span><a class="btn alt" href="/partner-portal.html?mode=supervisor">🏥 بوابة المراكز والإشراف</a><button class="btn alt admin-install-btn" type="button" data-rafiq-install data-rafiq-install-web-only>⬇️ تثبيت لوحة المدير</button><button class="btn alt" id="refresh" type="button">🔄 تحديث</button><button class="btn alt" id="logout" type="button">تسجيل الخروج</button></div>
   </div>
   <div class="admin-service-list">
     <a class="admin-service-link" href="#cvServiceFile" data-open-cv-service><span>📄 إنشاء CV &amp; Cover Letter</span><small>فتح الملف الخاص بالخدمة</small></a>
