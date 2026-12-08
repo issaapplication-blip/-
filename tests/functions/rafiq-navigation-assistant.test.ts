@@ -37,7 +37,11 @@ test("retired partner registration forms are disabled and not shipped as client 
   expect(admin).not.toContain("partnerApplicationsSection");
   expect(admin).not.toContain("rafiq_partner_applications");
   expect(admin).not.toContain("/join-laboratory.html");
-  expect(admin).toContain("id=\"directoryPartnersSection\"");
+  expect(admin).toContain("id=\"servicesHubSection\"");
+  expect(admin).toContain("id=\"service-laboratory\"");
+  expect(admin).toContain("id=\"service-radiology_center\"");
+  expect(admin).toContain("id=\"service-medical_equipment_center\"");
+  expect(admin).toContain("id=\"service-physiotherapy\"");
   expect(partnerManagement).not.toContain("rafiq_partner_applications");
   expect(partnerManagement).not.toContain("applicationRows");
   expect(partnerManagement).not.toContain("/join-laboratory.html");
