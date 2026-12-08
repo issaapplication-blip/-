@@ -209,7 +209,9 @@ const directoryPages = [
 ];
 
 test("public directory and information pages load the refreshed five-language engine", () => {
-  for (const path of directoryPages.filter(path => path !== "public/regions.html")) {
+  const v8Pages = ["public/index.html","public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"];
+  for (const path of v8Pages) expect(read(path)).toContain("/i18n.js?v=8");
+  for (const path of directoryPages.filter(path => path !== "public/regions.html" && !v8Pages.includes(path))) {
     expect(read(path)).toContain("/i18n.js?v=6");
   }
   expect(read("public/regions.html")).toContain("/i18n.js?v=7");
@@ -260,7 +262,23 @@ test("shared language engine creates the RAFIQ topbar with left menu and right l
     expect(read(path)).toContain("/i18n.js");
   }
   expect(adminHtml).toContain('data-rafiq-internal');
-  expect(adminHtml).toContain('/i18n.js?v=7');
+  expect(adminHtml).toContain('/i18n.js?v=8');
+  expect(adminHtml).toContain('<header class="topbar" aria-label="شريط RAFIQ الرئيسي"></header>');
+});
+
+
+test("public medical service categories use one horizontal row and render centre-specific offers safely", () => {
+  const home = read("public/index.html");
+  expect(home).toContain('class="grid service-category-grid"');
+  expect(home).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
+  expect(home).toContain("flex-wrap:nowrap;overflow-x:auto");
+  expect(home).not.toContain('<h3>🏥 دليل المستشفيات</h3>');
+  const directory = read("public/js/rafiq-partner-directory.js");
+  expect(() => new Function(directory)).not.toThrow();
+  expect(directory).toContain("قائمة الأسعار المقدمة من المختبر");
+  expect(directory).toContain("customer_discount_percent");
+  expect(directory).toContain("كل المناطق");
+  expect(directory).toContain("الاستفادة من الخدمة، تواصل مع الإدارة");
 });
 
 test("admin CV and Cover Letter remain grouped and each center opens an isolated management file", () => {
