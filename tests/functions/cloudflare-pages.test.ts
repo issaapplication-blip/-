@@ -281,6 +281,15 @@ test("public medical service categories use one horizontal row and render centre
   expect(directory).toContain("للاستفادة من الخدمة، تواصل مع الإدارة");
 });
 
+test("manager.html is a static private admin entry and never falls back to public home", () => {
+  const managerHtml = read("public/manager.html");
+  const serviceWorker = read("public/sw.js");
+  expect(managerHtml).toContain("<title>RAFIQ | لوحة المدير</title>");
+  expect(managerHtml).toContain("window.location.origin+'/manager.html'");
+  expect(managerHtml).not.toContain("window.location.origin+'/admin.html'");
+  expect(serviceWorker).toContain("manager(?:\\.html|\\/)?");
+});
+
 test("Cloudflare Pages provides explicit private manager rewrites to the admin asset", () => {
   const redirects = read("public/_redirects");
   expect(redirects).toContain("/manager /admin.html 200");
