@@ -76,7 +76,7 @@ th{background:#f7fbf9;color:#087f58}
 .qr-table{min-width:760px}
 </style>
 </head>
-<body>
+<body data-rafiq-internal>
 <main>
 <section class="card" style="text-align:center">
 <img class="brand" src="/assets/rafig-logo.png?v=20261004" alt="RAFIQ | رفيق">
@@ -112,7 +112,7 @@ th{background:#f7fbf9;color:#087f58}
 
 <nav class="admin-nav hidden" id="adminQuickNav" aria-label="التنقل السريع في لوحة الإدارة">
   <a href="#dashboard">نظرة عامة</a>
-  <a href="#requestsSection">إنشاء CV &amp; Cover Letter</a>
+  <a href="#cvServiceFile">إنشاء CV &amp; Cover Letter</a>
   <a href="#service-laboratory" data-service-category="laboratory">🧪 المختبرات <small id="count-laboratory">0</small></a>
   <a href="#service-radiology_center" data-service-category="radiology_center">🩻 مراكز التصوير الطبي <small id="count-radiology_center">0</small></a>
   <a href="#service-physiotherapy" data-service-category="physiotherapy">🏃 مراكز العلاج الفيزيائي <small id="count-physiotherapy">0</small></a>
@@ -120,22 +120,24 @@ th{background:#f7fbf9;color:#087f58}
   <a href="#discountOffersSection">عروض الخصم الواردة</a>
 </nav>
 
-<section class="card hidden admin-section" id="requestsSection">
+<div class="card hidden admin-section" id="cvServiceFile">
+<section class="card admin-section" id="requestsSection">
 <div class="actions" style="justify-content:space-between"><div><h2 style="margin:0">📄 إنشاء CV &amp; Cover Letter</h2><p class="small">ملف خدمة إعداد السيرة الذاتية ورسالة التغطية: الطلبات، الملفات المرفقة، مراجعة الدفع، والملفات المعتمدة.</p></div><button class="btn alt" id="showPending">عرض المعلّقة فقط</button></div>
 <div class="table-wrap"><table><thead><tr><th>#</th><th>المتقدم</th><th>نوع الخدمة</th><th>الهاتف</th><th>المنطقة</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody id="requestRows"></tbody></table></div>
 </section>
 
-<section class="card hidden admin-section" id="documentsSection">
+<section class="card admin-section" id="documentsSection">
 <h2>📎 الملفات الحديثة</h2>
 <p class="small">تظهر الملفات المرتبطة بالطلبات مع حالتها. الرفض يحفظ السجل ولا يحذف الملف.</p>
 <div id="fileList"></div>
 </section>
 
-<section class="card hidden admin-section" id="acceptedSection">
+<section class="card admin-section" id="acceptedSection">
 <h2>✅ ملفات CV وCover Letter المعتمدة</h2>
 <p class="small">تظهر هنا ملفات CV وCover Letter التي اعتمدتها الإدارة بعد مراجعة الدفع والملفات.</p>
 <div id="acceptedFolders"></div>
 </section>
+</div>
 
 <section class="card hidden admin-section" id="partnerInvitesSection">
   <h2>🏥 بوابة المراكز المتعاقدة</h2>
@@ -274,8 +276,12 @@ const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co';
 const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
+const qrManagementAnchor=document.createComment('RAFIQ QR tools original position');
+const contractDocsAnchor=document.createComment('RAFIQ contract tools original position');
+$('qrManagementSection').parentNode.insertBefore(qrManagementAnchor,$('qrManagementSection'));
+$('contractDocsSection').parentNode.insertBefore(contractDocsAnchor,$('contractDocsSection'));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let allRequests=[]; let directoryPartners=[]; let managerUserId=null; let allFiles=[]; let legacyDocuments=[]; let acceptedMembers=[]; let liveChannel=null; let showPendingOnly=false; let refreshTimer=null; let partnerContractDocs=[];
+let allRequests=[]; let directoryPartners=[]; let managerUserId=null; let allFiles=[]; let legacyDocuments=[]; let acceptedMembers=[]; let liveChannel=null; let showPendingOnly=false; let refreshTimer=null; let partnerContractDocs=[]; let activeServiceCategory=null;
 
 function showAuthError(text){$('authMsg').innerHTML='<div class="err">'+esc(text)+'</div>'}
 function showMsg(text,ok=false){$('dashMsg').innerHTML='<div class="'+(ok?'ok':'err')+'">'+esc(text)+'</div>'}
@@ -422,20 +428,38 @@ function renderAllServiceCategories(){
     renderServiceCategory(category);
   });
 }
+function restoreManagementPanels(){
+  $('qrManagementSection').classList.add('hidden');
+  $('contractDocsSection').classList.add('hidden');
+  if(qrManagementAnchor.parentNode)qrManagementAnchor.parentNode.insertBefore($('qrManagementSection'),qrManagementAnchor.nextSibling);
+  if(contractDocsAnchor.parentNode)contractDocsAnchor.parentNode.insertBefore($('contractDocsSection'),contractDocsAnchor.nextSibling);
+}
 function openServiceCategory(category){
+  if(!['laboratory','radiology_center','physiotherapy','medical_equipment_center'].includes(category))return;
+  activeServiceCategory=category;
   document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));
   $('servicesHubSection').classList.add('hidden');
   const page=$('service-'+category);
-  if(page){page.classList.remove('hidden');location.hash='service-'+category;}
+  if(page){
+    page.classList.remove('hidden');
+    page.appendChild($('qrManagementSection'));
+    page.appendChild($('contractDocsSection'));
+    $('qrManagementSection').classList.remove('hidden');
+    $('contractDocsSection').classList.remove('hidden');
+    fillPartnerSelects();
+    renderQrManagementRows();
+    renderContractDocumentRows();
+    location.hash='service-'+category;
+  }
 }
 document.querySelectorAll('[data-service-category]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();openServiceCategory(link.dataset.serviceCategory);}));
-document.querySelectorAll('[data-back-services]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));$('servicesHubSection').classList.remove('hidden');location.hash='servicesHubSection';}));
+document.querySelectorAll('[data-back-services]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));restoreManagementPanels();activeServiceCategory=null;$('servicesHubSection').classList.remove('hidden');fillPartnerSelects();location.hash='servicesHubSection';}));
 document.addEventListener('click',e=>{
   const qr=e.target.closest('[data-open-qr-center]');
   const docs=e.target.closest('[data-open-contract-center]');
   const status=e.target.closest('[data-edit-center-status]');
-  if(qr){$('offerPartner').value=qr.dataset.openQrCenter;$('couponPartner').value=qr.dataset.openQrCenter;fillOfferSelect();$('qrManagementSection').scrollIntoView({behavior:'smooth'});location.hash='qrManagementSection';}
-  if(docs){$('contractDocPartner').value=docs.dataset.openContractCenter;$('contractDocsSection').scrollIntoView({behavior:'smooth'});location.hash='contractDocsSection';}
+  if(qr){$('offerPartner').value=qr.dataset.openQrCenter;$('couponPartner').value=qr.dataset.openQrCenter;fillOfferSelect();$('qrManagementSection').scrollIntoView({behavior:'smooth'});}
+  if(docs){$('contractDocPartner').value=docs.dataset.openContractCenter;$('contractDocsSection').scrollIntoView({behavior:'smooth'});}
   if(status){const p=directoryPartners.find(x=>x.id===status.dataset.editCenterStatus);if(!p)return;const contract=prompt('حالة العقد: active / pending / negotiating / suspended / ended',p.contract_status||'pending');if(contract===null)return;const publication=prompt('حالة النشر: published / draft / hidden',p.publication_status||'draft');if(publication===null)return;savePartnerStatus(p.id,contract,publication);}
 });
 async function savePartnerStatus(id,contract,publication){
@@ -494,10 +518,13 @@ async function loadDiscountOffers(){
 let rafiqOffers=[],rafiqCoupons=[],rafiqRedemptions=[];
 function partnerName(id){return directoryPartners.find(p=>p.id===id)?.name||'—'}
 function offerName(id){return rafiqOffers.find(o=>o.id===id)?.title||'—'}
+function visibleServicePartners(){
+  return directoryPartners.filter(p=>!activeServiceCategory||p.category===activeServiceCategory);
+}
 function fillPartnerSelects(){
-  const eligible=directoryPartners.filter(p=>p.contract_status==='active');
+  const eligible=visibleServicePartners().filter(p=>p.contract_status==='active');
   const opts=eligible.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
-  ['offerPartner','couponPartner','staffPartner','contractDocPartner'].forEach(id=>$(id).innerHTML=opts||'<option value="">لا توجد مراكز بعقود سارية</option>');
+  ['offerPartner','couponPartner','staffPartner','contractDocPartner'].forEach(id=>$(id).innerHTML=opts||'<option value="">لا توجد مراكز بعقود سارية ضمن هذا الاختصاص</option>');
   fillOfferSelect();
 }
 function fillOfferSelect(){
@@ -509,8 +536,13 @@ async function loadContractDocuments(){
   const {data,error}=await db.from('rafiq_partner_contract_documents').select('id,partner_id,storage_path,file_name,mime_type,file_size,document_type,notes,uploaded_at').order('uploaded_at',{ascending:false}).limit(500);
   if(error){$('contractDocRows').innerHTML='<tr><td colspan="6">تعذر تحميل أرشيف العقود: '+esc(error.message)+'</td></tr>';return;}
   partnerContractDocs=data||[];
+  renderContractDocumentRows();
+}
+function renderContractDocumentRows(){
   const labels={signed_contract:'عقد موقّع',amendment:'ملحق عقد',pricing_schedule:'جدول أسعار',other:'مستند آخر'};
-  $('contractDocRows').innerHTML=(data||[]).map(d=>'<tr><td>'+esc(partnerName(d.partner_id))+'</td><td>'+esc(d.file_name)+'<br><span class="small">'+esc(d.notes||'')+'</span></td><td>'+esc(labels[d.document_type]||d.document_type)+'</td><td>'+Math.ceil(Number(d.file_size||0)/1024)+' KB</td><td>'+esc(formatDate(d.uploaded_at))+'</td><td><button class="btn alt" data-contract-doc="'+esc(d.storage_path)+'" data-contract-name="'+esc(d.file_name)+'">فتح / تنزيل</button></td></tr>').join('')||'<tr><td colspan="6">لا توجد مستندات محفوظة.</td></tr>';
+  const visibleIds=new Set(visibleServicePartners().map(p=>p.id));
+  const rows=partnerContractDocs.filter(d=>!activeServiceCategory||visibleIds.has(d.partner_id));
+  $('contractDocRows').innerHTML=rows.map(d=>'<tr><td>'+esc(partnerName(d.partner_id))+'</td><td>'+esc(d.file_name)+'<br><span class="small">'+esc(d.notes||'')+'</span></td><td>'+esc(labels[d.document_type]||d.document_type)+'</td><td>'+Math.ceil(Number(d.file_size||0)/1024)+' KB</td><td>'+esc(formatDate(d.uploaded_at))+'</td><td><button class="btn alt" data-contract-doc="'+esc(d.storage_path)+'" data-contract-name="'+esc(d.file_name)+'">فتح / تنزيل</button></td></tr>').join('')||'<tr><td colspan="6">لا توجد مستندات محفوظة لهذا الاختصاص.</td></tr>';
 }
 $('uploadContractDoc').onclick=async()=>{
   const partnerId=$('contractDocPartner').value,file=$('contractDocFile').files?.[0];
@@ -539,10 +571,17 @@ async function loadQrManagement(){
   ]);
   if(offers.error||coupons.error||redemptions.error){showMsg('تعذر تحميل إدارة العروض والقسائم: '+(offers.error||coupons.error||redemptions.error).message);return;}
   rafiqOffers=offers.data||[];rafiqCoupons=coupons.data||[];rafiqRedemptions=redemptions.data||[];
+  renderQrManagementRows();
+}
+function renderQrManagementRows(){
   fillPartnerSelects();
-  $('offerRows').innerHTML=rafiqOffers.map(o=>'<tr><td>'+esc(partnerName(o.partner_id))+'</td><td><b>'+esc(o.title)+'</b><br>'+esc(o.service_label)+'</td><td>'+esc(o.customer_discount_percent)+'%</td><td>'+esc(o.price_details||'—')+'<br><span class="small">'+esc(o.currency)+'</span></td><td><span class="badge '+(o.is_active?'approved':'pending')+'">'+(o.is_active?'نشط':'غير نشط')+'</span></td><td><button class="btn alt" data-toggle-offer="'+esc(o.id)+'" data-next="'+(!o.is_active)+'">'+(o.is_active?'إيقاف':'تفعيل')+'</button></td></tr>').join('')||'<tr><td colspan="6">لا توجد عروض مسجلة.</td></tr>';
-  $('couponRows').innerHTML=rafiqCoupons.map(c=>'<tr><td dir="ltr">'+esc(c.code_prefix)+'</td><td>'+esc(partnerName(c.partner_id))+'</td><td>'+esc(offerName(c.offer_id))+'</td><td>'+esc(formatDate(c.issued_at))+'</td><td>'+esc(formatDate(c.expires_at))+'</td><td><span class="badge '+(c.status==='redeemed'?'approved':c.status==='issued'?'pending':'rejected')+'">'+esc(({issued:'صادر — لم يستعمل',redeemed:'مستعمل مرة واحدة',cancelled:'ملغى',expired:'منتهي'}[c.status]||c.status))+'</span>'+(c.status==='issued'?' <button class="btn danger" data-cancel-coupon="'+esc(c.id)+'" data-referral="'+esc(c.referral_id)+'">إلغاء الرمز</button>':'')+'</td></tr>').join('')||'<tr><td colspan="6">لا توجد قسائم.</td></tr>';
-  $('redemptionRows').innerHTML=rafiqRedemptions.map(r=>'<tr><td>'+esc(partnerName(r.partner_id))+'</td><td>'+esc(offerName(r.offer_id))+'</td><td>'+esc(r.gross_amount)+' '+esc(r.currency)+'</td><td>'+esc(r.customer_discount_amount)+' '+esc(r.currency)+'</td><td>'+esc(r.partner_net_amount)+' '+esc(r.currency)+'</td><td>'+esc(formatDate(r.redeemed_at))+'</td></tr>').join('')||'<tr><td colspan="6">لم تُسجل عمليات استعمال بعد.</td></tr>';
+  const visibleIds=new Set(visibleServicePartners().map(p=>p.id));
+  const offers=rafiqOffers.filter(o=>!activeServiceCategory||visibleIds.has(o.partner_id));
+  const coupons=rafiqCoupons.filter(c=>!activeServiceCategory||visibleIds.has(c.partner_id));
+  const redemptions=rafiqRedemptions.filter(r=>!activeServiceCategory||visibleIds.has(r.partner_id));
+  $('offerRows').innerHTML=offers.map(o=>'<tr><td>'+esc(partnerName(o.partner_id))+'</td><td><b>'+esc(o.title)+'</b><br>'+esc(o.service_label)+'</td><td>'+esc(o.customer_discount_percent)+'%</td><td>'+esc(o.price_details||'—')+'<br><span class="small">'+esc(o.currency)+'</span></td><td><span class="badge '+(o.is_active?'approved':'pending')+'">'+(o.is_active?'نشط':'غير نشط')+'</span></td><td><button class="btn alt" data-toggle-offer="'+esc(o.id)+'" data-next="'+(!o.is_active)+'">'+(o.is_active?'إيقاف':'تفعيل')+'</button></td></tr>').join('')||'<tr><td colspan="6">لا توجد عروض مسجلة لهذا الاختصاص.</td></tr>';
+  $('couponRows').innerHTML=coupons.map(c=>'<tr><td dir="ltr">'+esc(c.code_prefix)+'</td><td>'+esc(partnerName(c.partner_id))+'</td><td>'+esc(offerName(c.offer_id))+'</td><td>'+esc(formatDate(c.issued_at))+'</td><td>'+esc(formatDate(c.expires_at))+'</td><td><span class="badge '+(c.status==='redeemed'?'approved':c.status==='issued'?'pending':'rejected')+'">'+esc(({issued:'صادر — لم يستعمل',redeemed:'مستعمل مرة واحدة',cancelled:'ملغى',expired:'منتهي'}[c.status]||c.status))+'</span>'+(c.status==='issued'?' <button class="btn danger" data-cancel-coupon="'+esc(c.id)+'" data-referral="'+esc(c.referral_id)+'">إلغاء الرمز</button>':'')+'</td></tr>').join('')||'<tr><td colspan="6">لا توجد قسائم لهذا الاختصاص.</td></tr>';
+  $('redemptionRows').innerHTML=redemptions.map(r=>'<tr><td>'+esc(partnerName(r.partner_id))+'</td><td>'+esc(offerName(r.offer_id))+'</td><td>'+esc(r.gross_amount)+' '+esc(r.currency)+'</td><td>'+esc(r.customer_discount_amount)+' '+esc(r.currency)+'</td><td>'+esc(r.partner_net_amount)+' '+esc(r.currency)+'</td><td>'+esc(formatDate(r.redeemed_at))+'</td></tr>').join('')||'<tr><td colspan="6">لا توجد عمليات استعمال لهذا الاختصاص.</td></tr>';
 }
 
 $('couponRows').addEventListener('click',async e=>{
@@ -649,7 +688,7 @@ function subscribeLive(){
 
 async function enterDashboard(){
   const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"auth"});
-  if(!mfaReady){["dashboard","adminQuickNav","requestsSection","documentsSection","acceptedSection","partnerInvitesSection","servicesHubSection","service-laboratory","service-radiology_center","service-medical_equipment_center","service-physiotherapy","discountOffersSection","qrManagementSection","contractDocsSection"].forEach(id=>$(id).classList.add("hidden"));managerUserId=null;return;}
+  if(!mfaReady){["dashboard","cvServiceFile","adminQuickNav","requestsSection","documentsSection","acceptedSection","partnerInvitesSection","servicesHubSection","service-laboratory","service-radiology_center","service-medical_equipment_center","service-physiotherapy","discountOffersSection","qrManagementSection","contractDocsSection"].forEach(id=>$(id).classList.add("hidden"));managerUserId=null;return;}
   const gate=await isAdmin();
   if(!gate){sessionStorage.removeItem('rafiq_admin_return_path');['dashboard','requestsSection','documentsSection','acceptedSection','partnerInvitesSection','servicesHubSection','service-laboratory','service-radiology_center','service-medical_equipment_center','service-physiotherapy','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
   managerUserId=gate.user.id;
@@ -662,7 +701,7 @@ async function enterDashboard(){
     }
   }
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
-  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('adminQuickNav').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.remove('hidden');$('qrManagementSection').classList.remove('hidden');$('contractDocsSection').classList.remove('hidden');
+  $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('cvServiceFile').classList.remove('hidden');$('adminQuickNav').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.remove('hidden');$('qrManagementSection').classList.remove('hidden');$('contractDocsSection').classList.remove('hidden');
   await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
   clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadAll().catch(()=>{}),30000);
 }
@@ -715,4 +754,5 @@ db.auth.onAuthStateChange(()=>{setTimeout(()=>enterDashboard(),0)});
 window.addEventListener("rafiq-admin-mfa-verified",()=>{setTimeout(()=>enterDashboard(),0)});
 enterDashboard();
 </script>
+<script src="/i18n.js?v=7" defer></script>
 </body></html>
