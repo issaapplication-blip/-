@@ -72,7 +72,7 @@ th{background:#f7fbf9;color:#087f58}
 .admin-service-link{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:92px;padding:15px;border:1px solid #dce9e2;border-radius:13px;background:#f8fbf9;color:#17372d;text-align:right;text-decoration:none;font:inherit;cursor:pointer}
 .admin-service-link span{font-weight:900;color:#087f58}.admin-service-link small{font-size:12px;color:#65766f}.admin-service-link b{position:absolute;left:12px;top:12px;color:#087f58}
 .admin-growth{margin-top:18px;padding-top:14px;border-top:1px solid #e1ece7}.admin-growth h3{margin:0 0 10px}
-@media(max-width:620px){.admin-service-list{grid-template-columns:1fr}}
+@media(max-width:620px){.admin-service-list{grid-template-columns:1fr}}\n.mobile-install{display:none!important}@media(max-width:700px) and (pointer:coarse){.mobile-install{display:inline-flex!important}}
 .service-center-file{border-color:#b8d9c8;box-shadow:0 4px 18px #0000000b}
 
 
@@ -101,7 +101,7 @@ th{background:#f7fbf9;color:#087f58}
 <section class="card" id="auth">
 <h2>🔐 دخول المدير</h2>
 <p class="notice">الدخول إلى لوحة الإدارة متاح عبر حساب Google المصرّح به فقط. فعّل التحقق بخطوتين في إعدادات حساب Google؛ لا يتيح Google OAuth لـ RAFIQ التحقق بشكل مستقل من حالة تفعيله.</p>
-<div class="actions"><button class="btn" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button><button class="btn alt" type="button" data-rafiq-install>⬇️ تثبيت صفحة الإدارة على الجهاز</button></div>
+<div class="actions"><button class="btn" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button><button class="btn alt mobile-install" type="button" data-rafiq-install>⬇️ تثبيت صفحة الإدارة على الهاتف</button></div>
 <div id="authMsg"></div>
 </section>
 <section class="card hidden" id="adminMfaGate"></section>
