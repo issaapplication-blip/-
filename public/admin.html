@@ -427,7 +427,9 @@ function renderServiceCategory(category){
     const publication={published:'منشور',draft:'مسودة',hidden:'مخفي'}[p.publication_status]||p.publication_status||'غير محدد';
     return '<article class="service-center"><h3>'+esc(p.name)+'</h3><div class="service-center-grid"><div><b>المنطقة:</b> '+esc(p.region||'—')+'</div><div><b>الهاتف:</b> <span dir="ltr">'+esc(p.public_phone||'—')+'</span></div><div><b>التعاقد:</b> '+esc(contract)+'</div><div><b>النشر:</b> '+esc(publication)+'</div><div><b>العروض:</b> '+offers.length+'</div><div><b>رموز QR:</b> '+coupons.length+'</div><div><b>المستندات:</b> '+docs.length+'</div><div><b>عمليات الاستعمال:</b> '+redemptions.length+'</div></div>'+
     '<div class="service-subpanel"><strong>العروض والأسعار</strong>'+(offers.length?offers.map(o=>'<p>'+esc(o.title)+' — '+esc(o.service_label||'')+' · خصم العميل '+esc(o.customer_discount_percent)+'% · '+esc(o.price_details||'لا توجد تفاصيل أسعار')+' · '+(o.is_active?'نشط':'غير نشط')+'</p>').join(''):'<p class="small">لا توجد عروض مسجلة لهذا المركز.</p>')+'</div>'+
-    '<div class="service-subpanel"><strong>العقود والمستندات</strong>'+(docs.length?docs.map(d=>'<p>'+esc(d.file_name)+' · '+esc(d.document_type)+' · '+esc(formatDate(d.uploaded_at))+'</p>').join(''):'<p class="small">لا توجد مستندات محفوظة لهذا المركز.</p>')+'</div>'+
+    '<div class="service-subpanel"><strong>رموز QR والإحالات</strong>'+(coupons.length?coupons.map(c=>'<p><span dir="ltr">'+esc(c.code_prefix||'QR')+'</span> · '+esc(({issued:'صادر',redeemed:'مستعمل',cancelled:'ملغى',expired:'منتهي'}[c.status]||c.status))+' · '+esc(formatDate(c.issued_at))+'</p>').join(''):'<p class="small">لا توجد رموز صادرة لهذا المركز.</p>')+'</div>'+
+    '<div class="service-subpanel"><strong>سجل الاستعمال</strong>'+(redemptions.length?redemptions.map(r=>'<p>'+esc(offerName(r.offer_id))+' · '+esc(r.gross_amount)+' '+esc(r.currency)+' · صافي المركز '+esc(r.partner_net_amount)+' · '+esc(formatDate(r.redeemed_at))+'</p>').join(''):'<p class="small">لا توجد عمليات استعمال مسجلة.</p>')+'</div>'+
+    '<div class="service-subpanel"><strong>العقود والمستندات والأسعار</strong>'+(docs.length?docs.map(d=>'<p>'+esc(d.file_name)+' · '+esc(d.document_type)+' · '+esc(formatDate(d.uploaded_at))+'</p>').join(''):'<p class="small">لا توجد مستندات محفوظة لهذا المركز.</p>')+'</div>'+
     '<div class="service-actions"><button class="btn alt" type="button" data-open-qr-center="'+esc(p.id)+'">إدارة العروض والرموز</button><button class="btn alt" type="button" data-open-contract-center="'+esc(p.id)+'">العقود والأسعار</button><button class="btn alt" type="button" data-edit-center-status="'+esc(p.id)+'">حالة المركز والنشر</button></div></article>';
   }).join('')||'<p class="small">لا توجد '+names[category]+' مسجلة حالياً.</p>';
 }
@@ -630,7 +632,7 @@ async function loadAll(){
   await loadDiscountOffers();
   await loadQrManagement();
   await loadContractDocuments();
-  await loadContractDocuments();
+  renderAllServiceCategories();
   $('lastUpdate').textContent='آخر تحديث: '+new Date().toLocaleString('ar-LB');
 }
 
