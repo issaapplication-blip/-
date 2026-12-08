@@ -140,7 +140,7 @@ th{background:#f7fbf9;color:#087f58}
 <section class="card hidden admin-section" id="servicesHubSection">
   <div class="actions" style="justify-content:space-between">
     <div><h2 style="margin:0">لوحة خدمات RAFIQ</h2><p class="small" id="who"></p></div>
-    <div class="actions"><span id="liveStatus" class="live ok">● اتصال حي</span><button class="btn alt" id="refresh" type="button">🔄 تحديث</button><button class="btn alt" id="logout" type="button">تسجيل الخروج</button></div>
+    <div class="actions"><span id="liveStatus" class="live ok">● اتصال حي</span><a class="btn alt" href="/partner-portal.html?mode=supervisor">🏥 بوابة المراكز والإشراف</a><button class="btn alt mobile-install" type="button" data-rafiq-install>⬇️ تثبيت لوحة المدير على الهاتف</button><button class="btn alt" id="refresh" type="button">🔄 تحديث</button><button class="btn alt" id="logout" type="button">تسجيل الخروج</button></div>
   </div>
   <div class="admin-service-list">
     <a class="admin-service-link" href="#cvServiceFile" data-open-cv-service><span>📄 إنشاء CV &amp; Cover Letter</span><small>فتح الملف الخاص بالخدمة</small></a>
@@ -834,7 +834,7 @@ async function enterDashboardInternal(){
 }
 
 
-$('googleLogin').onclick=async()=>{ $('googleLogin').disabled=true; $('googleLogin').textContent='جارٍ التحويل إلى Google…'; const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/admin.html',queryParams:{prompt:'select_account'}}}); if(error){$('googleLogin').disabled=false;$('googleLogin').textContent='الدخول باستخدام Google';showAuthError(error.message||'تعذر بدء تسجيل الدخول باستخدام Google');} };
+$('googleLogin').onclick=async()=>{const b=$('googleLogin');b.disabled=true;b.textContent='جارٍ التحويل إلى Google…';showAuthError('جارٍ فتح صفحة اختيار حساب Google…');try{const {data,error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:new URL('/admin.html',window.location.origin).toString(),queryParams:{prompt:'select_account'},skipBrowserRedirect:true}});if(error)throw error;if(!data?.url)throw new Error('لم تُرجع خدمة المصادقة رابط Google.');window.location.assign(data.url);}catch(error){b.disabled=false;b.textContent='الدخول الآمن باستخدام Google';showAuthError('تعذر فتح Google: '+(error?.message||'خطأ غير معروف')+'. لم يتم تغيير إعدادات الأمان.');}};
 $('logout').onclick=async()=>{if(liveChannel)await db.removeChannel(liveChannel);clearInterval(refreshTimer);await db.auth.signOut();location.reload()};
 $('refresh').onclick=()=>loadAll();
 $('showPending').onclick=()=>{showPendingOnly=!showPendingOnly;$('showPending').textContent=showPendingOnly?'عرض جميع الطلبات':'عرض المعلّقة فقط';renderRequests()};
