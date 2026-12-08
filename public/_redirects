@@ -1,0 +1,5 @@
+# Stable private manager entry points. Internal rewrites preserve the requested URL and serve the protected admin asset.
+/manager /admin.html 200
+/manager/ /admin.html 200
+/admin /admin.html 200
+/admin/ /admin.html 200
