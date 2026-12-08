@@ -158,7 +158,14 @@ th{background:#f7fbf9;color:#087f58}
       <div class="stat"><b id="cTotal">0</b>طلبات CV وCover Letter</div>
       <div class="stat"><b id="cFiles">0</b>ملفات CV المقدّمة</div>
     </div>
-    <p class="small">عداد التثبيت يعرض عمليات PWA المسجّلة في النظام، وليس عدد الهواتف الفريدة. لا تُعرض نسبة مئوية قبل توفر مقام موثوق لعدد الزوار أو الهواتف.</p>
+    <div class="stats" style="margin-top:10px">
+      <div class="stat"><b id="cInstalls7d">0</b>عمليات تثبيت خلال 7 أيام</div>
+      <div class="stat"><b id="cMobileInstalls">0</b>تثبيتات أجهزة الهاتف/اللوحي</div>
+      <div class="stat"><b id="cDesktopInstalls">0</b>تثبيتات أجهزة الكمبيوتر</div>
+      <div class="stat"><b id="cPartnerDevices">0</b>أجهزة مراكز مرتبطة (حد أقصى جهازان لكل مركز)</div>
+    </div>
+    <div id="installActivity" class="service-subpanel" aria-live="polite"><p class="small">جارٍ تحميل نشاط التثبيت…</p></div>
+    <p class="small">تعرض المؤشرات عمليات التثبيت المسجّلة فقط، لا عدد المستخدمين الفريدين. لا تُعرض نسبة مئوية دون مقام موثوق لعدد الزوار. بيانات التثبيت والأجهزة لا تظهر إلا في لوحة الإدارة.</p>
   </div>
 </section>
 <section class="card hidden admin-section service-category-page" id="service-laboratory"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🧪 ملف المختبرات</h2></div><div id="service-list-laboratory"></div></section>
@@ -317,6 +324,25 @@ async function loadCounts(){
   const {data,error}=await db.rpc('admin_dashboard_counts');
   if(error){showMsg('تعذر تحميل إحصاءات الإدارة: '+error.message);return}
   $('cInstalls').textContent=Number(data?.pwa_installations||0);
+  const since=new Date(Date.now()-7*86400000).toISOString();
+  const [events,devices]=await Promise.all([
+    db.from('pwa_install_events').select('installed_at,platform,user_agent').gte('installed_at',since).order('installed_at',{ascending:true}).limit(2000),
+    db.from('rafiq_partner_devices').select('partner_id,is_active').eq('is_active',true).limit(5000)
+  ]);
+  if(events.error){$('installActivity').textContent='تعذر تحميل تفاصيل نشاط التثبيت.';return;}
+  const rows=events.data||[],days=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const key=d.toISOString().slice(0,10);days.push({key,label:d.toLocaleDateString('ar-LB',{weekday:'short'}),count:rows.filter(x=>String(x.installed_at).slice(0,10)===key).length});}
+  const mobile=rows.filter(x=>/android|iphone|ipad|ipod|mobile/i.test((x.platform||'')+' '+(x.user_agent||''))).length;
+  const desktop=rows.length-mobile;
+  $('cInstalls7d').textContent=rows.length;
+  $('cMobileInstalls').textContent=mobile;
+  $('cDesktopInstalls').textContent=desktop;
+  $('cPartnerDevices').textContent=devices.error?'—':(devices.data||[]).length;
+  const max=Math.max(1,...days.map(x=>x.count));
+  const early=days.slice(0,3).reduce((n,x)=>n+x.count,0),late=days.slice(4).reduce((n,x)=>n+x.count,0);
+  const trend=late>early?'↗︎':late<early?'↘︎':'→';
+  const bars=days.map(x=>'<div style="flex:1;min-width:24px;text-align:center"><div title="'+x.key+': '+x.count+'" style="height:92px;display:flex;align-items:flex-end;justify-content:center"><div style="width:min(28px,75%);height:'+Math.max(4,Math.round(x.count/max*82))+'px;background:#16845f;border-radius:6px 6px 2px 2px"></div></div><b style="display:block;font-size:12px">'+x.count+'</b><small>'+x.label+'</small></div>').join('');
+  $('installActivity').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>نشاط التثبيت خلال آخر 7 أيام</b><b style="font-size:22px;color:#087f58">'+trend+'</b></div><div style="display:flex;gap:8px;align-items:flex-end;margin-top:12px">'+bars+'</div><p class="small">الهاتف واللوحي: '+mobile+' · الكمبيوتر: '+desktop+' · اتجاه تقريبي بمقارنة أول 3 أيام مع آخر 3 أيام.</p>';
 }
 
 
