@@ -209,9 +209,10 @@ const directoryPages = [
 ];
 
 test("public directory and information pages load the refreshed five-language engine", () => {
-  for (const path of directoryPages) {
+  for (const path of directoryPages.filter(path => path !== "public/regions.html")) {
     expect(read(path)).toContain("/i18n.js?v=6");
   }
+  expect(read("public/regions.html")).toContain("/i18n.js?v=7");
 });
 
 test("directory, category, FAQ, guide, and CV copy has explicit English, French, Italian, and German translations", () => {
@@ -286,7 +287,7 @@ test("admin CV and Cover Letter remain grouped and each center opens an isolated
   expect(adminHtml).toContain("$('qrManagementSection').classList.add('hidden')");
   expect(adminHtml).toContain("$('contractDocsSection').classList.add('hidden')");
   expect(adminHtml).toContain("restoreAdminOverview();location.hash='servicesHubSection';");
-  const inlineScript = adminHtml.match(/<script>\\s*([\\s\\S]*?)<\\/script>/);
+  const inlineScript = adminHtml.match(/<script>\s*([\s\S]*?)<\/script>/);
   expect(inlineScript).not.toBeNull();
   expect(() => new Function(inlineScript![1])).not.toThrow();
 });
