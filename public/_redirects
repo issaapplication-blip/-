@@ -1,3 +1,4 @@
 # Stable manager alias. The protected admin page itself is served directly at /admin.html.
 /manager /admin.html 200
 /manager/ /admin.html 200
+/admin /admin.html 200
