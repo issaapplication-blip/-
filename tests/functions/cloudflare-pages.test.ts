@@ -573,6 +573,7 @@ test("admin reports are protected, aggregate-only, bounded, and included in the 
   expect(adminReports).toContain('reportAuditActions');
   expect(adminReports).toContain('createObjectURL');
   expect(adminReports).not.toContain('application_intake_files');
+  for (const privateField of ['applicant_name','phone','token_hash','private_notes','details']) expect(adminReports).not.toContain(privateField);
   expect(build).toContain('test -f "$OUT_DIR/js/rafiq-admin-reports.js"');
   expect(serviceWorker).toContain('rafiq-admin-reports');
 });
