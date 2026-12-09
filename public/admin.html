@@ -611,7 +611,7 @@ document.querySelectorAll('[data-open-admin-reports]').forEach(button=>button.ad
 document.querySelectorAll('[data-back-admin-reports]').forEach(button=>button.addEventListener('click',()=>{restoreAdminOverview();location.hash='servicesHubSection';}));
 function openCvService(){
   document.querySelectorAll('.service-category-page').forEach(el=>el.classList.add('hidden'));
-  ['dashboard','partnerInvitesSection','servicesHubSection','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));
+  ['dashboard','partnerInvitesSection','servicesHubSection','discountOffersSection','qrManagementSection','contractDocsSection','rafiqAdminReports'].forEach(id=>$(id).classList.add('hidden'));
   $('cvServiceFile').classList.remove('hidden');
   $('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');
   activeServiceCategory=null;
@@ -1035,7 +1035,7 @@ function subscribeLive(){
 
 async function enterDashboardInternal(){
   const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"auth"});
-  if(!mfaReady){["dashboard","cvServiceFile","adminQuickNav","requestsSection","documentsSection","acceptedSection","partnerInvitesSection","servicesHubSection","service-laboratory","service-radiology_center","service-medical_equipment_center","service-physiotherapy","discountOffersSection","qrManagementSection","contractDocsSection"].forEach(id=>$(id).classList.add("hidden"));managerUserId=null;return;}
+  if(!mfaReady){["dashboard","cvServiceFile","adminQuickNav","requestsSection","documentsSection","acceptedSection","partnerInvitesSection","servicesHubSection","service-laboratory","service-radiology_center","service-medical_equipment_center","service-physiotherapy","discountOffersSection","qrManagementSection","contractDocsSection","rafiqAdminReports"].forEach(id=>$(id).classList.add("hidden"));managerUserId=null;return;}
   const gate=await isAdmin();
   if(!gate){sessionStorage.removeItem('rafiq_admin_return_path');['dashboard','requestsSection','documentsSection','acceptedSection','partnerInvitesSection','servicesHubSection','service-laboratory','service-radiology_center','service-medical_equipment_center','service-physiotherapy','discountOffersSection','qrManagementSection','contractDocsSection','rafiqAdminReports'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
   managerUserId=gate.user.id;
