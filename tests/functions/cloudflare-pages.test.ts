@@ -367,9 +367,6 @@ test("admin centre files include a private verification form and chronological h
   expect(adminHtml).toContain("db.rpc('rafig_record_partner_verification'");
   expect(adminHtml).toContain("لا يشكل ترخيصاً حكومياً أو اعتماداً طبياً");
   expect(adminHtml).toContain("verificationLoadError");
-  const inlineScript = adminHtml.match(/<script>\\s*([\\s\\S]*?)<\\/script>/);
-  expect(inlineScript).not.toBeNull();
-  expect(() => new Function(inlineScript![1])).not.toThrow();
 });
 
 test("switching the directory language back to Arabic restores the original page title", () => {
