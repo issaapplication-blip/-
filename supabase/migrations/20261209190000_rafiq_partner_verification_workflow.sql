@@ -74,9 +74,12 @@ begin
       using errcode = '22023';
   end if;
 
-  if jsonb_typeof(v_checklist) is distinct from 'object'
-     or (select count(*) from jsonb_object_keys(v_checklist)) > 20 then
+  if jsonb_typeof(v_checklist) is distinct from 'object' then
     raise exception 'قائمة المستندات غير صالحة'
+      using errcode = '22023';
+  end if;
+  if (select count(*) from jsonb_object_keys(v_checklist)) > 20 then
+    raise exception 'قائمة المستندات تتجاوز الحد المسموح'
       using errcode = '22023';
   end if;
 
