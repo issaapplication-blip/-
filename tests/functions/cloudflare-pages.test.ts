@@ -19,6 +19,7 @@ const sitemap = read("public/sitemap.xml");
 const mapPage = read("public/map.html");
 const homepage = read("public/index.html");
 const serviceWorker = read("public/sw.js");
+const adminReports = read("public/js/rafiq-admin-reports.js");
 const publicIntakeFunction = read("supabase/functions/public-application-intake/index.ts");
 const publicUploadFunction = read("supabase/functions/public-application-upload/index.ts");
 const publicPwaInstallFunction = read("supabase/functions/public-pwa-install/index.ts");
@@ -40,7 +41,7 @@ test("interactive Lebanon map is linked from the homepage, included in the Pages
   expect(mapPage).toContain('title="خريطة تفاعلية للبنان من OpenStreetMap"');
   expect(mapPage).toContain('href="/regions.html"');
   expect(serviceWorker).toContain('"/map.html"');
-  expect(serviceWorker).toContain('rafig-v97-20261208');
+  expect(serviceWorker).toContain('rafig-v99-20261209');
   expect(serviceWorker).toContain('"/hospitals.html"');
 });
 
@@ -541,4 +542,19 @@ test("openFDA lookup stays in the private admin equipment file and its script is
   expect(adminPage).toContain("لا تثبت ترخيص الجهاز في لبنان");
   expect(serviceWorker).toContain("js/rafiq-openfda-admin");
   expect(publicStudiesPage).not.toContain("openFDA");
+});
+
+
+test("admin reports are protected, aggregate-only, bounded, and included in the Pages build", () => {
+  expect(adminHtml).toContain('id="rafiqAdminReports"');
+  expect(adminHtml).toContain('window.RAFIQAdminReports?.mount(db)');
+  expect(adminReports).toContain('rafiq_partner_redemptions');
+  expect(adminReports).toContain('rafiq_daily_settlements');
+  expect(adminReports).toContain('rafiq_partner_verification_reviews');
+  expect(adminReports).toContain('application_intakes');
+  expect(adminReports).toContain('LIMIT = 2000');
+  expect(adminReports).toContain('createObjectURL');
+  expect(adminReports).not.toContain('application_intake_files');
+  expect(build).toContain('test -f "$OUT_DIR/js/rafiq-admin-reports.js"');
+  expect(serviceWorker).toContain('js\\/rafiq-admin-reports\\.js');
 });
