@@ -78,7 +78,7 @@ function renderOpenFda(kind, records, query) {
   }
   const sourceUrl = buildOpenFdaUrl(kind, query);
   records.forEach((record) => {
-    const card = element("article", null, "fda-result");
+    const card = element("article", null, "doc");
     if (kind === "classification") {
       card.append(element("h4", record.deviceName));
       addField(card, "رمز الجهاز FDA", record.productCode);
@@ -90,9 +90,11 @@ function renderOpenFda(kind, records, query) {
       card.append(element("h4", record.product || record.recallNumber));
       addField(card, "رقم تقرير FDA", record.recallNumber);
       addField(card, "تصنيف التقرير", record.classification);
-      addField(card, "الحالة المنشورة", record.status);
+      addField(card, "الحالة الواردة في التقرير (قد لا تعكس الوضع الحالي)", record.status);
       addField(card, "الشركة", record.firm);
       addField(card, "تاريخ التقرير", record.reportDate);
+      addField(card, "تاريخ بدء الاستدعاء المسجل", record.initiatedDate);
+      addField(card, "نطاق التوزيع المذكور", record.distribution.slice(0, 400));
       addField(card, "سبب الإجراء المنشور", record.reason.slice(0, 650));
     }
     const link = element("a", "فتح استعلام المصدر الرسمي");
