@@ -90,7 +90,7 @@ self.addEventListener("fetch", function (e) {
 
   // Never cache API responses or private/admin surfaces.
   if (url.pathname.indexOf("/api/") === 0) return;
-  var privatePath = /^\/(?:admin(?:\.html|\/|\.js)?|manager(?:\.html|\/)?|agent\.html|dashboard\.html|partner-management\.html|partner-portal\.html|js\/rafiq-openfda-admin\.js)(?:$|\/)/i.test(url.pathname);
+  var privatePath = /^\/(?:admin(?:\.html|\/|\.js)?|manager(?:\.html|\/)?|agent\.html|dashboard\.html|partner-management\.html|partner-portal\.html|js\/rafiq-openfda-admin\.js|js\/rafiq-admin-reports\.js)(?:$|\/)/i.test(url.pathname);
 
   if (req.mode === "navigate") {
     if (privatePath) {
