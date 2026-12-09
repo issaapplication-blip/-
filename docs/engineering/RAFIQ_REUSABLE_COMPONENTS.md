@@ -64,7 +64,7 @@ This is the working component catalog for future RAFIQ development. Treat it as 
 
 ## Current work reference
 
-The aggregate manager analytics and CSV work is tracked in PR #168:
-https://github.com/issaapplication-blip/-/pull/168
+The aggregate manager analytics and CSV work is tracked in PR #169:
+https://github.com/issaapplication-blip/-/pull/169
 
 This PR is not merged or deployed. Its CI success does not prove live production health. Re-check its current status and the base branch before continuing.
