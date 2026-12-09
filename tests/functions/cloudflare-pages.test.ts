@@ -562,6 +562,10 @@ test("admin reports are protected, aggregate-only, bounded, and included in the 
   expect(adminReports).toContain('select("action,created_at")');
   expect(adminReports).toContain('application_intakes');
   expect(adminReports).toContain('eq("is_test", false)');
+  expect(adminReports).toContain('select("category,contract_status")');
+  expect(adminReports).toContain('select("starts_at,ends_at")');
+  expect(adminReports).toContain('select("issued_at")');
+  expect(adminReports).toContain('عملة غير معروفة');
   expect(adminReports).toContain('LIMIT = 1000');
   expect(adminReports).toContain('reportAuditActions');
   expect(adminReports).toContain('createObjectURL');
