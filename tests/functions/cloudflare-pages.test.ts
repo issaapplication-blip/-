@@ -559,6 +559,12 @@ test("admin reports are protected, aggregate-only, bounded, and included in the 
   expect(adminReports).toContain('LIMIT = 1000');
   expect(adminReports).toContain('reportAuditActions');
   expect(adminReports).toContain('createObjectURL');
+  expect(adminReports).not.toContain('select("*")');
+  expect(adminReports).not.toContain('user_id');
+  expect(adminReports).not.toContain('record_id');
+  expect(adminReports).not.toContain('private_notes');
+  expect(adminReports).not.toContain('applicant_name');
+  expect(adminReports).not.toContain('payment_reference');
   expect(adminReports).not.toContain('application_intake_files');
   expect(build).toContain('test -f "$OUT_DIR/js/rafiq-admin-reports.js"');
   expect(serviceWorker).toContain('rafiq-admin-reports');
