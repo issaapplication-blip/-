@@ -523,6 +523,8 @@ test("ClinicalTrials page is public, Lebanon-filtered, linked, and included in t
   const serviceWorker = read("public/sw.js");
   expect(page).toContain('id="clinicalSearchForm"');
   expect(page).toContain("ClinicalTrials.gov");
+  expect(page).toContain('data-clinical-i18n="privacy"');
+  expect(clinicalScript).toContain("لا يحفظ RAFIQ");
   expect(clinicalScript).toContain('country ?? "").trim().toLowerCase() === "lebanon"');
   expect(navigation).toContain("clinical-studies.html");
   expect(serviceWorker).toContain('"/clinical-studies.html"');
