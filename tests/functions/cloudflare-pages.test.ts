@@ -514,3 +514,29 @@ test("PWA telemetry uses a server-side rate-limited endpoint and no longer expos
   expect(publicPwaInstallFunction).toContain("record_pwa_install");
   expect(publicPwaInstallFunction).toContain("origin && !allowedOrigins.has(origin)");
 });
+
+
+test("ClinicalTrials page is public, Lebanon-filtered, linked, and included in the PWA build", () => {
+  const page = read("public/clinical-studies.html");
+  const clinicalScript = read("public/js/rafiq-clinical-studies.js");
+  const navigation = read("public/i18n.js");
+  const serviceWorker = read("public/sw.js");
+  expect(page).toContain('id="clinicalSearchForm"');
+  expect(page).toContain("ClinicalTrials.gov");
+  expect(clinicalScript).toContain('country ?? "").trim().toLowerCase() === "lebanon"');
+  expect(navigation).toContain("clinical-studies.html");
+  expect(serviceWorker).toContain('"/clinical-studies.html"');
+  expect(serviceWorker).toContain('"/js/rafiq-clinical-studies.js"');
+  expect(serviceWorker).toContain("rafig-v98-20261209");
+});
+
+test("openFDA lookup stays in the private admin equipment file and its script is not service-worker cached", () => {
+  const adminPage = read("public/admin.html");
+  const serviceWorker = read("public/sw.js");
+  const publicStudiesPage = read("public/clinical-studies.html");
+  expect(adminPage).toContain('id="openFdaDeviceLookup"');
+  expect(adminPage).toContain('/js/rafiq-openfda-admin.js?v=1');
+  expect(adminPage).toContain("لا تثبت ترخيص الجهاز في لبنان");
+  expect(serviceWorker).toContain("js/rafiq-openfda-admin");
+  expect(publicStudiesPage).not.toContain("openFDA");
+});
