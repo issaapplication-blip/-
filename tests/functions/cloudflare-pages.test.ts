@@ -40,7 +40,7 @@ test("interactive Lebanon map is linked from the homepage, included in the Pages
   expect(mapPage).toContain('title="خريطة تفاعلية للبنان من OpenStreetMap"');
   expect(mapPage).toContain('href="/regions.html"');
   expect(serviceWorker).toContain('"/map.html"');
-  expect(serviceWorker).toContain('rafig-v98-20261209');
+  expect(serviceWorker).toContain('rafig-v99-20261209');
   expect(serviceWorker).toContain('"/hospitals.html"');
 });
 
@@ -421,7 +421,7 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(homepage).toContain('href="https://rafiq-lebanon.pages.dev/"');
   expect(homepage).toContain('/install-app.js?v=92');
   expect(homepage).toContain('/install-pwa.js?v=92');
-  expect(serviceWorker).toContain('rafig-v98-20261209');
+  expect(serviceWorker).toContain('rafig-v99-20261209');
   expect(read("public/install-app.js")).toContain('/sw.js?v=92');
   expect(read("public/robots.txt")).toContain('Sitemap: https://rafiq-lebanon.pages.dev/sitemap.xml');
   expect(sitemap).toContain('https://rafiq-lebanon.pages.dev/');
@@ -522,6 +522,12 @@ test("ClinicalTrials page is public, Lebanon-filtered, linked, and included in t
   const navigation = read("public/i18n.js");
   const serviceWorker = read("public/sw.js");
   expect(page).toContain('id="clinicalSearchForm"');
+  expect(page).toContain('data-rafiq-nav-exclude="/,/regions.html,/caregivers.html#cv-service,/faq.html"');
+  expect(navigation).toContain("var excludedLinks = (host.getAttribute('data-rafiq-nav-exclude') || '').split(',')");
+  expect(navigation).toContain("excludedLinks.indexOf(item[1]) === -1");
+  expect(page).not.toContain('href="/regions.html"');
+  expect(page).not.toContain('href="/faq.html"');
+  expect(page).not.toContain('href="/caregivers.html#cv-service"');
   expect(page).toContain("ClinicalTrials.gov");
   expect(page).toContain('data-clinical-i18n="privacy"');
   expect(clinicalScript).toContain("لا يحفظ RAFIQ");
@@ -529,7 +535,7 @@ test("ClinicalTrials page is public, Lebanon-filtered, linked, and included in t
   expect(navigation).toContain("clinical-studies.html");
   expect(serviceWorker).toContain('"/clinical-studies.html"');
   expect(serviceWorker).toContain('"/js/rafiq-clinical-studies.js"');
-  expect(serviceWorker).toContain("rafig-v98-20261209");
+  expect(serviceWorker).toContain("rafig-v99-20261209");
 });
 
 test("openFDA lookup stays in the private admin equipment file and its script is not service-worker cached", () => {
