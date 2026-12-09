@@ -179,7 +179,7 @@ th{background:#f7fbf9;color:#087f58}
 </section>
 <section class="card hidden admin-section service-category-page" id="service-laboratory"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🧪 ملف المختبرات</h2></div><div id="service-list-laboratory"></div></section>
 <section class="card hidden admin-section service-category-page" id="service-radiology_center"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🩻 ملف مراكز التصوير الطبي</h2></div><div id="service-list-radiology_center"></div></section>
-<section class="card hidden admin-section service-category-page" id="service-medical_equipment_center"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🩺 ملف بيع وتأجير المعدات الطبية</h2></div><div id="service-list-medical_equipment_center"></div></section>
+<section class="card hidden admin-section service-category-page" id="service-medical_equipment_center"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🩺 ملف بيع وتأجير المعدات الطبية</h2></div><div id="service-list-medical_equipment_center"></div><section class="service-subpanel" id="openFdaDeviceLookup" aria-label="مرجع openFDA الداخلي للأجهزة الطبية"><h3>🔬 مرجع openFDA للأجهزة الطبية</h3><p class="verify-warning">أداة داخلية للمراجعة المرجعية فقط. هذه بيانات تنظيمية أمريكية ولا تثبت ترخيص الجهاز في لبنان أو قانونية استيراده أو جودته أو ملاءمته الطبية. لا تستخدم سجلات الإنفاذ لإصدار تنبيهات عامة أو تتبع دورة الاستدعاء؛ تحقق من الجهات اللبنانية والمصدر الأصلي بشكل مستقل. لا تحفظ هذه الأداة نتائج البحث ولا تغيّر حالة المركز.</p><label for="openFdaDeviceTerm">اسم الجهاز أو رقم الطراز (بالإنجليزية)</label><input id="openFdaDeviceTerm" type="search" maxlength="100" placeholder="مثال: ultrasound imaging system أو model number"><div class="service-actions"><button class="btn alt" type="button" data-openfda-kind="classification">بحث في تصنيف الأجهزة</button><button class="btn alt" type="button" data-openfda-kind="enforcement">بحث في سجلات الإنفاذ المنشورة</button></div><p id="openFdaMessage" class="small" role="status" aria-live="polite"></p><div id="openFdaResults"></div></section></section>
 <section class="card hidden admin-section service-category-page" id="service-physiotherapy"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🏃 ملف مراكز العلاج الفيزيائي</h2></div><div id="service-list-physiotherapy"></div></section>
 
 <section class="card hidden admin-section" id="discountOffersSection">
@@ -1050,4 +1050,5 @@ enterDashboard();
 </script>
 <script src="/i18n.js?v=8" defer></script>
 <script src="/install-app.js?v=97" defer></script>
+<script type="module" src="/js/rafiq-openfda-admin.js?v=1"></script>
 </body></html>
