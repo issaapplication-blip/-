@@ -74,6 +74,7 @@ th{background:#f7fbf9;color:#087f58}
 .admin-growth{margin-top:18px;padding-top:14px;border-top:1px solid #e1ece7}.admin-growth h3{margin:0 0 10px}
 @media(max-width:620px){.admin-service-list{grid-template-columns:1fr}}\n.admin-install-btn{display:inline-flex!important}
 .service-center-file{border-color:#b8d9c8;box-shadow:0 4px 18px #0000000b}
+.verify-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:10px 0}.verify-grid label,.verify-notes label{display:block;font-weight:700}.verify-grid input,.verify-grid select,.verify-notes textarea{width:100%;margin-top:5px;padding:9px;border:1px solid #cbdad3;border-radius:9px;background:#fff;color:#17372d;font:inherit}.verify-checklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:10px 0}.verify-checklist label{display:flex;gap:7px;align-items:flex-start;font-size:13px}.verify-history{display:grid;gap:7px;margin-top:10px}.verify-history-row{padding:9px;border:1px solid #e1ece7;border-radius:9px;background:#fff}.verify-warning{padding:9px;border-radius:9px;background:#fff8e7;color:#634d17;font-size:12px}.verify-msg{min-height:24px;margin-top:8px;font-weight:700}
 
 
 @media(max-width:620px){.admin-nav{top:4px;margin:8px -2px}.admin-nav a{font-size:12px;padding:8px 10px}}
@@ -304,7 +305,7 @@ const contractDocsAnchor=document.createComment('RAFIQ contract tools original p
 $('qrManagementSection').parentNode.insertBefore(qrManagementAnchor,$('qrManagementSection'));
 $('contractDocsSection').parentNode.insertBefore(contractDocsAnchor,$('contractDocsSection'));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let allRequests=[]; let directoryPartners=[]; let managerUserId=null; let allFiles=[]; let legacyDocuments=[]; let acceptedMembers=[]; let liveChannel=null; let showPendingOnly=false; let refreshTimer=null; let partnerContractDocs=[]; let activeServiceCategory=null; let activeServicePartnerId=null; let directoryPartnerUsers=[]; let directoryUserProfiles=[];
+let allRequests=[]; let directoryPartners=[]; let managerUserId=null; let allFiles=[]; let legacyDocuments=[]; let acceptedMembers=[]; let liveChannel=null; let showPendingOnly=false; let refreshTimer=null; let partnerContractDocs=[]; let activeServiceCategory=null; let activeServicePartnerId=null; let directoryPartnerUsers=[]; let directoryUserProfiles=[]; let directoryVerificationReviews=[]; let verificationLoadError=false;
 
 function showAuthError(text){$('authMsg').innerHTML='<div class="err">'+esc(text)+'</div>'}
 function showMsg(text,ok=false){$('dashMsg').innerHTML='<div class="'+(ok?'ok':'err')+'">'+esc(text)+'</div>'}
@@ -476,10 +477,33 @@ function renderServiceCategory(category){
     '<div class="service-subpanel"><strong>رموز QR الخاصة بهذا المركز</strong>'+(coupons.length?coupons.map(x=>'<p><span dir="ltr">'+esc(x.code_prefix||'QR')+'</span> · '+esc(({issued:'صادر',redeemed:'مستعمل',cancelled:'ملغى',expired:'منتهي'}[x.status]||x.status))+' · '+esc(formatDate(x.issued_at))+'</p>').join(''):'<p class="small">لا توجد رموز صادرة لهذا المركز.</p>')+'</div>'+
     '<div class="service-subpanel"><strong>سجل استعمال هذا المركز</strong>'+(redemptions.length?redemptions.map(x=>'<p>'+esc(offerName(x.offer_id))+' · '+esc(x.gross_amount)+' '+esc(x.currency)+' · صافي المركز '+esc(x.partner_net_amount)+' · '+esc(formatDate(x.redeemed_at))+'</p>').join(''):'<p class="small">لا توجد عمليات استعمال مسجلة.</p>')+'</div>'+
     '<div class="service-subpanel"><strong>عقود ومستندات وأسعار هذا المركز</strong>'+(docs.length?docs.map(d=>'<p>'+esc(d.file_name)+' · '+esc(d.document_type)+' · '+esc(formatDate(d.uploaded_at))+'</p>').join(''):'<p class="small">لا توجد مستندات محفوظة لهذا المركز.</p>')+'</div>'+
-    '<div class="service-actions"><button class="btn alt" type="button" data-open-qr-center="'+esc(p.id)+'">إدارة عروض ورموز هذا المركز</button><button class="btn alt" type="button" data-open-contract-center="'+esc(p.id)+'">عقود وأسعار هذا المركز</button><button class="btn alt" type="button" data-edit-center-status="'+esc(p.id)+'">حالة المركز والنشر</button></div></article>'
+    renderPartnerVerificationPanel(p.id)+'<div class="service-actions"><button class="btn alt" type="button" data-open-qr-center="'+esc(p.id)+'">إدارة عروض ورموز هذا المركز</button><button class="btn alt" type="button" data-open-contract-center="'+esc(p.id)+'">عقود وأسعار هذا المركز</button><button class="btn alt" type="button" data-edit-center-status="'+esc(p.id)+'">حالة المركز والنشر</button></div></article>'
   const centerArticle=target.querySelector('.service-center-file');
   if(centerArticle){centerArticle.appendChild($('qrManagementSection'));centerArticle.appendChild($('contractDocsSection'));$('qrManagementSection').classList.remove('hidden');$('contractDocsSection').classList.remove('hidden');}
 }
+
+function renderPartnerVerificationPanel(partnerId){
+  const rows=directoryVerificationReviews.filter(x=>x.partner_id===partnerId);
+  const latest=rows[0]||{};
+  const checklist=latest.evidence_checklist&&typeof latest.evidence_checklist==='object'?latest.evidence_checklist:{};
+  if(verificationLoadError){
+    return '<section class="service-subpanel"><h3>سجل التحقق الإداري</h3><p class="small">تعذر تحميل سجل التحقق. يلزم تطبيق ترقية قاعدة البيانات المرفقة قبل استخدام هذه الميزة. لم يتم تغيير حالة أي مركز.</p></section>';
+  }
+  const statusLabels={pending:'لم تبدأ المراجعة',in_review:'قيد التحقق',verified:'تم التحقق من المعلومات المقدمة',rejected:'لم يتم التحقق'};
+  const statuses=['pending','in_review','verified','rejected'];
+  const statusOptions=statuses.map(s=>'<option value="'+s+'" '+((latest.review_status||'pending')===s?'selected':'')+'>'+statusLabels[s]+'</option>').join('');
+  const checklistItems=[
+    ['commercial_record','السجل التجاري / مستند تسجيل المؤسسة'],
+    ['representative','صفة الشخص المخوّل بالتواصل'],
+    ['address','تأكيد عنوان المركز'],
+    ['service_scope','مراجعة قائمة الخدمات المقدمة'],
+    ['contact_details','التحقق من وسائل التواصل']
+  ];
+  const checklistHtml=checklistItems.map(item=>'<label><input type="checkbox" data-verify-check="'+item[0]+'" '+(checklist[item[0]]===true?'checked':'')+'> '+item[1]+'</label>').join('');
+  const history=rows.slice(0,5).map(row=>'<div class="verify-history-row"><strong>'+esc(statusLabels[row.review_status]||row.review_status||'مراجعة')+'</strong><div class="small">'+esc(formatDate(row.reviewed_at))+'</div><div class="small">المصدر: '+esc(row.source_name||'—')+' · المرجع: '+esc(row.source_reference||'—')+'</div><div class="small">الأساس: '+esc(row.review_basis||'—')+'</div></div>').join('');
+  return '<section class="service-subpanel" aria-label="سجل التحقق الإداري"><h3>🔎 سجل التحقق الإداري لهذا المركز</h3><p class="verify-warning">هذا سجل داخلي لمراجعة المعلومات والمستندات المقدمة إلى RAFIQ فقط. لا يشكل ترخيصاً حكومياً أو اعتماداً طبياً أو ضماناً للجودة السريرية.</p><div class="verify-grid"><label>حالة المراجعة<select id="verify-review-status">'+statusOptions+'</select></label><label>جهة الإصدار / مصدر المعلومة<input id="verify-source-name" maxlength="180" value="'+esc(latest.source_name||'')+'"></label><label>رقم المرجع (للاستخدام الداخلي)<input id="verify-source-reference" maxlength="180" value="'+esc(latest.source_reference||'')+'"></label><label>تاريخ انتهاء المرجع إن وجد<input id="verify-valid-until" type="date" value="'+esc(latest.valid_until||'')+'"></label></div><strong>عناصر المراجعة</strong><div class="verify-checklist">'+checklistHtml+'</div><label><input id="verify-evidence-reviewed" type="checkbox" '+(latest.evidence_reviewed===true?'checked':'')+'> أؤكد أنني راجعت الأدلة والمستندات المحددة أعلاه.</label><div class="verify-notes"><label>أساس قرار التحقق<textarea id="verify-review-basis" rows="2" maxlength="1500">'+esc(latest.review_basis||'')+'</textarea></label><label>ملاحظات داخلية سرية<textarea id="verify-private-notes" rows="2" maxlength="2000">'+esc(latest.private_notes||'')+'</textarea></label></div><div class="service-actions"><button class="btn" type="button" data-save-partner-verification="'+esc(partnerId)+'">حفظ مراجعة جديدة في السجل</button></div><div class="verify-msg" id="verify-save-message" role="status" aria-live="polite"></div><h4>آخر مراجعات المركز</h4><div class="verify-history">'+(history||'<p class="small">لا توجد مراجعات مسجلة لهذا المركز بعد.</p>')+'</div></section>';
+}
+
 function renderAllServiceCategories(){
   const categories=['laboratory','radiology_center','medical_equipment_center','physiotherapy'];
   categories.forEach(category=>{
@@ -567,14 +591,67 @@ async function savePartnerStatus(id,contract,publication){
   showMsg('تم تحديث حالة المركز.',true);await loadDirectoryManagement();
 }
 
+
+document.addEventListener('click',async e=>{
+  const button=e.target.closest('[data-save-partner-verification]');
+  if(!button)return;
+  const partnerId=button.dataset.savePartnerVerification;
+  const status=$('verify-review-status')?.value||'pending';
+  const basis=$('verify-review-basis')?.value.trim()||'';
+  const reviewed=$('verify-evidence-reviewed')?.checked===true;
+  const validUntil=$('verify-valid-until')?.value||null;
+  const message=$('verify-save-message');
+  if(status==='verified'&&(!reviewed||!basis)){
+    if(message)message.textContent='لا يمكن اعتماد التحقق قبل تأكيد مراجعة الأدلة وكتابة أساس القرار.';
+    return;
+  }
+  if(status==='verified'&&validUntil&&validUntil<new Date().toISOString().slice(0,10)){
+    if(message)message.textContent='تاريخ انتهاء المرجع أسبق من تاريخ اليوم؛ لا يمكن اعتماد هذا التحقق.';
+    return;
+  }
+  button.disabled=true;
+  if(message)message.textContent='جارٍ حفظ المراجعة…';
+  const verificationPanel=button.closest('[data-service-center]');
+  const checkValue=key=>verificationPanel?.querySelector('[data-verify-check="'+key+'"]')?.checked===true;
+  const evidenceChecklist={
+    commercial_record:checkValue('commercial_record'),
+    representative:checkValue('representative'),
+    address:checkValue('address'),
+    service_scope:checkValue('service_scope'),
+    contact_details:checkValue('contact_details')
+  };
+  const {error}=await db.rpc('rafig_record_partner_verification',{
+    p_partner_id:partnerId,
+    p_review_status:status,
+    p_source_name:$('verify-source-name')?.value.trim()||null,
+    p_source_reference:$('verify-source-reference')?.value.trim()||null,
+    p_valid_until:validUntil,
+    p_evidence_checklist:evidenceChecklist,
+    p_evidence_reviewed:reviewed,
+    p_review_basis:basis||null,
+    p_private_notes:$('verify-private-notes')?.value.trim()||null
+  });
+  if(error){
+    button.disabled=false;
+    if(message)message.textContent='تعذر حفظ المراجعة: '+(error.message||'خطأ غير معروف');
+    return;
+  }
+  await loadDirectoryManagement();
+  const refreshedMessage=$('verify-save-message');
+  if(refreshedMessage)refreshedMessage.textContent='تم حفظ مراجعة جديدة في السجل الداخلي لهذا المركز.';
+});
+
 async function loadDirectoryManagement(){
-  const [partners,links]=await Promise.all([
+  const [partners,links,reviews]=await Promise.all([
     db.from('rafiq_partners').select('*').order('created_at',{ascending:false}).limit(300),
-    db.from('rafiq_partner_users').select('partner_id,user_id,role,is_active,created_at').eq('is_active',true).limit(500)
+    db.from('rafiq_partner_users').select('partner_id,user_id,role,is_active,created_at').eq('is_active',true).limit(500),
+    db.from('rafiq_partner_verification_reviews').select('id,partner_id,review_status,source_name,source_reference,valid_until,evidence_checklist,evidence_reviewed,review_basis,private_notes,reviewed_at').order('reviewed_at',{ascending:false}).limit(1000)
   ]);
   if(partners.error){showMsg('تعذر تحميل دليل المراكز: '+partners.error.message);return;}
   directoryPartners=partners.data||[];
   directoryPartnerUsers=links.error?[]:(links.data||[]);
+  directoryVerificationReviews=reviews.error?[]:(reviews.data||[]);
+  verificationLoadError=!!reviews.error;
   const userIds=[...new Set(directoryPartnerUsers.map(x=>x.user_id).filter(Boolean))];
   if(userIds.length){
     const profiles=await db.from('profiles').select('id,email').in('id',userIds);

@@ -12,6 +12,7 @@ const admin = read("public/admin.js");
 const adminHtml = read("public/admin.html");
 const backend = read("src/index.ts");
 const adminMigration = read("supabase/migrations/20261120110000_require_active_admin_profile.sql");
+const partnerVerificationMigration = read("supabase/migrations/20261209190000_rafiq_partner_verification_workflow.sql");
 const workflow = read(".github/workflows/rafiq-edge-function-tests.yml");
 const manifest = JSON.parse(read("public/manifest.webmanifest"));
 const sitemap = read("public/sitemap.xml");
@@ -339,6 +340,33 @@ test("admin CV and Cover Letter remain grouped and each center opens an isolated
   const inlineScript = adminHtml.match(/<script>\s*([\s\S]*?)<\/script>/);
   expect(inlineScript).not.toBeNull();
   expect(() => new Function(inlineScript![1])).not.toThrow();
+});
+
+
+test("partner verification is a private, append-only admin history with evidence gates", () => {
+  expect(partnerVerificationMigration).toContain("create table if not exists public.rafiq_partner_verification_reviews");
+  expect(partnerVerificationMigration).toContain("alter table public.rafiq_partner_verification_reviews enable row level security");
+  expect(partnerVerificationMigration).toContain("using ((select public.is_admin()))");
+  expect(partnerVerificationMigration).toContain("security definer");
+  expect(partnerVerificationMigration).toContain("set search_path = ''");
+  expect(partnerVerificationMigration).toContain("v_actor is null or not (select public.is_admin())");
+  expect(partnerVerificationMigration).toContain("p_evidence_reviewed");
+  expect(partnerVerificationMigration).toContain("p_review_basis");
+  expect(partnerVerificationMigration).toContain("p_valid_until < current_date");
+  expect(partnerVerificationMigration).toContain("security invoker");
+  expect(partnerVerificationMigration).toContain("grant select on public.rafiq_partner_verification_reviews to authenticated");
+  expect(partnerVerificationMigration).not.toContain("grant insert on public.rafiq_partner_verification_reviews");
+  expect(partnerVerificationMigration).not.toContain("grant update on public.rafiq_partner_verification_reviews");
+  expect(partnerVerificationMigration).not.toContain("grant delete on public.rafiq_partner_verification_reviews");
+});
+
+test("admin centre files include a private verification form and chronological history", () => {
+  expect(adminHtml).toContain("function renderPartnerVerificationPanel(partnerId)");
+  expect(adminHtml).toContain("data-save-partner-verification");
+  expect(adminHtml).toContain("db.from('rafiq_partner_verification_reviews')");
+  expect(adminHtml).toContain("db.rpc('rafig_record_partner_verification'");
+  expect(adminHtml).toContain("لا يشكل ترخيصاً حكومياً أو اعتماداً طبياً");
+  expect(adminHtml).toContain("verificationLoadError");
 });
 
 test("switching the directory language back to Arabic restores the original page title", () => {
