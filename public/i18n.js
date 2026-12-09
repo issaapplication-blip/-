@@ -550,7 +550,8 @@ const RAFIQ_I18N = (function () {
         ['الدراسات السريرية في لبنان', '/clinical-studies.html'],
         ['الأسئلة الشائعة', '/faq.html']
       ];
-      links.forEach(function (item) {
+      var excludedLinks = (host.getAttribute('data-rafiq-nav-exclude') || '').split(',').map(function (path) { return path.trim(); }).filter(Boolean);
+      links.filter(function (item) { return excludedLinks.indexOf(item[1]) === -1; }).forEach(function (item) {
         var link = document.createElement('a');
         link.href = item[1];
         link.textContent = item[0];
