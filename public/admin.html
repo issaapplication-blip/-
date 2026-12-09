@@ -983,7 +983,7 @@ function notifyNewApplication(){
 function subscribeLive(){
   if(liveChannel)db.removeChannel(liveChannel);
   let channel=db.channel('rafig-manager-live-v1');
-  let handler=(payload)=>{loadAll().catch(()=>{});if(payload?.eventType==='INSERT' && payload?.table==='application_intakes')notifyNewApplication();};
+  let handler=(payload)=>{loadAll().catch(()=>{});window.RAFIQAdminReports?.refresh(db);if(payload?.eventType==='INSERT' && payload?.table==='application_intakes')notifyNewApplication();};
   channel.on('postgres_changes',{event:'*',schema:'public',table:'application_intakes'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'application_intake_files'},handler);
     channel.on('postgres_changes',{event:'*',schema:'public',table:'pwa_install_events'},handler);
