@@ -17,16 +17,17 @@
     maximumFractionDigits: currency === "LBP" ? 0 : 2
   }).format(Number(value || 0));
   const sumByCurrency = (rows, field) => rows.reduce((out, row) => {
-    const currency = row.currency === "LBP" ? "LBP" : "USD";
+    const currency = row.currency === "USD" || row.currency === "LBP" ? row.currency : "OTHER";
     out[currency] = (out[currency] || 0) + Number(row[field] || 0);
     return out;
   }, {});
   const moneyText = (values) => {
     if (!values) return "غير متاح";
-    return ["USD", "LBP"]
+    const parts = ["USD", "LBP"]
       .filter((currency) => Number(values[currency] || 0) !== 0)
-      .map((currency) => money(values[currency], currency))
-      .join(" · ") || "0";
+      .map((currency) => money(values[currency], currency));
+    if (Number(values.OTHER || 0) !== 0) parts.push(number(values.OTHER) + " (عملة غير معروفة)");
+    return parts.join(" · ") || "0";
   };
 
   function setText(root, id, value) {
@@ -147,14 +148,14 @@
     if (message) message.textContent = "جارٍ تحديث التقارير من سجلات المنصة…";
 
     const queries = await Promise.all([
-      db.from("rafiq_partners").select("id,category,contract_status").limit(LIMIT),
-      db.from("rafiq_partner_offers").select("id,is_active,starts_at,ends_at").eq("is_active", true).limit(LIMIT),
-      db.from("rafiq_partner_coupons").select("id,status,issued_at").gte("issued_at", startIso).limit(LIMIT),
+      db.from("rafiq_partners").select("category,contract_status").limit(LIMIT),
+      db.from("rafiq_partner_offers").select("starts_at,ends_at").eq("is_active", true).limit(LIMIT),
+      db.from("rafiq_partner_coupons").select("issued_at").gte("issued_at", startIso).limit(LIMIT),
       db.from("rafiq_partner_redemptions").select("platform_fee_amount,currency,redeemed_at").gte("redeemed_at", startIso).limit(LIMIT),
       db.from("rafiq_daily_settlements").select("total_due,currency,status,statement_date").gte("statement_date", startDate).limit(LIMIT),
-      db.from("application_intakes").select("id").eq("application_type", "CV + Cover Letter").eq("is_test", false).gte("created_at", startIso).limit(LIMIT),
-      db.from("pwa_install_events").select("id,installed_at").gte("installed_at", startIso).limit(LIMIT),
-      db.from("rafiq_partner_verification_reviews").select("id,reviewed_at").gte("reviewed_at", startIso).limit(LIMIT),
+      db.from("application_intakes").select("created_at").eq("application_type", "CV + Cover Letter").eq("is_test", false).gte("created_at", startIso).limit(LIMIT),
+      db.from("pwa_install_events").select("installed_at").gte("installed_at", startIso).limit(LIMIT),
+      db.from("rafiq_partner_verification_reviews").select("reviewed_at").gte("reviewed_at", startIso).limit(LIMIT),
       db.from("audit_logs").select("action,created_at").gte("created_at", startIso).limit(LIMIT)
     ]);
 
