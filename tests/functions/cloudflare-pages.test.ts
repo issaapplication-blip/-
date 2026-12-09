@@ -530,7 +530,7 @@ test("ClinicalTrials page is public, Lebanon-filtered, linked, and included in t
   expect(navigation).toContain("clinical-studies.html");
   expect(serviceWorker).toContain('"/clinical-studies.html"');
   expect(serviceWorker).toContain('"/js/rafiq-clinical-studies.js"');
-  expect(serviceWorker).toContain("rafig-v98-20261209");
+  expect(serviceWorker).toContain("rafig-v99-20261209");
 });
 
 test("openFDA lookup stays in the private admin equipment file and its script is not service-worker cached", () => {
