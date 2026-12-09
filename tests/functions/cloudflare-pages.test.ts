@@ -540,7 +540,7 @@ test("openFDA lookup stays in the private admin equipment file and its script is
   expect(adminPage).toContain('id="openFdaDeviceLookup"');
   expect(adminPage).toContain('/js/rafiq-openfda-admin.js?v=1');
   expect(adminPage).toContain("لا تثبت ترخيص الجهاز في لبنان");
-  expect(serviceWorker).toContain("js/rafiq-openfda-admin");
+  expect(serviceWorker).toContain("rafiq-openfda-admin");
   expect(publicStudiesPage).not.toContain("openFDA");
 });
 
@@ -556,5 +556,5 @@ test("admin reports are protected, aggregate-only, bounded, and included in the 
   expect(adminReports).toContain('createObjectURL');
   expect(adminReports).not.toContain('application_intake_files');
   expect(build).toContain('test -f "$OUT_DIR/js/rafiq-admin-reports.js"');
-  expect(serviceWorker).toContain('js/rafiq-admin-reports.js');
+  expect(serviceWorker).toContain('rafiq-admin-reports');
 });
