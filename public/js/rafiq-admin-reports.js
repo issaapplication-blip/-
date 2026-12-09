@@ -21,10 +21,13 @@
     out[currency] = (out[currency] || 0) + Number(row[field] || 0);
     return out;
   }, {});
-  const moneyText = (values) => ["USD", "LBP"]
-    .filter((currency) => Number(values[currency] || 0) !== 0)
-    .map((currency) => money(values[currency], currency))
-    .join(" · ") || "0";
+  const moneyText = (values) => {
+    if (!values) return "غير متاح";
+    return ["USD", "LBP"]
+      .filter((currency) => Number(values[currency] || 0) !== 0)
+      .map((currency) => money(values[currency], currency))
+      .join(" · ") || "0";
+  };
 
   function setText(root, id, value) {
     const node = root.querySelector("#" + id);
@@ -72,17 +75,17 @@
     if (!snapshot) return;
     const rows = [
       ["المؤشر", "القيمة", "الفترة"],
-      ["العقود السارية", snapshot.activePartners, snapshot.period],
+      ["العقود السارية", snapshot.activePartners ?? "غير متاح", snapshot.period],
       ...snapshot.serviceCounts.map((item) => [item.label, item.count, "إجمالي حالي"]),
-      ["العروض النشطة", snapshot.activeOffers, snapshot.period],
-      ["القسائم الصادرة", snapshot.couponsIssued, snapshot.period],
-      ["القسائم المستعملة", snapshot.couponsRedeemed, snapshot.period],
-      ["عمليات الاستعمال", snapshot.redemptions, snapshot.period],
+      ["العروض النشطة", snapshot.activeOffers ?? "غير متاح", snapshot.period],
+      ["القسائم الصادرة", snapshot.couponsIssued ?? "غير متاح", snapshot.period],
+      ["القسائم المستعملة", snapshot.couponsRedeemed ?? "غير متاح", snapshot.period],
+      ["عمليات الاستعمال", snapshot.redemptions ?? "غير متاح", snapshot.period],
       ["رسوم RAFIQ", moneyText(snapshot.platformFees), snapshot.period],
       ["التسويات المستحقة", moneyText(snapshot.pendingSettlements), snapshot.period],
-      ["طلبات CV وCover Letter", snapshot.cvRequests, snapshot.period],
-      ["عمليات التثبيت المسجلة", snapshot.installs, snapshot.period],
-      ["مراجعات التحقق المسجلة", snapshot.verificationReviews, snapshot.period]
+      ["طلبات CV وCover Letter", snapshot.cvRequests ?? "غير متاح", snapshot.period],
+      ["عمليات التثبيت المسجلة", snapshot.installs ?? "غير متاح", snapshot.period],
+      ["مراجعات التحقق المسجلة", snapshot.verificationReviews ?? "غير متاح", snapshot.period]
     ];
     const csv = "\uFEFF" + rows.map((row) => row.map((cell) =>
       '"' + String(cell ?? "").replace(/"/g, '""') + '"'
@@ -112,7 +115,7 @@
 
     const queries = await Promise.all([
       db.from("rafiq_partners").select("id,category,contract_status").limit(LIMIT),
-      db.from("rafiq_partner_offers").select("id,is_active").eq("is_active", true).limit(LIMIT),
+      db.from("rafiq_partner_offers").select("id,is_active,starts_at,ends_at").eq("is_active", true).limit(LIMIT),
       db.from("rafiq_partner_coupons").select("id,status,issued_at").gte("issued_at", startIso).limit(LIMIT),
       db.from("rafiq_partner_redemptions").select("platform_fee_amount,currency,redeemed_at").gte("redeemed_at", startIso).limit(LIMIT),
       db.from("rafiq_daily_settlements").select("total_due,currency,status,statement_date").gte("statement_date", startDate).limit(LIMIT),
@@ -134,13 +137,17 @@
     const errors = queries.map((result, index) => result.error ? labels[index] : null).filter(Boolean);
     const data = queries.map((result) => result.error ? [] : (result.data || []));
     const [partners, offers, coupons, redemptions, settlements, cv, installs, reviews] = data;
-    const activePartners = partners.filter((partner) => partner.contract_status === "active").length;
-    const activeOffers = offers.length;
-    const couponsRedeemed = coupons.filter((coupon) => coupon.status === "redeemed").length;
+    const activePartners = queries[0].error ? null : partners.filter((partner) => partner.contract_status === "active").length;
+    const now = Date.now();
+    const activeOffers = queries[1].error ? null : offers.filter((offer) =>
+      (!offer.starts_at || Date.parse(offer.starts_at) <= now) &&
+      (!offer.ends_at || Date.parse(offer.ends_at) >= now)
+    ).length;
+    const couponsRedeemed = queries[2].error ? null : coupons.filter((coupon) => coupon.status === "redeemed").length;
     const pendingRows = settlements.filter((item) => ["pending", "disputed"].includes(item.status));
-    const platformFees = sumByCurrency(redemptions, "platform_fee_amount");
-    const pendingSettlements = sumByCurrency(pendingRows, "total_due");
-    const serviceCounts = CATEGORIES.map((category) => ({
+    const platformFees = queries[3].error ? null : sumByCurrency(redemptions, "platform_fee_amount");
+    const pendingSettlements = queries[4].error ? null : sumByCurrency(pendingRows, "total_due");
+    const serviceCounts = queries[0].error ? [] : CATEGORIES.map((category) => ({
       label: category.label,
       count: partners.filter((partner) =>
         partner.category === category.key && partner.contract_status === "active"
@@ -151,26 +158,29 @@
       period,
       activePartners,
       activeOffers,
-      couponsIssued: coupons.length,
+      couponsIssued: queries[2].error ? null : coupons.length,
       couponsRedeemed,
-      redemptions: redemptions.length,
+      redemptions: queries[3].error ? null : redemptions.length,
       platformFees,
       pendingSettlements,
-      cvRequests: cv.length,
-      installs: installs.length,
-      verificationReviews: reviews.length,
+      cvRequests: queries[5].error ? null : cv.length,
+      installs: queries[6].error ? null : installs.length,
+      verificationReviews: queries[7].error ? null : reviews.length,
       serviceCounts
     };
 
-    setText(root, "reportActivePartners", number(activePartners));
-    setText(root, "reportActiveOffers", number(activeOffers));
-    setText(root, "reportRedemptions", number(redemptions.length));
-    setText(root, "reportCvRequests", number(cv.length));
-    setText(root, "reportInstalls", number(installs.length));
-    setText(root, "reportCoupons", number(coupons.length) + " / " + number(couponsRedeemed));
+    setText(root, "reportActivePartners", activePartners === null ? "—" : number(activePartners));
+    setText(root, "reportActiveOffers", activeOffers === null ? "—" : number(activeOffers));
+    setText(root, "reportRedemptions", queries[3].error ? "—" : number(redemptions.length));
+    setText(root, "reportCvRequests", queries[5].error ? "—" : number(cv.length));
+    setText(root, "reportInstalls", queries[6].error ? "—" : number(installs.length));
+    setText(root, "reportCoupons", queries[2].error ? "—" : number(coupons.length) + " / " + number(couponsRedeemed));
+    setText(root, "reportVerificationReviews", queries[7].error ? "—" : number(reviews.length));
     renderCurrencyRows(root, "reportPlatformFees", platformFees);
     renderCurrencyRows(root, "reportPendingSettlements", pendingSettlements);
-    renderBars(root, partners);
+    const barHost = root.querySelector("#reportServiceBars");
+    if (barHost && queries[0].error) barHost.textContent = "تعذر تحميل بيانات الاختصاصات.";
+    else renderBars(root, partners);
 
     const capped = data.some((rows) => rows.length >= LIMIT);
     if (message) {
