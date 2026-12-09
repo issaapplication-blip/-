@@ -89,6 +89,24 @@ th{background:#f7fbf9;color:#087f58}
 .qr-table{min-width:760px}
 
 .admin-device-panel{border:1px solid #c6dfd2;background:#fbfefc}.device-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px;margin:8px 0;border:1px solid #dce9e2;border-radius:10px;background:#fff}.device-row small{display:block;color:#65766f;font-size:12px}.device-row.pending{border-color:#e7cf91;background:#fffaf0}.admin-install-btn{display:inline-flex!important}
+/* Manager analytics — private, aggregate-only reporting */
+.report-toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.report-period{border:1px solid #cbdad3;border-radius:9px;background:#fff;color:#17372d;padding:8px 12px;font-weight:800;cursor:pointer}
+.report-period.active{background:#087f58;border-color:#087f58;color:#fff}
+.report-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
+.report-metric{border:1px solid #dce9e2;background:#f8fbf9;border-radius:12px;padding:12px;min-width:0}
+.report-metric b{display:block;color:#087f58;font-size:22px;overflow-wrap:anywhere}
+.report-metric span{font-size:12px;color:#65766f}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.report-card{border:1px solid #dce9e2;background:#fbfefc;border-radius:12px;padding:12px;min-width:0}
+.report-card h4{margin:0 0 10px;color:#087f58}
+.report-bar-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(70px,2fr) 34px;gap:8px;align-items:center;margin:9px 0;font-size:12px}
+.report-bar-track{height:12px;background:#e7f0eb;border-radius:99px;overflow:hidden}
+.report-bar-fill{height:100%;background:#16845f;border-radius:99px;min-width:0}
+.report-bar-row strong{text-align:left}
+.report-message{font-size:12px;color:#176b49;margin-top:10px}
+.report-warning{color:#795c14;background:#fff8e8;border-radius:9px;padding:9px}
+@media(max-width:700px){.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-rafiq-internal>
@@ -176,6 +194,35 @@ th{background:#f7fbf9;color:#087f58}
     <div id="installActivity" class="service-subpanel" aria-live="polite"><p class="small">جارٍ تحميل نشاط التثبيت…</p></div>
     <p class="small">تعرض المؤشرات عمليات التثبيت المسجّلة فقط، لا عدد المستخدمين الفريدين. لا تُعرض نسبة مئوية دون مقام موثوق لعدد الزوار. بيانات التثبيت والأجهزة لا تظهر إلا في لوحة الإدارة.</p>
   </div>
+<section class="report-card" id="rafiqAdminReports" data-days="30" aria-labelledby="rafiqReportsTitle" style="margin-top:16px">
+    <div class="actions" style="justify-content:space-between;align-items:center">
+      <div><h3 id="rafiqReportsTitle" style="margin:0">📊 التقارير والإحصائيات</h3><p class="small">مؤشرات تشغيلية ومالية مجمّعة من سجلات RAFIQ، دون عرض بيانات العملاء الشخصية.</p></div>
+      <div class="actions"><button class="btn alt" id="reportRefresh" type="button">تحديث التقارير</button><button class="btn" id="reportExport" type="button">تصدير CSV</button></div>
+    </div>
+    <div class="report-toolbar" role="group" aria-label="الفترة الزمنية للتقرير">
+      <button class="report-period" type="button" data-report-days="7" aria-pressed="false">7 أيام</button>
+      <button class="report-period active" type="button" data-report-days="30" aria-pressed="true">30 يوماً</button>
+      <button class="report-period" type="button" data-report-days="90" aria-pressed="false">90 يوماً</button>
+      <button class="report-period" type="button" data-report-days="365" aria-pressed="false">سنة</button>
+    </div>
+    <div class="report-metrics" aria-live="polite">
+      <div class="report-metric"><b id="reportActivePartners">—</b><span>مراكز بعقود سارية</span></div>
+      <div class="report-metric"><b id="reportActiveOffers">—</b><span>عروض نشطة</span></div>
+      <div class="report-metric"><b id="reportRedemptions">—</b><span>عمليات QR المنفذة</span></div>
+      <div class="report-metric"><b id="reportCoupons">—</b><span>قسائم صادرة / مستعملة</span></div>
+      <div class="report-metric"><b id="reportCvRequests">—</b><span>طلبات CV وCover Letter</span></div>
+      <div class="report-metric"><b id="reportInstalls">—</b><span>عمليات تثبيت مسجلة</span></div>
+      <div class="report-metric"><b id="reportPlatformFees">—</b><span>رسوم RAFIQ حسب العملة</span></div>
+      <div class="report-metric"><b id="reportPendingSettlements">—</b><span>التسويات المستحقة حسب العملة</span></div>
+      <div class="report-metric"><b id="reportVerificationReviews">—</b><span>مراجعات التحقق المسجلة</span></div>
+      <div class="report-metric"><b id="reportAuditEvents">—</b><span>أحداث إدارية مسجلة</span></div>
+    </div>
+    <div class="report-grid">
+      <div class="report-card"><h4>العقود السارية حسب الاختصاص</h4><div id="reportServiceBars"></div></div>
+      <div class="report-card"><h4>النشاط الإداري المسجل</h4><div id="reportAuditActions" aria-live="polite"></div><p class="small">يعرض هذا القسم أسماء أنواع الأحداث وعددها فقط؛ لا يعرض هوية المنفذ أو تفاصيل السجلات.</p><p class="small">تُفصل مبالغ USD وLBP ولا تُجمع في إجمالي واحد. عمليات التثبيت تعني الأحداث المسجلة وليست عدد المستخدمين الفريدين.</p></div>
+    </div>
+    <p id="reportMessage" class="report-message" role="status">سيتم تحميل التقارير بعد التحقق من صلاحية المدير.</p>
+  </section>
 </section>
 <section class="card hidden admin-section service-category-page" id="service-laboratory"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🧪 ملف المختبرات</h2></div><div id="service-list-laboratory"></div></section>
 <section class="card hidden admin-section service-category-page" id="service-radiology_center"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🩻 ملف مراكز التصوير الطبي</h2></div><div id="service-list-radiology_center"></div></section>
@@ -295,6 +342,7 @@ th{background:#f7fbf9;color:#087f58}
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/lib/browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/rafiq-admin-mfa.js?v=2"></script>
+<script src="/js/rafiq-admin-reports.js?v=1"></script>
 <script>
 const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co';
 const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
@@ -936,7 +984,7 @@ function notifyNewApplication(){
 function subscribeLive(){
   if(liveChannel)db.removeChannel(liveChannel);
   let channel=db.channel('rafig-manager-live-v1');
-  let handler=(payload)=>{loadAll().catch(()=>{});if(payload?.eventType==='INSERT' && payload?.table==='application_intakes')notifyNewApplication();};
+  let handler=(payload)=>{loadAll().catch(()=>{});if(['rafiq_partners','rafiq_partner_offers','rafiq_partner_coupons','rafiq_partner_redemptions','rafiq_daily_settlements','rafiq_partner_verification_reviews','audit_logs','application_intakes','pwa_install_events'].includes(payload?.table))window.RAFIQAdminReports?.refresh(db);if(payload?.eventType==='INSERT' && payload?.table==='application_intakes')notifyNewApplication();};
   channel.on('postgres_changes',{event:'*',schema:'public',table:'application_intakes'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'application_intake_files'},handler);
     channel.on('postgres_changes',{event:'*',schema:'public',table:'pwa_install_events'},handler);
@@ -971,14 +1019,14 @@ async function enterDashboardInternal(){
   sessionStorage.removeItem('rafiq_admin_return_path');
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
   $('auth').classList.add('hidden');$('adminBrandIntro').classList.add('hidden');$('dashboard').classList.add('hidden');$('cvServiceFile').classList.add('hidden');$('adminQuickNav').classList.add('hidden');$('requestsSection').classList.add('hidden');$('documentsSection').classList.add('hidden');$('acceptedSection').classList.add('hidden');$('partnerInvitesSection').classList.add('hidden');$('servicesHubSection').classList.remove('hidden');$('discountOffersSection').classList.add('hidden');restoreManagementPanels();
-  await loadAll();await loadAdminDevices();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
+  await loadAll();await loadAdminDevices();window.RAFIQAdminReports?.mount(db);await window.RAFIQAdminReports?.refresh(db);subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
   clearInterval(refreshTimer);refreshTimer=setInterval(()=>{loadAll().catch(()=>{});loadAdminDevices().catch(()=>{});},30000);
 }
 
 
 $('googleLogin').onclick=async()=>{const b=$('googleLogin');b.disabled=true;b.textContent='جارٍ التحويل إلى Google…';showAuthError('جارٍ فتح صفحة اختيار حساب Google…');try{const {data,error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:new URL('/admin.html',window.location.origin).toString(),queryParams:{prompt:'select_account'},skipBrowserRedirect:true}});if(error)throw error;if(!data?.url)throw new Error('لم تُرجع خدمة المصادقة رابط Google.');window.location.assign(data.url);}catch(error){b.disabled=false;b.textContent='الدخول الآمن باستخدام Google';showAuthError('تعذر فتح Google: '+(error?.message||'خطأ غير معروف')+'. لم يتم تغيير إعدادات الأمان.');}};
 $('logout').onclick=async()=>{if(liveChannel)await db.removeChannel(liveChannel);clearInterval(refreshTimer);await db.auth.signOut();location.reload()};
-$('refresh').onclick=()=>{loadAll();loadAdminDevices();};
+$('refresh').onclick=()=>{loadAll();loadAdminDevices();window.RAFIQAdminReports?.refresh(db);};
 $('adminDeviceList').addEventListener('click',async e=>{
   const approve=e.target.closest('[data-approve-admin-device]');
   const revoke=e.target.closest('[data-revoke-admin-device]');
