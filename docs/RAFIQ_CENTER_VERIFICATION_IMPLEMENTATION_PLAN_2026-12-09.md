@@ -1,8 +1,8 @@
 # RAFIQ partner-centre verification — implementation plan
 
 Date: 2026-12-09  
-Target preview: \`https://ui-rafiq-global-header-and-s.rafiq-lebanon.pages.dev/admin\`  
-Working branch: \`feat/rafiq-center-verification-20261209\`
+Target preview: `https://ui-rafiq-global-header-and-s.rafiq-lebanon.pages.dev/admin`  
+Working branch: `feat/rafiq-center-verification-20261209`
 
 ## Goal
 
@@ -22,9 +22,9 @@ The record confirms only that RAFIQ reviewed information and evidence submitted 
 
 ## Data and security design
 
-- Add one additive table, \`rafiq_partner_verification_reviews\`, to the existing Supabase project \`qmuxaehrahfsnabyjens\`.
+- Add one additive table, `rafiq_partner_verification_reviews`, to the existing Supabase project `qmuxaehrahfsnabyjens`.
 - Enable RLS. Authenticated admins can read the history; no browser role receives direct insert, update, or delete permission.
-- Save through a narrow RPC. The internal SECURITY DEFINER function checks \`auth.uid()\` and \`public.is_admin()\`, fixes the search path, validates inputs, and appends one review row. The public RPC wrapper is SECURITY INVOKER.
+- Save through a narrow RPC. The internal SECURITY DEFINER function checks `auth.uid()` and `public.is_admin()`, fixes the search path, validates inputs, and appends one review row. The public RPC wrapper is SECURITY INVOKER.
 - No licence number, reviewer note, checklist, or uploaded document is exposed in the public directory.
 - No public verification badge is added.
 
