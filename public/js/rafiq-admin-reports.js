@@ -7,7 +7,7 @@
     { key: "physiotherapy", label: "العلاج الفيزيائي" },
     { key: "medical_equipment_center", label: "المعدات الطبية" }
   ];
-  const LIMIT = 2000;
+  const LIMIT = 1000;
   let snapshot = null;
 
   const number = (value) => new Intl.NumberFormat("ar-LB", { maximumFractionDigits: 0 }).format(Number(value || 0));
@@ -176,7 +176,7 @@
     if (message) {
       const notes = [];
       if (errors.length) notes.push("تعذر تحميل: " + errors.join("، ") + ".");
-      if (capped) notes.push("وصل أحد الاستعلامات إلى حد العرض البالغ 2000 سجل؛ قد تكون النتائج جزئية.");
+      if (capped) notes.push("وصل أحد الاستعلامات إلى حد العرض البالغ 1000 سجل؛ قد تكون النتائج جزئية.");
       message.textContent = (notes.join(" ") || "تم تحديث البيانات من قاعدة RAFIQ.") +
         " الفترة: " + period + " · آخر تحديث: " + new Date().toLocaleString("ar-LB");
       message.className = errors.length || capped ? "report-message report-warning" : "report-message";
