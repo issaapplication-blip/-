@@ -547,6 +547,7 @@ const RAFIQ_I18N = (function () {
         ['المناطق', '/regions.html'],
         ['خريطة لبنان التفاعلية', '/map.html'],
         ['خدمة CV وCover Letter', '/caregivers.html#cv-service'],
+        ['الدراسات السريرية في لبنان', '/clinical-studies.html'],
         ['الأسئلة الشائعة', '/faq.html']
       ];
       links.forEach(function (item) {
