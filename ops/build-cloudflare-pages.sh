@@ -21,6 +21,7 @@ PY
 rm -rf "$OUT_DIR"
 mkdir -p "$OUT_DIR"
 cp -R public/. "$OUT_DIR/"
+python3 ops/build-search-index.py public "$OUT_DIR/search-index.json"
 # Never publish the legacy browser-side auto-reply script on a static host.
 rm -f "$OUT_DIR/auto-reply.mjs"
 # Do not ship the retired public partner-registration client.
@@ -59,6 +60,9 @@ print(f"Cloudflare Pages static bundle created at {root}; replaced {replaced} su
 PY
 
 test -f "$OUT_DIR/index.html"
+test -f "$OUT_DIR/search.html"
+test -f "$OUT_DIR/search.js"
+test -f "$OUT_DIR/search-index.json"
 test -f "$OUT_DIR/admin.html"
 test -f "$OUT_DIR/caregivers.html"
 test -f "$OUT_DIR/map.html"
