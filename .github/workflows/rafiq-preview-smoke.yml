@@ -30,3 +30,11 @@ jobs:
         run: node tests/e2e/rafiq-pages-smoke.mjs
         env:
           BASE_URL: https://ui-rafiq-global-header-and-s.rafiq-lebanon.pages.dev
+      - name: Install Playwright test runner
+        run: npm init -y && npm install --no-save @playwright/test
+      - name: Install Chromium browser
+        run: npx playwright install --with-deps chromium
+      - name: Run browser interaction simulations
+        run: npx playwright test tests/browser/rafiq-preview.spec.ts --config=tests/browser/playwright.config.ts --project=chromium --project=android
+        env:
+          BASE_URL: https://ui-rafiq-global-header-and-s.rafiq-lebanon.pages.dev
