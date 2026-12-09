@@ -499,7 +499,7 @@ function renderPartnerVerificationPanel(partnerId){
     ['service_scope','مراجعة قائمة الخدمات المقدمة'],
     ['contact_details','التحقق من وسائل التواصل']
   ];
-  const checklistHtml=checklistItems.map(item=>'<label><input type="checkbox" id="verify-check-'+item[0]+'" '+(checklist[item[0]]===true?'checked':'')+'> '+item[1]+'</label>').join('');
+  const checklistHtml=checklistItems.map(item=>'<label><input type="checkbox" data-verify-check="'+item[0]+'" '+(checklist[item[0]]===true?'checked':'')+'> '+item[1]+'</label>').join('');
   const history=rows.slice(0,5).map(row=>'<div class="verify-history-row"><strong>'+esc(statusLabels[row.review_status]||row.review_status||'مراجعة')+'</strong><div class="small">'+esc(formatDate(row.reviewed_at))+'</div><div class="small">المصدر: '+esc(row.source_name||'—')+' · المرجع: '+esc(row.source_reference||'—')+'</div><div class="small">الأساس: '+esc(row.review_basis||'—')+'</div></div>').join('');
   return '<section class="service-subpanel" aria-label="سجل التحقق الإداري"><h3>🔎 سجل التحقق الإداري لهذا المركز</h3><p class="verify-warning">هذا سجل داخلي لمراجعة المعلومات والمستندات المقدمة إلى RAFIQ فقط. لا يشكل ترخيصاً حكومياً أو اعتماداً طبياً أو ضماناً للجودة السريرية.</p><div class="verify-grid"><label>حالة المراجعة<select id="verify-review-status">'+statusOptions+'</select></label><label>جهة الإصدار / مصدر المعلومة<input id="verify-source-name" maxlength="180" value="'+esc(latest.source_name||'')+'"></label><label>رقم المرجع (للاستخدام الداخلي)<input id="verify-source-reference" maxlength="180" value="'+esc(latest.source_reference||'')+'"></label><label>تاريخ انتهاء المرجع إن وجد<input id="verify-valid-until" type="date" value="'+esc(latest.valid_until||'')+'"></label></div><strong>عناصر المراجعة</strong><div class="verify-checklist">'+checklistHtml+'</div><label><input id="verify-evidence-reviewed" type="checkbox" '+(latest.evidence_reviewed===true?'checked':'')+'> أؤكد أنني راجعت الأدلة والمستندات المحددة أعلاه.</label><div class="verify-notes"><label>أساس قرار التحقق<textarea id="verify-review-basis" rows="2" maxlength="1500">'+esc(latest.review_basis||'')+'</textarea></label><label>ملاحظات داخلية سرية<textarea id="verify-private-notes" rows="2" maxlength="2000">'+esc(latest.private_notes||'')+'</textarea></label></div><div class="service-actions"><button class="btn" type="button" data-save-partner-verification="'+esc(partnerId)+'">حفظ مراجعة جديدة في السجل</button></div><div class="verify-msg" id="verify-save-message" role="status" aria-live="polite"></div><h4>آخر مراجعات المركز</h4><div class="verify-history">'+(history||'<p class="small">لا توجد مراجعات مسجلة لهذا المركز بعد.</p>')+'</div></section>';
 }
@@ -611,12 +611,14 @@ document.addEventListener('click',async e=>{
   }
   button.disabled=true;
   if(message)message.textContent='جارٍ حفظ المراجعة…';
+  const verificationPanel=button.closest('[data-service-center]');
+  const checkValue=key=>verificationPanel?.querySelector('[data-verify-check="'+key+'"]')?.checked===true;
   const evidenceChecklist={
-    commercial_record:$('verify-check-commercial_record')?.checked===true,
-    representative:$('verify-check-representative')?.checked===true,
-    address:$('verify-check-address')?.checked===true,
-    service_scope:$('verify-check-service_scope')?.checked===true,
-    contact_details:$('verify-check-contact_details')?.checked===true
+    commercial_record:checkValue('commercial_record'),
+    representative:checkValue('representative'),
+    address:checkValue('address'),
+    service_scope:checkValue('service_scope'),
+    contact_details:checkValue('contact_details')
   };
   const {error}=await db.rpc('rafig_record_partner_verification',{
     p_partner_id:partnerId,
