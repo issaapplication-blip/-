@@ -6,7 +6,7 @@ self.addEventListener("message", function (e) {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-var CACHE = "rafig-v97-20261208";
+var CACHE = "rafig-v98-20261209";
 var ASSETS = [
   "/",
   "/index.html",
@@ -14,6 +14,8 @@ var ASSETS = [
   "/barcode.html",
   
   "/faq.html",
+  "/clinical-studies.html",
+  "/js/rafiq-clinical-studies.js",
   "/services.html",
   "/hospitals.html",
   "/laboratories.html",
@@ -88,7 +90,7 @@ self.addEventListener("fetch", function (e) {
 
   // Never cache API responses or private/admin surfaces.
   if (url.pathname.indexOf("/api/") === 0) return;
-  var privatePath = /^\/(?:admin(?:\.html|\/|\.js)?|manager(?:\.html|\/)?|agent\.html|dashboard\.html|partner-management\.html|partner-portal\.html)(?:$|\/)/i.test(url.pathname);
+  var privatePath = /^\/(?:admin(?:\.html|\/|\.js)?|manager(?:\.html|\/)?|agent\.html|dashboard\.html|partner-management\.html|partner-portal\.html|js\/rafiq-openfda-admin\.js)(?:$|\/)/i.test(url.pathname);
 
   if (req.mode === "navigate") {
     if (privatePath) {
