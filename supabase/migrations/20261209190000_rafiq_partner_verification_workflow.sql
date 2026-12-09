@@ -75,7 +75,7 @@ begin
   end if;
 
   if jsonb_typeof(v_checklist) is distinct from 'object'
-     or jsonb_object_length(v_checklist) > 20 then
+     or (select count(*) from jsonb_object_keys(v_checklist)) > 20 then
     raise exception 'قائمة المستندات غير صالحة'
       using errcode = '22023';
   end if;
