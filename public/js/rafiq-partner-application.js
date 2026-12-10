@@ -8,7 +8,9 @@
     '/physiotherapy.html':{key:'physiotherapy',title:'تسجيل مركز علاج فيزيائي',serviceLabel:'خدمات العلاج الفيزيائي والتأهيل',hint:'اذكر مجالات العلاج والتأهيل والتجهيزات المتوفرة، وأسماء الاختصاصات دون إدخال بيانات المرضى.'},
     '/medical-equipment.html':{key:'medical_equipment_center',title:'تسجيل جهة بيع وتأجير المعدات الطبية',serviceLabel:'فئات المعدات الطبية',hint:'اذكر فئات المعدات التي تبيعها أو تؤجرها، والعلامات التجارية ومناطق التغطية إن وجدت.'}
   };
-  const config=categories[location.pathname];
+  // Cloudflare Pages serves both /laboratories and /laboratories.html. Normalize clean URLs and trailing slashes before selecting the specialty form.
+  const pagePath=location.pathname.replace(/\\/+$/,'').replace(/\\.html$/,'');
+  const config=categories[pagePath+'.html'];
   const mount=document.getElementById('rafigPartnerApplication');
   if(!config||!mount||!window.supabase)return;
   const regions=['عكار','طرابلس','المنية','الضنية','زغرتا','إهدن','الكورة','بشري','مجدليا','أبي سمراء','بيروت','جبل لبنان','كسروان','جبيل','البقاع','بعلبك الهرمل','الجنوب','النبطية','منطقة أخرى'];
