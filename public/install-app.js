@@ -1,7 +1,7 @@
 /* RAFIQ | رفيق — reliable PWA install controller */
 (function () {
   "use strict";
-  if (window.__RAFIQ_INSTALL_CONTROLLER_V97__) return;
+  if (window.__RAFIQ_INSTALL_CONTROLLER_V98__) return;
   window.__RAFIQ_INSTALL_CONTROLLER_V97__ = true;
 
   var deferredPrompt = null;
@@ -104,7 +104,7 @@
     deferredPrompt = event;
     log("beforeinstallprompt captured");
     showInstallButtons();
-    showHint("أصبح RAFIQ جاهزاً للتثبيت. اضغط زر «تثبيت لوحة المدير» لفتح نافذة التثبيت المباشرة.");
+    showHint("أصبح RAFIQ جاهزاً للتثبيت على هذا الجهاز. اضغط زر «تثبيت الصفحة» لفتح نافذة التثبيت المباشرة.");
   }, { passive: false });
 
   window.addEventListener("appinstalled", function () {
@@ -129,7 +129,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js?v=92", { scope: "/", updateViaCache: "none" })
+      navigator.serviceWorker.register("/sw.js?v=106", { scope: "/", updateViaCache: "none" })
         .then(function (registration) {
           log("service worker registered", registration.scope);
           if (registration && registration.update) registration.update().catch(function () {});
