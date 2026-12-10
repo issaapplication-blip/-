@@ -187,3 +187,5 @@ describe("RAFIQ current product scope", () => {
   });
 
 });
+
+// CI trigger for the RAFIQ specialty registration release verification.
