@@ -13,7 +13,7 @@ The research library is a read-only discovery interface for published medical an
 
 ## Privacy and safety
 
-- Searches are sent directly from the visitor's browser to PubMed and OpenAlex. RAFIQ does not persist search terms, search histories, or patient data.
+- Searches are sent to a same-origin Cloudflare Pages Function, which forwards the bounded query to PubMed and OpenAlex. The function is stateless and does not write search terms, search histories, or patient data to Supabase or another RAFIQ database.
 - The interface warns visitors not to enter patient names, phone numbers, identifiers, or individual medical histories. Likely email and long numeric identifiers are rejected client-side.
 - Results are source metadata, not medical recommendations. The library does not diagnose, interpret laboratory results, recommend treatment, assess eligibility, book appointments, approve providers, or change partner prices and contracts.
 - Results are rendered with DOM text APIs; source links are restricted to HTTP(S), opened in a separate tab, and use noopener/noreferrer.
@@ -22,8 +22,8 @@ The research library is a read-only discovery interface for published medical an
 ## Operational limits
 
 - PubMed E-utilities applies request-rate limits. The page makes one ESearch followed by one ESummary request, and caches recent queries in page memory only.
-- OpenAlex anonymous requests have a limited daily budget and may return rate-limit errors. The interface supports partial results and reports a temporary source failure without failing the other source.
-- No API keys, database tables, Supabase migrations, service-role credentials, paid services, or external messaging integrations are required or changed.
+- OpenAlex anonymous requests have a limited daily budget at the Cloudflare egress address and may return rate-limit errors. The interface supports partial results and reports a temporary source failure without failing the other source.
+- No API keys, database tables, Supabase migrations, service-role credentials, paid services, or external messaging integrations are required or changed. The same-origin function avoids relying on third-party browser CORS support.
 - Keep the existing Supabase project, Cloudflare Pages origin, admin security, and messaging defaults unchanged.
 
 ## Editorial workflow
