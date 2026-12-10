@@ -9,7 +9,7 @@
     '/medical-equipment.html':{key:'medical_equipment_center',title:'تسجيل جهة بيع وتأجير المعدات الطبية',serviceLabel:'فئات المعدات الطبية',hint:'اذكر فئات المعدات التي تبيعها أو تؤجرها، والعلامات التجارية ومناطق التغطية إن وجدت.'}
   };
   // Cloudflare Pages serves both /laboratories and /laboratories.html. Normalize clean URLs and trailing slashes before selecting the specialty form.
-  const pagePath=location.pathname.replace(/\\/+$/,'').replace(/\\.html$/,'');
+  const pagePath=location.pathname.replace(/\/+$/,'').replace(/\.html$/,'');
   const config=categories[pagePath+'.html'];
   const mount=document.getElementById('rafigPartnerApplication');
   if(!config||!mount||!window.supabase)return;
