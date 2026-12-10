@@ -7,12 +7,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="RAFIQ | رفيق — دليل الخدمات والمراكز الطبية في لبنان، وبوابة الدراسات السريرية للطلاب والعائلات والمهتمين بالبحث الطبي.">
+<meta name="description" content="RAFIQ | رفيق — دليل الخدمات والمراكز الطبية في لبنان، والمكتبة الطبية والعلمية للبحث في الأبحاث المنشورة.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://rafiq-lebanon.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="RAFIQ | رفيق — نصل بالحب والأمان لرعاية العائلة">
-<meta property="og:description" content="اكتشف الدراسات السريرية المسجلة ذات مواقع الدراسة في لبنان، إلى جانب دليل المراكز والخدمات الطبية من RAFIQ.">
+<meta property="og:description" content="اكتشف الأبحاث الطبية المنشورة عبر المكتبة الطبية والعلمية، إلى جانب دليل المراكز والخدمات الطبية من RAFIQ.">
 <meta property="og:url" content="https://rafiq-lebanon.pages.dev/">
 <meta property="og:site_name" content="RAFIQ | رفيق">
 <link rel="manifest" href="/manifest.json">
@@ -53,6 +53,7 @@
 <a href="/regions.html">المناطق</a>
 <a href="/map.html">🗺️ خريطة لبنان التفاعلية</a>
 <a href="/caregivers.html">خدمة CV وCover Letter</a>
+<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>
 <a href="/clinical-studies.html">الدراسات السريرية في لبنان</a>
 <a href="/faq.html">الأسئلة الشائعة</a>
 </div>
@@ -114,15 +115,19 @@
 </div>
 </section>
 
-<section class="card">
-<h2 class="section-title">كيف يعمل دليل RAFIQ؟</h2>
-<p class="section-sub">معلومات واضحة عن المراكز والخدمات المعتمدة، دون استقبال طلبات انتساب أو رعاية أو حجوزات.</p>
-<div class="welcome-grid">
-<div class="welcome-box"><h3>🧪 تصفح الفئات</h3><p>اختر المختبرات أو الأشعة والتصوير أو مراكز العلاج الفيزيائي أو المعدات الطبية.</p></div>
-<div class="welcome-box"><h3>📍 اختر المنطقة</h3><p>ابحث ضمن طرابلس والضنية وزغرتا والكورة والبترون وبيروت وباقي لبنان بحسب المراكز المعتمدة.</p></div>
-<div class="welcome-box"><h3>🏥 المراكز والإعلانات</h3><p>لا ننشر اسم مركز أو عرضًا أو سعرًا إلا بعد التحقق وموافقة إدارة رفيق.</p></div>
-<div class="welcome-box"><h3>📄 خدمة CV وCover Letter</h3><p>خدمة مستقلة لإعداد السيرة الذاتية وخطاب التقديم بالاعتماد على معلومات العميل الفعلية.</p><a class="btn alt" href="/caregivers.html#cv-service">تفاصيل خدمة CV</a></div>
-</div>
+<section class="card clinical-feature" id="research-library-feature" aria-labelledby="research-library-title">
+  <div style="text-align:center"><span class="clinical-kicker">📚 المعرفة الطبية والعلمية في RAFIQ</span></div>
+  <h2 id="research-library-title">المكتبة الطبية والعلمية</h2>
+  <p class="section-sub">ابحث في الأبحاث الطبية المنشورة من مصادر علمية موثوقة، واستكشف المراجع والملخصات وروابط النشر الأصلية بحسب اختصاص RAFIQ.</p>
+  <div class="clinical-benefits">
+    <div class="clinical-benefit"><strong>🧪 المختبرات الطبية</strong><span>أبحاث جودة الفحوصات وسلامة العينات والممارسات المخبرية.</span></div>
+    <div class="clinical-benefit"><strong>🩻 التصوير الطبي</strong><span>مراجع التصوير التشخيصي وسلامة المرضى والحماية الإشعاعية.</span></div>
+    <div class="clinical-benefit"><strong>🧑‍🦽 العلاج الفيزيائي</strong><span>أبحاث التأهيل والحركة والإرشادات السريرية المنشورة.</span></div>
+  </div>
+  <div class="clinical-cta">
+    <a class="btn" href="/research-library.html">🔎 افتح المكتبة الطبية وابحث الآن</a>
+  </div>
+  <p class="clinical-note">المكتبة مصدر معلوماتي للبحث والاطلاع وليست بديلاً عن الطبيب أو نصيحة طبية. تُعرض بيانات الأبحاث مع الإحالة إلى مصادرها الأصلية، ولا تُعتمد التوصيات الطبية للنشر إلا بعد مراجعة مختصة.</p>
 </section>
 
 <section class="card" id="approved-announcements">
@@ -140,7 +145,7 @@
 </section>
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"RAFIQ | رفيق","url":"https://rafiq-lebanon.pages.dev/","logo":"https://rafiq-lebanon.pages.dev/assets/rafig-logo.png","description":"دليل المراكز الطبية المعتمدة في لبنان: المختبرات، الأشعة، العلاج الفيزيائي، والمعدات الطبية، مع خدمة CV وCover Letter."}
+{"@context":"https://schema.org","@type":"Organization","name":"RAFIQ | رفيق","url":"https://rafiq-lebanon.pages.dev/","logo":"https://rafiq-lebanon.pages.dev/assets/rafig-logo.png","description":"دليل المراكز الطبية المعتمدة في لبنان، والمكتبة الطبية والعلمية للأبحاث المنشورة، مع خدمة CV وCover Letter."}
 </script>
 <script>
 (function(){
