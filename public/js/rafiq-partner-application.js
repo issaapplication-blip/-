@@ -3,10 +3,10 @@
   const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co';
   const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
   const categories={
-    '/laboratories.html':{key:'laboratory',title:'تسجيل مختبر طبي',serviceLabel:'الفحوصات والتحاليل المخبرية',hint:'اذكر أنواع التحاليل والفحوصات المتوفرة، مثل تحاليل الدم والكيمياء والهرمونات والفيتامينات والفحوصات المتخصصة.'},
-    '/radiology.html':{key:'radiology_center',title:'تسجيل مركز أشعة وتصوير طبي',serviceLabel:'خدمات التصوير الطبي',hint:'اذكر أنواع التصوير المتوفرة، مثل الأشعة السينية والسونار والطبقي والرنين، بحسب تجهيزات المركز.'},
-    '/physiotherapy.html':{key:'physiotherapy',title:'تسجيل مركز علاج فيزيائي',serviceLabel:'خدمات العلاج الفيزيائي والتأهيل',hint:'اذكر مجالات العلاج والتأهيل والتجهيزات المتوفرة، وأسماء الاختصاصات دون إدخال بيانات المرضى.'},
-    '/medical-equipment.html':{key:'medical_equipment_center',title:'تسجيل جهة بيع وتأجير المعدات الطبية',serviceLabel:'فئات المعدات الطبية',hint:'اذكر فئات المعدات التي تبيعها أو تؤجرها، والعلامات التجارية ومناطق التغطية إن وجدت.'}
+    '/join-laboratory.html':{key:'laboratory',title:'تسجيل مختبر طبي',serviceLabel:'الفحوصات والتحاليل المخبرية',hint:'اذكر أنواع التحاليل والفحوصات المتوفرة، مثل تحاليل الدم والكيمياء والهرمونات والفيتامينات والفحوصات المتخصصة.'},
+    '/join-radiology.html':{key:'radiology_center',title:'تسجيل مركز أشعة وتصوير طبي',serviceLabel:'خدمات التصوير الطبي',hint:'اذكر أنواع التصوير المتوفرة، مثل الأشعة السينية والسونار والطبقي والرنين، بحسب تجهيزات المركز.'},
+    '/join-physiotherapy.html':{key:'physiotherapy',title:'تسجيل مركز علاج فيزيائي',serviceLabel:'خدمات العلاج الفيزيائي والتأهيل',hint:'اذكر مجالات العلاج والتأهيل والتجهيزات المتوفرة، وأسماء الاختصاصات دون إدخال بيانات المرضى.'},
+    '/join-medical-equipment.html':{key:'medical_equipment_center',title:'تسجيل جهة بيع وتأجير المعدات الطبية',serviceLabel:'فئات المعدات الطبية',hint:'اذكر فئات المعدات التي تبيعها أو تؤجرها، والعلامات التجارية ومناطق التغطية إن وجدت.'}
   };
   // Cloudflare Pages serves both /laboratories and /laboratories.html. Normalize clean URLs and trailing slashes before selecting the specialty form.
   const pagePath=location.pathname.replace(/\/+$/,'').replace(/\.html$/,'');
