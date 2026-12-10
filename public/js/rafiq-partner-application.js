@@ -1,0 +1,81 @@
+(function(){
+  'use strict';
+  const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co';
+  const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
+  const categories={
+    '/laboratories.html':{key:'laboratory',title:'تسجيل مختبر طبي',serviceLabel:'الفحوصات والتحاليل المخبرية',hint:'اذكر أنواع التحاليل والفحوصات المتوفرة، مثل تحاليل الدم والكيمياء والهرمونات والفيتامينات والفحوصات المتخصصة.'},
+    '/radiology.html':{key:'radiology_center',title:'تسجيل مركز أشعة وتصوير طبي',serviceLabel:'خدمات التصوير الطبي',hint:'اذكر أنواع التصوير المتوفرة، مثل الأشعة السينية والسونار والطبقي والرنين، بحسب تجهيزات المركز.'},
+    '/physiotherapy.html':{key:'physiotherapy',title:'تسجيل مركز علاج فيزيائي',serviceLabel:'خدمات العلاج الفيزيائي والتأهيل',hint:'اذكر مجالات العلاج والتأهيل والتجهيزات المتوفرة، وأسماء الاختصاصات دون إدخال بيانات المرضى.'},
+    '/medical-equipment.html':{key:'medical_equipment_center',title:'تسجيل جهة بيع وتأجير المعدات الطبية',serviceLabel:'فئات المعدات الطبية',hint:'اذكر فئات المعدات التي تبيعها أو تؤجرها، والعلامات التجارية ومناطق التغطية إن وجدت.'}
+  };
+  const config=categories[location.pathname];
+  const mount=document.getElementById('rafigPartnerApplication');
+  if(!config||!mount||!window.supabase)return;
+  const regions=['عكار','طرابلس','المنية','الضنية','زغرتا','إهدن','الكورة','بشري','مجدليا','أبي سمراء','بيروت','جبل لبنان','كسروان','جبيل','البقاع','بعلبك الهرمل','الجنوب','النبطية','منطقة أخرى'];
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const regionOptions=regions.map(x=>'<option>'+esc(x)+'</option>').join('');
+  mount.innerHTML=
+    '<h2>'+config.title+'</h2>'+
+    '<p class="muted">هذا نموذج طلب إدراج وتعاقد للمؤسسات والجهات الصحية فقط. إرسال الطلب لا يعني قبول المركز أو نشره؛ تراجع إدارة RAFIQ المعلومات وتتواصل مع الجهة لاستكمال التحقق والعقد.</p>'+
+    '<form id="rafigPartnerApplicationForm" novalidate>'+
+      '<div class="partner-form-grid">'+
+        '<label>الاسم الرسمي للمختبر / المركز / المؤسسة *<input name="name" required maxlength="160" autocomplete="organization" placeholder="الاسم كما يظهر في السجل أو الترخيص"></label>'+
+        '<label>رقم الترخيص أو السجل التجاري<input name="registration_number" maxlength="120" placeholder="رقم الترخيص أو السجل إن وجد"></label>'+
+        '<label>المحافظة / المنطقة *<select name="region" required><option value="">اختر المنطقة</option>'+regionOptions+'</select></label>'+
+        '<label>العنوان التفصيلي *<input name="address" required maxlength="300" autocomplete="street-address" placeholder="البلدة، الشارع، المبنى، الطابق"></label>'+
+        '<label>رقم هاتف المؤسسة المنشور *<input name="public_phone" required maxlength="40" type="tel" autocomplete="tel" placeholder="+961 ..."></label>'+
+        '<label>واتساب المؤسسة (اختياري)<input name="public_whatsapp" maxlength="40" type="tel" placeholder="+961 ..."></label>'+
+        '<label>الموقع الإلكتروني (اختياري)<input name="website" maxlength="300" type="url" placeholder="https://"></label>'+
+        '<label>اسم الشخص المخوّل بالتواصل *<input name="contact_name" required maxlength="120" autocomplete="name"></label>'+
+        '<label>البريد الإلكتروني للشخص المسؤول *<input name="contact_email" required maxlength="254" type="email" autocomplete="email"></label>'+
+        '<label>رقم هاتف الشخص المسؤول *<input name="contact_phone" required maxlength="40" type="tel" autocomplete="tel"></label>'+
+        '<label>البريد الذي سيُستخدم لحساب موظف المؤسسة لاحقاً *<input name="staff_email" required maxlength="254" type="email" autocomplete="email"></label>'+
+        '<label>اسم مسؤول الفواتير (اختياري)<input name="billing_contact_name" maxlength="120"></label>'+
+        '<label>بريد الفواتير (اختياري)<input name="billing_email" maxlength="254" type="email"></label>'+
+        '<label>واتساب الفواتير (اختياري)<input name="billing_whatsapp" maxlength="40" type="tel"></label>'+
+      '</div>'+
+      '<label>الخدمات أو المنتجات التي تقدمها المؤسسة *<textarea name="services" required rows="3" maxlength="3000" placeholder="اكتب كل خدمة في سطر مستقل"></textarea></label>'+
+      '<label>فروع المؤسسة (اختياري)<textarea name="branches" rows="2" maxlength="2000" placeholder="اسم المنطقة أو عنوان كل فرع في سطر مستقل"></textarea></label>'+
+      '<label>'+config.serviceLabel+' — تفاصيل إضافية<textarea name="service_details" rows="4" maxlength="4000" placeholder="'+config.hint+'"></textarea></label>'+
+      '<label>نبذة عن المؤسسة وملاحظات للإدارة (اختياري)<textarea name="description" rows="3" maxlength="1500" placeholder="نبذة مختصرة عن المؤسسة وخبرتها ونطاق عملها"></textarea></label>'+
+      '<label>ملاحظات إضافية (اختياري)<textarea name="notes" rows="2" maxlength="2000" placeholder="أي معلومات تساعد الإدارة على مراجعة الطلب"></textarea></label>'+
+      '<label class="partner-honeypot" aria-hidden="true">اترك هذا الحقل فارغاً<input name="fax_number" tabindex="-1" autocomplete="off"></label>'+
+      '<label class="partner-consent"><input type="checkbox" name="terms_accepted" required> أقرّ بأن المعلومات المقدمة صحيحة، وأن RAFIQ يحق لها مراجعتها والتواصل معي، وأفهم أن الإدراج والنشر لا يتمان إلا بعد التحقق وموافقة الإدارة وتوقيع الاتفاق المناسب. *</label>'+
+      '<button class="btn gold" id="rafigPartnerSubmit" type="submit">إرسال طلب تسجيل المؤسسة إلى RAFIQ</button>'+
+      '<p class="partner-form-message" id="rafigPartnerFormMessage" role="status" aria-live="polite"></p>'+
+    '</form>'+
+    '<p class="small">تنبيه: لا ترفق أو تكتب أي معلومات تخص المرضى أو نتائج الفحوصات. يمكن للإدارة طلب مستندات الترخيص والسجل التجاري والعقود عبر قناة آمنة بعد استلام الطلب.</p>';
+  const style=document.createElement('style');
+  style.textContent='#rafigPartnerApplication .partner-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#rafigPartnerApplication form>label{display:block;margin:12px 0;font-weight:700}#rafigPartnerApplication .partner-form-grid label{display:block;font-weight:700}#rafigPartnerApplication input:not([type=checkbox]),#rafigPartnerApplication select,#rafigPartnerApplication textarea{display:block;width:100%;margin-top:5px;padding:11px;border:1px solid #cbdad3;border-radius:10px;background:#fff;color:#17372d;font:inherit;min-width:0}#rafigPartnerApplication input:focus,#rafigPartnerApplication select:focus,#rafigPartnerApplication textarea:focus{outline:3px solid #b9dfcd;outline-offset:1px}#rafigPartnerApplication .partner-consent{display:flex;gap:9px;align-items:flex-start;padding:12px;background:#f7fbf9;border-radius:10px}#rafigPartnerApplication .partner-consent input{margin-top:7px;flex:0 0 auto}#rafigPartnerApplication .partner-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}#rafigPartnerApplication .partner-form-message{min-height:24px;font-weight:700}#rafigPartnerApplication .partner-form-message.error{color:#a52b2b}#rafigPartnerApplication .partner-form-message.success{color:#087f58}@media(max-width:620px){#rafigPartnerApplication .partner-form-grid{grid-template-columns:1fr}}';
+  document.head.append(style);
+  const form=mount.querySelector('#rafigPartnerApplicationForm');
+  const message=mount.querySelector('#rafigPartnerFormMessage');
+  const button=mount.querySelector('#rafigPartnerSubmit');
+  const lines=value=>String(value||'').split(/\r?\n|[,،;]/).map(x=>x.trim()).filter(Boolean);
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const f=new FormData(form);
+    const payload={
+      category:config.key,name:f.get('name'),registration_number:f.get('registration_number'),region:f.get('region'),
+      address:f.get('address'),public_phone:f.get('public_phone'),public_whatsapp:f.get('public_whatsapp'),
+      website:f.get('website'),contact_name:f.get('contact_name'),contact_email:f.get('contact_email'),
+      contact_phone:f.get('contact_phone'),staff_email:f.get('staff_email'),billing_contact_name:f.get('billing_contact_name'),
+      billing_email:f.get('billing_email'),billing_whatsapp:f.get('billing_whatsapp'),services:lines(f.get('services')),
+      branches:lines(f.get('branches')),service_details:{description:String(f.get('service_details')||'').trim()},
+      description:f.get('description'),notes:f.get('notes'),terms_accepted:f.get('terms_accepted')==='on',fax_number:f.get('fax_number')
+    };
+    button.disabled=true;button.textContent='جارٍ إرسال الطلب…';message.className='partner-form-message';message.textContent='';
+    try{
+      const result=await db.rpc('rafiq_submit_partner_application',{p_data:payload});
+      if(result.error)throw result.error;
+      if(!result.data){message.className='partner-form-message success';message.textContent='تم استلام الطلب.';form.reset();}
+      else{message.className='partner-form-message success';message.textContent='تم إرسال طلبك بنجاح. رقم المتابعة: '+String(result.data).slice(0,8).toUpperCase()+'. ستراجع الإدارة البيانات وتتواصل مع الشخص المسؤول.';form.reset();}
+    }catch(error){
+      const code=String(error&&error.message||'');
+      message.className='partner-form-message error';
+      message.textContent=code.includes('duplicate_submission')?'تم استلام طلب حديث باستخدام بيانات التواصل نفسها. يرجى الانتظار أو التواصل مع الإدارة.':code.includes('invalid_email')?'تحقق من صحة عناوين البريد الإلكتروني.':code.includes('required_fields_missing')?'يرجى تعبئة الحقول الإلزامية والموافقة على الإقرار.':'تعذر إرسال الطلب حالياً. حاول مجدداً لاحقاً أو تواصل مع إدارة RAFIQ.';
+    }finally{button.disabled=false;button.textContent='إرسال طلب تسجيل المؤسسة إلى RAFIQ';}
+  });
+})();
