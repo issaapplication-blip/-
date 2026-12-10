@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The research library is a read-only discovery interface for published medical and scientific literature. It complements (and does not replace) the separate ClinicalTrials.gov directory for clinical studies with registered locations in Lebanon.
+The research library is a read-only discovery interface for published medical and scientific literature. It complements (and does not replace) the separate ClinicalTrials.gov directory for clinical studies with registered locations in Lebanon. It is an information resource, not a fifth service category in the RAFIQ directory.
 
 ## Sources
 
