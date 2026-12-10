@@ -10,7 +10,9 @@ const CATEGORY_TERMS = {
 const CACHE = new Map();
 
 export function sanitizeResearchQuery(value) {
-  const query = String(value ?? "")
+  const raw = String(value ?? "");
+  if (/@/.test(raw) || /(?:\\+?\\d[\\s().-]*){8,}/.test(raw)) throw new TypeError("Do not enter personal identifiers.");
+  const query = raw
     .normalize("NFKC")
     .replace(/[\u0000-\u001f\u007f]/g, " ")
     .replace(/[^\p{L}\p{N}\s.,:;()'"+\/-]/gu, " ")
@@ -82,6 +84,8 @@ export function normalizePubMedSummary(payload) {
   return ids.slice(0, 8).map((id) => {
     const item = result[String(id)] ?? {};
     const doi = doiFromArticleIds(item.articleids);
+    const pmcItem = Array.isArray(item.articleids) ? item.articleids.find((entry) => String(entry?.idtype ?? "").toLowerCase() === "pmc") : null;
+    const pmcId = cleanText(pmcItem?.value, 20);
     const authors = Array.isArray(item.authors) ? item.authors.map((author) => cleanText(author?.name, 90)).filter(Boolean).slice(0, 4) : [];
     return {
       key: doi ? "doi:" + doi.toLowerCase() : "pmid:" + String(id),
@@ -95,7 +99,7 @@ export function normalizePubMedSummary(payload) {
       abstract: "",
       source: "PubMed",
       sourceUrl: "https://pubmed.ncbi.nlm.nih.gov/" + encodeURIComponent(String(id)) + "/",
-      fullTextUrl: doi ? "https://doi.org/" + encodeURIComponent(doi) : "",
+      fullTextUrl: /^PMC\\d+$/.test(pmcId) ? "https://pmc.ncbi.nlm.nih.gov/articles/" + encodeURIComponent(pmcId) + "/" : "",
     };
   }).filter((item) => item.title);
 }
