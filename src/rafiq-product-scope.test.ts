@@ -115,26 +115,38 @@ describe("RAFIQ current product scope", () => {
     expect(adminHtml).not.toContain("institution_intakes");
   });
 
-  test("registration forms exist on the four public specialty pages while retired legacy join pages stay closed", async () => {
-    for (const path of ["join-laboratory.html","join-radiology.html","join-physiotherapy.html","join-medical-equipment.html"]) {
-      const page = await Bun.file(new URL("../public/" + path, import.meta.url)).text();
-      expect(page).not.toContain("<form");
-      expect(page).not.toContain("rafiq-partner-join.js");
-      expect(page).toContain("تم إيقاف نماذج الانضمام");
-    }
-    for (const path of ["laboratories.html","radiology.html","physiotherapy.html","medical-equipment.html"]) {
-      const page = await Bun.file(new URL("../public/" + path, import.meta.url)).text();
-      expect(page).toContain('id="rafigPartnerApplication"');
-      expect(page).toContain("rafiq-partner-application.js");
-      expect(page).toContain('href="#partnerRegistration"');
+  test("partner applications are separated into four dedicated specialty URLs and remain routed to admin review", async () => {
+    const routes = [
+      ["join-laboratory.html", "laboratories.html", "laboratory"],
+      ["join-radiology.html", "radiology.html", "radiology_center"],
+      ["join-physiotherapy.html", "physiotherapy.html", "physiotherapy"],
+      ["join-medical-equipment.html", "medical-equipment.html", "medical_equipment_center"]
+    ];
+    for (const [joinPath, servicePath] of routes) {
+      const applicationPage = await Bun.file(new URL("../public/" + joinPath, import.meta.url)).text();
+      const servicePage = await Bun.file(new URL("../public/" + servicePath, import.meta.url)).text();
+      expect(applicationPage).toContain('id="rafigPartnerApplication"');
+      expect(applicationPage).toContain("rafiq-partner-application.js");
+      expect(applicationPage).toContain("لا يعني الموافقة أو النشر");
+      expect(servicePage).not.toContain('id="rafigPartnerApplication"');
+      expect(servicePage).not.toContain("rafiq-partner-application.js");
+      expect(servicePage).toContain("/" + joinPath);
+      expect(servicePage).toContain('data-rafiq-install');
+      expect(servicePage).toContain('rel="manifest"');
+      expect(servicePage).toContain("/install-app.js?v=98");
+      expect(servicePage).toContain("/sw.js?v=106");
     }
     expect(partnerApplicationForm).toContain("rafiq_submit_partner_application");
     expect(partnerApplicationForm).toContain("const pagePath=location.pathname");
     expect(partnerApplicationForm).toContain("categories[pagePath+");
+    expect(partnerApplicationForm).toContain("rafiq_partner_applications");
     expect(partnerManagement).not.toContain("rafiq_partner_applications");
     expect(partnerManagement).not.toContain("applicationRows");
-    expect(partnerManagement).not.toContain("/join-laboratory.html");
-    expect(partnerManagement).toContain("إدارة الدليل الطبي");
+    expect(adminHtml).toContain('id="partner-applications-laboratory"');
+    expect(adminHtml).toContain('id="partner-applications-radiology_center"');
+    expect(adminHtml).toContain('id="partner-applications-medical_equipment_center"');
+    expect(adminHtml).toContain('id="partner-applications-physiotherapy"');
+    expect(adminHtml).toContain("db.rpc('rafiq_approve_partner_application'");
     expect(adminHtml).toContain("servicesHubSection");
   });
 
