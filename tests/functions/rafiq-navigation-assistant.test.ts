@@ -58,6 +58,13 @@ test("legacy join forms remain disabled while four public service pages expose t
   expect(build).toContain('rm -f "$OUT_DIR/js/rafiq-partner-join.js"');
 });
 
+test("new partner registration and admin review scripts are syntactically valid", () => {
+  const inlineAdminScript = admin.match(/<script>\\s*([\\s\\S]*?)<\\/script>/)?.[1] || "";
+  expect(() => new Function(partnerApplicationForm)).not.toThrow();
+  expect(inlineAdminScript.length).toBeGreaterThan(0);
+  expect(() => new Function(inlineAdminScript)).not.toThrow();
+});
+
 test("public directory category pages no longer expose partner application links", () => {
   for (const pageName of ["laboratories.html","radiology.html","physiotherapy.html","medical-equipment.html"]) {
     const page = read("public/" + pageName);
