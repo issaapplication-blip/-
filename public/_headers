@@ -56,3 +56,6 @@
 
 /js/rafiq-admin-mfa.js
   Cache-Control: no-cache, max-age=0, must-revalidate
+
+/js/rafiq-partner-application.js
+  Cache-Control: no-store, no-cache, must-revalidate
