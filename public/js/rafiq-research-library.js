@@ -1,9 +1,9 @@
 const CATEGORY_TERMS = {
   all: "",
-  labs: "clinical laboratory testing diagnostics quality control",
-  imaging: "medical imaging radiology diagnostic imaging patient safety",
-  physio: "physical therapy physiotherapy rehabilitation clinical practice",
-  equipment: "medical devices home medical equipment assistive devices",
+  labs: "laboratory diagnostics",
+  imaging: "medical imaging",
+  physio: "physical therapy",
+  equipment: "medical devices",
 };
 const CACHE = new Map();
 
