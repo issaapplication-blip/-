@@ -37,11 +37,24 @@ function safeHttpUrl(value) {
   }
 }
 
+function normalizeDoi(value) {
+  let candidate = cleanText(value, 160);
+  if (/^https?:\/\//i.test(candidate)) {
+    try {
+      const url = new URL(candidate);
+      if (!["doi.org", "dx.doi.org"].includes(url.hostname.toLowerCase())) return "";
+      candidate = decodeURIComponent(url.pathname.replace(/^\/+/, ""));
+    } catch {
+      return "";
+    }
+  }
+  return /^10\.\d{4,9}\/[\w.()\/:;-]+$/i.test(candidate) ? candidate : "";
+}
+
 function doiFromArticleIds(articleIds) {
   if (!Array.isArray(articleIds)) return "";
   const item = articleIds.find((entry) => String(entry?.idtype ?? "").toLowerCase() === "doi");
-  const doi = cleanText(item?.value, 160);
-  return /^10\.\d{4,9}\/[\w.()\/:;-]+$/i.test(doi) ? doi : "";
+  return normalizeDoi(item?.value);
 }
 
 export function normalizePubMedSummary(payload) {
@@ -85,8 +98,7 @@ export function reconstructOpenAlexAbstract(index) {
 export function normalizeOpenAlexWorks(payload) {
   const works = Array.isArray(payload?.results) ? payload.results : [];
   return works.slice(0, 8).map((work) => {
-    const doiUrl = safeHttpUrl(work?.doi);
-    const doi = doiUrl ? doiUrl.replace(/^https?:\/\/doi\.org\//i, "") : "";
+    const doi = normalizeDoi(work?.doi);
     const authors = Array.isArray(work?.authorships)
       ? work.authorships.map((entry) => cleanText(entry?.author?.display_name, 90)).filter(Boolean).slice(0, 4)
       : [];
@@ -310,7 +322,7 @@ function renderResults(results, status) {
     const links = node("div", null, "result-links");
     addLink(links, copy.source, item.sourceUrl);
     addLink(links, copy.fullText, item.fullTextUrl);
-    if (item.doi) addLink(links, "DOI", "https://doi.org/" + encodeURIComponent(item.doi));
+    if (item.doi) addLink(links, "DOI", "https://doi.org/" + item.doi);
     card.append(links);
     output.append(card);
   });
