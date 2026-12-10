@@ -2,13 +2,14 @@
   'use strict';
   const URL='https://qmuxaehrahfsnabyjens.supabase.co';
   const KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
+  const pagePath=location.pathname.replace(/\/+$/,'').replace(/\.html$/,'');
   const categories={
-    '/laboratories.html':'laboratory',
-    '/radiology.html':'radiology_center',
-    '/medical-equipment.html':'medical_equipment_center',
-    '/physiotherapy.html':'physiotherapy'
+    '/laboratories':'laboratory',
+    '/radiology':'radiology_center',
+    '/medical-equipment':'medical_equipment_center',
+    '/physiotherapy':'physiotherapy'
   };
-  const category=categories[location.pathname]||'';
+  const category=categories[pagePath]||'';
   const isLab=category==='laboratory';
   const ADMIN_WA='https://wa.me/96181506299';
   function node(tag,cls,txt){

@@ -5,25 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#087f58">
-<title>إضافة المختبرات الطبية | RAFIQ</title>
+<link rel="icon" href="/assets/rafig-logo.png" type="image/png">
+<title>تقديم طلب إدراج مختبر طبي | RAFIQ</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:#f3f8f5;color:#17372d;font:16px/1.8 Arial,Tahoma,sans-serif}
-main{width:min(620px,100%);background:#fff;border:1px solid #dce8e2;border-radius:20px;padding:26px;box-shadow:0 12px 36px #17372d12}
-h1{font-size:23px;color:#087f58;margin:0 0 14px}p{margin:10px 0}.note{padding:14px;border-radius:12px;background:#f0f8f4;border:1px solid #dcebe2}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}a{display:inline-block;text-decoration:none;border-radius:10px;padding:11px 16px;font-weight:700}.primary{background:#087f58;color:#fff}.secondary{border:1px solid #cfe3d8;color:#17513d}
+:root{--green:#087f58;--ink:#17372d;--muted:#61736c;--line:#dce8e2;--gold:#b88a22}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#eef7f3,#f8fbf9 55%,#f3f8f5);color:var(--ink);font:16px/1.8 Arial,Tahoma,sans-serif}
+main{width:min(900px,100%);margin:auto;padding:14px}.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px);margin:14px 0;box-shadow:0 8px 26px rgba(20,70,50,.06)}
+header{text-align:center}header img{width:82px;height:82px;object-fit:contain}h1,h2{color:var(--green);line-height:1.4}h1{font-size:clamp(22px,4vw,30px);margin:5px 0}p{margin:8px 0}.muted,.small{color:var(--muted)}.note{background:#fff8e8;border:1px solid #ead7a8;border-radius:13px;padding:13px;margin:14px 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:15px 0}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:800}.btn.alt{background:#eaf4ef;color:var(--green)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 0 25px}
 </style>
 </head>
 <body>
 <main>
+<header class="card">
+<img src="/assets/rafig-logo.png" alt="شعار RAFIQ">
+<div class="small">RAFIQ | رفيق — نصل بالحب والأمان لرعاية العائلة</div>
 <h1>🧪 المختبرات الطبية</h1>
-<p>تم إيقاف نماذج الانضمام والتقديم الإلكتروني للمراكز على RAFIQ.</p>
-<p class="note">تعتمد RAFIQ دليلًا طبيًا مجانيًا. تُضاف بيانات المراكز وتُراجع مباشرةً من إدارة المنصة، ولا يُنشر أي مركز قبل التحقق من الاسم والعنوان ورقم التواصل والخدمات وموافقة الإدارة.</p>
-<p>إذا كنت تمثل مركزًا وتريد تحديث بياناته أو الاستفسار عن إدراجه، تواصل مع إدارة RAFIQ مباشرةً. إرسال رسالة لا يعني اعتماد المركز أو نشره.</p>
+<h2>تقديم طلب إدراج مختبر طبي</h2>
+<p>النموذج مخصص للمختبرات الطبية الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.</p>
+</header>
+<section class="card">
+<div class="note">إرسال الطلب لا يعني الموافقة أو النشر. يصل الطلب إلى ملف طلبات هذا الاختصاص في لوحة إدارة RAFIQ، وتراجعه الإدارة قبل إنشاء ملف المركز. ولا يُنشر أي مركز إلا بعد التحقق واستكمال المتطلبات والعقد وتفعيل النشر من الإدارة.</div>
+<div id="rafigPartnerApplication" aria-live="polite"><p class="muted">جارٍ تحميل نموذج التقديم…</p></div>
+</section>
 <div class="actions">
-<a class="primary" href="https://wa.me/96181506299">التواصل مع إدارة RAFIQ</a>
-<a class="secondary" href="/services.html">العودة إلى الدليل الطبي</a>
-<a class="secondary" href="/">الرئيسية</a>
+<a class="btn alt" href="/laboratories">العودة إلى صفحة الاختصاص</a>
+<a class="btn alt" href="/">الصفحة الرئيسية</a>
+<a class="btn" href="https://wa.me/96181506299" target="_blank" rel="noopener">التواصل مع إدارة RAFIQ</a>
 </div>
+<footer>© RAFIQ | جميع الطلبات تخضع لمراجعة الإدارة</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="/js/rafiq-partner-application.js?v=3" defer></script>
 </body>
 </html>
