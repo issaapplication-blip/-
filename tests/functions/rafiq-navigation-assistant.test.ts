@@ -59,7 +59,7 @@ test("legacy join forms remain disabled while four public service pages expose t
 });
 
 test("new partner registration and admin review scripts are syntactically valid", () => {
-  const inlineAdminScript = admin.match(/<script>\\s*([\\s\\S]*?)<\\/script>/)?.[1] || "";
+  const inlineAdminScript = admin.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1] || "";
   expect(() => new Function(partnerApplicationForm)).not.toThrow();
   expect(inlineAdminScript.length).toBeGreaterThan(0);
   expect(() => new Function(inlineAdminScript)).not.toThrow();
