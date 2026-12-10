@@ -126,6 +126,7 @@ describe("RAFIQ current product scope", () => {
       const page = await Bun.file(new URL("../public/" + path, import.meta.url)).text();
       expect(page).toContain('id="rafigPartnerApplication"');
       expect(page).toContain("rafiq-partner-application.js");
+      expect(page).toContain('href="#partnerRegistration"');
     }
     expect(partnerApplicationForm).toContain("rafiq_submit_partner_application");
     expect(partnerManagement).not.toContain("rafiq_partner_applications");
