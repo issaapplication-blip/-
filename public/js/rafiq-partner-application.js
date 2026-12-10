@@ -12,7 +12,7 @@
   const pagePath=location.pathname.replace(/\/+$/,'').replace(/\.html$/,'');
   const config=categories[pagePath+'.html'];
   const mount=document.getElementById('rafigPartnerApplication');
-  if(!config||!mount||!window.supabase)return;
+  if(!config||!mount)return;
   const regions=['عكار','طرابلس','المنية','الضنية','زغرتا','إهدن','الكورة','بشري','مجدليا','أبي سمراء','بيروت','جبل لبنان','كسروان','جبيل','البقاع','بعلبك الهرمل','الجنوب','النبطية','منطقة أخرى'];
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const submitApplication=async payload=>{
