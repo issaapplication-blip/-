@@ -15,7 +15,14 @@
   if(!config||!mount||!window.supabase)return;
   const regions=['عكار','طرابلس','المنية','الضنية','زغرتا','إهدن','الكورة','بشري','مجدليا','أبي سمراء','بيروت','جبل لبنان','كسروان','جبيل','البقاع','بعلبك الهرمل','الجنوب','النبطية','منطقة أخرى'];
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const submitApplication=async payload=>{
+    const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/rafiq_submit_partner_application',{
+      method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Accept':'application/json'},body:JSON.stringify({p_data:payload})
+    });
+    const data=await response.json().catch(()=>null);
+    if(!response.ok){const error=new Error(data&& (data.message||data.error_description||data.error) || 'submission_failed');error.code=data&&data.code;throw error;}
+    return data;
+  };
   const regionOptions=regions.map(x=>'<option>'+esc(x)+'</option>').join('');
   mount.innerHTML=
     '<h2>'+config.title+'</h2>'+
@@ -70,10 +77,9 @@
     };
     button.disabled=true;button.textContent='جارٍ إرسال الطلب…';message.className='partner-form-message';message.textContent='';
     try{
-      const result=await db.rpc('rafiq_submit_partner_application',{p_data:payload});
-      if(result.error)throw result.error;
-      if(!result.data){message.className='partner-form-message success';message.textContent='تم استلام الطلب.';form.reset();}
-      else{message.className='partner-form-message success';message.textContent='تم إرسال طلبك بنجاح. رقم المتابعة: '+String(result.data).slice(0,8).toUpperCase()+'. ستراجع الإدارة البيانات وتتواصل مع الشخص المسؤول.';form.reset();}
+      const result=await submitApplication(payload);
+      if(!result){message.className='partner-form-message success';message.textContent='تم استلام الطلب.';form.reset();}
+      else{message.className='partner-form-message success';message.textContent='تم إرسال طلبك بنجاح. رقم المتابعة: '+String(result).slice(0,8).toUpperCase()+'. ستراجع الإدارة البيانات وتتواصل مع الشخص المسؤول.';form.reset();}
     }catch(error){
       const code=String(error&&error.message||'');
       message.className='partner-form-message error';
