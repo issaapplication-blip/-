@@ -15,7 +15,9 @@ var ASSETS = [
   
   "/faq.html",
   "/clinical-studies.html",
-  "/js/rafiq-clinical-studies.js",\n  "/research-library.html",\n  "/js/rafiq-research-library.js",
+  "/js/rafiq-clinical-studies.js",
+  "/research-library.html",
+  "/js/rafiq-research-library.js",
   "/services.html",
   "/hospitals.html",
   "/laboratories.html",
