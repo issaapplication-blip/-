@@ -26,19 +26,22 @@ test("Pages build injects assistant into public pages and excludes protected das
 });
 test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
   expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
-  expect(worker).toContain('var CACHE = "rafig-v104-20261210"');
+  expect(worker).toContain('var CACHE = "rafig-v106-20261210"');
 });
-test("legacy join forms remain disabled while four public service pages expose the reviewed registration form", () => {
+test("four specialty application forms are hosted on their own dedicated pages", () => {
   for (const route of ["join-laboratory.html","join-radiology.html","join-physiotherapy.html","join-medical-equipment.html"]) {
-    const page = read("public/" + route);
-    expect(page).not.toContain("<form");
-    expect(page).not.toContain("rafiq-partner-join.js");
-    expect(page).toContain("تم إيقاف نماذج الانضمام");
-  }
-  for (const route of ["laboratories.html","radiology.html","physiotherapy.html","medical-equipment.html"]) {
     const page = read("public/" + route);
     expect(page).toContain('id="rafigPartnerApplication"');
     expect(page).toContain("rafiq-partner-application.js");
+    expect(page).toContain("لا يعني الموافقة أو النشر");
+  }
+  for (const [route, joinRoute] of [["laboratories.html","/join-laboratory.html"],["radiology.html","/join-radiology.html"],["physiotherapy.html","/join-physiotherapy.html"],["medical-equipment.html","/join-medical-equipment.html"]]) {
+    const page = read("public/" + route);
+    expect(page).not.toContain('id="rafigPartnerApplication"');
+    expect(page).not.toContain("rafiq-partner-application.js");
+    expect(page).toContain(joinRoute);
+    expect(page).toContain('data-rafiq-install');
+    expect(page).toContain('rel="manifest"');
   }
   expect(partnerApplicationForm).toContain("rafiq_submit_partner_application");
   expect(admin).toContain("rafiq_partner_applications");
@@ -52,7 +55,7 @@ test("legacy join forms remain disabled while four public service pages expose t
   expect(partnerManagement).not.toContain("rafiq_partner_applications");
   expect(partnerManagement).not.toContain("applicationRows");
   expect(partnerManagement).not.toContain("/join-laboratory.html");
-  expect(worker).not.toContain("/join-laboratory.html");
+  for (const route of ["/join-laboratory.html","/join-radiology.html","/join-physiotherapy.html","/join-medical-equipment.html"]) expect(worker).toContain(route);
   expect(worker).not.toContain("/js/rafiq-partner-join.js");
   expect(worker).toContain('"/js/rafiq-partner-application.js"');
   expect(build).toContain('rm -f "$OUT_DIR/js/rafiq-partner-join.js"');
@@ -65,14 +68,14 @@ test("new partner registration and admin review scripts are syntactically valid"
   expect(() => new Function(inlineAdminScript)).not.toThrow();
 });
 
-test("public directory category pages no longer expose partner application links", () => {
-  for (const pageName of ["laboratories.html","radiology.html","physiotherapy.html","medical-equipment.html"]) {
+test("public directory pages link only to their matching dedicated application form", () => {
+  const routes = [["laboratories.html","/join-laboratory.html"],["radiology.html","/join-radiology.html"],["physiotherapy.html","/join-physiotherapy.html"],["medical-equipment.html","/join-medical-equipment.html"]];
+  for (const [pageName, joinRoute] of routes) {
     const page = read("public/" + pageName);
-    expect(page).not.toContain("/join-laboratory.html");
-    expect(page).not.toContain("/join-radiology.html");
-    expect(page).not.toContain("/join-physiotherapy.html");
-    expect(page).not.toContain("/join-medical-equipment.html");
-    expect(page).not.toContain("تعبئة طلب الانضمام");
+    expect(page).toContain(joinRoute);
+    for (const otherRoute of routes.map(x=>x[1]).filter(x=>x!==joinRoute)) expect(page).not.toContain(otherRoute);
+    expect(page).not.toContain('id="rafigPartnerApplication"');
+    expect(page).toContain('data-rafiq-install');
     expect(page).toContain("wa.me/96181506299");
   }
 });
