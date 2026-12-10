@@ -602,3 +602,22 @@ test("RAFIQ scientific research library is linked, built, cached, and source-lim
   expect(build).toContain('test -f "$OUT_DIR/research-library.html"');
   expect(build).toContain('test -f "$OUT_DIR/js/rafiq-research-library.js"');
 });
+
+
+test("homepage replaces the three directory explainer tiles with the medical research library", () => {
+  expect(homepage).toContain('id="research-library-feature"');
+  expect(homepage).toContain('href="/research-library.html"');
+  expect(homepage).toContain("المكتبة الطبية والعلمية");
+  expect(homepage).not.toContain("🧪 تصفح الفئات");
+  expect(homepage).not.toContain("📍 اختر المنطقة");
+  expect(homepage).not.toContain("🏥 المراكز والإعلانات");
+  expect(homepage).toContain('id="cv-service"');
+  expect(homepage).toContain('id="approved-announcements"');
+});
+
+test("research library is accessible from the three-dot homepage menu and cached by the PWA", () => {
+  expect(homepage).toContain('<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>');
+  expect(serviceWorker).toContain('"/research-library.html"');
+  expect(serviceWorker).toContain('"/js/rafiq-research-library.js?v=1"');
+  expect(serviceWorker).toContain('rafig-v102-20261210');
+});
