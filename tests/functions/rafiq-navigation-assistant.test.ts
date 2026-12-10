@@ -26,7 +26,7 @@ test("Pages build injects assistant into public pages and excludes protected das
 });
 test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
   expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
-  expect(worker).toContain('var CACHE = "rafig-v103-20261210"');
+  expect(worker).toContain('var CACHE = "rafig-v104-20261210"');
 });
 test("legacy join forms remain disabled while four public service pages expose the reviewed registration form", () => {
   for (const route of ["join-laboratory.html","join-radiology.html","join-physiotherapy.html","join-medical-equipment.html"]) {
