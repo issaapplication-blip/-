@@ -134,8 +134,10 @@ describe("RAFIQ current product scope", () => {
       expect(servicePage).toContain('data-rafiq-install');
       expect(servicePage).toContain('rel="manifest"');
       expect(servicePage).toContain("/install-app.js?v=98");
-      expect(servicePage).toContain("/sw.js?v=106");
+      expect(servicePage).toContain("/install-app.js?v=98");
     }
+    const installController = await Bun.file(new URL("../public/install-app.js", import.meta.url)).text();
+    expect(installController).toContain('/sw.js?v=106');
     expect(partnerApplicationForm).toContain("rafiq_submit_partner_application");
     expect(partnerApplicationForm).toContain("const pagePath=location.pathname");
     expect(partnerApplicationForm).toContain("categories[pagePath+");
