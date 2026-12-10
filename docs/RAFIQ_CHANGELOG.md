@@ -36,3 +36,10 @@
 - Expanded the environment template with the requested Telegram, WhatsApp/Kapso, Meta, Gemini, and runtime variable names; no secret values were added.
 - PWA icon files were not moved or duplicated: the existing icons are referenced from the `public/` root, not `public/assets/`. The existing manifest remains unchanged pending a decision on the requested alternate icon paths.
 - Supabase preflight remains blocked by connector permissions; no SQL or database changes were performed.
+
+
+## 2026-12-10 — فصل طلبات الاختصاصات وتحديث التثبيت
+- فصل نماذج طلبات المختبرات والأشعة والعلاج الفيزيائي والمعدات الطبية إلى صفحات مستقلة.
+- إبقاء مراجعة الطلبات واعتماد المراكز ونشرها ضمن صلاحيات إدارة RAFIQ.
+- عرض المراكز النشطة والمعتمدة والمنشورة على الصفحة الرئيسية.
+- تحديث متحكم تثبيت PWA وإصدار Service Worker إلى v106، وإضافة صفحات التقديم المستقلة إلى التخزين المؤقت.
