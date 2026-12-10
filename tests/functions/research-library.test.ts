@@ -108,8 +108,8 @@ test("research proxy rejects untrusted origins, oversized requests, and personal
   expect(untrusted.status).toBe(403);
   const tooLarge = new Request("https://rafiq-lebanon.pages.dev/api/research/search", {
     method: "POST",
-    headers: { origin: "https://rafiq-lebanon.pages.dev", "content-type": "application/json", "content-length": "3000" },
-    body: "{}",
+    headers: { origin: "https://rafiq-lebanon.pages.dev", "content-type": "application/json" },
+    body: " ".repeat(3000),
   });
   expect((await handleResearchSearch(tooLarge, makeFetcher())).status).toBe(413);
   const personal = await handleResearchSearch(makeRequest({ query: "person@example.com" }), makeFetcher());
