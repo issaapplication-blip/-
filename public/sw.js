@@ -17,7 +17,7 @@ var ASSETS = [
   "/clinical-studies.html",
   "/js/rafiq-clinical-studies.js",
   "/research-library.html",
-  "/js/rafiq-research-library.js",
+  "/js/rafiq-research-library.js?v=1",
   "/services.html",
   "/hospitals.html",
   "/laboratories.html",
