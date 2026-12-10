@@ -2,8 +2,6 @@
 /manager /admin.html 200
 /manager/ /admin.html 200
 
-# Clean routes for the protected manager and partner portal pages.
-/admin /admin.html 200
-/admin/ /admin.html 200
-/partner-portal /partner-portal.html 200
-/partner-portal/ /partner-portal.html 200
+# Cloudflare Pages serves admin.html and partner-portal.html through its built-in clean-URL handling.
+# Do not add /admin -> /admin.html or /partner-portal -> /partner-portal.html rewrites here;
+# those rewrite back into the clean URL and create redirect loops.
