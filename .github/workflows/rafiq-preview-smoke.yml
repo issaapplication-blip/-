@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   public-pages-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Checkout preview branch
@@ -33,7 +33,7 @@ jobs:
       - name: Install Playwright test runner
         run: npm init -y && npm install --no-save @playwright/test
       - name: Install Chromium browser
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Run browser interaction simulations
         run: npx playwright test tests/browser/rafiq-preview.spec.ts --config=tests/browser/playwright.config.ts --project=chromium --project=android
         env:
