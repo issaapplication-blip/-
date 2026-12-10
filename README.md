@@ -28,3 +28,4 @@ Configure only the secrets/features required for the intended test. Review `docs
 ## Deployment note
 
 A GitHub commit does not automatically deploy this source to the Hugging Face Space unless that Space is configured to build from this repository. Verify the Space's source configuration and inspect `/health` after build. Free Space availability and sleep behavior are controlled by Hugging Face; scheduled pings do not guarantee continuous uptime.
+RAFIQ preview deployment verification
