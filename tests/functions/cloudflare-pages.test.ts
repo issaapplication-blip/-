@@ -41,7 +41,7 @@ test("interactive Lebanon map is linked from the homepage, included in the Pages
   expect(mapPage).toContain('title="خريطة تفاعلية للبنان من OpenStreetMap"');
   expect(mapPage).toContain('href="/regions.html"');
   expect(serviceWorker).toContain('"/map.html"');
-  expect(serviceWorker).toContain('rafig-v100-20261210');
+  expect(serviceWorker).toContain('rafig-v101-20261210');
   expect(serviceWorker).toContain('"/hospitals.html"');
 });
 
@@ -422,7 +422,7 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(homepage).toContain('href="https://rafiq-lebanon.pages.dev/"');
   expect(homepage).toContain('/install-app.js?v=92');
   expect(homepage).toContain('/install-pwa.js?v=92');
-  expect(serviceWorker).toContain('rafig-v100-20261210');
+  expect(serviceWorker).toContain('rafig-v101-20261210');
   expect(read("public/install-app.js")).toContain('/sw.js?v=92');
   expect(read("public/robots.txt")).toContain('Sitemap: https://rafiq-lebanon.pages.dev/sitemap.xml');
   expect(sitemap).toContain('https://rafiq-lebanon.pages.dev/');
@@ -536,7 +536,7 @@ test("ClinicalTrials page is public, Lebanon-filtered, linked, and included in t
   expect(navigation).toContain("clinical-studies.html");
   expect(serviceWorker).toContain('"/clinical-studies.html"');
   expect(serviceWorker).toContain('"/js/rafiq-clinical-studies.js"');
-  expect(serviceWorker).toContain("rafig-v100-20261210");
+  expect(serviceWorker).toContain("rafig-v101-20261210");
 });
 
 test("openFDA lookup stays in the private admin equipment file and its script is not service-worker cached", () => {
@@ -576,4 +576,25 @@ test("admin reports are protected, aggregate-only, bounded, and included in the 
   for (const privateField of ['applicant_name','phone','token_hash','private_notes','details']) expect(adminReports).not.toContain(privateField);
   expect(build).toContain('test -f "$OUT_DIR/js/rafiq-admin-reports.js"');
   expect(serviceWorker).toContain('rafiq-admin-reports');
+});
+
+test("RAFIQ scientific research library is linked, built, cached, and source-limited", () => {
+  const page = read("public/research-library.html");
+  const script = read("public/js/rafiq-research-library.js");
+  expect(page).toContain('id="researchSearchForm"');
+  expect(page).toContain('id="researchQuery"');
+  expect(page).toContain('id="researchSpecialty"');
+  expect(page).toContain("لا تكتب أسماء المرضى");
+  expect(script).toContain("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/");
+  expect(script).toContain("https://api.openalex.org/works");
+  expect(script).toContain("Promise.allSettled");
+  expect(script).toContain("noopener noreferrer");
+  expect(script).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+  expect(script).not.toContain("OPENALEX_API_KEY");
+  expect(read("public/services.html")).toContain('href="/research-library.html"');
+  expect(read("public/sitemap.xml")).toContain("https://rafiq-lebanon.pages.dev/research-library.html");
+  expect(read("public/sw.js")).toContain('"/research-library.html"');
+  expect(read("public/sw.js")).toContain('"/js/rafiq-research-library.js"');
+  expect(build).toContain('test -f "$OUT_DIR/research-library.html"');
+  expect(build).toContain('test -f "$OUT_DIR/js/rafiq-research-library.js"');
 });
