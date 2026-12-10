@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087f58">
+<meta name="description" content="مكتبة RAFIQ للبحث في الأبحاث الطبية المنشورة عبر PubMed وOpenAlex، مع روابط إلى المصادر الأصلية.">
+<meta name="robots" content="index,follow">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/rafig-logo.png" type="image/png">
+<title>المكتبة الطبية والعلمية | RAFIQ</title>
+<script src="/i18n.js?v=8" defer></script>
+<script type="module" src="/js/rafiq-research-library.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f8f5;color:#17372d;font-family:Arial,Tahoma,sans-serif;line-height:1.75}
+main{max-width:960px;margin:auto;padding:14px}
+.topbar{position:sticky;top:5px;z-index:20;min-height:54px;background:rgba(255,255,255,.96);border:1px solid #dce9e2;border-radius:14px;padding:5px 8px;margin-bottom:12px}
+.card{background:#fff;border:1px solid #dce9e2;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 6px 24px rgba(20,70,50,.06)}
+h1,h2,h3{color:#087f58;line-height:1.4}
+h1{margin:4px 0 8px;font-size:clamp(24px,4vw,34px)}
+.lead{color:#53665e;margin-top:0}
+label{display:block;font-weight:800;margin:10px 0 5px}
+input,select{width:100%;min-height:48px;border:1px solid #cbdad3;border-radius:12px;padding:10px 12px;font:inherit;background:#fff;color:#17372d}
+.btn{display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:10px 16px;border:0;border-radius:12px;background:#087f58;color:#fff;font:inherit;font-weight:900;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.6;cursor:wait}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.55fr);gap:12px;align-items:end}
+#researchMessage{min-height:1.5em;color:#52645c}
+.result-card{border:1px solid #dce9e2;border-radius:14px;padding:14px;margin:12px 0;background:#fff}
+.result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.result-head h2{font-size:18px;margin:0;flex:1}
+.source-tag{background:#edf8f2;color:#176b49;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800}
+.meta{font-size:13px;color:#64776e;margin:7px 0}
+.abstract{margin:9px 0;color:#344d42}
+.result-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.result-links a{color:#087f58;font-weight:900}
+.notice{background:#fff8e8;border:1px solid #ead7a8;border-radius:12px;padding:13px}
+.small{font-size:13px;color:#65766f}
+@media(max-width:620px){main{padding:8px}.card{padding:14px}.controls{grid-template-columns:1fr}.btn{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header class="topbar" aria-label="شريط RAFIQ الرئيسي" data-rafiq-nav-exclude="/,/regions.html,/caregivers.html#cv-service,/faq.html"></header>
+<section class="card">
+<p class="small">RAFIQ | رفيق · مصادر طبية وبحثية</p>
+<h1 data-research-i18n="title">المكتبة الطبية والعلمية</h1>
+<p class="lead" data-research-i18n="subtitle">ابحث عن الدراسات والأبحاث المنشورة في قواعد بيانات علمية مفتوحة، مع روابط مباشرة إلى السجلات الأصلية.</p>
+<form id="researchSearchForm">
+<div class="controls">
+<div>
+<label for="researchQuery" data-research-i18n="queryLabel">موضوع البحث أو الكلمات المفتاحية</label>
+<input id="researchQuery" type="search" maxlength="80" autocomplete="off" required placeholder="مثال: laboratory quality control">
+</div>
+<div>
+<label for="researchSpecialty" data-research-i18n="specialtyLabel">الاختصاص</label>
+<select id="researchSpecialty">
+<option value="all">كل الاختصاصات</option>
+<option value="labs">المختبرات الطبية</option>
+<option value="imaging">الأشعة والتصوير الطبي</option>
+<option value="physio">العلاج الفيزيائي</option>
+<option value="equipment">المعدات الطبية</option>
+</select>
+</div>
+</div>
+<div style="margin-top:14px"><button class="btn" id="researchSearchButton" type="submit" data-research-i18n="search">بحث في المصادر العلمية</button></div>
+</form>
+<p id="researchMessage" role="status" aria-live="polite"></p>
+<div id="researchResults" aria-live="polite"></div>
+</section>
+<section class="card notice">
+<h2 data-research-i18n="noticeTitle">حدود الاستخدام والخصوصية</h2>
+<p data-research-i18n="notice">هذه المكتبة للبحث والاطلاع فقط. لا تقدم تشخيصاً أو تفسيراً لنتائج التحاليل أو توصيات علاجية، ولا تعتمد المراكز أو الأسعار. لا تكتب أسماء المرضى أو أرقام الهواتف أو أي معلومات صحية أو شخصية يمكن أن تكشف هوية شخص.</p>
+<p class="small" data-research-i18n="privacy">تُرسل عبارة البحث عبر واجهة RAFIQ إلى PubMed وOpenAlex لاسترجاع السجلات. لا تُخزَّن عبارات البحث في قاعدة بيانات RAFIQ؛ ولا ترسل بيانات مرضى أو معلومات تعريفية.</p>
+<p class="small" data-research-i18n="sources">المصادر: PubMed / U.S. National Library of Medicine وOpenAlex. قد تختلف تغطية البيانات وتواريخ تحديثها؛ راجع السجل الأصلي دائماً.</p>
+<a class="btn" href="/clinical-studies.html" data-research-i18n="clinical">الانتقال إلى سجل الدراسات السريرية في لبنان</a>
+<a class="btn" style="background:#eaf4ef;color:#17372d" href="/services.html" data-research-i18n="back">العودة إلى خدمات RAFIQ</a>
+</section>
+</main>
+</body>
+</html>

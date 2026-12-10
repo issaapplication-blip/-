@@ -12,12 +12,14 @@ const admin = read("public/admin.js");
 const adminHtml = read("public/admin.html");
 const backend = read("src/index.ts");
 const adminMigration = read("supabase/migrations/20261120110000_require_active_admin_profile.sql");
+const partnerVerificationMigration = read("supabase/migrations/20261209190000_rafiq_partner_verification_workflow.sql");
 const workflow = read(".github/workflows/rafiq-edge-function-tests.yml");
 const manifest = JSON.parse(read("public/manifest.webmanifest"));
 const sitemap = read("public/sitemap.xml");
 const mapPage = read("public/map.html");
 const homepage = read("public/index.html");
 const serviceWorker = read("public/sw.js");
+const adminReports = read("public/js/rafiq-admin-reports.js");
 const publicIntakeFunction = read("supabase/functions/public-application-intake/index.ts");
 const publicUploadFunction = read("supabase/functions/public-application-upload/index.ts");
 const publicPwaInstallFunction = read("supabase/functions/public-pwa-install/index.ts");
@@ -39,7 +41,7 @@ test("interactive Lebanon map is linked from the homepage, included in the Pages
   expect(mapPage).toContain('title="خريطة تفاعلية للبنان من OpenStreetMap"');
   expect(mapPage).toContain('href="/regions.html"');
   expect(serviceWorker).toContain('"/map.html"');
-  expect(serviceWorker).toContain('rafig-v96-20261207');
+  expect(serviceWorker).toContain('rafig-v102-20261210');
   expect(serviceWorker).toContain('"/hospitals.html"');
 });
 
@@ -209,9 +211,12 @@ const directoryPages = [
 ];
 
 test("public directory and information pages load the refreshed five-language engine", () => {
-  for (const path of directoryPages) {
+  const v8Pages = ["public/index.html","public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"];
+  for (const path of v8Pages) expect(read(path)).toContain("/i18n.js?v=8");
+  for (const path of directoryPages.filter(path => path !== "public/regions.html" && !v8Pages.includes(path))) {
     expect(read(path)).toContain("/i18n.js?v=6");
   }
+  expect(read("public/regions.html")).toContain("/i18n.js?v=7");
 });
 
 test("directory, category, FAQ, guide, and CV copy has explicit English, French, Italian, and German translations", () => {
@@ -246,6 +251,123 @@ test("Lebanon regions directory localizes generated district and locality labels
 
 test("public language engine parses as valid JavaScript", () => {
   expect(() => new Function(directoryI18n)).not.toThrow();
+});
+
+test("shared language engine creates the RAFIQ topbar with left menu and right language control", () => {
+  expect(directoryI18n).toContain("function ensureTopbar()");
+  expect(directoryI18n).toContain("host.insertBefore(details, host.firstChild)");
+  expect(directoryI18n).toContain("host.insertBefore(bar, host.firstChild)");
+  expect(directoryI18n).toContain(".topbar>.topbar-menu{order:1");
+  expect(directoryI18n).toContain(".topbar>.ra-lang{order:2");
+  expect(directoryI18n).toContain(".topbar>.ra-lang .ra-lang-menu button{display:flex;width:100%");
+  for (const path of ["public/index.html","public/services.html","public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"]) {
+    expect(read(path)).toContain("/i18n.js");
+  }
+  expect(adminHtml).toContain('data-rafiq-internal');
+  expect(adminHtml).toContain('/i18n.js?v=8');
+  expect(adminHtml).toContain('<header class="topbar" aria-label="شريط RAFIQ الرئيسي"></header>');
+});
+
+
+test("public medical service categories use one horizontal row and render centre-specific offers safely", () => {
+  const home = read("public/index.html");
+  expect(home).toContain('class="grid service-category-grid"');
+  expect(home).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
+  expect(home).toContain("flex-wrap:nowrap;overflow-x:auto");
+  expect(home).not.toContain('<h3>🏥 دليل المستشفيات</h3>');
+  const directory = read("public/js/rafiq-partner-directory.js");
+  expect(() => new Function(directory)).not.toThrow();
+  expect(directory).toContain("قائمة الأسعار المقدمة من المختبر");
+  expect(directory).toContain("customer_discount_percent");
+  expect(directory).toContain("كل المناطق");
+  expect(directory).toContain("للاستفادة من الخدمة، تواصل مع الإدارة");
+});
+
+test("manager.html is a static private admin entry and never falls back to public home", () => {
+  const managerHtml = read("public/manager.html");
+  const serviceWorker = read("public/sw.js");
+  expect(managerHtml).toContain("<title>RAFIQ | لوحة المدير</title>");
+  expect(managerHtml).toContain("window.location.origin+'/manager.html'");
+  expect(managerHtml).not.toContain("window.location.origin+'/admin.html'");
+  expect(serviceWorker).toContain("manager(?:\\.html|\\/)?");
+});
+
+test("Cloudflare Pages provides stable private manager rewrites without an admin redirect loop", () => {
+  const redirects = read("public/_redirects");
+  expect(redirects).toContain("/manager /admin.html 200");
+  expect(redirects).toContain("/manager/ /admin.html 200");
+  // Pages automatically resolves /admin to admin.html; an explicit reverse rewrite loops.
+  expect(redirects).not.toContain("/admin /admin.html 200");
+  expect(redirects).not.toContain("/admin/ /admin.html 200");
+  expect(adminHtml).toContain('<meta name="robots" content="noindex,nofollow,noarchive">');
+});
+
+test("admin CV and Cover Letter remain grouped and each center opens an isolated management file", () => {
+  expect(adminHtml).toContain('id="cvServiceFile"');
+  expect(adminHtml).toContain('href="#cvServiceFile"');
+  for (const category of ["laboratory","radiology_center","physiotherapy","medical_equipment_center"]) {
+    expect(adminHtml).toContain('data-service-category="'+category+'"');
+    expect(adminHtml).toContain('id="service-'+category+'"');
+    expect(adminHtml).toContain('id="service-list-'+category+'"');
+  }
+  expect(adminHtml).toContain("function renderServiceCategory(category)");
+  expect(adminHtml).toContain("data-open-center-file");
+  expect(adminHtml).toContain("data-close-center-file");
+  expect(adminHtml).toContain("let activeServicePartnerId=null");
+  expect(adminHtml).toContain("activeServicePartnerId=openFile.dataset.openCenterFile");
+  expect(adminHtml).toContain("activeServicePartnerId=null");
+  expect(adminHtml).toContain("p.id===activeServicePartnerId");
+  expect(adminHtml).toContain("db.from('rafiq_partner_users').select('partner_id,user_id,role,is_active,created_at')");
+  expect(adminHtml).toContain("المسؤولون المرتبطون بهذا المركز");
+  expect(adminHtml).toContain("فروع المركز");
+  expect(adminHtml).toContain("const contractOpts=visible.map");
+  expect(adminHtml).toContain("const offers=rafiqOffers.filter(o=>o.partner_id===p.id)");
+  expect(adminHtml).toContain("const visibleIds=new Set(visibleServicePartners().map(p=>p.id))");
+  expect(adminHtml).toContain("centerArticle.appendChild($('qrManagementSection'))");
+  expect(adminHtml).toContain("centerArticle.appendChild($('contractDocsSection'))");
+  expect(adminHtml).not.toContain("page.appendChild($('qrManagementSection'))");
+  expect(adminHtml).not.toContain("page.appendChild($('contractDocsSection'))");
+  expect(adminHtml).toContain("const rows=partnerContractDocs.filter(d=>visibleIds.has(d.partner_id))");
+  expect(adminHtml).toContain("restoreManagementPanels()");
+  expect(adminHtml).toContain("function restoreAdminOverview()");
+  expect(adminHtml).toContain("$('requestsSection').classList.add('hidden')");
+  expect(adminHtml).toContain("$('documentsSection').classList.add('hidden')");
+  expect(adminHtml).toContain("sessionStorage.removeItem('rafiq_admin_return_path')");
+  expect(adminHtml).not.toContain("window.location.replace(new URL(adminReturnPath");
+  expect(adminHtml).toContain("data-open-center-file");
+  expect(adminHtml).toContain("$('qrManagementSection').classList.add('hidden')");
+  expect(adminHtml).toContain("$('contractDocsSection').classList.add('hidden')");
+  expect(adminHtml).toContain("restoreAdminOverview();location.hash='servicesHubSection';");
+  const inlineScript = adminHtml.match(/<script>\s*([\s\S]*?)<\/script>/);
+  expect(inlineScript).not.toBeNull();
+  expect(() => new Function(inlineScript![1])).not.toThrow();
+});
+
+
+test("partner verification is a private, append-only admin history with evidence gates", () => {
+  expect(partnerVerificationMigration).toContain("create table if not exists public.rafiq_partner_verification_reviews");
+  expect(partnerVerificationMigration).toContain("alter table public.rafiq_partner_verification_reviews enable row level security");
+  expect(partnerVerificationMigration).toContain("using ((select public.is_admin()))");
+  expect(partnerVerificationMigration).toContain("security definer");
+  expect(partnerVerificationMigration).toContain("set search_path = ''");
+  expect(partnerVerificationMigration).toContain("v_actor is null or not (select public.is_admin())");
+  expect(partnerVerificationMigration).toContain("p_evidence_reviewed");
+  expect(partnerVerificationMigration).toContain("p_review_basis");
+  expect(partnerVerificationMigration).toContain("p_valid_until < current_date");
+  expect(partnerVerificationMigration).toContain("security invoker");
+  expect(partnerVerificationMigration).toContain("grant select on public.rafiq_partner_verification_reviews to authenticated");
+  expect(partnerVerificationMigration).not.toContain("grant insert on public.rafiq_partner_verification_reviews");
+  expect(partnerVerificationMigration).not.toContain("grant update on public.rafiq_partner_verification_reviews");
+  expect(partnerVerificationMigration).not.toContain("grant delete on public.rafiq_partner_verification_reviews");
+});
+
+test("admin centre files include a private verification form and chronological history", () => {
+  expect(adminHtml).toContain("function renderPartnerVerificationPanel(partnerId)");
+  expect(adminHtml).toContain("data-save-partner-verification");
+  expect(adminHtml).toContain("db.from('rafiq_partner_verification_reviews')");
+  expect(adminHtml).toContain("db.rpc('rafig_record_partner_verification'");
+  expect(adminHtml).toContain("لا يشكل ترخيصاً حكومياً أو اعتماداً طبياً");
+  expect(adminHtml).toContain("verificationLoadError");
 });
 
 test("switching the directory language back to Arabic restores the original page title", () => {
@@ -300,7 +422,7 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(homepage).toContain('href="https://rafiq-lebanon.pages.dev/"');
   expect(homepage).toContain('/install-app.js?v=92');
   expect(homepage).toContain('/install-pwa.js?v=92');
-  expect(serviceWorker).toContain('rafig-v96-20261207');
+  expect(serviceWorker).toContain('rafig-v102-20261210');
   expect(read("public/install-app.js")).toContain('/sw.js?v=92');
   expect(read("public/robots.txt")).toContain('Sitemap: https://rafiq-lebanon.pages.dev/sitemap.xml');
   expect(sitemap).toContain('https://rafiq-lebanon.pages.dev/');
@@ -392,4 +514,110 @@ test("PWA telemetry uses a server-side rate-limited endpoint and no longer expos
   expect(publicPwaInstallFunction).toContain("HMAC");
   expect(publicPwaInstallFunction).toContain("record_pwa_install");
   expect(publicPwaInstallFunction).toContain("origin && !allowedOrigins.has(origin)");
+});
+
+
+test("ClinicalTrials page is public, Lebanon-filtered, linked, and included in the PWA build", () => {
+  const page = read("public/clinical-studies.html");
+  const clinicalScript = read("public/js/rafiq-clinical-studies.js");
+  const navigation = read("public/i18n.js");
+  const serviceWorker = read("public/sw.js");
+  expect(page).toContain('id="clinicalSearchForm"');
+  expect(page).toContain('data-rafiq-nav-exclude="/,/regions.html,/caregivers.html#cv-service,/faq.html"');
+  expect(navigation).toContain("var excludedLinks = (host.getAttribute('data-rafiq-nav-exclude') || '').split(',')");
+  expect(navigation).toContain("excludedLinks.indexOf(item[1]) === -1");
+  expect(page).not.toContain('href="/regions.html"');
+  expect(page).not.toContain('href="/faq.html"');
+  expect(page).not.toContain('href="/caregivers.html#cv-service"');
+  expect(page).toContain("ClinicalTrials.gov");
+  expect(page).toContain('data-clinical-i18n="privacy"');
+  expect(clinicalScript).toContain("لا يحفظ RAFIQ");
+  expect(clinicalScript).toContain('country ?? "").trim().toLowerCase() === "lebanon"');
+  expect(navigation).toContain("clinical-studies.html");
+  expect(serviceWorker).toContain('"/clinical-studies.html"');
+  expect(serviceWorker).toContain('"/js/rafiq-clinical-studies.js"');
+  expect(serviceWorker).toContain("rafig-v102-20261210");
+});
+
+test("openFDA lookup stays in the private admin equipment file and its script is not service-worker cached", () => {
+  const adminPage = read("public/admin.html");
+  const serviceWorker = read("public/sw.js");
+  const publicStudiesPage = read("public/clinical-studies.html");
+  expect(adminPage).toContain('id="openFdaDeviceLookup"');
+  expect(adminPage).toContain('/js/rafiq-openfda-admin.js?v=1');
+  expect(adminPage).toContain("لا تثبت ترخيص الجهاز في لبنان");
+  expect(serviceWorker).toContain("rafiq-openfda-admin");
+  expect(serviceWorker).not.toContain('"/js/rafiq-openfda-admin.js"');
+  expect(publicStudiesPage).not.toContain("openFDA");
+});
+
+test("admin reports are protected, aggregate-only, bounded, and included in the Pages build", () => {
+  expect(adminHtml).toContain('id="rafiqAdminReports"');
+  expect(adminHtml).toContain('window.RAFIQAdminReports?.mount(db)');
+  expect(adminHtml).toContain('data-open-admin-reports');
+  expect(adminHtml).toContain('data-back-admin-reports');
+  expect(adminHtml).toContain('class="card hidden admin-section report-card" id="rafiqAdminReports"');
+  const overviewStart = adminHtml.indexOf('id="servicesHubSection"');
+  const reportsStart = adminHtml.indexOf('id="rafiqAdminReports"');
+  expect(overviewStart).toBeGreaterThanOrEqual(0);
+  expect(reportsStart).toBeGreaterThan(overviewStart);
+  expect(adminHtml.slice(overviewStart, reportsStart)).not.toContain('report-metrics');
+  expect(adminReports).toContain('rafiq_partner_redemptions');
+  expect(adminReports).toContain('rafiq_daily_settlements');
+  expect(adminReports).toContain('rafiq_partner_verification_reviews');
+  expect(adminReports).toContain('audit_logs');
+  expect(adminReports).toContain('select("action,created_at")');
+  expect(adminReports).toContain('application_intakes');
+  expect(adminReports).toContain('eq("is_test", false)');
+  expect(adminReports).toContain('LIMIT = 1000');
+  expect(adminReports).toContain('reportAuditActions');
+  expect(adminReports).toContain('createObjectURL');
+  expect(adminReports).not.toContain('application_intake_files');
+  for (const privateField of ['applicant_name','phone','token_hash','private_notes','details']) expect(adminReports).not.toContain(privateField);
+  expect(build).toContain('test -f "$OUT_DIR/js/rafiq-admin-reports.js"');
+  expect(serviceWorker).toContain('rafiq-admin-reports');
+});
+
+test("RAFIQ scientific research library is linked, built, cached, and source-limited", () => {
+  const page = read("public/research-library.html");
+  const script = read("public/js/rafiq-research-library.js");
+  expect(page).toContain('id="researchSearchForm"');
+  expect(page).toContain('id="researchQuery"');
+  expect(page).toContain('id="researchSpecialty"');
+  expect(page).toContain("لا تكتب أسماء المرضى");
+  const api = read("functions/api/research/search.ts");
+  expect(script).toContain('fetch("/api/research/search"');
+  expect(script).toContain("noopener noreferrer");
+  expect(api).toContain("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/");
+  expect(api).toContain("https://api.openalex.org/works");
+  expect(api).toContain("Promise.allSettled");
+  expect(api).toContain("trustedOrigin");
+  expect(api).toContain("MAX_BODY_BYTES");
+  expect(api).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+  expect(api).not.toContain("OPENALEX_API_KEY");
+  expect(read("public/clinical-studies.html")).toContain('href="/research-library.html"');
+  expect(read("public/sitemap.xml")).toContain("https://rafiq-lebanon.pages.dev/research-library.html");
+  expect(read("public/sw.js")).toContain('"/research-library.html"');
+  expect(read("public/sw.js")).toContain('"/js/rafiq-research-library.js?v=1"');
+  expect(build).toContain('test -f "$OUT_DIR/research-library.html"');
+  expect(build).toContain('test -f "$OUT_DIR/js/rafiq-research-library.js"');
+});
+
+
+test("homepage replaces the three directory explainer tiles with the medical research library", () => {
+  expect(homepage).toContain('id="research-library-feature"');
+  expect(homepage).toContain('href="/research-library.html"');
+  expect(homepage).toContain("المكتبة الطبية والعلمية");
+  expect(homepage).not.toContain("🧪 تصفح الفئات");
+  expect(homepage).not.toContain("📍 اختر المنطقة");
+  expect(homepage).not.toContain("🏥 المراكز والإعلانات");
+  expect(homepage).toContain('id="cv-service"');
+  expect(homepage).toContain('id="approved-announcements"');
+});
+
+test("research library is accessible from the three-dot homepage menu and cached by the PWA", () => {
+  expect(homepage).toContain('<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>');
+  expect(serviceWorker).toContain('"/research-library.html"');
+  expect(serviceWorker).toContain('"/js/rafiq-research-library.js?v=1"');
+  expect(serviceWorker).toContain('rafig-v102-20261210');
 });

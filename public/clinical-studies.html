@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087f58">
+<meta name="description" content="بحث معلوماتي عن الدراسات السريرية المسجلة التي لديها مواقع دراسة في لبنان.">
+<link rel="icon" href="/rafig-approved-logo-192.jpg?v=20261002" type="image/jpeg">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>الدراسات السريرية في لبنان | RAFIQ</title>
+<script src="/i18n.js?v=8" defer></script>
+<script type="module" src="/js/rafiq-clinical-studies.js?v=1"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f8f5;color:#17372d;font-family:Arial,Tahoma,sans-serif;line-height:1.75}
+main{max-width:920px;margin:auto;padding:14px}
+.topbar{position:sticky;top:5px;z-index:20;min-height:54px;background:rgba(255,255,255,.96);border:1px solid #dce9e2;border-radius:14px;padding:5px 8px;margin-bottom:12px}
+.card{background:#fff;border:1px solid #dce9e2;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 6px 24px rgba(20,70,50,.06)}
+h1,h2,h3{color:#087f58;line-height:1.4}
+h1{margin:4px 0 8px;font-size:clamp(24px,4vw,34px)}
+.lead{color:#53665e;margin-top:0}
+label{display:block;font-weight:800;margin:10px 0 5px}
+input[type=search]{width:100%;min-height:48px;border:1px solid #cbdad3;border-radius:12px;padding:10px 12px;font:inherit;direction:auto}
+.check{display:flex;gap:9px;align-items:center;font-weight:600}
+.check input{width:18px;height:18px}
+.btn{display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:10px 16px;border:0;border-radius:12px;background:#087f58;color:#fff;font:inherit;font-weight:900;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.alt{background:#eaf4ef;color:#17372d}
+.study-card{border:1px solid #dce9e2;border-radius:14px;padding:14px;margin:12px 0;background:#fff}
+.study-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.study-head h2{font-size:18px;margin:0;flex:1}
+.study-status{background:#edf8f2;color:#176b49;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800}
+.study-id,.study-muted{color:#64776e;font-size:13px}
+.study-sites{background:#f7fbf9;border-radius:10px;padding:10px;margin:10px 0}
+.study-sites strong{display:block;margin-bottom:4px}
+.study-link{color:#087f58;font-weight:900}
+.notice{background:#fff8e8;border:1px solid #ead7a8;border-radius:12px;padding:13px}
+.small{font-size:13px;color:#65766f}
+#clinicalMessage{min-height:1.5em;color:#52645c}
+@media(max-width:620px){main{padding:8px}.card{padding:14px}.study-head{display:block}.study-status{display:inline-block;margin-top:7px}.btn{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header class="topbar" aria-label="شريط RAFIQ الرئيسي" data-rafiq-nav-exclude="/,/regions.html,/caregivers.html#cv-service,/faq.html"></header>
+<a class="btn" href="/research-library.html">📚 المكتبة الطبية والعلمية</a>
+<section class="card">
+<p class="small">RAFIQ | رفيق · مصادر طبية وبحثية</p>
+<h1 data-clinical-i18n="title">الدراسات السريرية في لبنان</h1>
+<p class="lead" data-clinical-i18n="subtitle">بحث معلوماتي في السجلات المنشورة على ClinicalTrials.gov، مع إظهار مواقع الدراسة المسجلة في لبنان فقط.</p>
+<form id="clinicalSearchForm">
+<label for="clinicalCondition" data-clinical-i18n="condition">الحالة أو المرض أو التدخل البحثي</label>
+<input id="clinicalCondition" type="search" maxlength="120" autocomplete="off" required placeholder="مثال: diabetes أو cancer أو physiotherapy">
+<label class="check"><input id="clinicalRecruitingOnly" type="checkbox"><span data-clinical-i18n="recruiting">اعرض الدراسات التي حالتها «تستقبل مشاركين» فقط</span></label>
+<div style="margin-top:14px"><button class="btn" id="clinicalSearchButton" type="submit" data-clinical-i18n="search">بحث في الدراسات</button></div>
+</form>
+<p id="clinicalMessage" role="status" aria-live="polite"></p>
+<div id="clinicalResults" aria-live="polite"></div>
+</section>
+<section class="card notice">
+<h2 data-clinical-i18n="disclaimerTitle">تنبيه مهم</h2>
+<p data-clinical-i18n="disclaimer">بيانات الدراسة يقدّمها الراعي أو الباحث ويحدّثها. إدراج الدراسة لا يعني أن الحكومة الأمريكية راجعت أو وافقت على سلامتها أو منهجيتها، كما أن حالة الاستقطاب قد تتغير. لا يقيّم RAFIQ الأهلية للمشاركة ولا ينظم التسجيل أو المواعيد؛ تواصل مباشرة مع فريق الدراسة وتحقق من التفاصيل قبل اتخاذ أي قرار.</p>
+<p class="small" data-clinical-i18n="privacy">تُرسل عبارة البحث إلى ClinicalTrials.gov مباشرةً لاسترجاع النتائج؛ لا يحفظ RAFIQ عبارة البحث أو بيانات صحية شخصية.</p>
+<p class="small" data-clinical-i18n="sourceNote">المصدر: المكتبة الوطنية الأمريكية للطب — ClinicalTrials.gov. نتائج بحثية معلوماتية وليست نصيحة طبية.</p>
+<a class="btn alt" href="/services.html" data-clinical-i18n="back">العودة إلى خدمات RAFIQ</a>
+</section>
+</main>
+</body>
+</html>

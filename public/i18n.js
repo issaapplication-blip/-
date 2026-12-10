@@ -516,8 +516,88 @@ const RAFIQ_I18N = (function () {
     (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
   }
 
+  /* ---------------- shared RAFIQ top navigation ---------------- */
+  function ensureTopbar() {
+    var main = document.querySelector('main');
+    var host = document.querySelector('.topbar');
+    if (!host) {
+      host = document.createElement('header');
+      host.className = 'topbar';
+      host.setAttribute('aria-label', 'شريط RAFIQ الرئيسي');
+      if (main) main.insertBefore(host, main.firstChild);
+      else document.body.insertBefore(host, document.body.firstChild);
+    }
+
+    if (!host.querySelector('.topbar-menu')) {
+      var details = document.createElement('details');
+      details.className = 'menu topbar-menu';
+      var summary = document.createElement('summary');
+      summary.setAttribute('aria-label', 'القائمة');
+      summary.textContent = '⋮';
+      var panel = document.createElement('div');
+      panel.className = 'menu-panel';
+      var links = [
+        ['الرئيسية', '/'],
+        ['الخدمات', '/services.html'],
+        ['دليل المستشفيات', '/hospitals.html'],
+        ['المختبرات الطبية', '/laboratories.html'],
+        ['الأشعة والتصوير', '/radiology.html'],
+        ['مراكز العلاج الفيزيائي', '/physiotherapy.html'],
+        ['المعدات الطبية', '/medical-equipment.html'],
+        ['المناطق', '/regions.html'],
+        ['خريطة لبنان التفاعلية', '/map.html'],
+        ['خدمة CV وCover Letter', '/caregivers.html#cv-service'],
+        ['الدراسات السريرية في لبنان', '/clinical-studies.html'],
+        ['الأسئلة الشائعة', '/faq.html']
+      ];
+      var excludedLinks = (host.getAttribute('data-rafiq-nav-exclude') || '').split(',').map(function (path) { return path.trim(); }).filter(Boolean);
+      links.filter(function (item) { return excludedLinks.indexOf(item[1]) === -1; }).forEach(function (item) {
+        var link = document.createElement('a');
+        link.href = item[1];
+        link.textContent = item[0];
+        panel.appendChild(link);
+      });
+      details.appendChild(summary);
+      details.appendChild(panel);
+      host.insertBefore(details, host.firstChild);
+    }
+
+    var existingSwitcher = document.querySelector('.ra-lang');
+    if (existingSwitcher && existingSwitcher.parentElement !== host) host.appendChild(existingSwitcher);
+
+    if (!document.getElementById('rafig-global-topbar-style')) {
+      var style = document.createElement('style');
+      style.id = 'rafig-global-topbar-style';
+      style.textContent = [
+        '.topbar{position:sticky;top:6px;z-index:10001;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:7px 10px;margin:0 0 10px;background:rgba(255,255,255,.96);border:1px solid #dce8e2;border-radius:15px;box-shadow:0 6px 22px rgba(20,70,50,.08);direction:ltr}',
+        '.topbar>.topbar-menu{order:1;position:relative;flex:0 0 auto;margin-right:auto}',
+        '.topbar>.ra-lang{order:2;position:static!important;inset:auto!important;display:flex;flex:0 0 auto;width:auto!important;margin-left:auto;margin-right:0;padding:0!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:auto!important;direction:ltr;text-align:left}',
+        '.topbar>.ra-lang>*{pointer-events:auto}',
+        '.topbar>.ra-lang .ra-lang-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:9px 13px;border:1px solid #cfe3da;border-radius:999px;background:#fff;color:#0b6b4a;font:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(8,90,62,.13)}',
+        '.topbar>.ra-lang .ra-lang-btn .gl{font-size:17px;line-height:1}',
+        '.topbar>.ra-lang .ra-lang-btn .lbl{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+        '.topbar>.ra-lang .ra-lang-menu{position:absolute;top:calc(100% + 8px);left:auto;right:0;min-width:210px;padding:6px;background:#fff;border:1px solid #dce8e2;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.18)}',
+        '.topbar>.ra-lang .ra-lang-menu[hidden]{display:none}',
+        '.topbar>.ra-lang .ra-lang-menu button{display:flex;width:100%;align-items:center;gap:10px;min-height:46px;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:#17372d;font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}',
+        '.topbar>.ra-lang .ra-lang-menu button[aria-current=true]{background:#e7f5ef;color:#087f58}',
+        '.topbar>.ra-lang .ra-lang-menu button .tick{margin-left:auto;color:#087f58}',
+        '.topbar>.ra-lang .ra-lang-menu .note{padding:9px 12px 7px;font-size:12.5px;line-height:1.6;color:#6b7c75;border-top:1px solid #eef4f1;margin-top:4px}',
+        '.topbar-menu>summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#eef7f3;color:#087f58;font-size:24px;font-weight:900;cursor:pointer}',
+        '.topbar-menu>summary::-webkit-details-marker{display:none}',
+        '.topbar-menu>.menu-panel{position:absolute;left:0;right:auto;top:49px;z-index:10002;width:min(290px,82vw);max-height:75vh;overflow:auto;padding:8px;background:#fff;border:1px solid #dce8e2;border-radius:15px;box-shadow:0 16px 40px rgba(0,0,0,.16);direction:rtl}',
+        '.topbar-menu>.menu-panel a{display:block;padding:10px 12px;border-radius:10px;color:#17372d;text-decoration:none;font-weight:800}',
+        '.topbar-menu>.menu-panel a:hover{background:#eef7f3;color:#087f58}',
+        '.topbar>.ra-lang .ra-lang-menu{left:auto;right:0;z-index:10003}',
+        '@media(max-width:699px){.topbar{top:4px;min-height:56px;padding:6px 8px}.topbar>.ra-lang .ra-lang-btn{min-height:44px}}'
+      ].join('');
+      document.head.appendChild(style);
+    }
+    return host;
+  }
+
   /* ---------------- the switcher button ---------------- */
   function buildButton() {
+    var host = ensureTopbar();
     if (document.querySelector('.ra-lang')) return;
     var meta = langMeta(current);
 
@@ -566,9 +646,7 @@ const RAFIQ_I18N = (function () {
     wrap.appendChild(btn);
     wrap.appendChild(menu);
     bar.appendChild(wrap);
-    var host = document.querySelector('.topbar');
-    if (host) host.insertBefore(bar, host.firstChild);
-    else document.body.appendChild(bar);
+    host.insertBefore(bar, host.firstChild);
 
     function open() {
       menu.hidden = false;

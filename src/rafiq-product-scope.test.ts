@@ -97,7 +97,13 @@ describe("RAFIQ current product scope", () => {
   test("admin dashboard manages the approved directory without public partner applications", () => {
     expect(adminHtml).toContain('id="partnerInvitesSection"');
     expect(adminHtml).not.toContain('id="partnerApplicationsSection"');
-    expect(adminHtml).toContain('id="directoryPartnersSection"');
+    expect(adminHtml).toContain('id="servicesHubSection"');
+    expect(adminHtml).toContain('id="service-laboratory"');
+    expect(adminHtml).toContain('id="service-radiology_center"');
+    expect(adminHtml).toContain('id="service-medical_equipment_center"');
+    expect(adminHtml).toContain('id="service-physiotherapy"');
+    expect(adminHtml).not.toContain('id="rejectedSection"');
+    expect(adminHtml).not.toContain('id="completionSection"');
     expect(adminHtml).not.toContain("rafiq_partner_applications");
     expect(adminHtml).toContain("db.from('rafiq_partners')");
     expect(adminHtml).toContain("db.from('rafiq_partners').update");
@@ -119,7 +125,7 @@ describe("RAFIQ current product scope", () => {
     expect(partnerManagement).not.toContain("applicationRows");
     expect(partnerManagement).not.toContain("/join-laboratory.html");
     expect(partnerManagement).toContain("إدارة الدليل الطبي");
-    expect(adminHtml).toContain("directoryPartnersSection");
+    expect(adminHtml).toContain("servicesHubSection");
   });
 
 

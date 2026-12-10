@@ -17,8 +17,9 @@ test("admin gate requires Google OAuth session and an active admin profile witho
   expect(mfa).not.toContain("mfa.challenge");
   expect(mfa).not.toContain("mfa.verify");
   const adminPage = read("public/admin.html");
-  expect(adminPage).toContain("rafiq_admin_return_path");
-  expect(adminPage).toContain("includes(adminReturnPath)");
+  expect(adminPage).toContain("sessionStorage.removeItem('rafiq_admin_return_path')");
+  expect(adminPage).not.toContain("includes(adminReturnPath)");
+  expect(adminPage).not.toContain("window.location.replace(new URL(adminReturnPath");
   expect(mfa).not.toContain("signInWithPassword");
   expect(mfa).not.toContain("localStorage");
   expect(mfa).not.toContain("sessionStorage");

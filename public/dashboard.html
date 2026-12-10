@@ -312,6 +312,13 @@ async function loadStats(){
   };
 }
 
+async function requireApprovedManagerDevice(){
+  let key;
+  try{key=localStorage.getItem('rafig-admin-device-key-v1');if(!key){key=crypto.randomUUID();localStorage.setItem('rafig-admin-device-key-v1',key);}}catch(_){return false;}
+  const {data,error}=await db.rpc('rafiq_register_admin_device',{p_device_key:key,p_device_label:(navigator.userAgentData?.platform||navigator.platform||'جهاز المدير').slice(0,80)});
+  return !error && data?.allowed===true;
+}
+
 async function requireAdmin(){
   const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"login"});
   if(!mfaReady) return false;
@@ -324,6 +331,10 @@ async function requireAdmin(){
   if(adminError||profileError||isAdminFlag!==true||!p||p.role!=='admin'||p.status!=='active'){
     await db.auth.signOut();
     lmsg('هذا الحساب ليس حساب مدير نشطًا أو تعذر التحقق من صلاحياته.');
+    return false;
+  }
+  if(!await requireApprovedManagerDevice()){
+    lmsg('هذا الجهاز غير معتمد. افتح لوحة المدير من الهاتف المسجّل للموافقة على الجهاز الجديد.');
     return false;
   }
   $('who').textContent = 'المدير: '+(p.email||user.email);
