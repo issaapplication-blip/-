@@ -45,7 +45,8 @@ for here, dirs, files in os.walk(root):
         if os.path.splitext(name)[1].lower() == ".html" and name not in {"admin.html","dashboard.html","partner-management.html","partner-portal.html","agent.html"}:
             assistant_tag = '<script src="/js/rafiq-navigation-assistant.js?v=1" defer></script>'
             if assistant_tag not in updated and "</body>" in updated:
-                updated = updated.replace("</body>", assistant_tag + "\n</body>", 1)
+                updated = updated.replace("</body>", assistant_tag + "
+</body>", 1)
         if updated != text:
             replaced += text.count("https://rafiq-o6qd.onrender.com")
             with open(path,"w",encoding="utf-8",newline="") as f: f.write(updated)
@@ -54,7 +55,28 @@ for here, dirs, files in os.walk(root):
 with open(os.path.join(root,"_routes.json"),"w",encoding="utf-8") as f:
     f.write('{"version":1,"include":["/api/*"],"exclude":[]}')
 with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
-    f.write("/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Permitted-Cross-Domain-Policies: none\n  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests\n  Cache-Control: no-store\n\n/sw.js\n  Cache-Control: no-cache\n\n/manifest.json\n  Cache-Control: no-cache\n\n/manifest.webmanifest\n  Cache-Control: no-cache\n\n/assets/*\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800\n")
+    f.write("/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Permitted-Cross-Domain-Policies: none
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: no-store
+
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.json
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+")
 print(f"Cloudflare Pages static bundle created at {root}; replaced {replaced} suspended-host URLs.")
 PY
 
@@ -63,7 +85,9 @@ test -f "$OUT_DIR/admin.html"
 test -f "$OUT_DIR/caregivers.html"
 test -f "$OUT_DIR/map.html"
 test -f "$OUT_DIR/hospitals.html"
-test -f "$OUT_DIR/clinical-studies.html"\ntest -f "$OUT_DIR/research-library.html"\ntest -f "$OUT_DIR/js/rafiq-research-library.js"
+test -f "$OUT_DIR/clinical-studies.html"
+test -f "$OUT_DIR/research-library.html"
+test -f "$OUT_DIR/js/rafiq-research-library.js"
 test -f "$OUT_DIR/js/rafiq-clinical-studies.js"
 test -f "$OUT_DIR/js/rafiq-admin-reports.js"
 test ! -e "$OUT_DIR/auto-reply.mjs"
