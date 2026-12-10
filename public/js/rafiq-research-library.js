@@ -11,7 +11,9 @@ const CACHE = new Map();
 
 export function sanitizeResearchQuery(value) {
   const raw = String(value ?? "");
-  if (/@/.test(raw) || /(?:\\+?\\d[\\s().-]*){8,}/.test(raw)) throw new TypeError("Do not enter personal identifiers.");
+  if (/@/.test(raw) || /(?:\+?\d[\s().-]*){8,}/.test(raw)) {
+    throw new TypeError("Do not enter personal identifiers.");
+  }
   const query = raw
     .normalize("NFKC")
     .replace(/[\u0000-\u001f\u007f]/g, " ")
@@ -20,7 +22,6 @@ export function sanitizeResearchQuery(value) {
     .trim()
     .slice(0, 120)
     .trim();
-  if (/@/.test(query) || /\b\d{7,}\b/.test(query)) throw new TypeError("Do not enter personal identifiers.");
   if (query.length < 2) throw new TypeError("Enter at least two letters or numbers.");
   return query;
 }
@@ -52,7 +53,7 @@ export function buildOpenAlexSearchUrl(query) {
   const clean = sanitizeResearchQuery(query);
   const url = new URL(OPENALEX_BASE);
   url.searchParams.set("search", clean);
-  url.searchParams.set("per-page", "8");
+  url.searchParams.set("per_page", "8");
   url.searchParams.set("sort", "publication_date:desc");
   url.searchParams.set("select", "id,doi,display_name,publication_year,publication_date,type,authorships,primary_location,open_access,best_oa_location,cited_by_count,abstract_inverted_index");
   return url.toString();
