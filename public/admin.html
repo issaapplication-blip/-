@@ -74,9 +74,8 @@ th{background:#f7fbf9;color:#087f58}
 
 <section class="card" id="auth">
 <h2>🔐 دخول المدير</h2>
-<label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" style="display:block;width:100%;padding:11px;margin:5px 0 10px;border:1px solid #cbdad3;border-radius:9px"></label>
-<label>كلمة المرور<input id="password" type="password" autocomplete="current-password" style="display:block;width:100%;padding:11px;margin:5px 0 10px;border:1px solid #cbdad3;border-radius:9px"></label>
-<div class="actions"><button class="btn" id="login">دخول بالبريد الإلكتروني</button><button class="btn alt" id="googleLogin" type="button">الدخول باستخدام Google</button></div>
+<p class="notice">الدخول إلى لوحة الإدارة متاح عبر حساب Google المصرّح به فقط. فعّل التحقق بخطوتين في إعدادات حساب Google؛ لا يتيح Google OAuth لـ RAFIQ التحقق بشكل مستقل من حالة تفعيله.</p>
+<div class="actions"><button class="btn" id="googleLogin" type="button">الدخول الآمن باستخدام Google</button></div>
 <div id="authMsg"></div>
 </section>
 <section class="card hidden" id="adminMfaGate"></section>
@@ -246,7 +245,7 @@ th{background:#f7fbf9;color:#087f58}
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/lib/browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/js/rafiq-admin-mfa.js?v=1"></script>
+<script src="/js/rafiq-admin-mfa.js?v=2"></script>
 <script>
 const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co';
 const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
@@ -591,15 +590,23 @@ async function enterDashboard(){
   const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"auth"});
   if(!mfaReady){["dashboard","requestsSection","documentsSection","rejectedSection","completionSection","acceptedSection","partnerInvitesSection","directoryPartnersSection","discountOffersSection","qrManagementSection","contractDocsSection"].forEach(id=>$(id).classList.add("hidden"));managerUserId=null;return;}
   const gate=await isAdmin();
-  if(!gate){['dashboard','requestsSection','documentsSection','rejectedSection','completionSection','acceptedSection','partnerInvitesSection','directoryPartnersSection','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
+  if(!gate){sessionStorage.removeItem('rafiq_admin_return_path');['dashboard','requestsSection','documentsSection','rejectedSection','completionSection','acceptedSection','partnerInvitesSection','directoryPartnersSection','discountOffersSection','qrManagementSection','contractDocsSection'].forEach(id=>$(id).classList.add('hidden'));managerUserId=null;$('auth').classList.remove('hidden');showAuthError('يرجى الدخول بحساب المدير المفعّل.');return}
   managerUserId=gate.user.id;
+  const adminReturnPath=sessionStorage.getItem('rafiq_admin_return_path');
+  if(adminReturnPath){
+    sessionStorage.removeItem('rafiq_admin_return_path');
+    if(['/dashboard.html','/partner-management.html'].includes(adminReturnPath)){
+      window.location.replace(new URL(adminReturnPath,window.location.origin).href);
+      return;
+    }
+  }
   $('who').textContent='المدير: '+(gate.profile.email||gate.user.email||'');
   $('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');$('requestsSection').classList.remove('hidden');$('documentsSection').classList.remove('hidden');$('rejectedSection').classList.remove('hidden');$('completionSection').classList.remove('hidden');$('acceptedSection').classList.remove('hidden');$('partnerInvitesSection').classList.remove('hidden');$('directoryPartnersSection').classList.remove('hidden');$('discountOffersSection').classList.remove('hidden');$('qrManagementSection').classList.remove('hidden');$('contractDocsSection').classList.remove('hidden');
   await loadAll();subscribeLive();if('Notification' in window && Notification.permission==='default')Notification.requestPermission().catch(()=>{});
   clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadAll().catch(()=>{}),30000);
 }
 
-$('login').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;const {error}=await db.auth.signInWithPassword({email,password});if(error){showAuthError(error.message||'تعذر تسجيل الدخول');return}await enterDashboard()};
+
 $('googleLogin').onclick=async()=>{ $('googleLogin').disabled=true; $('googleLogin').textContent='جارٍ التحويل إلى Google…'; const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/admin.html',queryParams:{prompt:'select_account'}}}); if(error){$('googleLogin').disabled=false;$('googleLogin').textContent='الدخول باستخدام Google';showAuthError(error.message||'تعذر بدء تسجيل الدخول باستخدام Google');} };
 $('logout').onclick=async()=>{if(liveChannel)await db.removeChannel(liveChannel);clearInterval(refreshTimer);await db.auth.signOut();location.reload()};
 $('refresh').onclick=()=>loadAll();
