@@ -100,7 +100,7 @@ export function normalizePubMedSummary(payload) {
       abstract: "",
       source: "PubMed",
       sourceUrl: "https://pubmed.ncbi.nlm.nih.gov/" + encodeURIComponent(String(id)) + "/",
-      fullTextUrl: /^PMC\\d+$/.test(pmcId) ? "https://pmc.ncbi.nlm.nih.gov/articles/" + encodeURIComponent(pmcId) + "/" : "",
+      fullTextUrl: /^PMC\d+$/.test(pmcId) ? "https://pmc.ncbi.nlm.nih.gov/articles/" + encodeURIComponent(pmcId) + "/" : "",
     };
   }).filter((item) => item.title);
 }
