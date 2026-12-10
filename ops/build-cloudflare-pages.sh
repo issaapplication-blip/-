@@ -82,7 +82,14 @@ print(f"Cloudflare Pages static bundle created at {root}; replaced {replaced} su
 PY
 
 test -f "$OUT_DIR/index.html"
+test -f "$OUT_DIR/laboratories.html"
+test -f "$OUT_DIR/radiology.html"
+test -f "$OUT_DIR/physiotherapy.html"
+test -f "$OUT_DIR/medical-equipment.html"
 test -f "$OUT_DIR/admin.html"
+test -f "$OUT_DIR/partner-portal.html"
+grep -Fq "/admin /admin.html 200" "$OUT_DIR/_redirects"
+grep -Fq "/partner-portal /partner-portal.html 200" "$OUT_DIR/_redirects"
 test -f "$OUT_DIR/caregivers.html"
 test -f "$OUT_DIR/map.html"
 test -f "$OUT_DIR/hospitals.html"
