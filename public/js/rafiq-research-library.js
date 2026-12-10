@@ -1,5 +1,3 @@
-const PUBMED_BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
-const OPENALEX_BASE = "https://api.openalex.org/works";
 const CATEGORY_TERMS = {
   all: "",
   labs: "clinical laboratory testing diagnostics quality control",
@@ -24,39 +22,6 @@ export function sanitizeResearchQuery(value) {
     .trim();
   if (query.length < 2) throw new TypeError("Enter at least two letters or numbers.");
   return query;
-}
-
-export function buildPubMedSearchUrl(query) {
-  const clean = sanitizeResearchQuery(query);
-  const url = new URL("esearch.fcgi", PUBMED_BASE);
-  url.searchParams.set("db", "pubmed");
-  url.searchParams.set("term", clean);
-  url.searchParams.set("retmode", "json");
-  url.searchParams.set("retmax", "8");
-  url.searchParams.set("sort", "relevance");
-  url.searchParams.set("tool", "rafiq_research_library");
-  return url.toString();
-}
-
-export function buildPubMedSummaryUrl(ids) {
-  const safeIds = Array.isArray(ids) ? ids.map((id) => String(id)).filter((id) => /^\d+$/.test(id)).slice(0, 8) : [];
-  if (!safeIds.length) throw new TypeError("At least one PubMed ID is required.");
-  const url = new URL("esummary.fcgi", PUBMED_BASE);
-  url.searchParams.set("db", "pubmed");
-  url.searchParams.set("id", safeIds.join(","));
-  url.searchParams.set("retmode", "json");
-  url.searchParams.set("tool", "rafiq_research_library");
-  return url.toString();
-}
-
-export function buildOpenAlexSearchUrl(query) {
-  const clean = sanitizeResearchQuery(query);
-  const url = new URL(OPENALEX_BASE);
-  url.searchParams.set("search", clean);
-  url.searchParams.set("per_page", "8");
-  url.searchParams.set("sort", "publication_date:desc");
-  url.searchParams.set("select", "id,doi,display_name,publication_year,publication_date,type,authorships,primary_location,open_access,best_oa_location,cited_by_count,abstract_inverted_index");
-  return url.toString();
 }
 
 function cleanText(value, max = 500) {
@@ -163,23 +128,33 @@ export function mergeResearchResults(groups) {
   return Array.from(merged.values()).sort((a, b) => Number(b.year || 0) - Number(a.year || 0)).slice(0, 14);
 }
 
-async function fetchJson(url) {
-  const response = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(10000) });
-  if (!response.ok) throw new Error("Research source returned " + response.status);
-  return response.json();
-}
-
-export async function searchPubMed(query) {
-  const search = await fetchJson(buildPubMedSearchUrl(query));
-  const ids = search?.esearchresult?.idlist;
-  if (!Array.isArray(ids) || !ids.length) return [];
-  const summary = await fetchJson(buildPubMedSummaryUrl(ids));
-  return normalizePubMedSummary(summary);
-}
-
-export async function searchOpenAlex(query) {
-  const payload = await fetchJson(buildOpenAlexSearchUrl(query));
-  return normalizeOpenAlexWorks(payload);
+export async function searchResearchSources(query) {
+  const response = await fetch("/api/research/search", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+  });
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error("Research service returned an invalid response.");
+  }
+  if (!response.ok || payload?.ok !== true) {
+    throw new Error("Research sources are temporarily unavailable.");
+  }
+  const pubmedOk = payload?.sources?.pubmed?.ok === true;
+  const openalexOk = payload?.sources?.openalex?.ok === true;
+  if (!pubmedOk && !openalexOk) throw new Error("Research sources are temporarily unavailable.");
+  return {
+    groups: [
+      pubmedOk ? normalizePubMedSummary(payload.sources.pubmed.summary) : [],
+      openalexOk ? normalizeOpenAlexWorks(payload.sources.openalex.works) : [],
+    ],
+    status: { partial: payload.partial === true || !pubmedOk || !openalexOk },
+  };
 }
 
 const COPY = {
@@ -192,7 +167,7 @@ const COPY = {
     error: "تعذر الاتصال بالمصادر العلمية حالياً. حاول مجدداً لاحقاً.", partial: "ظهرت نتائج من مصدر واحد؛ قد يكون المصدر الآخر غير متاح مؤقتاً.",
     noticeTitle: "حدود الاستخدام والخصوصية",
     notice: "هذه المكتبة للبحث والاطلاع فقط. لا تقدم تشخيصاً أو تفسيراً لنتائج التحاليل أو توصيات علاجية، ولا تعتمد المراكز أو الأسعار. لا تكتب أسماء المرضى أو أرقام الهواتف أو أي معلومات صحية أو شخصية يمكن أن تكشف هوية شخص.",
-    privacy: "تُرسل عبارة البحث مباشرة إلى PubMed وOpenAlex لاسترجاع السجلات. لا يحفظ RAFIQ عبارات البحث أو بيانات المرضى.",
+    privacy: "تُرسل عبارة البحث عبر واجهة RAFIQ إلى PubMed وOpenAlex لاسترجاع السجلات. لا تُخزَّن عبارات البحث في قاعدة بيانات RAFIQ؛ ولا ترسل بيانات مرضى أو معلومات تعريفية.",
     sources: "المصادر: PubMed / U.S. National Library of Medicine وOpenAlex. قد تختلف تغطية البيانات وتواريخ تحديثها؛ راجع السجل الأصلي دائماً.",
     clinical: "الانتقال إلى سجل الدراسات السريرية في لبنان", back: "العودة إلى خدمات RAFIQ",
     authors: "المؤلفون", journal: "المجلة", year: "سنة النشر", doi: "المعرّف الرقمي DOI", citations: "الاستشهادات",
@@ -209,7 +184,7 @@ const COPY = {
     partial: "Results loaded from one source; the other source may be temporarily unavailable.",
     noticeTitle: "Use and privacy limits",
     notice: "This library is for research discovery only. It does not diagnose, interpret test results, recommend treatment, or approve centers or prices. Do not enter patient names, phone numbers, or identifiable personal or health information.",
-    privacy: "Your search is sent directly to PubMed and OpenAlex. RAFIQ does not store search terms or patient data.",
+    privacy: "Your search is forwarded through RAFIQ to PubMed and OpenAlex. RAFIQ does not store search terms in its database; do not submit patient or identifying information.",
     sources: "Sources: PubMed / U.S. National Library of Medicine and OpenAlex. Coverage and update dates vary; always check the original record.",
     clinical: "Open clinical studies registered in Lebanon", back: "Back to RAFIQ services",
     authors: "Authors", journal: "Journal", year: "Publication year", doi: "DOI", citations: "Citations",
@@ -224,7 +199,7 @@ const COPY = {
     empty: "Aucun résultat. Essayez des mots-clés anglais plus précis.", error: "Les sources sont temporairement indisponibles. Réessayez plus tard.",
     partial: "Résultats d’une seule source ; l’autre peut être temporairement indisponible.", noticeTitle: "Limites et confidentialité",
     notice: "Cette bibliothèque sert uniquement à découvrir des publications. Elle ne diagnostique pas, n’interprète pas les analyses, ne recommande pas de traitement et n’approuve ni centres ni prix. N’entrez aucune donnée personnelle ou médicale identifiable.",
-    privacy: "La recherche est envoyée directement à PubMed et OpenAlex. RAFIQ ne conserve pas les recherches ni les données des patients.",
+    privacy: "La recherche est transmise via RAFIQ à PubMed et OpenAlex. RAFIQ ne stocke pas les requêtes dans sa base de données ; ne saisissez aucune donnée personnelle ou médicale identifiable.",
     sources: "Sources : PubMed / U.S. National Library of Medicine et OpenAlex. Vérifiez toujours la notice originale.",
     clinical: "Études cliniques au Liban", back: "Retour aux services RAFIQ", authors: "Auteurs", journal: "Revue", year: "Année", doi: "DOI", citations: "Citations",
     openAccess: "Accès ouvert", source: "Notice originale", fullText: "Texte intégral", noAbstract: "Aucun résumé disponible dans les métadonnées récupérées.",
@@ -238,7 +213,7 @@ const COPY = {
     empty: "Nessun risultato. Prova parole chiave inglesi più specifiche.", error: "Le fonti non sono disponibili al momento. Riprova più tardi.",
     partial: "Risultati da una sola fonte; l’altra potrebbe essere temporaneamente non disponibile.", noticeTitle: "Limiti e privacy",
     notice: "Questa biblioteca serve solo a trovare pubblicazioni. Non formula diagnosi, non interpreta analisi, non consiglia trattamenti e non approva centri o prezzi. Non inserire dati personali o sanitari identificabili.",
-    privacy: "La ricerca viene inviata direttamente a PubMed e OpenAlex. RAFIQ non memorizza le ricerche o i dati dei pazienti.",
+    privacy: "La ricerca viene inoltrata tramite RAFIQ a PubMed e OpenAlex. RAFIQ non salva le query nel proprio database; non inserire dati personali o sanitari identificabili.",
     sources: "Fonti: PubMed / U.S. National Library of Medicine e OpenAlex. Controlla sempre il record originale.",
     clinical: "Studi clinici in Libano", back: "Torna ai servizi RAFIQ", authors: "Autori", journal: "Rivista", year: "Anno", doi: "DOI", citations: "Citazioni",
     openAccess: "Accesso aperto", source: "Record originale", fullText: "Testo completo", noAbstract: "Nessun abstract disponibile nei metadati recuperati.",
@@ -254,7 +229,7 @@ const COPY = {
     partial: "Ergebnisse aus einer Quelle; die andere ist möglicherweise vorübergehend nicht verfügbar.",
     noticeTitle: "Nutzung und Datenschutz",
     notice: "Diese Bibliothek dient nur der Recherche. Sie stellt keine Diagnosen, interpretiert keine Laborwerte und empfiehlt keine Behandlung. Geben Sie keine identifizierenden persönlichen oder medizinischen Daten ein.",
-    privacy: "Ihre Suchanfrage wird direkt an PubMed und OpenAlex gesendet. RAFIQ speichert weder Suchanfragen noch Patientendaten.",
+    privacy: "Ihre Suchanfrage wird über RAFIQ an PubMed und OpenAlex weitergeleitet. RAFIQ speichert Suchanfragen nicht in seiner Datenbank; geben Sie keine identifizierenden Patientendaten ein.",
     sources: "Quellen: PubMed / U.S. National Library of Medicine und OpenAlex. Prüfen Sie immer den Originaleintrag.",
     clinical: "Klinische Studien im Libanon", back: "Zurück zu RAFIQ-Diensten", authors: "Autoren", journal: "Zeitschrift", year: "Jahr", doi: "DOI", citations: "Zitationen",
     openAccess: "Open Access", source: "Originaleintrag", fullText: "Volltext / Open Access", noAbstract: "In den abgerufenen Metadaten war kein Abstract verfügbar.",
@@ -368,13 +343,8 @@ async function runSearch(event) {
   message.textContent = copy.loading;
   output.replaceChildren();
   try {
-    const settled = await Promise.allSettled([searchPubMed(query), searchOpenAlex(query)]);
-    const pubmedOk = settled[0].status === "fulfilled";
-    const openalexOk = settled[1].status === "fulfilled";
-    const groups = [pubmedOk ? settled[0].value : [], openalexOk ? settled[1].value : []];
+    const { groups, status } = await searchResearchSources(query);
     const results = mergeResearchResults(groups);
-    if (!pubmedOk && !openalexOk) throw new Error("Both research sources failed.");
-    const status = { partial: !pubmedOk || !openalexOk };
     CACHE.set(cacheKey, { results, status });
     if (CACHE.size > 20) CACHE.delete(CACHE.keys().next().value);
     renderResults(results, status);
