@@ -139,7 +139,7 @@ describe("RAFIQ current product scope", () => {
     expect(partnerApplicationForm).toContain("rafiq_submit_partner_application");
     expect(partnerApplicationForm).toContain("const pagePath=location.pathname");
     expect(partnerApplicationForm).toContain("categories[pagePath+");
-    expect(partnerApplicationForm).toContain("rafiq_partner_applications");
+    expect(adminHtml).toContain("db.from('rafiq_partner_applications')");
     expect(partnerManagement).not.toContain("rafiq_partner_applications");
     expect(partnerManagement).not.toContain("applicationRows");
     expect(adminHtml).toContain('id="partner-applications-laboratory"');
