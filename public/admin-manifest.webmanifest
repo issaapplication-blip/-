@@ -1,0 +1,33 @@
+{
+  "id": "/admin-app",
+  "name": "RAFIQ | إدارة المدير",
+  "short_name": "RAFIQ مدير",
+  "description": "لوحة الإدارة الخاصة بمنصة RAFIQ",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/admin.html?source=admin-pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#f3f8f5",
+  "theme_color": "#087f58",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icon-192.png?v=85",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png?v=85",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

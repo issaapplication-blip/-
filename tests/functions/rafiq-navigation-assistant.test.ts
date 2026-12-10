@@ -25,7 +25,7 @@ test("Pages build injects assistant into public pages and excludes protected das
 });
 test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
   expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
-  expect(worker).toContain('var CACHE = "rafig-v96-20261207"');
+  expect(worker).toContain('var CACHE = "rafig-v102-20261210"');
 });
 test("retired partner registration forms are disabled and not shipped as client code", () => {
   for (const route of ["join-laboratory.html","join-radiology.html","join-physiotherapy.html","join-medical-equipment.html"]) {
@@ -37,7 +37,11 @@ test("retired partner registration forms are disabled and not shipped as client 
   expect(admin).not.toContain("partnerApplicationsSection");
   expect(admin).not.toContain("rafiq_partner_applications");
   expect(admin).not.toContain("/join-laboratory.html");
-  expect(admin).toContain("id=\"directoryPartnersSection\"");
+  expect(admin).toContain("id=\"servicesHubSection\"");
+  expect(admin).toContain("id=\"service-laboratory\"");
+  expect(admin).toContain("id=\"service-radiology_center\"");
+  expect(admin).toContain("id=\"service-medical_equipment_center\"");
+  expect(admin).toContain("id=\"service-physiotherapy\"");
   expect(partnerManagement).not.toContain("rafiq_partner_applications");
   expect(partnerManagement).not.toContain("applicationRows");
   expect(partnerManagement).not.toContain("/join-laboratory.html");

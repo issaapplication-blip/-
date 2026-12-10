@@ -86,8 +86,8 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 </section>
 <section class="card">
 <h2>ربط حساب موظف بمؤسسة</h2>
-<p class="muted">يرسل المدير رابط بوابة المؤسسة إلى الموظف. ينشئ الموظف حسابه ببريده وكلمة مرور يختارها، ويؤكد البريد إذا طُلب منه ذلك. بعد ذلك افتح مستخدمي Supabase، انسخ UUID للحساب المطابق للبريد، واربطه بالمؤسسة هنا. لا يرى الموظف بيانات أي مؤسسة قبل الربط، ولا يرى بعد الربط إلا بيانات مؤسسته.</p><div class="actions"><a class="btn alt" href="/partner-portal.html" target="_blank">فتح بوابة الموظف</a><a class="btn alt" href="https://supabase.com/dashboard/project/qmuxaehrahfsnabyjens/auth/users" target="_blank" rel="noopener">مستخدمي Supabase Auth</a></div>
-<div class="grid"><div><label>المؤسسة</label><select id="uPartner"></select></div><div><label>معرّف مستخدم Auth (UUID)</label><input id="uUserId"></div><div><label>الصلاحية</label><select id="uRole"><option value="staff">موظف</option><option value="owner">مسؤول المؤسسة</option></select></div></div>
+<p class="muted">أرسل رابط بوابة المؤسسة إلى الموظف. ينشئ الموظف حسابه ببريده وكلمة مرور يختارها ويؤكد البريد إذا طُلب منه ذلك. بعد إنشاء الحساب، أدخل البريد نفسه هنا واربطه بالمؤسسة مباشرةً؛ لا حاجة لفتح لوحة Supabase أو نسخ UUID. قبل الربط لا يستطيع الموظف رؤية بيانات أي مؤسسة، وبعده يرى بيانات المؤسسة المرتبط بها فقط.</p><div class="actions"><a class="btn alt" href="/partner-portal.html" target="_blank" rel="noopener">فتح بوابة الموظف</a></div>
+<div class="grid"><div><label>المؤسسة</label><select id="uPartner"></select></div><div><label>البريد الإلكتروني المسجل للموظف</label><input id="uUserEmail" type="email" autocomplete="email" placeholder="employee@example.com"></div><div><label>الصلاحية</label><select id="uRole"><option value="staff">موظف</option><option value="owner">مسؤول المؤسسة</option></select></div></div>
 <div class="actions"><button class="btn" id="linkUser">ربط الحساب</button></div>
 </section>
 <section class="card">
@@ -134,6 +134,13 @@ function subscribeNotifications(){
     loadAll();
   }).subscribe();
 }
+async function requireApprovedManagerDevice(){
+  let key;
+  try{key=localStorage.getItem('rafig-admin-device-key-v1');if(!key){key=crypto.randomUUID();localStorage.setItem('rafig-admin-device-key-v1',key);}}catch(_){return false;}
+  const {data,error}=await db.rpc('rafiq_register_admin_device',{p_device_key:key,p_device_label:(navigator.userAgentData?.platform||navigator.platform||'جهاز المدير').slice(0,80)});
+  return !error && data?.allowed===true;
+}
+
 async function guard(){
  const mfaReady=await window.RAFIQAdminMFA.ensure(db,{containerId:"adminMfaGate",loginContainerId:"login"});
  if(!mfaReady){$("app").classList.add("hidden");return false;}
@@ -142,6 +149,10 @@ async function guard(){
  const [a,p]=await Promise.all([db.rpc('is_admin'),db.from('profiles').select('role,status').eq('id',user.id).maybeSingle()]);
  if(a.error||a.data!==true||p.data?.role!=='admin'||p.data?.status!=='active'){
    await db.auth.signOut();message('هذا الحساب غير مخوّل لإدارة المؤسسات.',true);$('login').classList.remove('hidden');$('app').classList.add('hidden');return false;
+ }
+ if(!await requireApprovedManagerDevice()){
+  message('هذا الجهاز غير معتمد. افتح لوحة المدير من الهاتف المسجّل للموافقة على الجهاز الجديد.',true);
+  $('login').classList.remove('hidden');$('app').classList.add('hidden');return false;
  }
  $('login').classList.add('hidden');$('app').classList.remove('hidden');await loadAll();subscribeNotifications();return true;
 }
@@ -223,10 +234,13 @@ $('issueCoupon').onclick=async()=>{
  $('cReference').value='';message('تم إنشاء إحالة وكود لمرة واحدة. احتفظ بالرمز وأرسله للعميل المقصود فقط.');
 };
 $('linkUser').onclick=async()=>{
- const pid=$('uPartner').value,uid=$('uUserId').value.trim();
- if(!pid||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uid)){message('أدخل UUID صحيحاً لحساب الموظف.',true);return;}
- const {error}=await db.from('rafiq_partner_users').upsert({partner_id:pid,user_id:uid,role:$('uRole').value,is_active:true,created_by:user.id},{onConflict:'partner_id,user_id'});
- if(error){message('تعذر ربط حساب الموظف: '+error.message,true);return;}message('تم ربط الحساب بالمؤسسة.');
+ const pid=$('uPartner').value,email=$('uUserEmail').value.trim().toLowerCase();
+ if(!pid||!email||!/^\\S+@\\S+\\.\\S+$/.test(email)){message('اختر المؤسسة وأدخل بريداً إلكترونياً صحيحاً.',true);return;}
+ const {data:profile,error:profileError}=await db.from('profiles').select('id,email,status').eq('email',email).eq('status','active').maybeSingle();
+ if(profileError||!profile){message('لم نعثر على حساب نشط بهذا البريد. يجب أن ينشئ الموظف حسابه في بوابة المؤسسة ويؤكد بريده أولاً.',true);return;}
+ const {error}=await db.from('rafiq_partner_users').upsert({partner_id:pid,user_id:profile.id,role:$('uRole').value,is_active:true,created_by:user.id},{onConflict:'partner_id,user_id'});
+ if(error){message('تعذر ربط حساب الموظف: '+error.message,true);return;}
+ $('uUserEmail').value='';message('تم ربط حساب الموظف بالمؤسسة. ستقتصر صلاحياته على هذه المؤسسة.');
 };
 $('partnerBillingRows').addEventListener('click',async e=>{
  const b=e.target.closest('[data-save-frequency]');if(!b)return;
