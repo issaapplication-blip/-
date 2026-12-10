@@ -36,7 +36,7 @@ test("OpenAlex requests use the public works search endpoint and bounded fields/
   const url = new URL(buildOpenAlexSearchUrl("physical therapy rehabilitation"));
   expect(url.origin).toBe("https://api.openalex.org");
   expect(url.pathname).toBe("/works");
-  expect(url.searchParams.get("per-page")).toBe("8");
+  expect(url.searchParams.get("per_page")).toBe("8");
   expect(url.searchParams.get("search")).toBe("physical therapy rehabilitation");
   expect(url.searchParams.get("select")).toContain("abstract_inverted_index");
   expect(url.searchParams.has("api_key")).toBe(false);
