@@ -13,6 +13,7 @@ const telegramSource = await Bun.file(new URL("./index.ts", import.meta.url)).te
 const publicIntake = await Bun.file(new URL("../supabase/functions/public-intake/index.ts", import.meta.url)).text();
 const applicationIntake = await Bun.file(new URL("../supabase/functions/public-application-intake/index.ts", import.meta.url)).text();
 
+// Regression coverage for the separated specialty application routes and PWA controls.
 describe("RAFIQ current product scope", () => {
   test("care and nursing requests are not collected or accepted", () => {
     const answer = answerRafiqKnowledge("أريد مقدم رعاية منزلية لوالدتي");
