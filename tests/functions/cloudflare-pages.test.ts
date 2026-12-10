@@ -595,7 +595,7 @@ test("RAFIQ scientific research library is linked, built, cached, and source-lim
   expect(api).toContain("MAX_BODY_BYTES");
   expect(api).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
   expect(api).not.toContain("OPENALEX_API_KEY");
-  expect(read("public/services.html")).toContain('href="/research-library.html"');
+  expect(read("public/clinical-studies.html")).toContain('href="/research-library.html"');
   expect(read("public/sitemap.xml")).toContain("https://rafiq-lebanon.pages.dev/research-library.html");
   expect(read("public/sw.js")).toContain('"/research-library.html"');
   expect(read("public/sw.js")).toContain('"/js/rafiq-research-library.js?v=1"');
