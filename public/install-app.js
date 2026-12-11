@@ -1,8 +1,8 @@
 /* RAFIQ | رفيق — reliable PWA install controller */
 (function () {
   "use strict";
-  if (window.__RAFIQ_INSTALL_CONTROLLER_V99__) return;
-  window.__RAFIQ_INSTALL_CONTROLLER_V99__ = true;
+  if (window.__RAFIQ_INSTALL_CONTROLLER_V100__) return;
+  window.__RAFIQ_INSTALL_CONTROLLER_V100__ = true;
 
   var deferredPrompt = null;
   var installBusy = false;
@@ -53,6 +53,23 @@
     if (installed()) { hideInstallUI(); return; }
     installButtons().forEach(function (button) { button.hidden = false; });
   }
+  function isEmbeddedAndroidBrowser() {
+    var ua = navigator.userAgent || "";
+    return isAndroid && (/(; wv\\)|\\bwv\\b|WebView|Version\\/4\\.0/i.test(ua) ||
+      (!/Chrome\\/\\d+/i.test(ua) && !/CriOS\\/\\d+/i.test(ua)));
+  }
+  function openAdminInChrome() {
+    if (!isAndroid || !isEmbeddedAndroidBrowser()) return false;
+    var current = new URL(window.location.href);
+    var fallback = current.href;
+    var intent = "intent://" + current.host + current.pathname + current.search + current.hash +
+      "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
+      encodeURIComponent(fallback) + ";end";
+    showHint("جارٍ فتح لوحة المدير في Google Chrome. بعد فتحها، اضغط ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+    log("launching Chrome intent for embedded Android browser");
+    window.location.href = intent;
+    return true;
+  }
   function manualInstructions() {
     if (isIos) {
       showHint("لتثبيت RAFIQ على iPhone: اضغط زر المشاركة ⬆︎ في Safari، ثم «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».");
@@ -64,6 +81,7 @@
   }
   async function install() {
     if (installBusy) return;
+    if (openAdminInChrome()) return;
     if (installed()) {
       showHint("تطبيق RAFIQ مثبت بالفعل على هذا الجهاز.");
       return;
