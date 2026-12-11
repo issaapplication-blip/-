@@ -335,3 +335,51 @@ a.btn {
   position:static !important;
   transform:none !important;
 }
+
+
+/* RAFIQ responsive image alignment fix (all service pages and languages).
+   Keep the complete image inside the viewport; never pin page logos to an edge. */
+img {
+  max-width: 100%;
+}
+
+.brand img[src*="rafig-logo"],
+.page-head img[src*="rafig-logo"],
+.card img[src*="rafig-logo"],
+img.logo,
+img.brand-logo,
+img[src*="rafig-logo"] {
+  display: block !important;
+  float: none !important;
+  width: auto;
+  max-width: min(100%, 190px) !important;
+  height: auto !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  margin: 8px auto 12px !important;
+  transform: none !important;
+}
+
+.brand,
+.page-head,
+.card:has(> img[src*="rafig-logo"]),
+article.card:has(> img[src*="rafig-logo"]) {
+  text-align: center !important;
+}
+
+@media (max-width: 699px) {
+  .brand img[src*="rafig-logo"],
+  .page-head img[src*="rafig-logo"],
+  .card img[src*="rafig-logo"],
+  img.logo,
+  img.brand-logo,
+  img[src*="rafig-logo"] {
+    max-width: min(100%, 160px) !important;
+    margin: 8px auto 12px !important;
+  }
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
