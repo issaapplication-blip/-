@@ -14,6 +14,15 @@ main{width:min(900px,100%);margin:auto;padding:14px}.card{background:#fff;border
 header{text-align:center}header img{width:82px;height:82px;object-fit:contain}h1,h2{color:var(--green);line-height:1.4}h1{font-size:clamp(22px,4vw,30px);margin:5px 0}p{margin:8px 0}.muted,.small{color:var(--muted)}.note{background:#fff8e8;border:1px solid #ead7a8;border-radius:13px;padding:13px;margin:14px 0}
 .actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:15px 0}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:800}.btn.alt{background:#eaf4ef;color:var(--green)}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 0 25px}
+
+/* RAFIQ partner form layout: center the complete form within the viewport. */
+html,body{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;overflow-x:hidden!important}
+html body{display:block!important;direction:rtl!important}
+html body > main{display:block!important;float:none!important;position:relative!important;inset:auto!important;left:auto!important;right:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;max-width:900px!important;min-width:0!important;margin-left:auto!important;margin-right:auto!important;padding:14px!important}
+html body > main > header.card,html body > main > section.card{display:block!important;float:none!important;position:relative!important;inset:auto!important;left:auto!important;right:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:14px auto!important}
+html body > main > section.card > #rafigPartnerApplication{display:block!important;float:none!important;position:relative!important;inset:auto!important;left:auto!important;right:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0 auto!important}
+html body > main > section.card #rafigPartnerApplication form,html body > main > section.card #rafigPartnerApplication .partner-form-grid{width:100%!important;max-width:100%!important;min-width:0!important;margin-left:auto!important;margin-right:auto!important}
+@media(max-width:620px){html body > main{width:100%!important;max-width:100%!important;padding:8px!important}html body > main > section.card{padding:16px!important;margin:10px auto!important}html body > main > section.card #rafigPartnerApplication .partner-form-grid{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 </head>
 <body>
