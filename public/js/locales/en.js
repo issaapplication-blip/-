@@ -5,8 +5,8 @@
   var dict = {
 
     'lang.note': 'Choose a language — the text changes instantly.',
-    'notice.partial': 'Some sections on this page are still in Arabic. We are completing them.',
-    'notice.page': 'The navigation is in your language, but the text of this page is still in Arabic. We are completing it.',
+    'notice.partial': 'Some content on this page is available only in Arabic. Select Arabic to read the full page.',
+    'notice.page': 'The navigation is translated, but this page content is currently available only in Arabic. Select Arabic to read it in full.',
 
     /* ---- install button: every message the button can show ---- */
     'install.steps.ios': 'Tap the Share button ⬆︎ at the bottom, then "Add to Home Screen", then "Add".',
