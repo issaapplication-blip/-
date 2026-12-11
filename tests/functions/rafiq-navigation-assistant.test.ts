@@ -73,7 +73,7 @@ test("four specialty registration routes send bounded requests to the admin revi
     expect(worker).toContain('"' + route + '"' );
   }
   expect(worker).not.toContain("/js/rafiq-partner-join.js");
-  expect(worker).toContain('"/js/rafiq-partner-application.js"');
+  expect(worker).toContain('"/js/rafiq-partner-application.js?v=5"');
   expect(build).toContain('rm -f "$OUT_DIR/js/rafiq-partner-join.js"');
 });
 
