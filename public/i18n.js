@@ -510,8 +510,8 @@ const RAFIQ_I18N = (function () {
     b.className = 'ra-untranslated';
     b.textContent = translate(mostlyArabic ? 'notice.page' : 'notice.partial', code) ||
       (mostlyArabic
-        ? 'The navigation is translated, but the text of this page is still in Arabic.'
-        : 'Some sections on this page are still shown in Arabic.');
+        ? 'The navigation is translated, but this page content is currently available only in Arabic. Select Arabic to read it in full.'
+        : 'Some content on this page is available only in Arabic. Select Arabic to read the full page.');
     var main = document.querySelector('main');
     (main || document.body).insertBefore(b, main ? main.firstChild : document.body.firstChild);
   }
