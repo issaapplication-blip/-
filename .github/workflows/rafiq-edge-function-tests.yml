@@ -58,8 +58,19 @@ on:
       - 'public/admin.js'
       - 'wrangler.toml'
   push:
-    branches: [main, 'security/**']
+    branches: [main, 'security/**', 'ui-rafiq-global-header-and-s']
     paths:
+      - 'ops/**'
+      - 'tests/**'
+      - 'public/**'
+      - 'functions/**'
+      - 'supabase/**'
+      - 'src/**'
+      - '.github/workflows/**'
+      - 'wrangler.toml'
+      - 'Dockerfile'
+      - 'package.json'
+      - 'bun.lock'
       - 'supabase/functions/rafiq-agent/**'
       - 'supabase/functions/public-application-intake/**'
       - 'supabase/functions/partner-application-intake/**'
@@ -179,6 +190,11 @@ jobs:
           fi
           grep -q 'X-Frame-Options: DENY' dist/_headers
           grep -q "frame-ancestors 'none'" dist/_headers
+          for private_route in admin.html dashboard.html partner-management.html partner-portal.html agent.html; do
+            grep -q "^/$private_route$" dist/_headers
+          done
+          grep -q 'X-Robots-Tag: noindex, nofollow, noarchive' dist/_headers
+          grep -q 'Referrer-Policy: no-referrer' dist/_headers
           test ! -e dist/auto-reply.mjs
           if grep -RniE 'onrender\.com|rafiq-o6qd' dist/; then
             echo "❌ Render reference found in BUILT assets (dist/). Stop for manual review."
