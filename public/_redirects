@@ -1,4 +1,8 @@
 # Stable manager aliases.
+/join-laboratory.html /join-laboratory 301
+/join-radiology.html /join-radiology 301
+/join-physiotherapy.html /join-physiotherapy 301
+/join-medical-equipment.html /join-medical-equipment 301
 /manager /admin.html 200
 /manager/ /admin.html 200
 
