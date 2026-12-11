@@ -630,6 +630,7 @@ test("partner registration uses bounded Edge intake and dedicated per-IP limits"
   expect(partnerIntakeFunction).toContain("partner_intake_10m");
   expect(partnerIntakeFunction).toContain("partner_intake_24h");
   expect(partnerIntakeFunction).toContain("HMAC");
+  expect(partnerIntakeFunction).toContain('"https://ui-rafiq-global-header-and-s.rafiq-lebanon.pages.dev"');
   expect(partnerIntakeFunction).toContain("rafiq_submit_partner_application");
   expect(partnerIntakeFunction).toContain("terms_accepted");
   const form = read("public/js/rafiq-partner-application.js");
