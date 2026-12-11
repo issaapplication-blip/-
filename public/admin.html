@@ -44,6 +44,19 @@ th{background:#f7fbf9;color:#087f58}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){main{padding:8px}.card{padding:14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-grid{grid-template-columns:1fr}.actions .btn{flex:1 1 100%;text-align:center}}
 
+
+/* Mobile-first administrator entry: keep the phone login centered and touch-friendly. */
+html,body{width:100%;min-height:100%;max-width:100%;overflow-x:hidden}
+main{width:100%;max-width:1280px;margin-inline:auto}
+#adminBrandIntro,#auth,#adminMfaGate{width:100%;max-width:620px;margin:14px auto}
+#auth{padding:clamp(16px,4vw,26px);scroll-margin-top:12px}
+#auth h2{text-align:center;margin-top:0}
+#auth .notice{font-size:14px;text-align:right}
+#auth .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#auth .actions .btn{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;font-size:15px}
+#authMsg .err,#authMsg .notice{overflow-wrap:anywhere}
+@media(max-width:620px){main{padding:8px;padding-bottom:max(12px,env(safe-area-inset-bottom))}#adminBrandIntro,#auth,#adminMfaGate{margin:8px auto;border-radius:16px}#adminBrandIntro .actions{display:grid;grid-template-columns:1fr}#adminBrandIntro .actions .btn{width:100%;min-height:44px}#auth{min-height:260px}#auth .notice{font-size:13px;line-height:1.8}}
+
 /* Directory and contracting administration */
 .admin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
 .admin-metric{background:#f8fbf9;border:1px solid #dce9e2;border-radius:12px;padding:12px;text-align:center}
@@ -1034,7 +1047,11 @@ async function registerCurrentAdminDevice(){
 }
 function showDeviceApprovalPending(){
   $('auth').classList.remove('hidden');
-  showAuthError('هذا الجهاز غير معتمد بعد. اترك هذه الصفحة مفتوحة، ثم وافق على طلب الكمبيوتر من لوحة المدير على هاتفك. لن تظهر بيانات الإدارة قبل الموافقة.');
+  const isPhone=getAdminDeviceLabel()!=='كمبيوتر';
+  const message=isPhone
+    ? 'هذا الهاتف غير معتمد بعد. إذا كان هذا هو هاتف RAFIQ الأساسي، افتح لوحة المدير من التطبيق المثبّت سابقاً وعلى الرابط نفسه الذي اعتُمد عليه الهاتف؛ فتح رابط معاينة أو نطاق مختلف قد ينشئ معرّف جهاز جديداً. لا تحاول اعتماد الهاتف من نفسه. لن تظهر بيانات الإدارة قبل التحقق.'
+    : 'هذا الكمبيوتر غير معتمد بعد. اترك هذه الصفحة مفتوحة، ثم افتح لوحة المدير من الهاتف الأساسي المعتمد ووافق على طلب الكمبيوتر من قسم الأجهزة المعتمدة. لن تظهر بيانات الإدارة قبل الموافقة.';
+  showAuthError(message);
   if(adminDeviceApprovalTimer)clearInterval(adminDeviceApprovalTimer);
   adminDeviceApprovalTimer=setInterval(async()=>{
     try{
