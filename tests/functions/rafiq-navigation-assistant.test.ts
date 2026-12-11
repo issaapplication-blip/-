@@ -28,6 +28,15 @@ test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
   expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
   expect(worker).toMatch(/var CACHE = "rafig-v\d{3}-\d{8}";/);
 });
+test("legacy home-care pages no longer cross-link retired caregiver, nursing or home-physiotherapy routes", () => {
+  for (const legacyPage of ["caregiver-work.html", "nursing-work.html", "home-physiotherapy.html"]) {
+    const page = read("public/" + legacyPage);
+    expect(page).not.toContain('href="/caregiver-work.html"');
+    expect(page).not.toContain('href="/nursing-work.html"');
+    expect(page).not.toContain('href="/home-physiotherapy.html"');
+  }
+});
+
 test("four specialty registration routes send bounded requests to the admin review queue", () => {
   const routes = [
     ["join-laboratory.html", "laboratories.html", "laboratory", "/join-laboratory"],
