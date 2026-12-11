@@ -3,8 +3,8 @@
   var dict = {
 
     'lang.note': 'Choisissez la langue — le texte change immédiatement.',
-    'notice.partial': 'Certaines sections de cette page sont encore en arabe. Nous les complétons.',
-    'notice.page': 'Le menu est dans votre langue, mais le texte de cette page est encore en arabe. Nous le complétons.',
+    'notice.partial': 'Certains contenus de cette page sont disponibles uniquement en arabe. Sélectionnez l’arabe pour lire toute la page.',
+    'notice.page': 'Le menu est traduit, mais le contenu de cette page est actuellement disponible uniquement en arabe. Sélectionnez l’arabe pour le lire en entier.',
 
     /* ---- install button: every message the button can show ---- */
     'install.steps.ios': 'Touchez le bouton Partager ⬆︎ en bas, puis « Sur l’écran d’accueil », puis « Ajouter ».',
