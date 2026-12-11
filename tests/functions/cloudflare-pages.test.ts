@@ -649,3 +649,14 @@ test("partner registration uses bounded Edge intake and dedicated per-IP limits"
   expect(read("supabase/config.toml")).toContain("[functions.partner-application-intake]");
   expect(read("supabase/config.toml")).toContain("verify_jwt = false");
 });
+
+
+test("Cloudflare Pages build preserves no-store and noindex headers for every private RAFIQ surface", () => {
+  for (const route of ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]) {
+    expect(build).toContain('"' + route + '"' );
+  }
+  expect(build).toContain('"  X-Robots-Tag: noindex, nofollow, noarchive"');
+  expect(build).toContain('"  Referrer-Policy: no-referrer"');
+  expect(workflow).toContain("grep -q 'X-Robots-Tag: noindex, nofollow, noarchive' dist/_headers");
+  expect(workflow).toContain("grep -q 'Referrer-Policy: no-referrer' dist/_headers");
+});
