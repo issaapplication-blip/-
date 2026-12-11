@@ -96,6 +96,42 @@ The live definition and catalog metadata for `public.rafiq_submit_partner_applic
 - Run repository tests and staging checks; inspect migration diff and rollback plan.
 - Obtain explicit approval before applying any Supabase migration or production deployment.
 
+
+## Additional endpoint-path review: partner form versus existing Edge rate limiting
+
+The current repository files at base commit `b8843dc1eb722e910b73bf5d88736344f6631e32` were inspected read-only.
+
+### Confirmed request path
+
+- `public/js/rafiq-partner-application.js` calls Supabase REST directly at `/rest/v1/rpc/rafiq_submit_partner_application` using the public publishable key. The request body is assembled in the browser and sent directly to PostgREST.
+- The partner form does not call a dedicated Supabase Edge Function or the repository's generic backend intake route.
+- The legacy `/api/public/institution-intake` backend route returns HTTP 410, so it is not a protective proxy for this partner form.
+- The form's HTML `maxlength` attributes and browser-side validation improve usability but are not server-side request-size or abuse controls. The RPC itself has no total JSON byte-size guard.
+
+### Existing rate limiting is for different workflows
+
+- The repository's `public-application-intake` Edge Function enforces a 64 KiB raw-body limit, a 30,000-character serialized payload limit, and rate-limit scopes `application_intake_10m` (5 per 10 minutes) and `application_intake_24h` (20 per 24 hours).
+- The rate-limit database function and scope constraint include application intake, application upload, and PWA install scopes. They do **not** include a partner-registration scope.
+- The public partner form does not invoke that Edge Function or consume those rate-limit scopes. Therefore, the existence of this rate-limit infrastructure does not establish rate limiting for partner applications.
+- The public application Edge Function is used for the CV + Cover Letter intake workflow; it must not be repurposed or changed in a way that alters that workflow without separate tests.
+
+### Security interpretation
+
+- CORS/Origin checks in the CV Edge Function are not authentication and do not protect a separately exposed PostgREST RPC. A non-browser client can call a public RPC directly if the database grants permit it.
+- The publishable key is designed to be public; its presence in browser code is not itself a leaked secret. The protection boundary must therefore be the RPC's validation, grants, RLS/security-definer design, and server-side abuse controls.
+- A browser-only honeypot and a ten-minute database duplicate query are not equivalent to rate limiting. The duplicate query also remains vulnerable to concurrent requests as described above.
+- No live abuse test or high-volume test was performed. This is a source-path finding, not evidence that the endpoint has been exploited.
+
+### Recommended partner-specific remediation design
+
+1. Add a dedicated partner-application Edge Function (or an equivalently protected server-side endpoint) with a bounded streaming request reader, strict JSON schema/field allowlist, explicit maximum lengths and array counts, and safe error mapping.
+2. Enforce partner-specific rate limits server-side using the existing private rate-limit pattern only after designing new dedicated scopes and confirming the function's ACLs and grants. Do not reuse CV scopes or change CV limits.
+3. Have the Edge Function call a narrowly scoped database function or insert path that preserves pending-only status and admin-only review. Avoid exposing the service-role key to clients.
+4. Add concurrency-safe duplicate/rate controls and idempotency semantics that allow legitimate repeat applications after a defined interval.
+5. Preserve the four category forms and their current data fields; do not alter public RAFIQ URLs, route names, or page destinations.
+6. Add tests for direct RPC bypass, missing/forged Origin, oversized chunked bodies, malformed JSON, wrong field types, oversized arrays/objects, burst and concurrent submissions, and safe error responses.
+7. Deploy only after staging validation and explicit approval. Do not modify the live RPC grants or introduce a migration as part of this documentation-only review.
+
 ## Explicit non-actions
 
 - No production database writes or migrations.
