@@ -10,17 +10,31 @@
   };
   // Cloudflare Pages serves both /laboratories and /laboratories.html. Normalize clean URLs and trailing slashes before selecting the specialty form.
   const pagePath=location.pathname.replace(/\/+$/,'').replace(/\.html$/,'');
-  const config=categories[pagePath+'.html'];
+  const script=document.currentScript;
+  const categoryKey=script&&script.dataset?script.dataset.category:'';
+  const config=(categoryKey&&Object.values(categories).find(item=>item.key===categoryKey))||categories[pagePath+'.html'];
   const mount=document.getElementById('rafigPartnerApplication');
-  if(!config||!mount)return;
+  if(!mount)return;
+  if(!config){mount.innerHTML='<p class="partner-form-message error" role="alert">تعذر تحديد نوع نموذج التقديم. يرجى العودة إلى صفحة الاختصاص أو التواصل مع إدارة RAFIQ.</p>';return;}
   const regions=['عكار','طرابلس','المنية','الضنية','زغرتا','إهدن','الكورة','بشري','مجدليا','أبي سمراء','بيروت','جبل لبنان','كسروان','جبيل','البقاع','بعلبك الهرمل','الجنوب','النبطية','منطقة أخرى'];
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const submitApplication=async payload=>{
-    const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/rafiq_submit_partner_application',{
-      method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Accept':'application/json'},body:JSON.stringify({p_data:payload})
-    });
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),20000);
+    let response;
+    try{
+      response=await fetch(SUPABASE_URL+'/rest/v1/rpc/rafiq_submit_partner_application',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Accept':'application/json'},
+        body:JSON.stringify({p_data:payload}),signal:controller.signal,cache:'no-store'
+      });
+    }finally{clearTimeout(timeout);}
     const data=await response.json().catch(()=>null);
-    if(!response.ok){const error=new Error(data&& (data.message||data.error_description||data.error) || 'submission_failed');error.code=data&&data.code;throw error;}
+    if(!response.ok){
+      const error=new Error(data&&(data.message||data.error_description||data.error)||'submission_failed');
+      error.code=data&&data.code;
+      throw error;
+    }
     return data;
   };
   const regionOptions=regions.map(x=>'<option>'+esc(x)+'</option>').join('');
@@ -56,7 +70,7 @@
     '</form>'+
     '<p class="small">تنبيه: لا ترفق أو تكتب أي معلومات تخص المرضى أو نتائج الفحوصات. يمكن للإدارة طلب مستندات الترخيص والسجل التجاري والعقود عبر قناة آمنة بعد استلام الطلب.</p>';
   const style=document.createElement('style');
-  style.textContent='#rafigPartnerApplication .partner-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#rafigPartnerApplication form>label{display:block;margin:12px 0;font-weight:700}#rafigPartnerApplication .partner-form-grid label{display:block;font-weight:700}#rafigPartnerApplication input:not([type=checkbox]),#rafigPartnerApplication select,#rafigPartnerApplication textarea{display:block;width:100%;margin-top:5px;padding:11px;border:1px solid #cbdad3;border-radius:10px;background:#fff;color:#17372d;font:inherit;min-width:0}#rafigPartnerApplication input:focus,#rafigPartnerApplication select:focus,#rafigPartnerApplication textarea:focus{outline:3px solid #b9dfcd;outline-offset:1px}#rafigPartnerApplication .partner-consent{display:flex;gap:9px;align-items:flex-start;padding:12px;background:#f7fbf9;border-radius:10px}#rafigPartnerApplication .partner-consent input{margin-top:7px;flex:0 0 auto}#rafigPartnerApplication .partner-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}#rafigPartnerApplication .partner-form-message{min-height:24px;font-weight:700}#rafigPartnerApplication .partner-form-message.error{color:#a52b2b}#rafigPartnerApplication .partner-form-message.success{color:#087f58}@media(max-width:620px){#rafigPartnerApplication .partner-form-grid{grid-template-columns:1fr}}';
+  style.textContent='html,body{width:100%;max-width:100%;overflow-x:hidden}#rafigPartnerApplication{display:block;width:100%;max-width:100%;min-width:0;margin-inline:auto;position:relative;inset-inline:auto;left:auto;right:auto;transform:none}#rafigPartnerApplication form{display:block;width:100%;max-width:100%;min-width:0;margin:0 auto}#rafigPartnerApplication .partner-form-grid{display:grid;width:100%;max-width:100%;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#rafigPartnerApplication form>label{display:block;min-width:0;max-width:100%;margin:12px 0;font-weight:700}#rafigPartnerApplication .partner-form-grid label{display:block;min-width:0;max-width:100%;font-weight:700}#rafigPartnerApplication input:not([type=checkbox]),#rafigPartnerApplication select,#rafigPartnerApplication textarea{display:block;width:100%;max-width:100%;min-width:0;margin-top:5px;padding:11px;border:1px solid #cbdad3;border-radius:10px;background:#fff;color:#17372d;font:inherit}#rafigPartnerApplication input:focus,#rafigPartnerApplication select:focus,#rafigPartnerApplication textarea:focus{outline:3px solid #b9dfcd;outline-offset:1px}#rafigPartnerApplication .partner-consent{display:flex;gap:9px;align-items:flex-start;padding:12px;background:#f7fbf9;border-radius:10px}#rafigPartnerApplication .partner-consent input{margin-top:7px;flex:0 0 auto}#rafigPartnerApplication .partner-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}#rafigPartnerApplication .partner-form-message{min-height:24px;font-weight:700}#rafigPartnerApplication .partner-form-message.error{color:#a52b2b}#rafigPartnerApplication .partner-form-message.success{color:#087f58}@media(max-width:620px){#rafigPartnerApplication .partner-form-grid{grid-template-columns:minmax(0,1fr)}#rafigPartnerApplication .partner-form-grid>*{min-width:0;width:100%}}';
   document.head.append(style);
   const form=mount.querySelector('#rafigPartnerApplicationForm');
   const message=mount.querySelector('#rafigPartnerFormMessage');
@@ -83,7 +97,7 @@
     }catch(error){
       const code=String(error&&error.message||'');
       message.className='partner-form-message error';
-      message.textContent=code.includes('duplicate_submission')?'تم استلام طلب حديث باستخدام بيانات التواصل نفسها. يرجى الانتظار أو التواصل مع الإدارة.':code.includes('invalid_email')?'تحقق من صحة عناوين البريد الإلكتروني.':code.includes('required_fields_missing')?'يرجى تعبئة الحقول الإلزامية والموافقة على الإقرار.':'تعذر إرسال الطلب حالياً. حاول مجدداً لاحقاً أو تواصل مع إدارة RAFIQ.';
+      message.textContent=code.includes('duplicate_submission')?'تم استلام طلب حديث باستخدام بيانات التواصل نفسها. يرجى الانتظار أو التواصل مع الإدارة.':code.includes('invalid_email')?'تحقق من صحة عناوين البريد الإلكتروني.':code.includes('required_fields_missing')?'يرجى تعبئة الحقول الإلزامية والموافقة على الإقرار.':error&&error.name==='AbortError'?'استغرق الاتصال وقتاً أطول من المتوقع. تحقق من الإنترنت ثم أعد المحاولة.':error instanceof TypeError?'تعذر الاتصال بخدمة استقبال الطلبات. تحقق من اتصال الإنترنت وحاول مجدداً.':'تعذر إرسال الطلب حالياً. حاول مجدداً لاحقاً أو تواصل مع إدارة RAFIQ.';
     }finally{button.disabled=false;button.textContent='إرسال طلب تسجيل المؤسسة إلى RAFIQ';}
   });
 })();
