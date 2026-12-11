@@ -4,7 +4,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const configuredSiteOrigin = (Deno.env.get("RAFIQ_PUBLIC_SITE_URL") || "").trim().replace(/\/+$/, "");
-const allowedOrigins = new Set(["https://rafiq-lebanon.pages.dev", "https://issaapplication-blip.github.io", configuredSiteOrigin]
+const allowedOrigins = new Set(["https://rafiq-lebanon.pages.dev", "https://ui-rafiq-global-header-and-s.rafiq-lebanon.pages.dev", "https://issaapplication-blip.github.io", configuredSiteOrigin]
   .filter((origin) => Boolean(origin) && origin.startsWith("https://")));
 const MAX_BODY_BYTES = 32 * 1024;
 const encoder = new TextEncoder();
