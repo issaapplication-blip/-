@@ -28,13 +28,17 @@
     '<h2>'+config.title+'</h2>'+
     '<p class="muted">هذا نموذج طلب إدراج وتعاقد للمؤسسات والجهات الصحية فقط. إرسال الطلب لا يعني قبول المركز أو نشره؛ تراجع إدارة RAFIQ المعلومات وتتواصل مع الجهة لاستكمال التحقق والعقد.</p>'+
     '<form id="rafigPartnerApplicationForm" novalidate>'+
+      '<h3 class="partner-section-title">بيانات المركز</h3>'+
       '<div class="partner-form-grid">'+
         '<label>الاسم الرسمي للمختبر / المركز / المؤسسة *<input name="name" required maxlength="160" autocomplete="organization" placeholder="الاسم كما يظهر في السجل أو الترخيص"></label>'+
         '<label>رقم الترخيص أو السجل التجاري<input name="registration_number" maxlength="120" placeholder="رقم الترخيص أو السجل إن وجد"></label>'+
         '<label>المحافظة / المنطقة *<select name="region" required><option value="">اختر المنطقة</option>'+regionOptions+'</select></label>'+
         '<label>العنوان التفصيلي *<input name="address" required maxlength="300" autocomplete="street-address" placeholder="البلدة، الشارع، المبنى، الطابق"></label>'+
         '<label>رقم هاتف المؤسسة المنشور *<input name="public_phone" required maxlength="40" type="tel" autocomplete="tel" placeholder="+961 ..."></label>'+
-        '<label>واتساب المؤسسة (اختياري)<input name="public_whatsapp" maxlength="40" type="tel" placeholder="+961 ..."></label>'+
+        '<label>واتساب المؤسسة (اختياري)<input name="public_whatsapp" maxlength="40" type="tel" dir="ltr" inputmode="tel" placeholder="+961 ..."></label>'+
+      '</div>'+
+      '<h3 class="partner-section-title">بيانات إضافية ومسؤول التواصل</h3>'+
+      '<div class="partner-form-grid">'+
         '<label>الموقع الإلكتروني (اختياري)<input name="website" maxlength="300" type="url" placeholder="https://"></label>'+
         '<label>اسم الشخص المخوّل بالتواصل *<input name="contact_name" required maxlength="120" autocomplete="name"></label>'+
         '<label>البريد الإلكتروني للشخص المسؤول *<input name="contact_email" required maxlength="254" type="email" autocomplete="email"></label>'+
@@ -56,7 +60,7 @@
     '</form>'+
     '<p class="small">تنبيه: لا ترفق أو تكتب أي معلومات تخص المرضى أو نتائج الفحوصات. يمكن للإدارة طلب مستندات الترخيص والسجل التجاري والعقود عبر قناة آمنة بعد استلام الطلب.</p>';
   const style=document.createElement('style');
-  style.textContent='#rafigPartnerApplication .partner-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#rafigPartnerApplication form>label{display:block;margin:12px 0;font-weight:700}#rafigPartnerApplication .partner-form-grid label{display:block;font-weight:700}#rafigPartnerApplication input:not([type=checkbox]),#rafigPartnerApplication select,#rafigPartnerApplication textarea{display:block;width:100%;margin-top:5px;padding:11px;border:1px solid #cbdad3;border-radius:10px;background:#fff;color:#17372d;font:inherit;min-width:0}#rafigPartnerApplication input:focus,#rafigPartnerApplication select:focus,#rafigPartnerApplication textarea:focus{outline:3px solid #b9dfcd;outline-offset:1px}#rafigPartnerApplication .partner-consent{display:flex;gap:9px;align-items:flex-start;padding:12px;background:#f7fbf9;border-radius:10px}#rafigPartnerApplication .partner-consent input{margin-top:7px;flex:0 0 auto}#rafigPartnerApplication .partner-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}#rafigPartnerApplication .partner-form-message{min-height:24px;font-weight:700}#rafigPartnerApplication .partner-form-message.error{color:#a52b2b}#rafigPartnerApplication .partner-form-message.success{color:#087f58}@media(max-width:620px){#rafigPartnerApplication .partner-form-grid{grid-template-columns:1fr}}';
+  style.textContent='#rafigPartnerApplication .partner-section-title{font-size:17px;color:#087f58;margin:18px 0 9px;padding-bottom:6px;border-bottom:1px solid #dce8e2}#rafigPartnerApplication .partner-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#rafigPartnerApplication form>label{display:block;margin:12px 0;font-weight:700}#rafigPartnerApplication .partner-form-grid label{display:block;font-weight:700}#rafigPartnerApplication input:not([type=checkbox]),#rafigPartnerApplication select,#rafigPartnerApplication textarea{display:block;width:100%;margin-top:5px;padding:11px;border:1px solid #cbdad3;border-radius:10px;background:#fff;color:#17372d;font:inherit;min-width:0}#rafigPartnerApplication input:focus,#rafigPartnerApplication select:focus,#rafigPartnerApplication textarea:focus{outline:3px solid #b9dfcd;outline-offset:1px}#rafigPartnerApplication .partner-consent{display:flex;gap:9px;align-items:flex-start;padding:12px;background:#f7fbf9;border-radius:10px}#rafigPartnerApplication .partner-consent input{margin-top:7px;flex:0 0 auto}#rafigPartnerApplication .partner-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}#rafigPartnerApplication .partner-form-message{min-height:24px;font-weight:700}#rafigPartnerApplication .partner-form-message.error{color:#a52b2b}#rafigPartnerApplication .partner-form-message.success{color:#087f58}@media(max-width:620px){#rafigPartnerApplication .partner-form-grid{grid-template-columns:1fr}}';
   document.head.append(style);
   const form=mount.querySelector('#rafigPartnerApplicationForm');
   const message=mount.querySelector('#rafigPartnerFormMessage');
