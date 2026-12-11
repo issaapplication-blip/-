@@ -174,26 +174,16 @@ async function load(){
 
 function extractToken(value){
  const raw=String(value||'').trim();if(!raw)return '';
- try{const u=new URL(raw);return (u.hash||'').replace(/^#/,'')||u.searchParams.get('token')||raw;}catch{return raw.replace(/^#/,'');}
+ try{const u=new URL(raw);const value=(u.hash||'').replace(/^#/,'')||u.searchParams.get('token')||raw;return /^[a-f0-9]{48}$/i.test(value)?value.toLowerCase():value;}catch{const value=raw.replace(/^#/,'');return /^[a-f0-9]{48}$/i.test(value)?value.toLowerCase():value;}
 }
 async function lookupReferral(){
  const token=extractToken($('token').value);
- if(!token||token.length<32){msg('scannerMessage','رمز QR غير مكتمل أو غير صالح.','error');return;}
+ if(!/^[a-f0-9]{48}$/i.test(token)){msg('scannerMessage','رمز QR غير مكتمل أو غير صالح.','error');return;}
  $('token').value=token;previewedCoupon=null;$('redeemControls').classList.add('hidden');$('referralPreview').classList.add('hidden');
- const bytes=new TextEncoder().encode(token),digest=await crypto.subtle.digest('SHA-256',bytes);
- const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
- const {data:coupons,error}=await db.from('rafiq_partner_coupons').select('id,partner_id,referral_id,offer_id,status,expires_at').eq('token_hash',hash).eq('partner_id',partner.id).limit(1);
- if(error||!coupons?.length){msg('scannerMessage','لم يتم العثور على إحالة صالحة لهذا المركز. تحقق من الرمز أو تواصل مع الإدارة.','error');return;}
- const coupon=coupons[0];
- if(coupon.status!=='issued'||new Date(coupon.expires_at)<=new Date()){msg('scannerMessage','هذا الرمز منتهي الصلاحية أو سبق استخدامه.','error');return;}
- const [ref,offer]=await Promise.all([
-  db.from('rafiq_referrals').select('customer_reference,service_label,status').eq('id',coupon.referral_id).eq('partner_id',partner.id).maybeSingle(),
-  db.from('rafiq_partner_offers').select('title,service_label,agreed_discount_percent,customer_discount_percent,platform_fee_percent,currency,price_details,terms,is_active').eq('id',coupon.offer_id).eq('partner_id',partner.id).maybeSingle()
- ]);
- if(ref.error||offer.error||!ref.data||!offer.data||!offer.data.is_active){msg('scannerMessage','تعذر قراءة بيانات الإحالة أو أن العرض لم يعد معتمداً. راجع الإدارة.','error');return;}
- previewedCoupon={id:coupon.id,referral_id:coupon.referral_id,offer_id:coupon.offer_id};
- const o=offer.data,r=ref.data;
- $('referralPreview').innerHTML='<b>إحالة معتمدة من إدارة RAFIQ</b><br>المركز: '+esc(partner.name)+'<br>مرجع العميل: '+esc(r.customer_reference)+'<br>الخدمة المطلوبة: '+esc(r.service_label)+'<br>العرض: '+esc(o.title)+'<br>الخصم المعتمد للعميل: <b>'+Number(o.customer_discount_percent)+'%</b><br>نسبة الاتفاق الكلية: '+Number(o.agreed_discount_percent)+'%<br>حصة RAFIQ: '+Number(o.platform_fee_percent)+'%<br>الأسعار/التفاصيل المعتمدة: '+esc(o.price_details||'حسب الاتفاق')+'<br>الشروط: '+esc(o.terms||'—')+'<br>صلاحية الرمز حتى: '+new Date(coupon.expires_at).toLocaleString('ar-LB');
+ const {data:preview,error}=await db.rpc('rafiq_preview_partner_coupon_at_center',{p_token:token,p_partner_id:partner.id});
+ if(error||!preview){msg('scannerMessage','لم يتم العثور على إحالة صالحة لهذا المركز، أو أن الرمز منتهي أو مستعمل.','error');return;}
+ previewedCoupon={id:preview.coupon_id,referral_id:preview.referral_id,offer_id:preview.offer_id};
+ $('referralPreview').innerHTML='<b>إحالة معتمدة من إدارة RAFIQ</b><br>المركز: '+esc(preview.partner_name||partner.name)+'<br>مرجع العميل: '+esc(preview.customer_reference)+'<br>الخدمة المطلوبة: '+esc(preview.service_label)+'<br>العرض: '+esc(preview.offer_title)+'<br>الخصم المعتمد للعميل: <b>'+Number(preview.customer_discount_percent)+'%</b><br>نسبة الاتفاق الكلية: '+Number(preview.agreed_discount_percent)+'%<br>حصة RAFIQ: '+Number(preview.platform_fee_percent)+'%<br>الأسعار/التفاصيل المعتمدة: '+esc(preview.price_details||'حسب الاتفاق')+'<br>الشروط: '+esc(preview.terms||'—')+'<br>صلاحية الرمز حتى: '+new Date(preview.expires_at).toLocaleString('ar-LB');
  $('referralPreview').classList.remove('hidden');$('redeemControls').classList.remove('hidden');msg('scannerMessage','تم التحقق من الرمز. راجع تفاصيل الإحالة قبل تنفيذ الخدمة.','success');
 }
 async function startScanner(){
@@ -237,7 +227,7 @@ $('redeem').onclick=async()=>{
  if(error){msg('redeemResult','لم يتم تأكيد المعاملة: '+(error.message||'الكود غير صالح أو مستخدم أو لا يخص مؤسستكم.'),'error');return;}
  const d=data;
  $('redeemResult').innerHTML='<div class="notice"><b>تم تسجيل المعاملة بنجاح.</b><br>خصم العميل: '+Number(d.customer_discount_amount).toFixed(2)+' '+esc(d.currency)+'<br>المبلغ الذي يدفعه العميل: '+Number(d.customer_due_amount).toFixed(2)+' '+esc(d.currency)+'<br>مستحق RAFIQ على المؤسسة: <b>'+Number(d.platform_fee_amount).toFixed(2)+' '+esc(d.currency)+'</b><br>صافي المؤسسة بعد احتساب الخصم وحصة RAFIQ: '+Number(d.partner_net_amount).toFixed(2)+' '+esc(d.currency)+'</div>';
- $('token').value='';$('gross').value='';await load();
+ $('token').value='';$('gross').value='';previewedCoupon=null;$('redeemControls').classList.add('hidden');$('referralPreview').classList.add('hidden');await load();
 };
 window.addEventListener('pagehide',stopScanner);
 db.auth.onAuthStateChange((event)=>{
