@@ -5,7 +5,7 @@
   "description": "لوحة الإدارة الخاصة بمنصة RAFIQ",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/admin.html?source=admin-pwa",
+  "start_url": "/admin.html?source=admin-pwa&install=1",
   "scope": "/",
   "display": "standalone",
   "display_override": [
