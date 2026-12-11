@@ -1102,7 +1102,6 @@ function subscribeLive(){
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partners'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_offers'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_referrals'},handler);
-  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_coupons'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_redemptions'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_devices'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_audit'},handler);
