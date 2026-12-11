@@ -422,7 +422,7 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(modernManifest.start_url).toBe(legacyManifest.start_url);
   expect(modernManifest.shortcuts.map((x: any) => x.url)).toEqual(legacyManifest.shortcuts.map((x: any) => x.url));
   const workerCacheVersion = serviceWorker.match(/var CACHE = "rafig-v(\d+)-\d{8}";/)?.[1];
-  const installerVersion = installApp.match(/serviceWorker\.register\\("\/sw\\.js\\?v=(\\d+)"/)?.[1];
+  const installerVersion = installApp.match(/serviceWorker\.register\("\/sw\.js\?v=(\d+)"/)?.[1];
   expect(workerCacheVersion).toBeTruthy();
   expect(installerVersion).toBe(workerCacheVersion);
   expect(homepage).toContain('href="https://rafiq-lebanon.pages.dev/"');
