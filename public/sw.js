@@ -37,6 +37,7 @@ var ASSETS = [
   "/caregiver-work.html",
   "/nursing-work.html",
   "/home-physiotherapy.html",
+  "/home-services-menu.js",
   "/physiotherapy.html",
   "/join-laboratory.html",
   "/join-radiology.html",
