@@ -120,7 +120,6 @@ async function enterInternal(){
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>{msg('partnerNotifications','لديكم إشعار جديد من RAFIQ.','success');load();})
   .on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_offers',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم تحديث عروض المؤسسة من إدارة RAFIQ.','success');load();})
   .on('postgres_changes',{event:'*',schema:'public',table:'rafiq_referrals',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم تحديث إحالات المؤسسة.','success');load();})
-  .on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_coupons',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم تحديث حالة قسائم المؤسسة.','success');load();})
   .on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_redemptions',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم تسجيل تحديث في معاملات المؤسسة.','success');load();})
   .on('postgres_changes',{event:'*',schema:'public',table:'rafiq_daily_settlements',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم تحديث كشف المؤسسة اليومي.','success');load();})
   .on('postgres_changes',{event:'*',schema:'public',table:'rafiq_weekly_settlements',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم تحديث تسوية المؤسسة الأسبوعية.','success');load();})
@@ -159,7 +158,7 @@ function subscribeSupervisorLive(){
  if(supervisorChannel)db.removeChannel(supervisorChannel);
  const channel=db.channel('rafig-supervisor-live-v1');
  const refresh=()=>loadSupervisorDashboard().catch(()=>{});
- ['rafiq_partners','rafiq_partner_offers','rafiq_referrals','rafiq_partner_coupons','rafiq_partner_redemptions','rafiq_partner_devices','rafiq_partner_audit','rafiq_daily_settlements','rafiq_weekly_settlements'].forEach(table=>{
+ ['rafiq_partners','rafiq_partner_offers','rafiq_referrals','rafiq_partner_redemptions','rafiq_partner_devices','rafiq_partner_audit','rafiq_daily_settlements','rafiq_weekly_settlements'].forEach(table=>{
   channel.on('postgres_changes',{event:'*',schema:'public',table},refresh);
  });
  supervisorChannel=channel;
