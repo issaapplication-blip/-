@@ -3,8 +3,8 @@
   var dict = {
 
     'lang.note': 'Sprache wählen — der Text ändert sich sofort.',
-    'notice.partial': 'Einige Abschnitte dieser Seite sind noch auf Arabisch. Wir ergänzen sie.',
-    'notice.page': 'Die Navigation ist in Ihrer Sprache, der Text dieser Seite ist aber noch auf Arabisch. Wir ergänzen ihn.',
+    'notice.partial': 'Einige Inhalte dieser Seite sind nur auf Arabisch verfügbar. Wählen Sie Arabisch, um die gesamte Seite zu lesen.',
+    'notice.page': 'Die Navigation ist übersetzt, aber der Inhalt dieser Seite ist derzeit nur auf Arabisch verfügbar. Wählen Sie Arabisch, um ihn vollständig zu lesen.',
 
     /* ---- install button: every message the button can show ---- */
     'install.steps.ios': 'Tippen Sie unten auf „Teilen“ ⬆︎, dann auf „Zum Home-Bildschirm“, dann auf „Hinzufügen“.',
