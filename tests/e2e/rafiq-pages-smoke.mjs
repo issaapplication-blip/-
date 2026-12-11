@@ -80,3 +80,19 @@ console.log(JSON.stringify({
   customer_submissions: 0,
   details: results
 }, null, 2));
+
+
+for (const page of [
+  { path: '/join-laboratory', title: /تقديم طلب إدراج مختبر طبي/ },
+  { path: '/join-radiology', title: /تقديم طلب إدراج مركز أشعة وتصوير طبي/ },
+  { path: '/join-physiotherapy', title: /تقديم طلب إدراج مركز علاج فيزيائي/ },
+  { path: '/join-medical-equipment', title: /تقديم طلب إدراج جهة معدات طبية/ }
+]) {
+  const response = await fetch(BASE_URL + page.path, { redirect: 'follow', signal: AbortSignal.timeout(20000) });
+  assert.equal(response.status, 200, `${page.path}: expected HTTP 200, received ${response.status}`);
+  assert.equal(new URL(response.url).origin, origin.origin, `${page.path}: unexpected redirect origin`);
+  const html = await response.text();
+  assert.match(html, page.title, `${page.path}: application page title mismatch`);
+  assert.match(html, /rafigPartnerApplication/ , `${page.path}: application mount missing`);
+  assert.match(html, /rafiq-partner-application\.js\?v=4/, `${page.path}: refreshed application script missing`);
+}
