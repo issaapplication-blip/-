@@ -85,7 +85,7 @@
     try{
       const result=await submitApplication(payload);
       if(!result){message.className='partner-form-message success';message.textContent='تم استلام الطلب.';form.reset();}
-      else{message.className='partner-form-message success';message.textContent='تم إرسال طلبك بنجاح. رقم المتابعة: '+String(result).slice(0,8).toUpperCase()+'. ستراجع الإدارة البيانات وتتواصل مع الشخص المسؤول.';form.reset();}
+      else{message.className='partner-form-message success';message.textContent='تم إرسال طلبك بنجاح. رقم المتابعة: '+String(result&&result.application_id||result).slice(0,8).toUpperCase()+'. ستراجع الإدارة البيانات وتتواصل مع الشخص المسؤول.';form.reset();}
     }catch(error){
       const code=String(error&&error.message||'');
       message.className='partner-form-message error';
