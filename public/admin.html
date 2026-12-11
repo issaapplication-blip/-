@@ -1100,10 +1100,14 @@ function subscribeLive(){
     channel.on('postgres_changes',{event:'*',schema:'public',table:'pwa_install_events'},handler);
   
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partners'},handler);
-  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafig_discount_offers'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_offers'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_referrals'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_coupons'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_redemptions'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_devices'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_audit'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_daily_settlements'},handler);
+  channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_weekly_settlements'},handler);
   channel.on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_contract_documents'},handler);
   liveChannel=channel;
   channel.subscribe((status)=>setLive(status==='SUBSCRIBED'));
