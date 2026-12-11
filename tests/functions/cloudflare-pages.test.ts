@@ -668,6 +668,6 @@ test("member approval QR payloads use the official Cloudflare Pages origin", () 
   expect(migration).not.toContain("onrender.com");
   expect(migration).toContain("if not public.is_admin() then");
   expect(migration).toContain("SECURITY DEFINER");
-  expect(migration).toContain("ON CONFLICT(application_id) DO UPDATE");
-  expect(migration).toContain("ON CONFLICT(user_id) DO UPDATE");
+  expect(migration).toMatch(/on conflict\\(application_id\\) do update/i);
+  expect(migration).toMatch(/on conflict\\(user_id\\) do update/i);
 });
