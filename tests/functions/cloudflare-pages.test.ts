@@ -638,6 +638,8 @@ test("partner registration uses bounded Edge intake and dedicated per-IP limits"
   const migration = read("supabase/migrations/20261211190000_rafiq_partner_intake_edge_security.sql");
   expect(migration).toContain("'partner_intake_10m'");
   expect(migration).toContain("'partner_intake_24h'");
+  expect(migration).toContain("revoke all on function public.rafiq_submit_partner_application(jsonb) from public, anon, authenticated");
+  expect(migration).toContain("grant execute on function public.rafiq_submit_partner_application(jsonb) to service_role");
   expect(read("supabase/config.toml")).toContain("[functions.partner-application-intake]");
   expect(read("supabase/config.toml")).toContain("verify_jwt = false");
 });

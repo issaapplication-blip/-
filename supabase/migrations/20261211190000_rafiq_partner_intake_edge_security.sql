@@ -48,4 +48,8 @@ begin
 end;
 $rafig$;
 
+-- Prevent callers from bypassing the Edge Function through the legacy public RPC.
+revoke all on function public.rafiq_submit_partner_application(jsonb) from public, anon, authenticated;
+grant execute on function public.rafiq_submit_partner_application(jsonb) to service_role;
+
 commit;
