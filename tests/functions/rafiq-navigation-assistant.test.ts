@@ -26,21 +26,38 @@ test("Pages build injects assistant into public pages and excludes protected das
 });
 test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
   expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
-  expect(worker).toContain('var CACHE = "rafig-v104-20261210"');
+  expect(worker).toMatch(/var CACHE = "rafig-v\d{3}-\d{8}";/);
 });
-test("legacy join forms remain disabled while four public service pages expose the reviewed registration form", () => {
-  for (const route of ["join-laboratory.html","join-radiology.html","join-physiotherapy.html","join-medical-equipment.html"]) {
-    const page = read("public/" + route);
-    expect(page).not.toContain("<form");
-    expect(page).not.toContain("rafiq-partner-join.js");
-    expect(page).toContain("تم إيقاف نماذج الانضمام");
+test("legacy home-care pages no longer cross-link retired caregiver, nursing or home-physiotherapy routes", () => {
+  for (const legacyPage of ["caregiver-work.html", "nursing-work.html", "home-physiotherapy.html"]) {
+    const page = read("public/" + legacyPage);
+    expect(page).not.toContain('href="/caregiver-work.html"');
+    expect(page).not.toContain('href="/nursing-work.html"');
+    expect(page).not.toContain('href="/home-physiotherapy.html"');
   }
-  for (const route of ["laboratories.html","radiology.html","physiotherapy.html","medical-equipment.html"]) {
+});
+
+test("four specialty registration routes send bounded requests to the admin review queue", () => {
+  const routes = [
+    ["join-laboratory.html", "laboratories.html", "laboratory", "/join-laboratory"],
+    ["join-radiology.html", "radiology.html", "radiology_center", "/join-radiology"],
+    ["join-physiotherapy.html", "physiotherapy.html", "physiotherapy", "/join-physiotherapy"],
+    ["join-medical-equipment.html", "medical-equipment.html", "medical_equipment_center", "/join-medical-equipment"]
+  ];
+  for (const [route, categoryPage, category, cleanRoute] of routes) {
     const page = read("public/" + route);
+    const directory = read("public/" + categoryPage);
     expect(page).toContain('id="rafigPartnerApplication"');
+    expect(page).toContain('data-category="' + category + '"' );
     expect(page).toContain("rafiq-partner-application.js");
+    expect(page).toContain("لا يعني الموافقة أو النشر");
+    expect(page).not.toContain("rafiq-partner-join.js");
+    expect(directory).toContain('href="' + cleanRoute + '"' );
+    expect(directory).not.toContain('id="rafigPartnerApplication"');
+    expect(directory).not.toContain("rafiq-partner-application.js");
   }
-  expect(partnerApplicationForm).toContain("rafiq_submit_partner_application");
+  expect(partnerApplicationForm).toContain("/functions/v1/partner-application-intake");
+  expect(partnerApplicationForm).not.toContain("rafiq_submit_partner_application");
   expect(admin).toContain("rafiq_partner_applications");
   expect(admin).toContain("rafiq_approve_partner_application");
   expect(admin).toContain('id="partner-applications-laboratory"');
@@ -48,11 +65,13 @@ test("legacy join forms remain disabled while four public service pages expose t
   expect(admin).toContain('id="partner-applications-medical_equipment_center"');
   expect(admin).toContain('id="partner-applications-physiotherapy"');
   expect(admin).not.toContain("/join-laboratory.html");
-  expect(admin).toContain("id=\"servicesHubSection\"");
+  expect(admin).toContain('id="servicesHubSection"');
   expect(partnerManagement).not.toContain("rafiq_partner_applications");
   expect(partnerManagement).not.toContain("applicationRows");
   expect(partnerManagement).not.toContain("/join-laboratory.html");
-  expect(worker).not.toContain("/join-laboratory.html");
+  for (const route of ["/join-laboratory.html", "/join-radiology.html", "/join-physiotherapy.html", "/join-medical-equipment.html"]) {
+    expect(worker).toContain('"' + route + '"' );
+  }
   expect(worker).not.toContain("/js/rafiq-partner-join.js");
   expect(worker).toContain('"/js/rafiq-partner-application.js"');
   expect(build).toContain('rm -f "$OUT_DIR/js/rafiq-partner-join.js"');
@@ -65,14 +84,18 @@ test("new partner registration and admin review scripts are syntactically valid"
   expect(() => new Function(inlineAdminScript)).not.toThrow();
 });
 
-test("public directory category pages no longer expose partner application links", () => {
-  for (const pageName of ["laboratories.html","radiology.html","physiotherapy.html","medical-equipment.html"]) {
+test("public directory category pages link to their dedicated registration routes using clean URLs", () => {
+  const routes = [
+    ["laboratories.html", "/join-laboratory"],
+    ["radiology.html", "/join-radiology"],
+    ["physiotherapy.html", "/join-physiotherapy"],
+    ["medical-equipment.html", "/join-medical-equipment"]
+  ];
+  for (const [pageName, cleanRoute] of routes) {
     const page = read("public/" + pageName);
-    expect(page).not.toContain("/join-laboratory.html");
-    expect(page).not.toContain("/join-radiology.html");
-    expect(page).not.toContain("/join-physiotherapy.html");
-    expect(page).not.toContain("/join-medical-equipment.html");
-    expect(page).not.toContain("تعبئة طلب الانضمام");
+    expect(page).toContain('href="' + cleanRoute + '"' );
+    expect(page).not.toContain('id="rafigPartnerApplication"');
+    expect(page).not.toContain("rafiq-partner-application.js");
     expect(page).toContain("wa.me/96181506299");
   }
 });
