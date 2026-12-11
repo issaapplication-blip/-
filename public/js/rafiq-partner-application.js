@@ -10,7 +10,9 @@
   };
   // Cloudflare Pages serves both /laboratories and /laboratories.html. Normalize clean URLs and trailing slashes before selecting the specialty form.
   const pagePath=location.pathname.replace(/\/+$/,'').replace(/\.html$/,'');
-  const config=categories[pagePath+'.html'];
+  const script=document.currentScript;
+  const categoryKey=script&&script.dataset?script.dataset.category:'';
+  const config=(categoryKey&&Object.values(categories).find(item=>item.key===categoryKey))||categories[pagePath+'.html'];
   const mount=document.getElementById('rafigPartnerApplication');
   if(!config||!mount)return;
   const regions=['عكار','طرابلس','المنية','الضنية','زغرتا','إهدن','الكورة','بشري','مجدليا','أبي سمراء','بيروت','جبل لبنان','كسروان','جبيل','البقاع','بعلبك الهرمل','الجنوب','النبطية','منطقة أخرى'];
