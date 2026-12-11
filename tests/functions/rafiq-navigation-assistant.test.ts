@@ -65,6 +65,15 @@ test("new partner registration and admin review scripts are syntactically valid"
   expect(() => new Function(inlineAdminScript)).not.toThrow();
 });
 
+test("legacy home-care pages no longer cross-link retired caregiver, nursing or home-physiotherapy routes", () => {
+  for (const legacyPage of ["caregiver-work.html", "nursing-work.html", "home-physiotherapy.html"]) {
+    const page = read("public/" + legacyPage);
+    expect(page).not.toContain('href="/caregiver-work.html"');
+    expect(page).not.toContain('href="/nursing-work.html"');
+    expect(page).not.toContain('href="/home-physiotherapy.html"');
+  }
+});
+
 test("public directory category pages no longer expose partner application links", () => {
   for (const pageName of ["laboratories.html","radiology.html","physiotherapy.html","medical-equipment.html"]) {
     const page = read("public/" + pageName);
