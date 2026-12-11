@@ -98,7 +98,18 @@ body {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
+  right: auto;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: max-content;
   min-width: 210px;
+  max-width: min(280px, calc(100vw - 24px));
+  max-height: min(70vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: #fff;
   border: 1px solid #dce8e2;
   border-radius: 16px;
@@ -109,6 +120,7 @@ body {
 
 .ra-lang-menu button {
   display: flex;
+  flex: 0 0 auto;
   width: 100%;
   align-items: center;
   gap: 10px;
