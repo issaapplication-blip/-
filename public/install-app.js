@@ -1,8 +1,8 @@
 /* RAFIQ | رفيق — reliable PWA install controller */
 (function () {
   "use strict";
-  if (window.__RAFIQ_INSTALL_CONTROLLER_V98__) return;
-  window.__RAFIQ_INSTALL_CONTROLLER_V97__ = true;
+  if (window.__RAFIQ_INSTALL_CONTROLLER_V99__) return;
+  window.__RAFIQ_INSTALL_CONTROLLER_V99__ = true;
 
   var deferredPrompt = null;
   var installBusy = false;
@@ -57,7 +57,7 @@
     if (isIos) {
       showHint("لتثبيت RAFIQ على iPhone: اضغط زر المشاركة ⬆︎ في Safari، ثم «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».");
     } else if (isAndroid) {
-      showHint("التثبيت المباشر غير متاح من المتصفح حالياً. افتح قائمة Chrome ⋮ أعلى الشاشة ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». لا تنسخ الرابط ولا تحتاج إلى APK.");
+      showHint("لإظهار التثبيت المباشر، افتح صفحة المدير في متصفح Google Chrome مباشرةً (وليس داخل تطبيق آخر)، ثم اضغط ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». ارجع إلى الصفحة واضغط زر التثبيت مجدداً. لا حاجة لنسخ الرابط أو تنزيل APK.");
     } else {
       showHint("لتثبيت RAFIQ على الكمبيوتر: افتح قائمة Chrome أو Edge ⋮ ثم اختر «تثبيت RAFIQ» أو «التطبيقات ← تثبيت هذا الموقع كتطبيق».");
     }
@@ -129,7 +129,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js?v=106", { scope: "/", updateViaCache: "none" })
+      navigator.serviceWorker.register("/sw.js?v=108", { scope: "/", updateViaCache: "none" })
         .then(function (registration) {
           log("service worker registered", registration.scope);
           if (registration && registration.update) registration.update().catch(function () {});
