@@ -660,3 +660,14 @@ test("Cloudflare Pages build preserves no-store and noindex headers for every pr
   expect(workflow).toContain("grep -q 'X-Robots-Tag: noindex, nofollow, noarchive' dist/_headers");
   expect(workflow).toContain("grep -q 'Referrer-Policy: no-referrer' dist/_headers");
 });
+
+
+test("member approval QR payloads use the official Cloudflare Pages origin", () => {
+  const migration = read("supabase/migrations/20261212120000_rafiq_approval_qr_official_origin.sql");
+  expect(migration).toContain("https://rafiq-lebanon.pages.dev/barcode.html?code=");
+  expect(migration).not.toContain("onrender.com");
+  expect(migration).toContain("if not public.is_admin() then");
+  expect(migration).toContain("SECURITY DEFINER");
+  expect(migration).toContain("ON CONFLICT(application_id) DO UPDATE");
+  expect(migration).toContain("ON CONFLICT(user_id) DO UPDATE");
+});
