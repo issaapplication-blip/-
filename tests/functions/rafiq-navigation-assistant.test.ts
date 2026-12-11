@@ -72,6 +72,11 @@ test("public directory category pages no longer expose partner application links
     expect(page).not.toContain("/join-radiology.html");
     expect(page).not.toContain("/join-physiotherapy.html");
     expect(page).not.toContain("/join-medical-equipment.html");
+    expect(page).not.toContain("/join-laboratory");
+    expect(page).not.toContain("/join-radiology");
+    expect(page).not.toContain("/join-physiotherapy");
+    expect(page).not.toContain("/join-medical-equipment");
+    expect(page).not.toContain("تسجيل المؤسسة / تقديم طلب");
     expect(page).not.toContain("تعبئة طلب الانضمام");
     expect(page).toContain("wa.me/96181506299");
   }
