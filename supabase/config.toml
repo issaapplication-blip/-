@@ -1,0 +1,4 @@
+project_id = "qmuxaehrahfsnabyjens"
+
+[functions.partner-application-intake]
+verify_jwt = false

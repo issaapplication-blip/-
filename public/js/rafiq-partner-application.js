@@ -18,7 +18,7 @@
   const regions=['عكار','طرابلس','المنية','الضنية','زغرتا','إهدن','الكورة','بشري','مجدليا','أبي سمراء','بيروت','جبل لبنان','كسروان','جبيل','البقاع','بعلبك الهرمل','الجنوب','النبطية','منطقة أخرى'];
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const submitApplication=async payload=>{
-    const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/rafiq_submit_partner_application',{
+    const response=await fetch(SUPABASE_URL+'/functions/v1/partner-application-intake',{
       method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Accept':'application/json'},body:JSON.stringify({p_data:payload})
     });
     const data=await response.json().catch(()=>null);
@@ -85,7 +85,7 @@
     try{
       const result=await submitApplication(payload);
       if(!result){message.className='partner-form-message success';message.textContent='تم استلام الطلب.';form.reset();}
-      else{message.className='partner-form-message success';message.textContent='تم إرسال طلبك بنجاح. رقم المتابعة: '+String(result).slice(0,8).toUpperCase()+'. ستراجع الإدارة البيانات وتتواصل مع الشخص المسؤول.';form.reset();}
+      else{message.className='partner-form-message success';message.textContent='تم إرسال طلبك بنجاح. رقم المتابعة: '+String(result&&result.application_id||result).slice(0,8).toUpperCase()+'. ستراجع الإدارة البيانات وتتواصل مع الشخص المسؤول.';form.reset();}
     }catch(error){
       const code=String(error&&error.message||'');
       message.className='partner-form-message error';

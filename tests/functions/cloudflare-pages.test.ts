@@ -23,6 +23,7 @@ const adminReports = read("public/js/rafiq-admin-reports.js");
 const publicIntakeFunction = read("supabase/functions/public-application-intake/index.ts");
 const publicUploadFunction = read("supabase/functions/public-application-upload/index.ts");
 const publicPwaInstallFunction = read("supabase/functions/public-pwa-install/index.ts");
+const partnerIntakeFunction = read("supabase/functions/partner-application-intake/index.ts");
 
 
 test("public CV intake and file upload CORS allow the official Pages origin and reject the retired Render origin", () => {
@@ -620,4 +621,25 @@ test("research library is accessible from the three-dot homepage menu and cached
   expect(serviceWorker).toContain('"/research-library.html"');
   expect(serviceWorker).toContain('"/js/rafiq-research-library.js?v=1"');
   expect(serviceWorker).toContain('rafig-v106-20261210');
+});
+
+ 
+test("partner registration uses bounded Edge intake and dedicated per-IP limits", () => {
+  expect(partnerIntakeFunction).toContain("MAX_BODY_BYTES = 32 * 1024");
+  expect(partnerIntakeFunction).toContain("readBounded(req)");
+  expect(partnerIntakeFunction).toContain("partner_intake_10m");
+  expect(partnerIntakeFunction).toContain("partner_intake_24h");
+  expect(partnerIntakeFunction).toContain("HMAC");
+  expect(partnerIntakeFunction).toContain("rafiq_submit_partner_application");
+  expect(partnerIntakeFunction).toContain("terms_accepted");
+  const form = read("public/js/rafiq-partner-application.js");
+  expect(form).toContain("/functions/v1/partner-application-intake");
+  expect(form).not.toContain("/rest/v1/rpc/rafiq_submit_partner_application");
+  const migration = read("supabase/migrations/20261211190000_rafiq_partner_intake_edge_security.sql");
+  expect(migration).toContain("'partner_intake_10m'");
+  expect(migration).toContain("'partner_intake_24h'");
+  expect(migration).toContain("revoke all on function public.rafiq_submit_partner_application(jsonb) from public, anon, authenticated");
+  expect(migration).toContain("grant execute on function public.rafiq_submit_partner_application(jsonb) to service_role");
+  expect(read("supabase/config.toml")).toContain("[functions.partner-application-intake]");
+  expect(read("supabase/config.toml")).toContain("verify_jwt = false");
 });

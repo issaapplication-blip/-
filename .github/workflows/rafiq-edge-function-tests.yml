@@ -5,6 +5,7 @@ on:
     paths:
       - 'supabase/functions/rafiq-agent/**'
       - 'supabase/functions/public-application-intake/**'
+      - 'supabase/functions/partner-application-intake/**'
       - 'supabase/functions/public-application-upload/**'
       - 'supabase/functions/public-pwa-install/**'
       - 'tests/functions/**'
@@ -61,6 +62,7 @@ on:
     paths:
       - 'supabase/functions/rafiq-agent/**'
       - 'supabase/functions/public-application-intake/**'
+      - 'supabase/functions/partner-application-intake/**'
       - 'supabase/functions/public-application-upload/**'
       - 'supabase/functions/public-pwa-install/**'
       - 'tests/functions/**'
