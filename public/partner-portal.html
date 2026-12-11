@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:right
 <script>
 const URL='https://qmuxaehrahfsnabyjens.supabase.co',KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
-let user=null,partner=null,partnerChannel=null,scannerStream=null,scannerActive=false,deviceKey=null,previewedCoupon=null;
+let user=null,partner=null,partnerChannel=null,supervisorChannel=null,scannerStream=null,scannerActive=false,deviceKey=null,previewedCoupon=null;
 const DEVICE_STORAGE_KEY='rafig_partner_device_v1';
 const ADMIN_DEVICE_STORAGE_KEY='rafig-admin-device-key-v1';
 function getAdminDeviceKey(){
@@ -101,7 +101,7 @@ async function enterInternal(){
    return;
   }
   $('login').classList.add('hidden');$('portal').classList.add('hidden');$('supervisorPortal').classList.remove('hidden');
-  await loadSupervisorDashboard();return;
+  await loadSupervisorDashboard();subscribeSupervisorLive();return;
  }
  $('supervisorPortal').classList.add('hidden');
  const {data:links,error}=await db.from('rafiq_partner_users').select('partner_id,role,is_active').eq('user_id',user.id).eq('is_active',true);
@@ -118,6 +118,12 @@ async function enterInternal(){
  if(partnerChannel)db.removeChannel(partnerChannel);
  partnerChannel=db.channel('rafiq-partner-portal-'+partner.id)
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>{msg('partnerNotifications','لديكم إشعار جديد من RAFIQ.','success');load();})
+  .on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_offers',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم تحديث عروض المؤسسة من إدارة RAFIQ.','success');load();})
+  .on('postgres_changes',{event:'*',schema:'public',table:'rafiq_referrals',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم تحديث إحالات المؤسسة.','success');load();})
+  .on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_coupons',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم تحديث حالة قسائم المؤسسة.','success');load();})
+  .on('postgres_changes',{event:'*',schema:'public',table:'rafiq_partner_redemptions',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم تسجيل تحديث في معاملات المؤسسة.','success');load();})
+  .on('postgres_changes',{event:'*',schema:'public',table:'rafiq_daily_settlements',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم تحديث كشف المؤسسة اليومي.','success');load();})
+  .on('postgres_changes',{event:'*',schema:'public',table:'rafiq_weekly_settlements',filter:'partner_id=eq.'+partner.id},()=>{msg('notice','تم تحديث تسوية المؤسسة الأسبوعية.','success');load();})
   .subscribe();
 }
 let partnerEntryPromise=null;
@@ -148,6 +154,16 @@ async function loadSupervisorDashboard(){
   return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(p.category||'—')+' · '+esc(p.region||'لبنان')+'</td><td>'+esc(p.contract_status||'—')+'</td><td>'+po+'</td><td>'+pr+'</td><td>'+pd.length+'</td><td>'+fees.toFixed(2)+'</td></tr>';
  }).join('')||'<tr><td colspan="7">لا توجد مراكز مسجلة.</td></tr>';
  msg('supervisorMessage','تم تحديث بيانات الإشراف. هذا العرض للقراءة فقط؛ جميع عمليات تعديل الاتفاقات والموافقات تبقى من لوحة المدير.');
+}
+function subscribeSupervisorLive(){
+ if(supervisorChannel)db.removeChannel(supervisorChannel);
+ const channel=db.channel('rafig-supervisor-live-v1');
+ const refresh=()=>loadSupervisorDashboard().catch(()=>{});
+ ['rafiq_partners','rafiq_partner_offers','rafiq_referrals','rafiq_partner_coupons','rafiq_partner_redemptions','rafiq_partner_devices','rafiq_partner_audit','rafiq_daily_settlements','rafiq_weekly_settlements'].forEach(table=>{
+  channel.on('postgres_changes',{event:'*',schema:'public',table},refresh);
+ });
+ supervisorChannel=channel;
+ channel.subscribe();
 }
 async function load(){
  if(!partner)return;
@@ -215,7 +231,7 @@ $('signupBtn').onclick=async()=>{
 $('loginBtn').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('loginMessage','تعذر الدخول: '+error.message,'error');return;}await enter();};
 $('managerGoogleLogin').onclick=async()=>{const b=$('managerGoogleLogin');b.disabled=true;b.textContent='جارٍ التحويل إلى Google…';msg('loginMessage','جارٍ فتح صفحة اختيار حساب Google…');try{const redirectTo=new URL('/partner-portal.html?mode=supervisor',window.location.origin).toString();const {data,error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo,queryParams:{prompt:'select_account'},skipBrowserRedirect:true}});if(error)throw error;if(!data?.url)throw new Error('لم تُرجع خدمة المصادقة رابط Google.');window.location.assign(data.url);}catch(error){b.disabled=false;b.textContent='دخول مدير RAFIQ والإشراف عبر Google';msg('loginMessage','تعذر فتح Google: '+(error?.message||'خطأ غير معروف')+'. لم يتم تغيير إعدادات الأمان.','error');}};
 $('supervisorRefresh').onclick=loadSupervisorDashboard;
-$('supervisorLogout').onclick=async()=>{await db.auth.signOut();location.reload();};
+$('supervisorLogout').onclick=async()=>{if(supervisorChannel)await db.removeChannel(supervisorChannel);await db.auth.signOut();location.reload();};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload();};
 $('refresh').onclick=load;
 $('redeem').onclick=async()=>{
