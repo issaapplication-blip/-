@@ -108,9 +108,11 @@ test("unauthenticated admin and partner surfaces expose only their login gates",
   await context.close();
 });
 
-test("private pages carry no-store and noindex metadata", async ({ request }) => {
+test("private pages carry no-store, noindex and suppress referrers", async ({ request, browser }) => {
   const privatePages = ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html"];
-  if (process.env.GITHUB_EVENT_NAME === "push") privatePages.push("/agent.html");
+  if (process.env.GITHUB_EVENT_NAME === "push") privatePages.push("/manager.html", "/agent.html");
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const page = await context.newPage();
   for (const path of privatePages) {
     const response = await request.get(ORIGIN + path);
     expect(response.status(), path).toBe(200);
@@ -119,8 +121,21 @@ test("private pages carry no-store and noindex metadata", async ({ request }) =>
     const html = await response.text();
     expect(html, path).toMatch(/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i);
     if (headers["x-robots-tag"]) expect(headers["x-robots-tag"], path).toMatch(/noindex/i);
-    if (process.env.GITHUB_EVENT_NAME === "push") expect(headers["referrer-policy"] || "", path).toBe("no-referrer");
+    if (process.env.GITHUB_EVENT_NAME === "push") {
+      expect(html, path).toMatch(/<meta[^>]+name=["']referrer["'][^>]+content=["']no-referrer["']/i);
+      await page.goto(ORIGIN + path, { waitUntil: "domcontentloaded" });
+      const probeUrl = ORIGIN + "/__referrer-policy-probe";
+      let observedReferer = "not-requested";
+      await page.route(probeUrl, async route => {
+        observedReferer = route.request().headers().referer || "";
+        await route.fulfill({ status: 200, body: "ok" });
+      });
+      await page.evaluate(async url => { await fetch(url, { cache: "no-store" }); }, probeUrl);
+      expect(observedReferer, path).toBe("");
+      await page.unroute(probeUrl);
+    }
   }
+  await context.close();
 });
 
 test("homepage renders Arabic RTL and remains within mobile and desktop viewport widths", async ({ browser }) => {

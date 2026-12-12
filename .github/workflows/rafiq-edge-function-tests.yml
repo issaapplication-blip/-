@@ -190,11 +190,13 @@ jobs:
           fi
           grep -q 'X-Frame-Options: DENY' dist/_headers
           grep -q "frame-ancestors 'none'" dist/_headers
-          for private_route in admin.html dashboard.html partner-management.html partner-portal.html agent.html; do
+          for private_route in admin.html manager.html dashboard.html partner-management.html partner-portal.html agent.html; do
             grep -q "^/$private_route$" dist/_headers
           done
           grep -q 'X-Robots-Tag: noindex, nofollow, noarchive' dist/_headers
-          grep -q 'Referrer-Policy: no-referrer' dist/_headers
+          for private_route in admin.html manager.html dashboard.html partner-management.html partner-portal.html agent.html; do
+            grep -qi '<meta name="referrer" content="no-referrer">' "dist/$private_route"
+          done
           test ! -e dist/auto-reply.mjs
           if grep -RniE 'onrender\.com|rafiq-o6qd' dist/; then
             echo "❌ Render reference found in BUILT assets (dist/). Stop for manual review."

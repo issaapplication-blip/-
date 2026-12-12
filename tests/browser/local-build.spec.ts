@@ -48,14 +48,22 @@ test("built PWA manifests and service worker retain the root scope", async ({ re
   expect(await sw.text()).toMatch(/var CACHE = ["']rafig-v\d{3}-\d{8}["']/);
 });
 
-test("built Cloudflare headers keep no-referrer scoped to private pages", () => {
-  const headers = readFileSync(resolve(process.cwd(), "dist/_headers"), "utf8");
-  expect(headers).not.toContain("Referrer-Policy: strict-origin-when-cross-origin");
-  for (const path of ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]) {
-    const start = headers.indexOf(path + "\n");
-    expect(start, path).toBeGreaterThanOrEqual(0);
-    const next = headers.indexOf("\n\n", start);
-    const block = headers.slice(start, next < 0 ? undefined : next);
-    expect(block, path).toContain("Referrer-Policy: no-referrer");
+test("private pages suppress referrer headers in browser-initiated requests", async ({ browser }) => {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const page = await context.newPage();
+  for (const path of ["/admin.html", "/manager.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]) {
+    await page.goto(ORIGIN + path, { waitUntil: "domcontentloaded" });
+    expect(await page.locator('meta[name="referrer"]').getAttribute("content"), path).toBe("no-referrer");
+    const probeUrl = ORIGIN + "/__referrer-policy-probe";
+    let observedReferer = "not-requested";
+    await page.route(probeUrl, async route => {
+      observedReferer = route.request().headers().referer || "";
+      await route.fulfill({ status: 200, body: "ok" });
+    });
+    await page.evaluate(async url => { await fetch(url, { cache: "no-store" }); }, probeUrl);
+    expect(observedReferer, path).toBe("");
+    await page.unroute(probeUrl);
   }
+  await context.close();
 });
+

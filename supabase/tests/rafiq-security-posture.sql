@@ -12,6 +12,8 @@ DECLARE
   v_public_execute integer;
   v_guardless integer;
   v_private_buckets integer;
+  v_anon_public_policies integer;
+  v_anon_public_write_policies integer;
 BEGIN
   SELECT count(*), count(*) FILTER (WHERE c.relrowsecurity)
     INTO v_tables, v_rls
@@ -76,6 +78,21 @@ BEGIN
      OR has_schema_privilege('anon','extensions','CREATE')
      OR has_schema_privilege('authenticated','extensions','CREATE') THEN
     RAISE EXCEPTION 'Untrusted role can CREATE in a SECURITY DEFINER search_path schema';
+  END IF;
+
+  SELECT count(*) INTO v_anon_public_policies
+  FROM pg_policies
+  WHERE schemaname='public' AND ('anon'=ANY(roles) OR 'public'=ANY(roles));
+
+  SELECT count(*) INTO v_anon_public_write_policies
+  FROM pg_policies
+  WHERE schemaname='public'
+    AND ('anon'=ANY(roles) OR 'public'=ANY(roles))
+    AND cmd IN ('INSERT','UPDATE','DELETE','ALL');
+
+  IF v_anon_public_policies <> 4 OR v_anon_public_write_policies <> 0 THEN
+    RAISE EXCEPTION 'Unexpected anonymous/public policy exposure: % policies, % write policies',
+      v_anon_public_policies, v_anon_public_write_policies;
   END IF;
 
   IF has_table_privilege('anon','public.application_intakes','SELECT')
