@@ -18,7 +18,12 @@ on:
       - ui-rafiq-global-header-and-s
     paths:
       - "tests/browser/production-readonly.spec.ts"
+      - "tests/browser/local-build.spec.ts"
       - "tests/browser/playwright.config.ts"
+      - "tests/functions/cloudflare-pages.test.ts"
+      - "public/install-app.js"
+      - "public/agent.html"
+      - "ops/build-cloudflare-pages.sh"
       - ".github/workflows/rafiq-production-readonly-qa.yml"
   workflow_dispatch:
 
