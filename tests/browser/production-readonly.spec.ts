@@ -254,6 +254,14 @@ test("production specialty pages embed forms only for laboratories, radiology, a
   await context.close();
 });
 
+test("official .html specialty paths are served without path redirects when middleware can intercept them", async ({ request }) => {
+  for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
+    const response = await request.get(ORIGIN + path, { maxRedirects: 0, timeout: 30000 });
+    expect(response.status(), path).toBe(200);
+    expect(new URL(response.url()).pathname).toBe(path);
+  }
+});
+
 test("the four exact approved specialty URLs remain reachable with their original query strings", async ({ request }) => {
   test.skip(process.env.GITHUB_EVENT_NAME !== "push", "Run after the Pages middleware is deployed.");
   const aliasOrigin = "https://ui-rafiq-global-header-and-s-es7i.rafiq-lebanon.pages.dev";
@@ -270,7 +278,7 @@ test("the four exact approved specialty URLs remain reachable with their origina
     const requested = new URL(url);
     const resolved = new URL(response.url());
     expect([aliasOrigin, ORIGIN]).toContain(resolved.origin);
-    expect(resolved.pathname).toBe(requested.pathname);
+    expect([requested.pathname, requested.pathname.replace(/\\.html$/, "")]).toContain(resolved.pathname);
     expect(resolved.search).toBe(requested.search);
     const html = await response.text();
     expect(html).toMatch(item.title);
