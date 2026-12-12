@@ -1,0 +1,56 @@
+name: RAFIQ read-only production browser QA
+
+on:
+  pull_request:
+    branches:
+      - ui-rafiq-global-header-and-s
+    paths:
+      - "tests/browser/production-readonly.spec.ts"
+      - "tests/browser/playwright.config.ts"
+      - ".github/workflows/rafiq-production-readonly-qa.yml"
+  push:
+    branches:
+      - ui-rafiq-global-header-and-s
+    paths:
+      - "tests/browser/production-readonly.spec.ts"
+      - "tests/browser/playwright.config.ts"
+      - ".github/workflows/rafiq-production-readonly-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rafiq-production-readonly-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout source without persisting credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Install pinned Playwright
+        run: npm install --no-save @playwright/test@1.55.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run read-only production route, PWA, header, RTL and browser checks
+        run: npx playwright test tests/browser/production-readonly.spec.ts --config=tests/browser/playwright.config.ts --project=chromium
+        env:
+          BASE_URL: https://rafiq-lebanon.pages.dev
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rafiq-production-browser-qa
+          path: |
+            tests/browser/playwright-report
+            tests/browser/test-results
+          if-no-files-found: ignore
