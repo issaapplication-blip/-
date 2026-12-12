@@ -1,6 +1,6 @@
 (() => {
   if (window.__RAFIQ_UI_GUARD_V18__) return;
-  window.__RAFIQ_UI_GUARD_V18__ = true;
+  window.__RAFIQ_UI_GUARD_V19__ = true;
 
   const INTAKE_URL = 'https://qmuxaehrahfsnabyjens.supabase.co/functions/v1/public-application-intake';
   const UPLOAD_URL = 'https://qmuxaehrahfsnabyjens.supabase.co/functions/v1/public-application-upload';
@@ -155,7 +155,9 @@
   const start=()=>{
     // Keep the install control stable: never rebuild, remove, or reorder the action buttons after startup.
     ensureInstallButton();
-    ensurePublicMembershipUi();
+    // Public membership/application UI must never be injected into the homepage.
+    const isHomePage = location.pathname === '/' || location.pathname === '/index.html';
+    if (!isHomePage) ensurePublicMembershipUi();
     installApplicationPersistence();
     if(isStandalone())void recordPwaInstallation();
   };
