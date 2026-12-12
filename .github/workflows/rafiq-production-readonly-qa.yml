@@ -36,7 +36,6 @@ on:
       - "tests/browser/playwright.config.ts"
       - "tests/functions/cloudflare-pages.test.ts"
       - "public/install-app.js"
-      - "functions/_middleware.ts"
       - "public/index.html"
       - "public/laboratories.html"
       - "public/radiology.html"
