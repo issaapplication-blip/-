@@ -6,7 +6,12 @@ on:
       - ui-rafiq-global-header-and-s
     paths:
       - "tests/browser/production-readonly.spec.ts"
+      - "tests/browser/local-build.spec.ts"
       - "tests/browser/playwright.config.ts"
+      - "tests/functions/cloudflare-pages.test.ts"
+      - "public/install-app.js"
+      - "public/agent.html"
+      - "ops/build-cloudflare-pages.sh"
       - ".github/workflows/rafiq-production-readonly-qa.yml"
   push:
     branches:
@@ -62,16 +67,18 @@ jobs:
           node <<'NODE'
           const url = "https://rafiq-lebanon.pages.dev/install-app.js";
           const marker = 'ua.indexOf("version/4.0")';
-          for (let attempt = 0; attempt < 36; attempt++) {
-            const response = await fetch(url, { cache: "no-store" });
-            const source = await response.text();
-            if (response.ok && source.includes(marker)) {
-              console.log("Production contains the approved PWA install fix.");
-              process.exit(0);
+          (async () => {
+            for (let attempt = 0; attempt < 36; attempt++) {
+              const response = await fetch(url, { cache: "no-store" });
+              const source = await response.text();
+              if (response.ok && source.includes(marker)) {
+                console.log("Production contains the approved PWA install fix.");
+                return;
+              }
+              await new Promise(resolve => setTimeout(resolve, 10000));
             }
-            await new Promise(resolve => setTimeout(resolve, 10000));
-          }
-          throw new Error("Timed out waiting for the Cloudflare production deployment.");
+            throw new Error("Timed out waiting for the Cloudflare production deployment.");
+          })().catch(error => { console.error(error); process.exitCode = 1; });
           NODE
       - name: Run read-only production route, PWA, header, RTL and browser checks
         run: npx playwright test tests/browser/production-readonly.spec.ts --config=tests/browser/playwright.config.ts --project=chromium
