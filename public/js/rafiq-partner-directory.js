@@ -104,7 +104,7 @@
     return wrap;
   }
   async function run(){
-    const heading=[...document.querySelectorAll('h2')].find(x=>x.textContent.includes('المراكز والإعلانات المعتمدة'));
+    const heading=[...document.querySelectorAll('h2')].find(x=>x.textContent.includes('الإعلانات المعتمدة'));
     if(!heading||!window.supabase||!category)return;
     const section=heading.parentElement;
     heading.textContent='دليل الجهات والخدمات';
