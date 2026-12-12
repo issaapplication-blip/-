@@ -108,9 +108,9 @@ test("unauthenticated admin and partner surfaces expose only their login gates",
   await context.close();
 });
 
-test("private pages carry no-store and noindex metadata", async ({ request }) => {
-  const privatePages = ["/admin.html", "/manager.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html"];
-  if (process.env.GITHUB_EVENT_NAME === "push") privatePages.push("/agent.html");
+test("private pages carry no-store, noindex and no-referrer document policy", async ({ request, page }) => {
+  const privatePages = ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html"];
+  if (process.env.GITHUB_EVENT_NAME === "push") privatePages.push("/manager.html", "/agent.html");
   for (const path of privatePages) {
     const response = await request.get(ORIGIN + path);
     expect(response.status(), path).toBe(200);
@@ -119,7 +119,11 @@ test("private pages carry no-store and noindex metadata", async ({ request }) =>
     const html = await response.text();
     expect(html, path).toMatch(/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i);
     if (headers["x-robots-tag"]) expect(headers["x-robots-tag"], path).toMatch(/noindex/i);
-    if (process.env.GITHUB_EVENT_NAME === "push") expect(headers["referrer-policy"] || "", path).toBe("no-referrer");
+    if (process.env.GITHUB_EVENT_NAME === "push") {
+      expect(html, path).toMatch(/<meta[^>]+name=["']referrer["'][^>]+content=["']no-referrer["']/i);
+      await page.goto(ORIGIN + path, { waitUntil: "domcontentloaded" });
+      expect(await page.evaluate(() => document.referrerPolicy), path).toBe("no-referrer");
+    }
   }
 });
 
