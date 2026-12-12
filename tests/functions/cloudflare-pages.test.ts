@@ -651,14 +651,15 @@ test("partner registration uses bounded Edge intake and dedicated per-IP limits"
 });
 
 
-test("Cloudflare Pages build preserves no-store and noindex headers for every private RAFIQ surface", () => {
-  for (const route of ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]) {
-    expect(build).toContain('"' + route + '"' );
+test("Cloudflare Pages build preserves private cache, index and document-referrer controls", () => {
+  const privateRoutes = ["/admin.html", "/manager.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html", "/agent.html"];
+  for (const route of privateRoutes) {
+    expect(build).toContain('"' + route + '"');
+    expect(read("public" + route)).toMatch(/<meta[^>]+name=["']referrer["'][^>]+content=["']no-referrer["']/i);
   }
   expect(build).toContain('"  X-Robots-Tag: noindex, nofollow, noarchive"');
-  expect(build).toContain('"  Referrer-Policy: no-referrer"');
   expect(workflow).toContain("grep -q 'X-Robots-Tag: noindex, nofollow, noarchive' dist/_headers");
-  expect(workflow).toContain("grep -q 'Referrer-Policy: no-referrer' dist/_headers");
+  expect(workflow).toContain('grep -qi \'<meta name="referrer" content="no-referrer">\' dist/$private_route');
 });
 
 
