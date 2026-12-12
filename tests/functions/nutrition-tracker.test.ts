@@ -20,6 +20,7 @@ describe("RAFIQ nutrition tracker", () => {
     const base = { meal_name: "وجبة", meal_type: "snack", consumed_on: "2026-12-12", calories: 0 };
     expect(() => validateNutritionEntry({ ...base, meal_type: "other" })).toThrow();
     expect(() => validateNutritionEntry({ ...base, consumed_on: "12/12/2026" })).toThrow();
+    expect(() => validateNutritionEntry({ ...base, consumed_on: "2026-02-31" })).toThrow();
     expect(() => validateNutritionEntry({ ...base, calories: -1 })).toThrow();
     expect(() => validateNutritionEntry({ ...base, calories: 20001 })).toThrow();
   });
