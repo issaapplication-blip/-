@@ -55,3 +55,24 @@ For every task, report:
 - Pull Request URL when one was created.
 
 Keep reports factual and concise. Never describe a draft PR as merged or deployed.
+
+## AI Psychiatry — development-time executive controls (free)
+
+AI Psychiatry is used as an engineering workflow discipline for coding agents; it is not a runtime dependency or a customer-facing RAFIQ feature. Do not add an AI Psychiatry API, paid plan, external endpoint, SDK, secret, database table, or production integration unless a separately verified free interface and explicit owner approval exist.
+
+Before each non-trivial RAFIQ task:
+1. State the exact objective, observable success conditions, finite Definition of Done, scope, and current blocker.
+2. Inspect repository source and current Git/PR state before making claims or edits. Repository source and owner-approved decisions outrank cached context.
+3. Keep one primary work item active. Classify discoveries as BLOCKER, REQUIRED, OPTIONAL, or UNRELATED; park optional/unrelated work rather than expanding scope.
+4. Prefer the smallest coherent change. Preserve current product behavior, URLs, Supabase project, Cloudflare Pages hosting, and security constraints.
+5. Use bounded recovery: after two materially similar failed attempts, change strategy or report the evidence-based blocker. Do not repeat checks that produced no new evidence.
+6. Tie every changed file to a requirement. Never claim a command, test, deployment, live integration, or production behavior was verified unless its result was actually observed.
+7. Verify changed behavior with the narrowest relevant tests, then required repository checks. Distinguish code/CI evidence from live production evidence.
+8. Review the diff for scope creep, regressions, secrets, unsafe defaults, and unintended external side effects.
+9. Report the branch, files changed, exact checks and outcomes, PR status, and remaining owner decisions. Stop when the Definition of Done is proven.
+
+Safety boundaries:
+- These are software-engineering controls, not medical diagnoses or mental-health claims about people or AI.
+- Never bypass repository permissions, security checks, approvals, or the release policy above.
+- Never merge, push to `main`, deploy, change production configuration, alter Supabase data/schema, or activate messaging/webhooks without explicit approval for that specific action.
+- Keep all checks offline and deterministic by default; no real customer messages or production side effects.
