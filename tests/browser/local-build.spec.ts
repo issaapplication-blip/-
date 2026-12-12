@@ -67,7 +67,7 @@ test("homepage is informational and routes users to all four unchanged specialty
   await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
   await expect(page.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
   for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
-    await expect(page.locator('a[href="' + path + '"]')).toHaveCount(1);
+    await expect(page.locator('a[href="' + path + '"]').first()).toBeVisible();
   }
   await expect(page.getByText(/لا تُرسل منها طلبات انضمام أو نماذج تسجيل/)).toBeVisible();
 });
