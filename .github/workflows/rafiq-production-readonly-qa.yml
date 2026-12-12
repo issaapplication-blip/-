@@ -41,6 +41,38 @@ jobs:
         run: npm install --no-save @playwright/test@1.55.0
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Build isolated static production bundle
+        run: bash ops/build-cloudflare-pages.sh dist
+      - name: Start isolated static preview
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/rafiq-static-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/rafiq-static-preview.log
+          exit 1
+      - name: Test built source PWA, Arabic RTL, install button and browser runtime
+        run: npx playwright test tests/browser/local-build.spec.ts --config=tests/browser/playwright.config.ts --project=chromium
+        env:
+          BASE_URL: http://127.0.0.1:4173
+      - name: Wait for Cloudflare production rollout after merge
+        if: github.event_name == 'push'
+        run: |
+          node <<'NODE'
+          const url = "https://rafiq-lebanon.pages.dev/install-app.js";
+          const marker = 'ua.indexOf("version/4.0")';
+          for (let attempt = 0; attempt < 36; attempt++) {
+            const response = await fetch(url, { cache: "no-store" });
+            const source = await response.text();
+            if (response.ok && source.includes(marker)) {
+              console.log("Production contains the approved PWA install fix.");
+              process.exit(0);
+            }
+            await new Promise(resolve => setTimeout(resolve, 10000));
+          }
+          throw new Error("Timed out waiting for the Cloudflare production deployment.");
+          NODE
       - name: Run read-only production route, PWA, header, RTL and browser checks
         run: npx playwright test tests/browser/production-readonly.spec.ts --config=tests/browser/playwright.config.ts --project=chromium
         env:
