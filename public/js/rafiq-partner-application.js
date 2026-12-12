@@ -3,10 +3,10 @@
   const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co';
   const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
   const categories={
-    '/join-laboratory.html':{key:'laboratory',title:'تسجيل مختبر طبي',serviceLabel:'الفحوصات والتحاليل المخبرية',hint:'اذكر أنواع التحاليل والفحوصات المتوفرة، مثل تحاليل الدم والكيمياء والهرمونات والفيتامينات والفحوصات المتخصصة.'},
-    '/join-radiology.html':{key:'radiology_center',title:'تسجيل مركز أشعة وتصوير طبي',serviceLabel:'خدمات التصوير الطبي',hint:'اذكر أنواع التصوير المتوفرة، مثل الأشعة السينية والسونار والطبقي والرنين، بحسب تجهيزات المركز.'},
-    '/join-physiotherapy.html':{key:'physiotherapy',title:'تسجيل مركز علاج فيزيائي',serviceLabel:'خدمات العلاج الفيزيائي والتأهيل',hint:'اذكر مجالات العلاج والتأهيل والتجهيزات المتوفرة، وأسماء الاختصاصات دون إدخال بيانات المرضى.'},
-    '/join-medical-equipment.html':{key:'medical_equipment_center',title:'تسجيل جهة بيع وتأجير المعدات الطبية',serviceLabel:'فئات المعدات الطبية',hint:'اذكر فئات المعدات التي تبيعها أو تؤجرها، والعلامات التجارية ومناطق التغطية إن وجدت.'}
+    '/join-laboratory.html':{key:'laboratory',title:'تسجيل مختبر طبي',serviceLabel:'الفحوصات والتحاليل المخبرية',servicesHint:'اكتب أنواع التحاليل المتاحة، مثل الدم والكيمياء والهرمونات والفيتامينات والفحوصات المتخصصة، واذكر خدمات سحب العينات إن كانت متوفرة.',hint:'اذكر أجهزة وتقنيات التحليل، الفحوصات المتخصصة، آلية استلام النتائج، وخدمات سحب العينات أو الفروع إن وجدت. لا تذكر أي بيانات مرضى.'},
+    '/join-radiology.html':{key:'radiology_center',title:'تسجيل مركز أشعة وتصوير طبي',serviceLabel:'خدمات التصوير الطبي',servicesHint:'اكتب أنواع التصوير المتوفرة مثل الأشعة السينية والسونار والطبقي المحوري والرنين المغناطيسي وتصوير الثدي، بحسب تجهيزات المركز.',hint:'اذكر أنواع أجهزة التصوير المتوفرة، التقارير الطبية، التصوير الرقمي، خدمات التصوير المتنقل إن وجدت، ومناطق التغطية. لا تذكر بيانات مرضى أو مواعيد مؤكدة.'},
+    '/join-physiotherapy.html':{key:'physiotherapy',title:'تسجيل مركز علاج فيزيائي',serviceLabel:'خدمات العلاج الفيزيائي والتأهيل',servicesHint:'اكتب مجالات العلاج والتأهيل المتوفرة مثل العظام والأعصاب وإصابات الرياضة وتأهيل ما بعد العمليات وعلاج الأطفال، بحسب اختصاص المركز.',hint:'اذكر الاختصاصات المهنية، أنواع جلسات التأهيل، التجهيزات العلاجية، خدمات العلاج المنزلي إن وجدت، والفئات العمرية التي يخدمها المركز. لا تذكر بيانات مرضى.'},
+    '/join-medical-equipment.html':{key:'medical_equipment_center',title:'تسجيل جهة بيع وتأجير المعدات الطبية',serviceLabel:'فئات المعدات الطبية',servicesHint:'اكتب فئات المنتجات مع توضيح ما إذا كانت للبيع أو التأجير، مثل الكراسي المتحركة والأسرة الطبية وأجهزة الأكسجين وأجهزة المراقبة ومستلزمات الرعاية.',hint:'اذكر العلامات التجارية والموديلات والفئات المتاحة للبيع أو التأجير، وخدمات التوصيل والتركيب والصيانة والضمان ومناطق التغطية. لا تضع أسعاراً نهائية أو عروضاً منشورة هنا.'}
   };
   // Cloudflare Pages serves both /laboratories and /laboratories.html. Normalize clean URLs and trailing slashes before selecting the specialty form.
   const pagePath=location.pathname.replace(/\/+$/,'').replace(/\.html$/,'');
@@ -50,7 +50,7 @@
         '<label>بريد الفواتير (اختياري)<input name="billing_email" maxlength="254" type="email"></label>'+
         '<label>واتساب الفواتير (اختياري)<input name="billing_whatsapp" maxlength="40" type="tel"></label>'+
       '</div>'+
-      '<label>الخدمات أو المنتجات التي تقدمها المؤسسة *<textarea name="services" required rows="3" maxlength="3000" placeholder="اكتب كل خدمة في سطر مستقل"></textarea></label>'+
+      '<label>'+config.serviceLabel+' التي تقدمها المؤسسة *<textarea name="services" required rows="3" maxlength="3000" placeholder="'+config.servicesHint+'"></textarea></label>'+
       '<label>فروع المؤسسة (اختياري)<textarea name="branches" rows="2" maxlength="2000" placeholder="اسم المنطقة أو عنوان كل فرع في سطر مستقل"></textarea></label>'+
       '<label>'+config.serviceLabel+' — تفاصيل إضافية<textarea name="service_details" rows="4" maxlength="4000" placeholder="'+config.hint+'"></textarea></label>'+
       '<div class="partner-discount-fields"><h3 class="partner-section-title">مقترح نسب الخصم</h3><p class="small">أدخل النسب المقترحة من المؤسسة. تبقى هذه النسب قيد مراجعة واعتماد إدارة RAFIQ، ولا تصبح عرضاً منشوراً بمجرد إرسال الطلب.</p><div class="partner-form-grid"><label>نسبة الخصم التي يقدمها المركز ضمن اتفاق RAFIQ (%)<input name="center_discount_percent" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="مثال: 15"></label><label>نسبة الخصم المقترحة للمريض من خلال RAFIQ (%)<input name="patient_discount_percent" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="مثال: 10"></label></div></div>'+
