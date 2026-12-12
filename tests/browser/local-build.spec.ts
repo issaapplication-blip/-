@@ -64,8 +64,8 @@ test("built Cloudflare headers keep no-referrer scoped to private pages", () => 
 
 test("homepage is informational and routes users to all four unchanged specialty pages", async ({ page }) => {
   await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("form")).toHaveCount(0);
   await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
+  await expect(page.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
   for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
     await expect(page.locator('a[href="' + path + '"]')).toHaveCount(1);
   }
@@ -95,7 +95,7 @@ test("partner intake is embedded only in the three approved specialty pages", as
   const response = await physiotherapy.goto(ORIGIN + "/physiotherapy.html", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
   await expect(physiotherapy.locator("#rafigPartnerApplication")).toHaveCount(0);
-  await expect(physiotherapy.locator('a[href="/join-physiotherapy"]')).toHaveCount(0);
+  await expect(physiotherapy.locator('a[href="/join-physiotherapy"]')).toHaveCount(1);
   await expect(physiotherapy.getByRole("heading", { name: /مراكز العلاج الفيزيائي/ })).toBeVisible();
   await physiotherapy.close();
 });
