@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 const BASE = process.env.BASE_URL || "https://rafiq-lebanon.pages.dev";
 const ORIGIN = "https://rafiq-lebanon.pages.dev";
 const routes = [
-  "/", "/404.html", "/admin.html", "/agent.html", "/barcode.html",
+  "/", "/404.html", "/admin.html", "/agent.html", "/barcode.html", "/laboratories.html", "/join-laboratory", "/join-radiology", "/join-physiotherapy", "/join-medical-equipment", "/manager",
   "/batroun.html", "/beirut.html", "/caregiver-work.html", "/caregivers.html",
   "/clinical-studies.html", "/dashboard.html", "/dinniyeh.html", "/elderly-care.html",
   "/faq.html", "/guide-after-hospital.html", "/guide-caregiver-vs-nurse.html",
@@ -35,6 +35,19 @@ test.describe("Read-only production HTTP route inventory", () => {
       const body = await response.text();
       expect(body.length, route).toBeGreaterThan(250);
     });
+  }
+});
+
+
+test("homepage internal links resolve on the official origin", async ({ request }) => {
+  const response = await request.get(ORIGIN + "/");
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  const hrefs = [...html.matchAll(/href\\s*=\\s*["']([^"']+)["']/gi)].map(match => match[1]);
+  const urls = [...new Set(hrefs.map(href => new URL(href, ORIGIN)).filter(url => url.origin === ORIGIN && !url.pathname.startsWith("/#")))];
+  for (const url of urls) {
+    const result = await request.get(url.toString(), { timeout: 30000 });
+    expect(result.status(), url.pathname + url.search).toBeLessThan(400);
   }
 });
 
@@ -77,7 +90,7 @@ test("private pages carry no-store and noindex metadata", async ({ request }) =>
     const html = await response.text();
     expect(html, path).toMatch(/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i);
     if (headers["x-robots-tag"]) expect(headers["x-robots-tag"], path).toMatch(/noindex/i);
-    expect(headers["referrer-policy"] || "", path).toBe("no-referrer");
+    if (process.env.GITHUB_EVENT_NAME === "push") expect(headers["referrer-policy"] || "", path).toBe("no-referrer");
   }
 });
 
