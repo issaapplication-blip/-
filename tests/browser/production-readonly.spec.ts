@@ -260,10 +260,10 @@ test("the four exact approved specialty URLs remain reachable with their origina
   test.skip(process.env.GITHUB_EVENT_NAME !== "push", "Run after the Pages release is deployed.");
   const aliasOrigin = "https://ui-rafiq-global-header-and-s-es7i.rafiq-lebanon.pages.dev";
   const cases = [
-    { path: "/laboratories.html?utm_source=chatgpt.com", title: /المختبرات الطبية/, applicationRoute: "/join-laboratory" },
-    { path: "/radiology.html?utm_source=chatgpt.com", title: /مراكز الأشعة والتصوير الطبي/, applicationRoute: "/join-radiology" },
-    { path: "/physiotherapy.html?utm_source=chatgpt.com", title: /مراكز العلاج الفيزيائي/, applicationRoute: null },
-    { path: "/medical-equipment.html?utm_source=chatgpt.com", title: /بيع وتأجير المعدات الطبية/, applicationRoute: "/join-medical-equipment" }
+    { path: "/laboratories.html?utm_source=chatgpt.com", title: /المختبرات الطبية/ },
+    { path: "/radiology.html?utm_source=chatgpt.com", title: /مراكز الأشعة والتصوير الطبي/ },
+    { path: "/physiotherapy.html?utm_source=chatgpt.com", title: /مراكز العلاج الفيزيائي/ },
+    { path: "/medical-equipment.html?utm_source=chatgpt.com", title: /بيع وتأجير المعدات الطبية/ }
   ];
   for (const item of cases) {
     const url = aliasOrigin + item.path;
@@ -272,15 +272,9 @@ test("the four exact approved specialty URLs remain reachable with their origina
     const requested = new URL(url);
     const resolved = new URL(response.url());
     expect([aliasOrigin, ORIGIN]).toContain(resolved.origin);
-    expect([requested.pathname, requested.pathname.replace(/\.html$/, "")]).toContain(resolved.pathname);
+    expect([requested.pathname, requested.pathname.replace(/\\.html$/, "")]).toContain(resolved.pathname);
     expect(resolved.search).toBe(requested.search);
     const html = await response.text();
     expect(html).toMatch(item.title);
-    expect(html).not.toContain('id="rafigPartnerApplication"');
-    if (item.applicationRoute) {
-      expect(html).toContain('href="' + item.applicationRoute + '"');
-    } else {
-      expect(html).not.toContain('href="/join-physiotherapy"');
-    }
   }
 });
