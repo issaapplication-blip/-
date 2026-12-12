@@ -659,7 +659,7 @@ test("Cloudflare Pages build preserves private cache, index and document-referre
   }
   expect(build).toContain('"  X-Robots-Tag: noindex, nofollow, noarchive"');
   expect(workflow).toContain("grep -q 'X-Robots-Tag: noindex, nofollow, noarchive' dist/_headers");
-  expect(workflow).toContain('grep -qi \'<meta name="referrer" content="no-referrer">\' dist/$private_route');
+  expect(workflow).toContain("grep -qi '<meta name=\"referrer\" content=\"no-referrer\">' \"dist/$private_route\"");
 });
 
 
