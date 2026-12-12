@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087f58">
+<meta name="description" content="متابع التغذية من RAFIQ: سجّل الوجبات وتابع السعرات والعناصر الغذائية اليومية مع حفظ خاص وآمن.">
+<meta name="robots" content="index,follow">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/rafig-logo.png" type="image/png">
+<title>التغذية الصحية وحساب السعرات | RAFIQ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module" src="/js/rafiq-nutrition-tracker.js?v=1"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f8f5;color:#17372d;font-family:Arial,Tahoma,sans-serif;line-height:1.75}main{width:min(100%,980px);margin:auto;padding:12px}
+.topbar,.card{background:#fff;border:1px solid #dce9e2;border-radius:18px;box-shadow:0 6px 24px rgba(20,70,50,.06)}.topbar{position:sticky;top:5px;z-index:5;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}.topbar a{color:#087f58;text-decoration:none;font-weight:800}.brand{font-weight:900;color:#087f58}.card{padding:18px;margin:12px 0}.hero{text-align:center;background:linear-gradient(135deg,#e7f7ef,#fffaf0)}h1,h2{color:#087f58;line-height:1.4}.hero h1{margin:5px 0}.muted,.small{color:#64766d;font-size:13px}.notice{padding:12px;border-radius:12px;background:#fff8e8;border:1px solid #ead7a8;font-size:13px}.status{padding:10px;border-radius:10px;background:#edf6f2;color:#176b49;margin:10px 0}.status.error{background:#fff0f0;color:#8b1e1e}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{background:#f8fbf9;border:1px solid #dce9e2;border-radius:14px;padding:13px;text-align:center}.metric b{display:block;font-size:24px;color:#087f58;direction:ltr}.metric span{font-size:12px;color:#64766d}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-weight:800;font-size:14px}input,select,textarea{width:100%;min-height:44px;border:1px solid #cbdad3;border-radius:10px;padding:10px;font:inherit;background:#fff;color:#17372d}textarea{min-height:78px;resize:vertical}.btn{border:0;border-radius:11px;padding:11px 16px;background:#087f58;color:#fff;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}.btn.alt{background:#eaf4ef;color:#087f58}.btn.gold{background:#b88a22}.btn.danger{background:#fff0f0;color:#8b1e1e}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.meal{border:1px solid #dce9e2;border-radius:13px;padding:13px;margin:9px 0;background:#fff}.meal-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.meal h3{margin:0;color:#087f58}.meal-meta{display:flex;gap:10px;flex-wrap:wrap;color:#64766d;font-size:12px}.meal-actions{display:flex;gap:7px;margin-top:9px}.meal-actions button{min-height:36px;padding:6px 11px}.hidden{display:none!important}
+@media(max-width:680px){main{padding:8px}.card{padding:14px}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.actions .btn{flex:1 1 100%}.topbar{padding:8px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header class="topbar"><a href="/" aria-label="العودة إلى الصفحة الرئيسية">← الرئيسية</a><span class="brand">RAFIQ | رفيق</span><a href="/research-library.html">المكتبة الطبية</a></header>
+<section class="card hero">
+  <div style="font-size:38px">🥗</div>
+  <h1>متابع التغذية وحساب السعرات</h1>
+  <p>سجّل وجباتك وتابع مجموع السعرات والعناصر الغذائية لليوم المحدد.</p>
+  <div class="notice">هذه الأداة للتسجيل والمتابعة فقط. لا تُنشئ تشخيصاً أو توصية علاجية أو حمية شخصية. لا تضع أسماء مرضى أو أرقام هواتف أو معلومات طبية حساسة في الملاحظات.</div>
+</section>
+<section class="card">
+  <div class="meal-head"><h2 style="margin:0">حسابك وخصوصية سجلاتك</h2><span id="storageMode" class="small">جارٍ التحقق…</span></div>
+  <p id="accountInfo" class="muted">يمكنك استخدام السجل محلياً دون تسجيل الدخول، أو تسجيل الدخول بحساب Google لحفظه في حسابك.</p>
+  <div class="actions"><button class="btn" id="signInButton" type="button">تسجيل الدخول بحساب Google</button><button class="btn alt hidden" id="signOutButton" type="button">تسجيل الخروج</button><button class="btn gold hidden" id="migrateButton" type="button">نقل السجلات المحلية إلى حسابي</button></div>
+  <p id="statusMessage" class="status" role="status" aria-live="polite">جارٍ تحميل الأداة…</p>
+</section>
+<section class="card">
+  <div class="meal-head"><h2 style="margin:0">ملخص اليوم</h2><div class="field" style="min-width:170px"><label for="entryDate">التاريخ</label><input id="entryDate" type="date"></div></div>
+  <div class="summary" aria-live="polite">
+    <div class="metric"><b id="totalCalories">0</b><span>السعرات الحرارية</span></div>
+    <div class="metric"><b id="totalProtein">0 g</b><span>البروتين</span></div>
+    <div class="metric"><b id="totalCarbs">0 g</b><span>الكربوهيدرات</span></div>
+    <div class="metric"><b id="totalFat">0 g</b><span>الدهون</span></div>
+  </div>
+  <p id="secondaryTotals" class="muted">الألياف: 0 g · السكريات: 0 g</p>
+</section>
+<section class="card">
+  <h2 id="formTitle">إضافة وجبة</h2>
+  <form id="mealForm">
+    <div class="form-grid">
+      <div class="field full"><label for="mealName">اسم الوجبة أو الطعام</label><input id="mealName" name="meal_name" maxlength="120" required placeholder="مثال: فطور منزلي"></div>
+      <div class="field"><label for="mealType">نوع الوجبة</label><select id="mealType" name="meal_type"><option value="breakfast">الفطور</option><option value="lunch">الغداء</option><option value="dinner">العشاء</option><option value="snack">وجبة خفيفة</option></select></div>
+      <div class="field"><label for="calories">السعرات الحرارية (kcal)</label><input id="calories" name="calories" type="number" min="0" max="20000" step="0.1" required value="0"></div>
+      <div class="field"><label for="protein">البروتين (g)</label><input id="protein" name="protein_g" type="number" min="0" max="2000" step="0.1" value="0"></div>
+      <div class="field"><label for="carbs">الكربوهيدرات (g)</label><input id="carbs" name="carbs_g" type="number" min="0" max="2000" step="0.1" value="0"></div>
+      <div class="field"><label for="fat">الدهون (g)</label><input id="fat" name="fat_g" type="number" min="0" max="2000" step="0.1" value="0"></div>
+      <div class="field"><label for="fiber">الألياف (g)</label><input id="fiber" name="fiber_g" type="number" min="0" max="2000" step="0.1" value="0"></div>
+      <div class="field"><label for="sugar">السكريات (g)</label><input id="sugar" name="sugar_g" type="number" min="0" max="2000" step="0.1" value="0"></div>
+      <div class="field full"><label for="notes">ملاحظات اختيارية</label><textarea id="notes" name="notes" maxlength="500" placeholder="ملاحظات عامة عن الوجبة فقط"></textarea></div>
+    </div>
+    <div class="actions"><button class="btn" id="saveMealButton" type="submit">حفظ الوجبة</button><button class="btn alt hidden" id="cancelEditButton" type="button">إلغاء التعديل</button></div>
+  </form>
+</section>
+<section class="card">
+  <h2>سجل الوجبات</h2>
+  <div id="mealList"><p class="muted">لا توجد وجبات مسجلة لهذا التاريخ.</p></div>
+</section>
+<section class="card">
+  <p class="small">تُحفظ بيانات الزائر محلياً على هذا الجهاز. عند تسجيل الدخول بحساب Google، تُحفظ السجلات الجديدة في Supabase ضمن حسابك فقط وفق سياسات RLS. نقل السجلات المحلية إلى الحساب يتطلب ضغط زر النقل صراحةً. RAFIQ لا يرسل بيانات الوجبات إلى تطبيق Calorie Tracker الخارجي.</p>
+  <p><a class="btn alt" href="/">العودة إلى RAFIQ</a></p>
+</section>
+</main>
+</body>
+</html>
