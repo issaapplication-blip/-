@@ -62,8 +62,33 @@ function initNutritionTracker() {
   let rows = [];
   let editingId = null;
   let localRows = readLocal();
+  let dailyTargets = null;
 
   dateInput.value = localDate();
+  const targetForm = $("targetForm");
+  if (targetForm) targetForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!targetForm.reportValidity()) return;
+    const age = Number($("targetAge").value), height = Number($("targetHeight").value), weight = Number($("targetWeight").value);
+    if (!Number.isFinite(age) || age < 18 || age > 100 || height < 120 || height > 230 || weight < 25 || weight > 350) {
+      showStatus("تحقق من العمر والطول والوزن المدخل.", true); return;
+    }
+    const sex = $("targetSex").value, activity = Number($("targetActivity").value);
+    const bmr = 10 * weight + 6.25 * height - 5 * age + (sex === "male" ? 5 : -161);
+    const calories = Math.round(bmr * activity);
+    const split = $("macroStyle").value === "protein" ? { protein: .30, carbs: .40, fat: .30 } : { protein: .20, carbs: .50, fat: .30 };
+    dailyTargets = { calories, protein: Math.round(calories * split.protein / 4), carbs: Math.round(calories * split.carbs / 4), fat: Math.round(calories * split.fat / 9) };
+    $("targetBmr").textContent = money(bmr);
+    $("targetCalories").textContent = money(calories);
+    $("targetProtein").textContent = money(dailyTargets.protein);
+    $("targetCarbs").textContent = money(dailyTargets.carbs);
+    $("targetFat").textContent = "الدهون اليومية التقريبية: " + money(dailyTargets.fat) + " g";
+    $("targetResults").classList.remove("hidden");
+    render();
+  });
+  $("clearTarget")?.addEventListener("click", () => {
+    targetForm.reset(); dailyTargets = null; $("targetResults").classList.add("hidden");
+  });
   const labels = { breakfast: "الفطور", lunch: "الغداء", dinner: "العشاء", snack: "وجبة خفيفة" };
   const money = (value) => Number(value || 0).toLocaleString("en-US", { maximumFractionDigits: 1 });
 
@@ -84,6 +109,20 @@ function initNutritionTracker() {
     $("totalCarbs").textContent = money(totals.carbs_g) + " g";
     $("totalFat").textContent = money(totals.fat_g) + " g";
     $("secondaryTotals").textContent = "الألياف: " + money(totals.fiber_g) + " g · السكريات: " + money(totals.sugar_g) + " g";
+    if (dailyTargets) {
+      const bars = [
+        ["Calories", totals.calories, dailyTargets.calories, "kcal"],
+        ["Protein", totals.protein_g, dailyTargets.protein, "g"],
+        ["Carbs", totals.carbs_g, dailyTargets.carbs, "g"],
+        ["Fat", totals.fat_g, dailyTargets.fat, "g"]
+      ];
+      for (const [key, eaten, target, unit] of bars) {
+        const progress = $("progress" + key);
+        progress.max = target || 1;
+        progress.value = Math.min(eaten, target || 1);
+        $("progress" + key + "Text").textContent = money(eaten) + " / " + money(target) + " " + unit;
+      }
+    }
     $("mealList").innerHTML = rows.length ? rows.map((row) => `
       <article class="meal" data-meal-id="${escapeHtml(row.id)}">
         <div class="meal-head"><h3>${escapeHtml(row.meal_name)}</h3><span class="small">${escapeHtml(labels[row.meal_type] || row.meal_type)}</span></div>
