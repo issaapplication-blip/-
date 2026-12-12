@@ -143,7 +143,7 @@ describe("RAFIQ current product scope", () => {
       } else {
         expect(servicePage).not.toContain('id="rafigPartnerApplication"');
         expect(servicePage).not.toContain("rafiq-partner-application.js");
-        expect(servicePage).not.toContain('href="' + cleanRoute + '"' );
+        expect(servicePage).toContain('href="' + cleanRoute + '"' );
       }
       expect(redirects).toContain("/" + joinPath + " " + cleanRoute + " 301");
       expect(servicePage).toContain('data-rafiq-install');
