@@ -209,6 +209,20 @@ main{width:100%;max-width:1280px;margin-inline:auto}
       <div class="actions"><span class="badge pending" id="partnerApplicationsPendingCount">0 طلب قيد المتابعة</span><button class="btn alt" type="button" id="refreshPartnerApplications">🔄 تحديث الطلبات</button></div>
     </div>
     <div id="partnerApplicationNotice" class="notice hidden" role="status" aria-live="polite"></div>
+    <div class="stats" id="partnerApplicationsServiceCounts" aria-live="polite" style="margin:12px 0"></div>
+    <div class="actions" id="partnerApplicationsCategoryFilters" style="flex-wrap:wrap">
+      <button class="btn gold" type="button" data-partner-category-filter="all" aria-pressed="true">جميع الخدمات</button>
+      <button class="btn alt" type="button" data-partner-category-filter="laboratory" aria-pressed="false">المختبرات</button>
+      <button class="btn alt" type="button" data-partner-category-filter="radiology_center" aria-pressed="false">الأشعة</button>
+      <button class="btn alt" type="button" data-partner-category-filter="physiotherapy" aria-pressed="false">العلاج الفيزيائي</button>
+      <button class="btn alt" type="button" data-partner-category-filter="medical_equipment_center" aria-pressed="false">المعدات الطبية</button>
+    </div>
+    <div class="actions" style="margin:10px 0">
+      <input id="partnerApplicationsSearch" type="search" placeholder="ابحث باسم المؤسسة أو المنطقة أو المسؤول…" aria-label="البحث في طلبات الانتساب" style="flex:1;min-width:180px">
+      <select id="partnerApplicationsStatusFilter" aria-label="تصفية حسب حالة الطلب">
+        <option value="all">كل الحالات</option><option value="pending">جديد</option><option value="review">قيد المراجعة</option><option value="approved">تمت الموافقة</option><option value="rejected">مرفوض</option>
+      </select>
+    </div>
     <div id="partnerApplicationsInboxList"><p class="small">جارٍ تحميل طلبات الانتساب…</p></div>
     <div class="actions"><button class="btn alt" type="button" id="markPartnerAppNotificationsRead">تحديد إشعارات الانتساب كمقروءة</button></div>
   </section>
@@ -621,31 +635,46 @@ function renderPartnerApplications(category){
   }).join('');
 
 }
+const partnerApplicationInboxFilter={category:'all',status:'all',query:''};
 function renderPartnerApplicationsInbox(){
   const host=$('partnerApplicationsInboxList');
   if(!host)return;
   const labels={laboratory:'المختبرات الطبية',radiology_center:'مراكز الأشعة والتصوير الطبي',physiotherapy:'مراكز العلاج الفيزيائي',medical_equipment_center:'بيع وتأجير المعدات الطبية'};
+  const categories=['laboratory','radiology_center','physiotherapy','medical_equipment_center'];
   const rows=[...directoryApplications].sort((a,b)=>new Date(b.submitted_at||b.created_at||0)-new Date(a.submitted_at||a.created_at||0));
   const pending=rows.filter(a=>['pending','review'].includes(a.status)).length;
-  $('partnerApplicationsPendingCount').textContent=pending+' طلب قيد المتابعة';
-  if(!rows.length){host.innerHTML='<div class="notice">لا توجد طلبات انتساب واردة حتى الآن. ستظهر الطلبات الجديدة هنا تلقائياً عند إرسالها من صفحات الاختصاصات.</div>';return;}
-  host.innerHTML=rows.map(a=>{
+  const unreadBadge=$('partnerApplicationsPendingCount');
+  if(unreadBadge)unreadBadge.textContent=pending+' طلب قيد المتابعة من أصل '+rows.length;
+  const countByCategory=key=>rows.filter(a=>a.category===key).length;
+  const countsHost=$('partnerApplicationsServiceCounts');
+  if(countsHost)countsHost.innerHTML=categories.map(key=>'<div class="stat"><b>'+countByCategory(key)+'</b>'+labels[key]+'</div>').join('');
+  const categoryButtons=$('partnerApplicationsCategoryFilters');
+  if(categoryButtons)categoryButtons.querySelectorAll('[data-partner-category-filter]').forEach(button=>{
+    const active=button.dataset.partnerCategoryFilter===partnerApplicationInboxFilter.category;
+    button.setAttribute('aria-pressed',active?'true':'false');
+    button.classList.toggle('gold',active);
+  });
+  const q=partnerApplicationInboxFilter.query.trim().toLocaleLowerCase('ar');
+  const filtered=rows.filter(a=>{
+    const categoryOk=partnerApplicationInboxFilter.category==='all'||a.category===partnerApplicationInboxFilter.category;
+    const statusOk=partnerApplicationInboxFilter.status==='all'||a.status===partnerApplicationInboxFilter.status;
+    const haystack=[a.name,a.region,a.address,a.registration_number,a.contact_name,a.contact_email,a.public_phone,a.contact_phone,a.staff_email,labels[a.category],...(Array.isArray(a.services)?a.services:[]),a.description,a.notes].join(' ').toLocaleLowerCase('ar');
+    return categoryOk&&statusOk&&(!q||haystack.includes(q));
+  });
+  if(!rows.length){host.innerHTML='<div class="notice">لا توجد طلبات انتساب مسجلة حتى الآن. ستظهر هنا طلبات المختبرات والأشعة والعلاج الفيزيائي والمعدات الطبية فور إرسالها.</div>';return;}
+  if(!filtered.length){host.innerHTML='<div class="notice">لا توجد طلبات تطابق عوامل التصفية الحالية. غيّر الاختصاص أو الحالة أو عبارة البحث.</div>';return;}
+  host.innerHTML=filtered.map(a=>{
     const category=labels[a.category]||a.category||'اختصاص غير محدد';
     const services=Array.isArray(a.services)?a.services.join('، '):'—';
     const branches=Array.isArray(a.branches)?a.branches.join('، '):'—';
     const serviceDetails=a.service_details&&typeof a.service_details==='object'?a.service_details:{};
     const details=serviceDetails.description||'—';
-    const proposed='<div class="service-subpanel"><b>نسب الخصم المقترحة (غير معتمدة):</b><br>خصم المركز: '+(serviceDetails.center_discount_percent??'لم يحدد')+'<br>خصم المريض: '+(serviceDetails.patient_discount_percent??'لم يحدد')+'</div>';
-    let actions='';
-    if(a.status==='pending'||a.status==='review'){
-      actions='<div class="service-actions"><button class="btn gold" type="button" data-partner-app-action="review" data-partner-app-id="'+esc(a.id)+'">وضع قيد المراجعة</button><button class="btn" type="button" data-partner-app-action="approve" data-partner-app-id="'+esc(a.id)+'">الموافقة وإنشاء ملف المركز</button><button class="btn danger" type="button" data-partner-app-action="reject" data-partner-app-id="'+esc(a.id)+'">رفض الطلب</button></div>';
-    }else if(a.status==='approved'){
-      actions='<span class="badge approved">تمت الموافقة وإنشاء ملف المركز — بانتظار العقد والنشر</span>';
-    }else{
-      actions='<span class="badge rejected">تم رفض الطلب وحفظه</span>';
-    }
+    const proposed='<div class="service-subpanel"><b>نسب الخصم المقترحة — غير معتمدة:</b><br>خصم المركز: '+(serviceDetails.center_discount_percent??'لم يحدد')+'%<br>خصم المريض: '+(serviceDetails.patient_discount_percent??'لم يحدد')+'%</div>';
+    const actions=(a.status==='pending'||a.status==='review')
+      ?'<div class="service-actions"><button class="btn gold" type="button" data-partner-app-action="review" data-partner-app-id="'+esc(a.id)+'">وضع قيد المراجعة</button><button class="btn" type="button" data-partner-app-action="approve" data-partner-app-id="'+esc(a.id)+'">الموافقة وإنشاء ملف المركز</button><button class="btn danger" type="button" data-partner-app-action="reject" data-partner-app-id="'+esc(a.id)+'">رفض الطلب</button></div>'
+      :a.status==='approved'?'<span class="badge approved">تم إنشاء ملف المركز — بانتظار التحقق والعقد والنشر</span>':'<span class="badge rejected">تم رفض الطلب وحفظه</span>';
     return '<article class="service-center"><div class="actions" style="justify-content:space-between"><h3>'+esc(a.name)+'</h3><span class="badge '+statusClass(a.status)+'">'+esc(statusLabel(a.status))+'</span></div>'+
-      '<p class="small">'+esc(category)+' · تاريخ التقديم: '+esc(formatDate(a.submitted_at||a.created_at))+'</p>'+
+      '<p class="small"><b>'+esc(category)+'</b> · تاريخ التقديم: '+esc(formatDate(a.submitted_at||a.created_at))+' · رقم الطلب: <span dir="ltr">'+esc(String(a.id||'').slice(0,8).toUpperCase())+'</span></p>'+
       '<div class="service-center-grid"><div><b>رقم الترخيص / السجل:</b> '+esc(a.registration_number||'—')+'</div><div><b>المنطقة:</b> '+esc(a.region||'—')+'</div><div><b>العنوان:</b> '+esc(a.address||'—')+'</div><div><b>هاتف المؤسسة:</b> <span dir="ltr">'+esc(a.public_phone||'—')+'</span></div><div><b>واتساب المؤسسة:</b> <span dir="ltr">'+esc(a.public_whatsapp||'—')+'</span></div><div><b>الموقع:</b> '+esc(a.website||'—')+'</div><div><b>المسؤول:</b> '+esc(a.contact_name||'—')+'</div><div><b>بريد المسؤول:</b> '+esc(a.contact_email||'—')+'</div><div><b>هاتف المسؤول:</b> <span dir="ltr">'+esc(a.contact_phone||'—')+'</span></div><div><b>بريد حساب الموظف:</b> '+esc(a.staff_email||'—')+'</div><div><b>مسؤول الفواتير:</b> '+esc(a.billing_contact_name||'—')+'</div><div><b>بريد الفواتير:</b> '+esc(a.billing_email||'—')+'</div></div>'+
       '<div class="service-subpanel"><b>الخدمات / المنتجات:</b> '+esc(services)+'<br><b>الفروع:</b> '+esc(branches)+'<br><b>تفاصيل الاختصاص:</b> '+esc(details)+'<br><b>نبذة:</b> '+esc(a.description||'—')+'<br><b>ملاحظات مقدم الطلب:</b> '+esc(a.notes||'—')+'<br><b>ملاحظات الإدارة:</b> '+esc(a.admin_notes||'—')+'</div>'+proposed+actions+'</article>';
   }).join('');
@@ -1221,6 +1250,20 @@ $('googleLogin').onclick=async()=>{const b=$('googleLogin');b.disabled=true;b.te
 $('logout').onclick=async()=>{if(liveChannel)await db.removeChannel(liveChannel);clearInterval(refreshTimer);await db.auth.signOut();location.reload()};
 $('refresh').onclick=()=>{loadAll();loadAdminDevices();if(!$('rafiqAdminReports').classList.contains('hidden'))window.RAFIQAdminReports?.refresh(db);};
 $('refreshPartnerApplications')?.addEventListener('click',()=>loadDirectoryManagement());
+$('partnerApplicationsCategoryFilters')?.addEventListener('click',event=>{
+  const button=event.target.closest('[data-partner-category-filter]');
+  if(!button)return;
+  partnerApplicationInboxFilter.category=button.dataset.partnerCategoryFilter||'all';
+  renderPartnerApplicationsInbox();
+});
+$('partnerApplicationsSearch')?.addEventListener('input',event=>{
+  partnerApplicationInboxFilter.query=event.target.value||'';
+  renderPartnerApplicationsInbox();
+});
+$('partnerApplicationsStatusFilter')?.addEventListener('change',event=>{
+  partnerApplicationInboxFilter.status=event.target.value||'all';
+  renderPartnerApplicationsInbox();
+});
 $('markPartnerAppNotificationsRead')?.addEventListener('click',markPartnerApplicationNotificationsRead);
 $('adminDeviceList').addEventListener('click',async e=>{
   const approve=e.target.closest('[data-approve-admin-device]');
