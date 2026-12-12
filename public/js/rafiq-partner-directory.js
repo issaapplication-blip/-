@@ -45,12 +45,25 @@
     a.target='_blank';a.rel='noopener';
     return a;
   }
+  function appendDiscountBoxes(wrap,offer){
+    const grid=node('div','rafiq-discount-grid');
+    const center=Number(offer.agreed_discount_percent);
+    const patient=Number(offer.customer_discount_percent);
+    const centerBox=node('div','rafiq-discount-box');
+    centerBox.append(node('span','rafiq-discount-label','نسبة الخصم المقدّمة من المركز ضمن اتفاق RAFIQ'));
+    centerBox.append(node('strong','rafiq-discount-value',Number.isFinite(center)&&center>0?center+'%':'غير محددة'));
+    const patientBox=node('div','rafiq-discount-box patient');
+    patientBox.append(node('span','rafiq-discount-label','نسبة الخصم التي يحصل عليها المريض لهذه الخدمة / الحالة'));
+    patientBox.append(node('strong','rafiq-discount-value',Number.isFinite(patient)&&patient>0?patient+'%':'غير محددة'));
+    grid.append(centerBox,patientBox);
+    wrap.append(grid);
+  }
   function buildLabOffer(offer,partner){
     const wrap=node('div','note');
     wrap.append(node('strong','',offer.title||offer.service_label||'خدمة مخبرية'));
     if(offer.service_label)wrap.append(node('p','muted','الخدمة: '+offer.service_label));
+    appendDiscountBoxes(wrap,offer);
     const discount=Number(offer.customer_discount_percent);
-    if(Number.isFinite(discount)&&discount>0)wrap.append(node('p','', 'نسبة الخصم التي يحصل عليها المريض عبر RAFIQ: '+discount+'%'));
     const rawLines=cleanLines(offer.price_details);
     const services=Array.isArray(partner.services)?partner.services:[];
     const choices=rawLines.length?rawLines:services;
@@ -98,9 +111,7 @@
     const wrap=node('div','note');
     wrap.append(node('strong','',offer.title||offer.service_label||'عرض معتمد'));
     if(offer.service_label)wrap.append(node('p','muted','الخدمة: '+offer.service_label));
-    const discount=Number(offer.customer_discount_percent);
-    if(Number.isFinite(discount)&&discount>0)wrap.append(node('p','', 'نسبة الخصم التي يحصل عليها المريض عبر RAFIQ: '+discount+'%'));
-    else wrap.append(node('p','muted','لا توجد نسبة خصم منشورة لهذا العرض.'));
+    appendDiscountBoxes(wrap,offer);
     return wrap;
   }
   async function run(){
@@ -153,7 +164,7 @@
     }
     const ids=partners.map(p=>p.id);
     const {data:offers,error:offerError}=await db.from('rafiq_partner_offers')
-      .select('partner_id,title,service_label,customer_discount_percent,currency,terms,price_details,starts_at,ends_at')
+      .select('partner_id,title,service_label,agreed_discount_percent,customer_discount_percent,currency,terms,price_details,starts_at,ends_at')
       .in('partner_id',ids).eq('is_active',true);
     if(offerError)console.warn('RAFIQ public offers could not be loaded',offerError);
     const activeOffers=offers||[];
@@ -206,7 +217,7 @@
     region.addEventListener('change',filter);search.addEventListener('input',filter);
     section.querySelectorAll(':scope > p, :scope > .note').forEach(el=>el.hidden=true);
     const style=node('style');
-    style.textContent='.directory-ads-title{margin:16px 0 8px;color:#087f58}.directory-ad-cards{margin:8px 0 18px}.directory-ad-card{min-width:0;overflow:hidden}.directory-ad-title{margin:4px 0;color:#087f58}.directory-ad-advertiser{font-weight:800;color:#52665d}.directory-ad-image{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px}.directory-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.directory-filters select,.directory-filters input{min-width:0;flex:1 1 190px;padding:11px;border:1px solid #cbdad3;border-radius:10px;background:#fff;color:#17372d;font:inherit}.directory-partner-card{min-width:0}img.directory-logo{display:block;width:min(100%,180px);height:112px;max-width:100%;max-height:none;object-fit:contain;object-position:center;margin:0 auto 12px;float:none}.directory-partner-card{min-width:0;max-width:100%;overflow:hidden}#directory{min-width:0;max-width:100%}.directory-partner-name{margin:4px 0;color:#087f58}.directory-partner-card h4{margin:12px 0 7px;color:#087f58}.directory-partner-card .note{margin:8px 0}.lab-price-list{display:grid;gap:6px;margin-top:8px}.lab-price-row{display:flex;justify-content:space-between;gap:10px;padding:7px 9px;border-radius:8px;background:#fff;border:1px solid #f0e6c9}.lab-test-picker{display:grid;gap:7px;margin-top:10px}.lab-test-choice{display:flex;gap:7px;align-items:flex-start}.lab-test-choice input{margin-top:6px}.lab-other-test{width:100%;padding:9px;border:1px solid #cbdad3;border-radius:8px;font:inherit}.directory-actions{margin-top:12px}.directory-actions .btn{font-size:13px}';
+    style.textContent='.directory-ads-title{margin:16px 0 8px;color:#087f58}.directory-ad-cards{margin:8px 0 18px}.directory-ad-card{min-width:0;overflow:hidden}.directory-ad-title{margin:4px 0;color:#087f58}.directory-ad-advertiser{font-weight:800;color:#52665d}.directory-ad-image{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px}.directory-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.directory-filters select,.directory-filters input{min-width:0;flex:1 1 190px;padding:11px;border:1px solid #cbdad3;border-radius:10px;background:#fff;color:#17372d;font:inherit}.directory-partner-card{min-width:0}img.directory-logo{display:block;width:min(100%,180px);height:112px;max-width:100%;max-height:none;object-fit:contain;object-position:center;margin:0 auto 12px;float:none}.directory-partner-card{min-width:0;max-width:100%;overflow:hidden}#directory{min-width:0;max-width:100%}.directory-partner-name{margin:4px 0;color:#087f58}.directory-partner-card h4{margin:12px 0 7px;color:#087f58}.directory-partner-card .note{margin:8px 0}.rafiq-discount-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:10px 0}.rafiq-discount-box{display:grid;gap:5px;padding:11px;border:1px solid #d7e7dd;border-radius:11px;background:#f3faf6}.rafiq-discount-box.patient{background:#fff9eb;border-color:#ead9ad}.rafiq-discount-label{font-size:13px;color:#52665d}.rafiq-discount-value{font-size:22px;color:#087f58}.lab-price-list{display:grid;gap:6px;margin-top:8px}.lab-price-row{display:flex;justify-content:space-between;gap:10px;padding:7px 9px;border-radius:8px;background:#fff;border:1px solid #f0e6c9}.lab-test-picker{display:grid;gap:7px;margin-top:10px}.lab-test-choice{display:flex;gap:7px;align-items:flex-start}.lab-test-choice input{margin-top:6px}.lab-other-test{width:100%;padding:9px;border:1px solid #cbdad3;border-radius:8px;font:inherit}.directory-actions{margin-top:12px}.directory-actions .btn{font-size:13px}';
     document.head.append(style);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
