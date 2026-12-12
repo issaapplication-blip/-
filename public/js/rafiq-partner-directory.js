@@ -50,7 +50,7 @@
     wrap.append(node('strong','',offer.title||offer.service_label||'خدمة مخبرية'));
     if(offer.service_label)wrap.append(node('p','muted','الخدمة: '+offer.service_label));
     const discount=Number(offer.customer_discount_percent);
-    if(Number.isFinite(discount)&&discount>0)wrap.append(node('p','', 'خصم العميل المعتمد: '+discount+'%'));
+    if(Number.isFinite(discount)&&discount>0)wrap.append(node('p','', 'نسبة الخصم التي يحصل عليها المريض عبر RAFIQ: '+discount+'%'));
     const rawLines=cleanLines(offer.price_details);
     const services=Array.isArray(partner.services)?partner.services:[];
     const choices=rawLines.length?rawLines:services;
