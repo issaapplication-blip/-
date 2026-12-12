@@ -45,11 +45,11 @@ table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:right
 <div id="referralPreview" class="notice hidden" aria-live="polite"></div>
 <div id="redeemControls" class="hidden">
 <label>قيمة الخدمة الفعلية قبل الخصم</label><input id="gross" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="تُدخل القيمة الفعلية للفاتورة">
-<p class="muted">يحسب النظام الخصم والرسوم تلقائياً حسب الاتفاق المعتمد. لا يمكن تعديل نسب الخصم من هذه الصفحة.</p>
+<p class="muted">يحسب النظام خصم المريض وحصة RAFIQ تلقائياً حسب الاتفاق المعتمد. لا يمكن تعديل نسب الخصم من هذه الصفحة.</p>
 <div class="actions"><button class="btn" id="redeem">تأكيد إتمام المعاملة</button></div>
 </div><div id="redeemResult"></div>
 </section>
-<section class="card"><h2>الاتفاقات والأسعار المعتمدة</h2><div class="scroll"><table><thead><tr><th>العرض</th><th>الخدمة</th><th>خصم المؤسسة</th><th>خصم العميل</th><th>حصة RAFIQ</th><th>قائمة الأسعار</th></tr></thead><tbody id="offerRows"></tbody></table></div></section>\n<section class="card"><h2>ملخص الإحالات والأكواد</h2><div class="grid" id="stats"></div><div class="scroll"><table><thead><tr><th>مرجع الحالة</th><th>الخدمة</th><th>حالة الإحالة</th><th>حالة الكود</th><th>تاريخ الإصدار</th></tr></thead><tbody id="refRows"></tbody></table></div></section>
+<section class="card"><h2>الاتفاقات والأسعار المعتمدة</h2><div class="scroll"><table><thead><tr><th>العرض</th><th>الخدمة</th><th>الخصم الإجمالي المتفق عليه من المركز</th><th>خصم المريض عبر RAFIQ</th><th>حصة RAFIQ من الاتفاق</th><th>قائمة الأسعار</th></tr></thead><tbody id="offerRows"></tbody></table></div></section>\n<section class="card"><h2>ملخص الإحالات والأكواد</h2><div class="grid" id="stats"></div><div class="scroll"><table><thead><tr><th>مرجع الحالة</th><th>الخدمة</th><th>حالة الإحالة</th><th>حالة الكود</th><th>تاريخ الإصدار</th></tr></thead><tbody id="refRows"></tbody></table></div></section>
 <section class="card"><h2>المعاملات المكتملة</h2><div class="scroll"><table><thead><tr><th>التاريخ</th><th>قيمة الخدمة</th><th>خصم العميل</th><th>المستحق لـ RAFIQ</th><th>صافي المركز بعد التسوية</th></tr></thead><tbody id="redemptionRows"></tbody></table></div></section>
 <section class="card"><h2>إشعارات RAFIQ</h2><div id="partnerNotifications" class="notice">لا توجد إشعارات جديدة.</div></section>
 <section class="card"><h2>الكشوف اليومية — 16:00 بتوقيت لبنان</h2><p class="muted">تعرض هذه الكشوف العمليات من إقفال الساعة 16:00 في اليوم السابق حتى إقفال الساعة 16:00 في التاريخ الموضح. إذا كان عقد مؤسستكم أسبوعياً فلن تظهر كشوف يومية مستحقة.</p><div class="scroll"><table><thead><tr><th>تاريخ الإقفال</th><th>عدد العمليات</th><th>عمولة RAFIQ المستحقة</th><th>الحالة</th></tr></thead><tbody id="dailyStatementRows"></tbody></table></div></section>
