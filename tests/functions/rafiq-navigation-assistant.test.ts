@@ -64,7 +64,7 @@ test("specialty intake remains bounded and appears inside the three approved dir
       expect(directory).toContain('data-category="' + category + '"' );
       expect(directory).toContain("rafiq-partner-application.js");
     } else {
-      expect(directory).not.toContain('href="' + cleanRoute + '"' );
+      expect(directory).toContain('href="' + cleanRoute + '"' );
       expect(directory).not.toContain('id="rafigPartnerApplication"');
       expect(directory).not.toContain("rafiq-partner-application.js");
     }
@@ -116,6 +116,7 @@ test("public specialty pages keep their routes and embed only approved applicati
       expect(page).not.toContain("rafiq-partner-application.js");
     }
     expect(page).toContain("wa.me/96181506299");
+    if (embedded) expect(page).toContain("فتح رابط التقديم السابق");
   }
   for (const route of ["/join-laboratory", "/join-radiology", "/join-physiotherapy", "/join-medical-equipment"]) {
     expect(redirects).toContain(route);
