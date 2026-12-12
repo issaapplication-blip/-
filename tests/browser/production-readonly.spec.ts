@@ -43,7 +43,7 @@ test("homepage internal links resolve on the official origin", async ({ request 
   const response = await request.get(ORIGIN + "/");
   expect(response.status()).toBe(200);
   const html = await response.text();
-  const hrefs = [...html.matchAll(/href\\s*=\\s*["']([^"']+)["']/gi)].map(match => match[1]);
+  const hrefs = [...html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(match => match[1]);
   const urls = [...new Set(hrefs.map(href => new URL(href, ORIGIN)).filter(url => url.origin === ORIGIN && !url.pathname.startsWith("/#")))];
   for (const url of urls) {
     const result = await request.get(url.toString(), { timeout: 30000 });
