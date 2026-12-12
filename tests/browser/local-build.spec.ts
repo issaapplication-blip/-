@@ -67,7 +67,3 @@ test("private pages suppress referrer headers in browser-initiated requests", as
   await context.close();
 });
 
-    expect(await page.locator('meta[name="referrer"]').getAttribute("content"), path).toBe("no-referrer");
-    expect(await page.evaluate(() => document.referrerPolicy), path).toBe("no-referrer");
-  }
-});
