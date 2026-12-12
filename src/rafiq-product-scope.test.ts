@@ -117,42 +117,37 @@ describe("RAFIQ current product scope", () => {
     expect(adminHtml).not.toContain("institution_intakes");
   });
 
-  test("partner intake is embedded on approved specialty pages while legacy routes and admin review remain intact", async () => {
+  test("partner intake uses dedicated forms for the three approved specialty pages while physiotherapy stays informational", async () => {
     const routes = [
-      ["join-laboratory.html", "laboratories.html", "laboratory", "/join-laboratory", true],
-      ["join-radiology.html", "radiology.html", "radiology_center", "/join-radiology", true],
-      ["join-physiotherapy.html", "physiotherapy.html", "physiotherapy", "/join-physiotherapy", false],
-      ["join-medical-equipment.html", "medical-equipment.html", "medical_equipment_center", "/join-medical-equipment", true]
+      ["join-laboratory.html", "laboratories.html", "laboratory", "/join-laboratory"],
+      ["join-radiology.html", "radiology.html", "radiology_center", "/join-radiology"],
+      ["join-medical-equipment.html", "medical-equipment.html", "medical_equipment_center", "/join-medical-equipment"]
     ];
     const redirects = await Bun.file(new URL("../public/_redirects", import.meta.url)).text();
     const homepage = await Bun.file(new URL("../public/index.html", import.meta.url)).text();
     expect(homepage).not.toContain("<form");
     expect(homepage).not.toContain('id="rafigPartnerApplication"');
-    for (const [joinPath, servicePath, category, cleanRoute, embedded] of routes) {
+    for (const [joinPath, servicePath, category, cleanRoute] of routes) {
       const applicationPage = await Bun.file(new URL("../public/" + joinPath, import.meta.url)).text();
       const servicePage = await Bun.file(new URL("../public/" + servicePath, import.meta.url)).text();
       expect(applicationPage).toContain('id="rafigPartnerApplication"');
       expect(applicationPage).toContain('data-category="' + category + '"' );
       expect(applicationPage).toContain("rafiq-partner-application.js");
       expect(applicationPage).toContain("لا يعني الموافقة أو النشر");
-      if (embedded) {
-        expect(servicePage).toContain('id="rafigPartnerApplication"');
-        expect(servicePage).toContain('data-category="' + category + '"' );
-        expect(servicePage).toContain("rafiq-partner-application.js");
-        expect(servicePage).toContain('href="#join-request"');
-      } else {
-        expect(servicePage).not.toContain('id="rafigPartnerApplication"');
-        expect(servicePage).not.toContain("rafiq-partner-application.js");
-        expect(servicePage).toContain('href="' + cleanRoute + '"' );
-      }
+      expect(servicePage).toContain('href="' + cleanRoute + '"' );
+      expect(servicePage).not.toContain('id="rafigPartnerApplication"');
+      expect(servicePage).not.toContain("rafiq-partner-application.js");
       expect(redirects).toContain("/" + joinPath + " " + cleanRoute + " 301");
       expect(servicePage).toContain('data-rafiq-install');
       expect(servicePage).toContain('rel="manifest"');
-      expect(servicePage).toContain("/install-app.js?v=98");
+      expect(servicePage).toContain("/install-app.js?v=99");
     }
+    const physiotherapy = await Bun.file(new URL("../public/physiotherapy.html", import.meta.url)).text();
+    expect(physiotherapy).not.toContain('href="/join-physiotherapy"');
+    expect(physiotherapy).not.toContain('id="rafigPartnerApplication"');
     const installController = await Bun.file(new URL("../public/install-app.js", import.meta.url)).text();
-    const cacheVersion = serviceWorker.match(/var CACHE = "rafig-v(\d+)-\d{8}";/)?.[1];
-    const registrationVersion = installController.match(/serviceWorker\.register\("\/sw\.js\?v=(\d+)"/)?.[1];
+    const cacheVersion = serviceWorker.match(/var CACHE = "rafig-v(\\d+)-\\d{8}";/)?.[1];
+    const registrationVersion = installController.match(/serviceWorker\\.register\\("\\/sw\\.js\\?v=(\\d+)"/)?.[1];
     expect(cacheVersion).toBeTruthy();
     expect(registrationVersion).toBe(cacheVersion);
     expect(partnerApplicationForm).toContain("/functions/v1/partner-application-intake");
