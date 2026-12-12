@@ -97,13 +97,13 @@ test("new partner registration and admin review scripts are syntactically valid"
 
 test("public specialty pages keep their routes and embed only approved application forms", () => {
   const routes = [
-    ["laboratories.html", "laboratory", true],
-    ["radiology.html", "radiology_center", true],
-    ["physiotherapy.html", "physiotherapy", false],
-    ["medical-equipment.html", "medical_equipment_center", true]
+    ["laboratories.html", "laboratory", true, "/join-laboratory"],
+    ["radiology.html", "radiology_center", true, "/join-radiology"],
+    ["physiotherapy.html", "physiotherapy", false, "/join-physiotherapy"],
+    ["medical-equipment.html", "medical_equipment_center", true, "/join-medical-equipment"]
   ];
   const redirects = read("public/_redirects");
-  for (const [pageName, category, embedded] of routes) {
+  for (const [pageName, category, embedded, cleanRoute] of routes) {
     const page = read("public/" + pageName);
     if (embedded) {
       expect(page).toContain('href="#join-request"');
@@ -111,10 +111,12 @@ test("public specialty pages keep their routes and embed only approved applicati
       expect(page).toContain('data-category="' + category + '"' );
       expect(page).toContain("rafiq-partner-application.js?v=5");
     } else {
-      expect(page).not.toContain('href="/join-physiotherapy"');
+      expect(page).toContain('href="' + cleanRoute + '"' );
       expect(page).not.toContain('id="rafigPartnerApplication"');
       expect(page).not.toContain("rafiq-partner-application.js");
     }
+    expect(page).toContain('href="' + cleanRoute + '"' );
+    if (embedded) expect(page).toContain("فتح رابط التقديم السابق");
     expect(page).toContain("wa.me/96181506299");
     if (embedded) expect(page).toContain("فتح رابط التقديم السابق");
   }
