@@ -208,3 +208,73 @@ test("production install controller remains parseable and contains the Android W
   expect(() => new Function(source)).not.toThrow();
   expect(source).toContain('ua.indexOf("version/4.0")');
 });
+
+
+test("production homepage is informational and contains no partner application form", async ({ request }) => {
+  const response = await request.get(ORIGIN + "/");
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).not.toContain('id="rafigPartnerApplication"');
+  expect(html).not.toContain('id="rafigPartnerApplicationForm"');
+  expect(html).toContain("لا تُرسل منها طلبات انضمام أو نماذج تسجيل");
+  for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
+    expect(html).toContain('href="' + path + '"');
+  }
+});
+
+test("production specialty pages embed forms only for laboratories, radiology, and medical equipment", async ({ browser }) => {
+  const approved = [
+    { path: "/laboratories.html", title: /المختبرات الطبية/, formTitle: /تسجيل مختبر طبي/, category: "laboratory" },
+    { path: "/radiology.html", title: /مراكز الأشعة والتصوير الطبي/, formTitle: /تسجيل مركز أشعة وتصوير طبي/, category: "radiology_center" },
+    { path: "/medical-equipment.html", title: /بيع وتأجير المعدات الطبية/, formTitle: /تسجيل جهة بيع وتأجير المعدات الطبية/, category: "medical_equipment_center" }
+  ];
+  const context = await browser.newContext({ locale: "ar-LB", viewport: { width: 390, height: 844 } });
+  for (const item of approved) {
+    const page = await context.newPage();
+    const response = await page.goto(ORIGIN + item.path, { waitUntil: "domcontentloaded" });
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("h1")).toContainText(item.title);
+    await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplication")).toContainText(item.formTitle);
+    await expect(page.locator('#rafigPartnerApplication input[name="name"]')).toBeVisible();
+    await expect(page.locator('#rafigPartnerApplication input[name="contact_email"]')).toBeVisible();
+    await expect(page.locator('#rafigPartnerApplication textarea[name="services"]')).toBeVisible();
+    await expect(page.locator('#rafigPartnerApplication input[name="terms_accepted"]')).toBeVisible();
+    expect(await page.locator("html").getAttribute("dir")).toBe("rtl");
+    await page.close();
+  }
+  const physio = await context.newPage();
+  const response = await physio.goto(ORIGIN + "/physiotherapy.html", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(physio.locator("h1")).toContainText(/مراكز العلاج الفيزيائي/);
+  await expect(physio.locator("#rafigPartnerApplication")).toHaveCount(0);
+  await expect(physio.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
+  await expect(physio.locator('a[href="/join-physiotherapy"]')).toHaveCount(1);
+  await physio.close();
+  await context.close();
+});
+
+test("the four exact approved specialty URLs remain reachable with their original query strings", async ({ request }) => {
+  const aliasOrigin = "https://ui-rafiq-global-header-and-s-es7i.rafiq-lebanon.pages.dev";
+  const cases = [
+    { path: "/laboratories.html?utm_source=chatgpt.com", title: /المختبرات الطبية/, embedded: true },
+    { path: "/radiology.html?utm_source=chatgpt.com", title: /مراكز الأشعة والتصوير الطبي/, embedded: true },
+    { path: "/physiotherapy.html?utm_source=chatgpt.com", title: /مراكز العلاج الفيزيائي/, embedded: false },
+    { path: "/medical-equipment.html?utm_source=chatgpt.com", title: /بيع وتأجير المعدات الطبية/, embedded: true }
+  ];
+  for (const item of cases) {
+    const url = aliasOrigin + item.path;
+    const response = await request.get(url, { timeout: 30000, maxRedirects: 0 });
+    expect(response.status(), item.path).toBe(200);
+    expect(response.url()).toBe(url);
+    const html = await response.text();
+    expect(html).toMatch(item.title);
+    if (item.embedded) {
+      expect(html).toContain('id="rafigPartnerApplication"');
+      expect(html).toContain("rafiq-partner-application.js?v=5");
+    } else {
+      expect(html).not.toContain('id="rafigPartnerApplication"');
+      expect(html).not.toContain("rafiq-partner-application.js");
+    }
+  }
+});
