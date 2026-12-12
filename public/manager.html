@@ -179,6 +179,7 @@ th{background:#f7fbf9;color:#087f58}
   <div class="qr-grid">
     <div class="detail">
       <h3>إنشاء عرض واتفاق سعر</h3>
+      <p class="small">الخصم الإجمالي المتفق عليه من المركز يُقسّم إلى نسبة يحصل عليها المريض عبر RAFIQ ونسبة حصة RAFIQ. مجموع النسبتين لا يتجاوز الخصم الإجمالي، وجميع النسب من سعر الخدمة الأصلي.</p>
       <label class="qr-field">المركز المتعاقد
         <select id="offerPartner"></select>
       </label>
@@ -192,13 +193,13 @@ th{background:#f7fbf9;color:#087f58}
         <textarea id="offerPriceDetails" rows="2" maxlength="1500" placeholder="السعر قبل الخصم وبعده، أو قائمة الأسعار المتفق عليها"></textarea>
       </label>
       <div class="qr-grid">
-        <label class="qr-field">الخصم المتفق عليه %
+        <label class="qr-field">نسبة الخصم الإجمالية المتفق عليها من المركز %
           <input id="offerAgreed" type="number" min="0.01" max="100" step="0.01" value="10">
         </label>
-        <label class="qr-field">خصم العميل %
+        <label class="qr-field">نسبة الخصم التي يحصل عليها المريض عبر RAFIQ %
           <input id="offerCustomer" type="number" min="0" max="100" step="0.01" value="10">
         </label>
-        <label class="qr-field">رسم RAFIQ %
+        <label class="qr-field">نسبة حصة RAFIQ من الاتفاق %
           <input id="offerFee" type="number" min="0" max="100" step="0.01" value="0">
         </label>
         <label class="qr-field">العملة
@@ -437,7 +438,7 @@ function renderServiceCategory(category){
   target.innerHTML='<article class="service-center service-center-file" data-service-center="'+esc(p.id)+'"><div class="service-page-head"><button class="btn alt" type="button" data-close-center-file>← قائمة المراكز</button><h3>'+esc(p.name)+'</h3></div><div class="service-center-grid"><div><b>الاختصاص:</b> '+esc(names[category])+'</div><div><b>المنطقة:</b> '+esc(p.region||'—')+'</div><div><b>العنوان:</b> '+esc(p.address||'—')+'</div><div><b>الهاتف:</b> <span dir="ltr">'+esc(p.public_phone||'—')+'</span></div><div><b>واتساب:</b> <span dir="ltr">'+esc(p.public_whatsapp||'—')+'</span></div><div><b>الموقع:</b> '+(p.website?'<a href="'+esc(p.website)+'" target="_blank" rel="noopener">فتح الموقع</a>':'—')+'</div><div><b>مسؤول الفواتير:</b> '+esc(p.billing_contact_name||'—')+'</div><div><b>بريد الفواتير:</b> '+esc(p.billing_email||'—')+'</div><div><b>واتساب الفواتير:</b> <span dir="ltr">'+esc(p.billing_whatsapp||'—')+'</span></div><div><b>التعاقد:</b> '+esc(contract)+'</div><div><b>النشر:</b> '+esc(publication)+'</div><div><b>التسوية:</b> '+esc(p.settlement_frequency==='daily'?'يومية':p.settlement_frequency==='weekly'?'أسبوعية':p.settlement_frequency||'—')+'</div></div><div class="service-subpanel"><b>وصف المركز:</b> '+esc(p.description||'—')+'<br><b>الخدمات:</b> '+esc(Array.isArray(p.services)?p.services.join('، '):p.services||'—')+'</div>'+
     '<div class="service-subpanel"><strong>المسؤولون المرتبطون بهذا المركز</strong>'+(linkedUsers.length?linkedUsers.map(u=>{const profile=directoryUserProfiles.find(x=>x.id===u.user_id);return '<p>'+esc(u.role==='owner'?'مسؤول المؤسسة':'موظف المركز')+' · '+esc(profile?.email||'حساب مرتبط')+'</p>';}).join(''):'<p class="small">لا توجد حسابات مسؤولين أو موظفين مرتبطة بهذا المركز حالياً.</p>')+'</div>'+
     '<div class="service-subpanel"><strong>فروع المركز</strong>'+(Array.isArray(p.branches)&&p.branches.length?p.branches.map(b=>'<p>'+esc(typeof b==='string'?b:(b.name||b.address||JSON.stringify(b)))+'</p>').join(''):typeof p.branches==='string'&&p.branches.trim()?'<p>'+esc(p.branches)+'</p>':'<p class="small">لا توجد بيانات فروع محفوظة في سجل هذا المركز حالياً.</p>')+'</div>'+
-    '<div class="service-subpanel"><strong>عروض هذا المركز وأسعاره فقط</strong>'+(offers.length?offers.map(o=>'<p>'+esc(o.title)+' — '+esc(o.service_label||'')+' · خصم العميل '+esc(o.customer_discount_percent)+'% · '+esc(o.price_details||'لا توجد تفاصيل أسعار')+' · '+(o.is_active?'نشط':'غير نشط')+'</p>').join(''):'<p class="small">لا توجد عروض مسجلة لهذا المركز.</p>')+'</div>'+
+    '<div class="service-subpanel"><strong>عروض هذا المركز وأسعاره فقط</strong>'+(offers.length?offers.map(o=>'<p>'+esc(o.title)+' — '+esc(o.service_label||'')+' · خصم المريض عبر RAFIQ '+esc(o.customer_discount_percent)+'% · حصة RAFIQ '+esc(o.platform_fee_percent)+'% · '+esc(o.price_details||'لا توجد تفاصيل أسعار')+' · '+(o.is_active?'نشط':'غير نشط')+'</p>').join(''):'<p class="small">لا توجد عروض مسجلة لهذا المركز.</p>')+'</div>'+
     '<div class="service-subpanel"><strong>رموز QR الخاصة بهذا المركز</strong>'+(coupons.length?coupons.map(x=>'<p><span dir="ltr">'+esc(x.code_prefix||'QR')+'</span> · '+esc(({issued:'صادر',redeemed:'مستعمل',cancelled:'ملغى',expired:'منتهي'}[x.status]||x.status))+' · '+esc(formatDate(x.issued_at))+'</p>').join(''):'<p class="small">لا توجد رموز صادرة لهذا المركز.</p>')+'</div>'+
     '<div class="service-subpanel"><strong>سجل استعمال هذا المركز</strong>'+(redemptions.length?redemptions.map(x=>'<p>'+esc(offerName(x.offer_id))+' · '+esc(x.gross_amount)+' '+esc(x.currency)+' · صافي المركز '+esc(x.partner_net_amount)+' · '+esc(formatDate(x.redeemed_at))+'</p>').join(''):'<p class="small">لا توجد عمليات استعمال مسجلة.</p>')+'</div>'+
     '<div class="service-subpanel"><strong>عقود ومستندات وأسعار هذا المركز</strong>'+(docs.length?docs.map(d=>'<p>'+esc(d.file_name)+' · '+esc(d.document_type)+' · '+esc(formatDate(d.uploaded_at))+'</p>').join(''):'<p class="small">لا توجد مستندات محفوظة لهذا المركز.</p>')+'</div>'+
@@ -675,7 +676,7 @@ $('couponPartner').addEventListener('change',fillOfferSelect);
 $('createOffer').onclick=async()=>{
   const partnerId=$('offerPartner').value,title=$('offerTitle').value.trim(),service=$('offerService').value.trim();
   const agreed=Number($('offerAgreed').value),customer=Number($('offerCustomer').value),fee=Number($('offerFee').value);
-  if(!partnerId||!title||!service||!(agreed>0&&agreed<=100)||customer<0||fee<0||customer+fee>agreed){showMsg('تحقق من المركز والعرض ونسب الخصم والرسوم؛ مجموع خصم العميل ورسوم RAFIQ لا يتجاوز الخصم المتفق عليه.');return;}
+  if(!partnerId||!title||!service||!(agreed>0&&agreed<=100)||customer<0||fee<0||customer+fee>agreed){showMsg('تحقق من المركز والعرض ونسب الخصم والرسوم؛ مجموع خصم المريض وحصة RAFIQ لا يتجاوز الخصم الإجمالي المتفق عليه.');return;}
   const starts=$('offerStarts').value?new Date($('offerStarts').value).toISOString():null;
   const ends=$('offerEnds').value?new Date($('offerEnds').value).toISOString():null;
   if(starts&&ends&&new Date(ends)<=new Date(starts)){showMsg('تاريخ نهاية العرض يجب أن يكون بعد تاريخ بدايته.');return;}
