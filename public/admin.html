@@ -594,7 +594,11 @@ function renderPartnerApplications(category){
   const rows=directoryApplications.filter(a=>a.category===category);
   if(!rows.length){target.innerHTML='<p class="small">لا توجد طلبات تسجيل واردة لهذا الاختصاص حالياً.</p>';return;}
   target.innerHTML=rows.map(a=>{
-    const details=a.service_details&&typeof a.service_details==='object'?(a.service_details.description||JSON.stringify(a.service_details)):'—';
+    const serviceDetails=a.service_details&&typeof a.service_details==='object'?a.service_details:{};
+    const details=serviceDetails.description||'—';
+    const centerDiscount=serviceDetails.center_discount_percent;
+    const patientDiscount=serviceDetails.patient_discount_percent;
+    const proposedDiscounts='<div class="service-subpanel"><b>نسب الخصم المقترحة من مقدم الطلب (غير معتمدة بعد):</b><br>خصم المركز ضمن اتفاق RAFIQ: '+(centerDiscount!==null&&centerDiscount!==undefined?esc(centerDiscount)+'%':'لم يحدد')+'<br>خصم المريض المقترح: '+(patientDiscount!==null&&patientDiscount!==undefined?esc(patientDiscount)+'%':'لم يحدد')+'</div>';
     const branches=Array.isArray(a.branches)?a.branches.join('، '):'—';
     const services=Array.isArray(a.services)?a.services.join('، '):'—';
     const status=statusLabel(a.status);
@@ -603,7 +607,7 @@ function renderPartnerApplications(category){
       '<div class="service-actions"><button class="btn gold" type="button" data-partner-app-action="review" data-partner-app-id="'+esc(a.id)+'">وضع قيد المراجعة</button><button class="btn" type="button" data-partner-app-action="approve" data-partner-app-id="'+esc(a.id)+'">اعتماد وإنشاء ملف المركز</button><button class="btn danger" type="button" data-partner-app-action="reject" data-partner-app-id="'+esc(a.id)+'">رفض وحفظ</button></div>';
     return '<article class="service-center"><div class="actions" style="justify-content:space-between"><h3>'+esc(a.name)+'</h3><span class="badge '+statusClass(a.status)+'">'+esc(status)+'</span></div>'+
       '<div class="service-center-grid"><div><b>رقم الترخيص / السجل:</b> '+esc(a.registration_number||'—')+'</div><div><b>المنطقة:</b> '+esc(a.region)+'</div><div><b>العنوان:</b> '+esc(a.address)+'</div><div><b>هاتف المؤسسة:</b> <span dir="ltr">'+esc(a.public_phone)+'</span></div><div><b>واتساب المؤسسة:</b> <span dir="ltr">'+esc(a.public_whatsapp||'—')+'</span></div><div><b>الموقع:</b> '+esc(a.website||'—')+'</div><div><b>المسؤول:</b> '+esc(a.contact_name)+'</div><div><b>بريد المسؤول:</b> '+esc(a.contact_email)+'</div><div><b>هاتف المسؤول:</b> <span dir="ltr">'+esc(a.contact_phone)+'</span></div><div><b>بريد حساب الموظف لاحقاً:</b> '+esc(a.staff_email)+'</div><div><b>مسؤول الفواتير:</b> '+esc(a.billing_contact_name||'—')+'</div><div><b>بريد الفواتير:</b> '+esc(a.billing_email||'—')+'</div></div>'+
-      '<div class="service-subpanel"><b>الخدمات / المنتجات:</b> '+esc(services)+'<br><b>الفروع:</b> '+esc(branches)+'<br><b>تفاصيل الاختصاص:</b> '+esc(details)+'<br><b>نبذة:</b> '+esc(a.description||'—')+'<br><b>ملاحظات مقدم الطلب:</b> '+esc(a.notes||'—')+'</div>'+
+      '<div class="service-subpanel"><b>الخدمات / المنتجات:</b> '+esc(services)+'<br><b>الفروع:</b> '+esc(branches)+'<br><b>تفاصيل الاختصاص:</b> '+esc(details)+'<br><b>نبذة:</b> '+esc(a.description||'—')+'<br><b>ملاحظات مقدم الطلب:</b> '+esc(a.notes||'—')+'</div>'+proposedDiscounts+
       '<p class="small">نوع الجهة: '+esc(labels[category]||category)+' · تاريخ التقديم: '+esc(formatDate(a.submitted_at))+'</p>'+created+actions+'</article>';
   }).join('');
 }
