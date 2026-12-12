@@ -117,32 +117,42 @@ describe("RAFIQ current product scope", () => {
     expect(adminHtml).not.toContain("institution_intakes");
   });
 
-  test("partner applications use dedicated specialty URLs, bounded Edge intake, and admin review", async () => {
+  test("partner intake is embedded on approved specialty pages while legacy routes and admin review remain intact", async () => {
     const routes = [
-      ["join-laboratory.html", "laboratories.html", "laboratory", "/join-laboratory"],
-      ["join-radiology.html", "radiology.html", "radiology_center", "/join-radiology"],
-      ["join-physiotherapy.html", "physiotherapy.html", "physiotherapy", "/join-physiotherapy"],
-      ["join-medical-equipment.html", "medical-equipment.html", "medical_equipment_center", "/join-medical-equipment"]
+      ["join-laboratory.html", "laboratories.html", "laboratory", "/join-laboratory", true],
+      ["join-radiology.html", "radiology.html", "radiology_center", "/join-radiology", true],
+      ["join-physiotherapy.html", "physiotherapy.html", "physiotherapy", "/join-physiotherapy", false],
+      ["join-medical-equipment.html", "medical-equipment.html", "medical_equipment_center", "/join-medical-equipment", true]
     ];
     const redirects = await Bun.file(new URL("../public/_redirects", import.meta.url)).text();
-    for (const [joinPath, servicePath, category, cleanRoute] of routes) {
+    const homepage = await Bun.file(new URL("../public/index.html", import.meta.url)).text();
+    expect(homepage).not.toContain("<form");
+    expect(homepage).not.toContain('id="rafigPartnerApplication"');
+    for (const [joinPath, servicePath, category, cleanRoute, embedded] of routes) {
       const applicationPage = await Bun.file(new URL("../public/" + joinPath, import.meta.url)).text();
       const servicePage = await Bun.file(new URL("../public/" + servicePath, import.meta.url)).text();
       expect(applicationPage).toContain('id="rafigPartnerApplication"');
       expect(applicationPage).toContain('data-category="' + category + '"' );
       expect(applicationPage).toContain("rafiq-partner-application.js");
       expect(applicationPage).toContain("لا يعني الموافقة أو النشر");
-      expect(servicePage).not.toContain('id="rafigPartnerApplication"');
-      expect(servicePage).not.toContain("rafiq-partner-application.js");
-      expect(servicePage).toContain('href="' + cleanRoute + '"' );
+      if (embedded) {
+        expect(servicePage).toContain('id="rafigPartnerApplication"');
+        expect(servicePage).toContain('data-category="' + category + '"' );
+        expect(servicePage).toContain("rafiq-partner-application.js");
+        expect(servicePage).toContain('href="#join-request"');
+      } else {
+        expect(servicePage).not.toContain('id="rafigPartnerApplication"');
+        expect(servicePage).not.toContain("rafiq-partner-application.js");
+        expect(servicePage).not.toContain('href="' + cleanRoute + '"' );
+      }
       expect(redirects).toContain("/" + joinPath + " " + cleanRoute + " 301");
       expect(servicePage).toContain('data-rafiq-install');
       expect(servicePage).toContain('rel="manifest"');
       expect(servicePage).toContain("/install-app.js?v=98");
     }
     const installController = await Bun.file(new URL("../public/install-app.js", import.meta.url)).text();
-    const cacheVersion = serviceWorker.match(/var CACHE = "rafig-v(\d+)-\d{8}";/)?.[1];
-    const registrationVersion = installController.match(/serviceWorker\.register\("\/sw\.js\?v=(\d+)"/)?.[1];
+    const cacheVersion = serviceWorker.match(/var CACHE = "rafig-v(\\d+)-\\d{8}";/)?.[1];
+    const registrationVersion = installController.match(/serviceWorker\\.register\\("\/sw\\.js\\?v=(\\d+)"/)?.[1];
     expect(cacheVersion).toBeTruthy();
     expect(registrationVersion).toBe(cacheVersion);
     expect(partnerApplicationForm).toContain("/functions/v1/partner-application-intake");
@@ -158,7 +168,6 @@ describe("RAFIQ current product scope", () => {
     expect(adminHtml).toContain("db.rpc('rafiq_approve_partner_application'");
     expect(adminHtml).toContain("servicesHubSection");
   });
-
   test("admin issues center-bound one-time QR coupons and manages offers and contract files", () => {
     expect(adminHtml).toContain('id="qrManagementSection"');
     expect(adminHtml).toContain("db.rpc('rafiq_issue_partner_coupon'");
