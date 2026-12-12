@@ -1,7 +1,7 @@
 /* RAFIQ | رفيق — reliable PWA install controller */
 (function () {
   "use strict";
-  if (window.__RAFIQ_INSTALL_CONTROLLER_V100__) return;
+  if (window.__RAFIQ_INSTALL_CONTROLLER_V101__) return;
   window.__RAFIQ_INSTALL_CONTROLLER_V100__ = true;
 
   var deferredPrompt = null;
@@ -133,7 +133,6 @@
     deferredPrompt = null;
     log("appinstalled event received");
     hideInstallUI();
-    showHint("تم تثبيت RAFIQ بنجاح على هذا الجهاز.");
     window.dispatchEvent(new CustomEvent("rafig:pwa-installed"));
   });
 
@@ -151,7 +150,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js?v=110", { scope: "/", updateViaCache: "none" })
+      navigator.serviceWorker.register("/sw.js?v=111", { scope: "/", updateViaCache: "none" })
         .then(function (registration) {
           log("service worker registered", registration.scope);
           if (registration && registration.update) registration.update().catch(function () {});
