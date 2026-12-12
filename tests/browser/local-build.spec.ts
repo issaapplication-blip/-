@@ -52,9 +52,9 @@ test("built Cloudflare headers keep no-referrer scoped to private pages", () => 
   const headers = readFileSync(resolve(process.cwd(), "dist/_headers"), "utf8");
   expect(headers).not.toContain("Referrer-Policy: strict-origin-when-cross-origin");
   for (const path of ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]) {
-    const start = headers.indexOf(path + "\\n");
+    const start = headers.indexOf(path + "\n");
     expect(start, path).toBeGreaterThanOrEqual(0);
-    const next = headers.indexOf("\\n\\n", start);
+    const next = headers.indexOf("\n\n", start);
     const block = headers.slice(start, next < 0 ? undefined : next);
     expect(block, path).toContain("Referrer-Policy: no-referrer");
   }
