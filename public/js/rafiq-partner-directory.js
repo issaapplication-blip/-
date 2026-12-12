@@ -106,6 +106,7 @@
   async function run(){
     const heading=[...document.querySelectorAll('h2')].find(x=>x.textContent.includes('الإعلانات المعتمدة'));
     if(!heading||!window.supabase||!category)return;
+    const db=window.supabase.createClient(URL,KEY);
     const section=heading.parentElement;
     heading.textContent='دليل الجهات والخدمات';
     const adsHeading=node('h3','directory-ads-title','الإعلانات المعتمدة لهذا الاختصاص');
@@ -140,7 +141,6 @@
     adsBox.insertAdjacentElement('afterend',controls);
     const box=node('div','grid directory-cards');box.id='rafiqLivePartnerDirectory';
     controls.insertAdjacentElement('afterend',box);
-    const db=window.supabase.createClient(URL,KEY);
     const {data:partners,error}=await db.from('rafiq_partners')
       .select('id,name,description,region,address,public_phone,public_whatsapp,website,services,logo_url')
       .eq('category',category).eq('contract_status','active').eq('publication_status','published')
