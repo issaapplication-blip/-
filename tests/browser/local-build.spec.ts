@@ -60,3 +60,42 @@ test("built Cloudflare headers keep no-referrer scoped to private pages", () => 
     expect(block, path).toContain("Referrer-Policy: no-referrer");
   }
 });
+
+
+test("homepage is informational and routes users to all four unchanged specialty pages", async ({ page }) => {
+  await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
+  await expect(page.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
+  for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
+    await expect(page.locator('.service-category-grid a[href="' + path + '"]')).toBeVisible();
+  }
+  await expect(page.getByText(/لا تُرسل منها طلبات انضمام أو نماذج تسجيل/)).toBeVisible();
+});
+
+test("partner intake is embedded only in the three approved specialty pages", async ({ browser }) => {
+  const cases = [
+    { path: "/laboratories.html", category: "laboratory", title: /المختبرات الطبية/ },
+    { path: "/radiology.html", category: "radiology_center", title: /مراكز الأشعة والتصوير الطبي/ },
+    { path: "/medical-equipment.html", category: "medical_equipment_center", title: /بيع وتأجير المعدات الطبية/ }
+  ];
+  for (const item of cases) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
+    const response = await page.goto(ORIGIN + item.path, { waitUntil: "domcontentloaded" });
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplicationForm input[name=name]")).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplicationForm input[name=contact_email]")).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplicationForm textarea[name=services]")).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplicationForm input[name=terms_accepted]")).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplication")).toContainText("تراجع إدارة RAFIQ");
+    expect(await page.locator("html").getAttribute("dir")).toBe("rtl");
+    await page.close();
+  }
+  const physiotherapy = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
+  const response = await physiotherapy.goto(ORIGIN + "/physiotherapy.html", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(physiotherapy.locator("#rafigPartnerApplication")).toHaveCount(0);
+  await expect(physiotherapy.locator('a[href="/join-physiotherapy"]')).toHaveCount(1);
+  await expect(physiotherapy.getByRole("heading", { name: /مراكز العلاج الفيزيائي/ })).toBeVisible();
+  await physiotherapy.close();
+});
