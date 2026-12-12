@@ -79,6 +79,35 @@ test("PWA manifest and service worker are served with valid metadata", async ({ 
   expect(source).toContain("Never cache API responses or private/admin surfaces");
 });
 
+
+test("unauthenticated admin and partner surfaces expose only their login gates", async ({ browser }) => {
+  const context = await browser.newContext({ locale: "ar-LB" });
+  const page = await context.newPage();
+
+  await page.goto(ORIGIN + "/admin.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#auth")).toBeVisible();
+  await expect(page.locator("#googleLogin")).toBeVisible();
+  await expect(page.locator("#dashboard")).toBeHidden();
+  await expect(page.locator("#adminQuickNav")).toBeHidden();
+
+  await page.goto(ORIGIN + "/manager.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#auth")).toBeVisible();
+  await expect(page.locator("#googleLogin")).toBeVisible();
+  await expect(page.locator("#dashboard")).toBeHidden();
+
+  await page.goto(ORIGIN + "/partner-management.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#login")).toBeVisible();
+  await expect(page.locator("#googleLogin")).toBeVisible();
+  await expect(page.locator("#app")).toBeHidden();
+
+  await page.goto(ORIGIN + "/partner-portal.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#login")).toBeVisible();
+  await expect(page.locator("#loginBtn")).toBeVisible();
+  await expect(page.locator("#portal")).toBeHidden();
+
+  await context.close();
+});
+
 test("private pages carry no-store and noindex metadata", async ({ request }) => {
   const privatePages = ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html"];
   if (process.env.GITHUB_EVENT_NAME === "push") privatePages.push("/agent.html");
