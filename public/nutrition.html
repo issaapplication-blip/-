@@ -19,7 +19,7 @@
 </head>
 <body>
 <main>
-<header class="topbar"><a href="/" aria-label="العودة إلى الصفحة الرئيسية">← الرئيسية</a><span class="brand">RAFIQ | رفيق</span><a href="/research-library.html">المكتبة الطبية</a></header>
+<header class="topbar"><a href="/" aria-label="العودة إلى الصفحة الرئيسية">← الرئيسية</a><span class="brand">RAFIQ | رفيق</span><a href="/health-calculator.html">الحاسبات الصحية</a></header>
 <section class="card hero">
   <div style="font-size:38px">🥗</div>
   <h1>متابع التغذية وحساب السعرات</h1>
@@ -31,6 +31,36 @@
   <p id="accountInfo" class="muted">يمكنك استخدام السجل محلياً دون تسجيل الدخول، أو تسجيل الدخول بحساب Google لحفظه في حسابك.</p>
   <div class="actions"><button class="btn" id="signInButton" type="button">تسجيل الدخول بحساب Google</button><button class="btn alt hidden" id="signOutButton" type="button">تسجيل الخروج</button><button class="btn gold hidden" id="migrateButton" type="button">نقل السجلات المحلية إلى حسابي</button></div>
   <p id="statusMessage" class="status" role="status" aria-live="polite">جارٍ تحميل الأداة…</p>
+</section>
+<section class="card" aria-labelledby="targetHeading">
+  <h2 id="targetHeading">حساب الاحتياج اليومي والمغذيات</h2>
+  <p class="muted">حساب تقديري لمعدل الأيض والطاقة اللازمة للمحافظة على الوزن، مع توزيع إرشادي للمغذيات. لا يُنشئ حمية علاجية.</p>
+  <form id="targetForm">
+    <div class="form-grid">
+      <div class="field"><label for="targetAge">العمر (18 سنة فأكثر)</label><input id="targetAge" type="number" min="18" max="100" required></div>
+      <div class="field"><label for="targetSex">الجنس البيولوجي للمعادلة</label><select id="targetSex"><option value="male">ذكر</option><option value="female">أنثى</option></select></div>
+      <div class="field"><label for="targetHeight">الطول (سم)</label><input id="targetHeight" type="number" min="120" max="230" step="0.1" required></div>
+      <div class="field"><label for="targetWeight">الوزن (كغ)</label><input id="targetWeight" type="number" min="25" max="350" step="0.1" required></div>
+      <div class="field"><label for="targetActivity">النشاط البدني</label><select id="targetActivity"><option value="1.2">قليل الحركة</option><option value="1.375">خفيف</option><option value="1.55">متوسط</option><option value="1.725">مرتفع</option><option value="1.9">مرتفع جداً</option></select></div>
+      <div class="field"><label for="macroStyle">توزيع المغذيات</label><select id="macroStyle"><option value="balanced">متوازن (20% بروتين، 50% كربوهيدرات، 30% دهون)</option><option value="protein">أعلى بالبروتين (30%، 40%، 30%)</option></select></div>
+    </div>
+    <div class="actions"><button class="btn" type="submit">احسب الاحتياج اليومي</button><button class="btn alt" id="clearTarget" type="button">مسح القياسات</button></div>
+  </form>
+  <div id="targetResults" class="hidden" aria-live="polite" style="margin-top:14px">
+    <div class="summary">
+      <div class="metric"><b id="targetBmr">—</b><span>الأيض الأساسي BMR</span></div>
+      <div class="metric"><b id="targetCalories">—</b><span>سعرات المحافظة TDEE</span></div>
+      <div class="metric"><b id="targetProtein">—</b><span>بروتين يومي (g)</span></div>
+      <div class="metric"><b id="targetCarbs">—</b><span>كربوهيدرات يومية (g)</span></div>
+    </div>
+    <p id="targetFat" class="muted"></p>
+    <p class="small">هذه الأرقام تقديرية للبالغين الأصحاء، وليست هدفاً علاجياً أو توصية لفقدان الوزن. لا تنطبق على الحمل أو الرضاعة أو القاصرين أو الحالات التي تتطلب حمية طبية.</p>
+    <h3>تقدم اليوم مقارنة بالهدف المحسوب</h3>
+    <div class="field"><label>السعرات الحرارية</label><progress id="progressCalories" max="1" value="0" style="width:100%;height:14px"></progress><span id="progressCaloriesText" class="small"></span></div>
+    <div class="field"><label>البروتين</label><progress id="progressProtein" max="1" value="0" style="width:100%;height:14px"></progress><span id="progressProteinText" class="small"></span></div>
+    <div class="field"><label>الكربوهيدرات</label><progress id="progressCarbs" max="1" value="0" style="width:100%;height:14px"></progress><span id="progressCarbsText" class="small"></span></div>
+    <div class="field"><label>الدهون</label><progress id="progressFat" max="1" value="0" style="width:100%;height:14px"></progress><span id="progressFatText" class="small"></span></div>
+  </div>
 </section>
 <section class="card">
   <div class="meal-head"><h2 style="margin:0">ملخص اليوم</h2><div class="field" style="min-width:170px"><label for="entryDate">التاريخ</label><input id="entryDate" type="date"></div></div>
