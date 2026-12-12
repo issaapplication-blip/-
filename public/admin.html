@@ -653,6 +653,7 @@ function renderPartnerApplicationsInbox(){
     const active=button.dataset.partnerCategoryFilter===partnerApplicationInboxFilter.category;
     button.setAttribute('aria-pressed',active?'true':'false');
     button.classList.toggle('gold',active);
+    button.classList.toggle('alt',!active);
   });
   const q=partnerApplicationInboxFilter.query.trim().toLocaleLowerCase('ar');
   const filtered=rows.filter(a=>{
