@@ -1,9 +1,9 @@
 name: Sync RAFIQ Backend to Hugging Face
 
+# Hugging Face is an optional fallback only. Production runs on Cloudflare Pages
+# and the existing Supabase Edge Functions; do not trigger HF builds on every push.
+# Run manually only after the Space quota and source configuration are verified.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
