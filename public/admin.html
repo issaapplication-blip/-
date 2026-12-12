@@ -692,6 +692,7 @@ function openServiceCategory(category){
     fillPartnerSelects();
     renderQrManagementRows();
     renderContractDocumentRows();
+    window.RAFIQAdsAdmin?.open(category,page);
     location.hash='service-'+category;
   }
 }
@@ -1209,6 +1210,7 @@ db.auth.onAuthStateChange((event)=>{
 window.addEventListener("rafiq-admin-mfa-verified",()=>{setTimeout(()=>enterDashboard(),0)});
 enterDashboard();
 </script>
+<script src="/js/rafiq-admin-ads.js?v=1" defer></script>
 <script src="/i18n.js?v=8" defer></script>
 <script src="/install-app.js?v=100" defer></script>
 <script type="module" src="/js/rafiq-openfda-admin.js?v=1"></script>
