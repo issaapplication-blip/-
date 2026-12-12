@@ -1,8 +1,8 @@
 /* RAFIQ | رفيق — reliable PWA install controller */
 (function () {
   "use strict";
-  if (window.__RAFIQ_INSTALL_CONTROLLER_V101__) return;
-  window.__RAFIQ_INSTALL_CONTROLLER_V102__ = true;
+  if (window.__RAFIQ_INSTALL_CONTROLLER_V103__) return;
+  window.__RAFIQ_INSTALL_CONTROLLER_V103__ = true;
 
   var deferredPrompt = null;
   var installBusy = false;
