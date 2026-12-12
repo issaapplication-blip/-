@@ -146,8 +146,8 @@ describe("RAFIQ current product scope", () => {
     expect(physiotherapy).not.toContain('href="/join-physiotherapy"');
     expect(physiotherapy).not.toContain('id="rafigPartnerApplication"');
     const installController = await Bun.file(new URL("../public/install-app.js", import.meta.url)).text();
-    const cacheVersion = serviceWorker.match(/var CACHE = "rafig-v(\\d+)-\\d{8}";/)?.[1];
-    const registrationVersion = installController.match(/serviceWorker\\.register\\("\\/sw\\.js\\?v=(\\d+)"/)?.[1];
+    const cacheVersion = serviceWorker.match(/var CACHE = "rafig-v(\d+)-\d{8}";/)?.[1];
+    const registrationVersion = installController.match(/serviceWorker\.register\\("\/sw\.js\\?v=(\d+)"/)?.[1];
     expect(cacheVersion).toBeTruthy();
     expect(registrationVersion).toBe(cacheVersion);
     expect(partnerApplicationForm).toContain("/functions/v1/partner-application-intake");
