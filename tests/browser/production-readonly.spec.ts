@@ -108,9 +108,11 @@ test("unauthenticated admin and partner surfaces expose only their login gates",
   await context.close();
 });
 
-test("private pages carry no-store, noindex and no-referrer document policy", async ({ request, page }) => {
+test("private pages carry no-store, noindex and suppress referrers", async ({ request, browser }) => {
   const privatePages = ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html"];
   if (process.env.GITHUB_EVENT_NAME === "push") privatePages.push("/manager.html", "/agent.html");
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const page = await context.newPage();
   for (const path of privatePages) {
     const response = await request.get(ORIGIN + path);
     expect(response.status(), path).toBe(200);
@@ -122,9 +124,18 @@ test("private pages carry no-store, noindex and no-referrer document policy", as
     if (process.env.GITHUB_EVENT_NAME === "push") {
       expect(html, path).toMatch(/<meta[^>]+name=["']referrer["'][^>]+content=["']no-referrer["']/i);
       await page.goto(ORIGIN + path, { waitUntil: "domcontentloaded" });
-      expect(await page.evaluate(() => document.referrerPolicy), path).toBe("no-referrer");
+      const probeUrl = ORIGIN + "/__referrer-policy-probe";
+      let observedReferer = "not-requested";
+      await page.route(probeUrl, async route => {
+        observedReferer = route.request().headers().referer || "";
+        await route.fulfill({ status: 200, body: "ok" });
+      });
+      await page.evaluate(async url => { await fetch(url, { cache: "no-store" }); }, probeUrl);
+      expect(observedReferer, path).toBe("");
+      await page.unroute(probeUrl);
     }
   }
+  await context.close();
 });
 
 test("homepage renders Arabic RTL and remains within mobile and desktop viewport widths", async ({ browser }) => {
