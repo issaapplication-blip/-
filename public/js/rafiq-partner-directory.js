@@ -99,7 +99,7 @@
     wrap.append(node('strong','',offer.title||offer.service_label||'عرض معتمد'));
     if(offer.service_label)wrap.append(node('p','muted','الخدمة: '+offer.service_label));
     const discount=Number(offer.customer_discount_percent);
-    if(Number.isFinite(discount)&&discount>0)wrap.append(node('p','', 'قيمة الخصم المقدم عبر RAFIQ: '+discount+'%'));
+    if(Number.isFinite(discount)&&discount>0)wrap.append(node('p','', 'نسبة الخصم التي يحصل عليها المريض عبر RAFIQ: '+discount+'%'));
     else wrap.append(node('p','muted','لا توجد نسبة خصم منشورة لهذا العرض.'));
     return wrap;
   }
