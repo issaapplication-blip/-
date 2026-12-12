@@ -50,8 +50,9 @@ test("built PWA manifests and service worker retain the root scope", async ({ re
 
 test("built Cloudflare headers keep no-referrer scoped to private pages", () => {
   const headers = readFileSync(resolve(process.cwd(), "dist/_headers"), "utf8");
+  expect(headers).toContain("Referrer-Policy: no-referrer");
   expect(headers).not.toContain("Referrer-Policy: strict-origin-when-cross-origin");
-  for (const path of ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]) {
+  for (const path of ["/admin.html", "/dashboard.html", "/manager.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]) {
     const start = headers.indexOf(path + "\n");
     expect(start, path).toBeGreaterThanOrEqual(0);
     const next = headers.indexOf("\n\n", start);

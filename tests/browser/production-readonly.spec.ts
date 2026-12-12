@@ -109,7 +109,7 @@ test("unauthenticated admin and partner surfaces expose only their login gates",
 });
 
 test("private pages carry no-store and noindex metadata", async ({ request }) => {
-  const privatePages = ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html"];
+  const privatePages = ["/admin.html", "/dashboard.html", "/manager.html", "/partner-management.html", "/partner-portal.html"];
   if (process.env.GITHUB_EVENT_NAME === "push") privatePages.push("/agent.html");
   for (const path of privatePages) {
     const response = await request.get(ORIGIN + path);
@@ -176,4 +176,35 @@ test("browser can register the production service worker at the existing root sc
   expect(registration.supported).toBe(true);
   expect(registration.scope).toBe(ORIGIN + "/");
   expect(registration.scriptURL).toContain("/sw.js");
+});
+
+
+test("production security headers protect public and private RAFIQ pages", async ({ request }) => {
+  const publicResponse = await request.get(ORIGIN + "/");
+  expect(publicResponse.status()).toBe(200);
+  const publicHeaders = publicResponse.headers();
+  expect(publicHeaders["strict-transport-security"] || "").toMatch(/max-age=31536000/i);
+  expect(publicHeaders["x-content-type-options"]).toBe("nosniff");
+  expect(publicHeaders["x-frame-options"]).toBe("DENY");
+  expect(publicHeaders["content-security-policy"] || "").toContain("frame-ancestors 'none'");
+
+  for (const path of ["/admin.html", "/dashboard.html", "/manager.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]) {
+    const response = await request.get(ORIGIN + path);
+    expect(response.status(), path).toBe(200);
+    const headers = response.headers();
+    expect(headers["cache-control"] || "", path).toMatch(/no-store/i);
+    if (process.env.GITHUB_EVENT_NAME === "push") expect(headers["referrer-policy"] || "", path).toBe("no-referrer");
+    else expect(headers["referrer-policy"] || "", path).not.toBe("");
+    expect(headers["x-content-type-options"], path).toBe("nosniff");
+    expect(headers["x-frame-options"], path).toBe("DENY");
+    expect(headers["content-security-policy"] || "", path).toContain("frame-ancestors 'none'");
+  }
+});
+
+test("production install controller remains parseable and contains the Android WebView guard", async ({ request }) => {
+  const response = await request.get(ORIGIN + "/install-app.js");
+  expect(response.status()).toBe(200);
+  const source = await response.text();
+  expect(() => new Function(source)).not.toThrow();
+  expect(source).toContain('ua.indexOf("version/4.0")');
 });

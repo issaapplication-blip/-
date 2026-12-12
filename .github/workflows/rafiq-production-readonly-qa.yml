@@ -95,19 +95,23 @@ jobs:
         if: github.event_name == 'push'
         run: |
           node <<'NODE'
-          const url = "https://rafiq-lebanon.pages.dev/install-app.js";
+          const origin = "https://rafiq-lebanon.pages.dev";
           const marker = 'ua.indexOf("version/4.0")';
           (async () => {
             for (let attempt = 0; attempt < 36; attempt++) {
-              const response = await fetch(url, { cache: "no-store" });
-              const source = await response.text();
-              if (response.ok && source.includes(marker)) {
-                console.log("Production contains the approved PWA install fix.");
+              const [scriptResponse, adminResponse] = await Promise.all([
+                fetch(origin + "/install-app.js", { cache: "no-store" }),
+                fetch(origin + "/admin.html", { cache: "no-store" })
+              ]);
+              const source = await scriptResponse.text();
+              const referrerPolicy = adminResponse.headers.get("referrer-policy");
+              if (scriptResponse.ok && source.includes(marker) && adminResponse.ok && referrerPolicy === "no-referrer") {
+                console.log("Production contains the approved PWA install fix and private-page no-referrer header.");
                 return;
               }
               await new Promise(resolve => setTimeout(resolve, 10000));
             }
-            throw new Error("Timed out waiting for the Cloudflare production deployment.");
+            throw new Error("Timed out waiting for the Cloudflare production deployment and private-page security headers.");
           })().catch(error => { console.error(error); process.exitCode = 1; });
           NODE
       - name: Run read-only production route, PWA, header, RTL and browser checks
