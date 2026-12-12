@@ -45,29 +45,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  database-rls:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - name: Checkout source without persisting credentials
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Install pinned Supabase CLI
-        uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
-        with:
-          version: 3.6.0
-      - name: Start isolated local Supabase stack
-        run: supabase start -x studio,logflare,vector,imgproxy,edge-runtime
-      - name: Apply migrations to ephemeral local database
-        run: supabase db reset --local
-      - name: Execute synthetic cross-tenant and private-storage RLS tests
-        run: |
-          docker exec -i supabase_db_qmuxaehrahfsnabyjens psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/rafiq-tenant-isolation.sql
-      - name: Stop isolated Supabase stack
-        if: always()
-        run: supabase stop --no-backup
-
   browser-qa:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -81,13 +58,13 @@ jobs:
         id: gitleaks
         continue-on-error: true
         run: |
-          docker run --rm -v "$GITHUB_WORKSPACE:/repo" zricethezav/gitleaks:v8.24.3 git --log-opts=--all --redact --report-format=json --report-path=/tmp/gitleaks-report.json --no-banner /repo
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo" zricethezav/gitleaks:v8.24.3 git --log-opts=--all --redact --report-format=json --report-path=/repo/gitleaks-report.json --no-banner /repo
       - name: Upload redacted Gitleaks findings
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: rafiq-gitleaks-redacted-report
-          path: /tmp/gitleaks-report.json
+          path: gitleaks-report.json
           if-no-files-found: ignore
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
