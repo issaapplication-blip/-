@@ -43,14 +43,13 @@ test("existing home-care page routes and navigation links remain available", () 
   expect(worker).toContain('"/home-services-menu.js"');
 });
 
-test("specialty intake remains bounded and appears inside the three approved directory pages", () => {
+test("partner intake is available through dedicated forms linked only from the three approved specialty pages", () => {
   const routes = [
-    ["join-laboratory.html", "laboratories.html", "laboratory", "/join-laboratory", true],
-    ["join-radiology.html", "radiology.html", "radiology_center", "/join-radiology", true],
-    ["join-physiotherapy.html", "physiotherapy.html", "physiotherapy", "/join-physiotherapy", false],
-    ["join-medical-equipment.html", "medical-equipment.html", "medical_equipment_center", "/join-medical-equipment", true]
+    ["join-laboratory.html", "laboratories.html", "laboratory", "/join-laboratory"],
+    ["join-radiology.html", "radiology.html", "radiology_center", "/join-radiology"],
+    ["join-medical-equipment.html", "medical-equipment.html", "medical_equipment_center", "/join-medical-equipment"]
   ];
-  for (const [route, categoryPage, category, cleanRoute, embedded] of routes) {
+  for (const [route, categoryPage, category, cleanRoute] of routes) {
     const page = read("public/" + route);
     const directory = read("public/" + categoryPage);
     expect(page).toContain('id="rafigPartnerApplication"');
@@ -58,17 +57,13 @@ test("specialty intake remains bounded and appears inside the three approved dir
     expect(page).toContain("rafiq-partner-application.js");
     expect(page).toContain("لا يعني الموافقة أو النشر");
     expect(page).not.toContain("rafiq-partner-join.js");
-    if (embedded) {
-      expect(directory).toContain('href="#join-request"');
-      expect(directory).toContain('id="rafigPartnerApplication"');
-      expect(directory).toContain('data-category="' + category + '"' );
-      expect(directory).toContain("rafiq-partner-application.js");
-    } else {
-      expect(directory).toContain('href="' + cleanRoute + '"' );
-      expect(directory).not.toContain('id="rafigPartnerApplication"');
-      expect(directory).not.toContain("rafiq-partner-application.js");
-    }
+    expect(directory).toContain('href="' + cleanRoute + '"' );
+    expect(directory).not.toContain('id="rafigPartnerApplication"');
+    expect(directory).not.toContain("rafiq-partner-application.js");
   }
+  const physiotherapy = read("public/physiotherapy.html");
+  expect(physiotherapy).not.toContain('href="/join-physiotherapy"');
+  expect(physiotherapy).not.toContain('id="rafigPartnerApplication"');
   expect(partnerApplicationForm).toContain("/functions/v1/partner-application-intake");
   expect(partnerApplicationForm).not.toContain("rafiq_submit_partner_application");
   expect(admin).toContain("rafiq_partner_applications");
@@ -88,6 +83,7 @@ test("specialty intake remains bounded and appears inside the three approved dir
   expect(worker).toContain('"/js/rafiq-partner-application.js?v=5"');
   expect(build).toContain('rm -f "$OUT_DIR/js/rafiq-partner-join.js"');
 });
+
 test("new partner registration and admin review scripts are syntactically valid", () => {
   const inlineAdminScript = admin.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1] || "";
   expect(() => new Function(partnerApplicationForm)).not.toThrow();
@@ -95,37 +91,30 @@ test("new partner registration and admin review scripts are syntactically valid"
   expect(() => new Function(inlineAdminScript)).not.toThrow();
 });
 
-test("public specialty pages keep their routes and embed only approved application forms", () => {
+test("public specialty pages link only to their approved dedicated application routes", () => {
   const routes = [
-    ["laboratories.html", "laboratory", true, "/join-laboratory"],
-    ["radiology.html", "radiology_center", true, "/join-radiology"],
-    ["physiotherapy.html", "physiotherapy", false, "/join-physiotherapy"],
-    ["medical-equipment.html", "medical_equipment_center", true, "/join-medical-equipment"]
+    ["laboratories.html", "/join-laboratory"],
+    ["radiology.html", "/join-radiology"],
+    ["medical-equipment.html", "/join-medical-equipment"]
   ];
   const redirects = read("public/_redirects");
-  for (const [pageName, category, embedded, cleanRoute] of routes) {
+  for (const [pageName, cleanRoute] of routes) {
     const page = read("public/" + pageName);
-    if (embedded) {
-      expect(page).toContain('href="#join-request"');
-      expect(page).toContain('id="rafigPartnerApplication"');
-      expect(page).toContain('data-category="' + category + '"' );
-      expect(page).toContain("rafiq-partner-application.js?v=5");
-    } else {
-      expect(page).toContain('href="' + cleanRoute + '"' );
-      expect(page).not.toContain('id="rafigPartnerApplication"');
-      expect(page).not.toContain("rafiq-partner-application.js");
-    }
     expect(page).toContain('href="' + cleanRoute + '"' );
-    if (embedded) expect(page).toContain("فتح رابط التقديم السابق");
+    expect(page).not.toContain('id="rafigPartnerApplication"');
+    expect(page).not.toContain("rafiq-partner-application.js");
+    expect(page).toContain('data-rafiq-install');
+    expect(page).toContain('rel="manifest"');
     expect(page).toContain("wa.me/96181506299");
-    if (embedded) expect(page).toContain("فتح رابط التقديم السابق");
+    expect(redirects).toContain(cleanRoute);
   }
-  for (const route of ["/join-laboratory", "/join-radiology", "/join-physiotherapy", "/join-medical-equipment"]) {
-    expect(redirects).toContain(route);
-  }
+  const physiotherapy = read("public/physiotherapy.html");
+  expect(physiotherapy).not.toContain('href="/join-physiotherapy"');
+  expect(physiotherapy).not.toContain('id="rafigPartnerApplication"');
   expect(homepage).not.toContain("<form");
   expect(homepage).not.toContain('id="rafigPartnerApplication"');
 });
+
 test("approved Jotform discounts are shown publicly only after admin approval and publication", () => {
   expect(homepage).toContain('id="approved-announcements"');
   expect(homepage).toContain('id="approvedDiscountOffers"');
