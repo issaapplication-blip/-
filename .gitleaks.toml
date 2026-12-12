@@ -1,0 +1,37 @@
+title = "RAFIQ Gitleaks configuration"
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Supabase publishable client keys are public by design; secret keys are not allowed."
+regexTarget = "secret"
+regexes = [
+  '''^sb_publishable_[A-Za-z0-9_-]{30,}$''',
+]
+
+[[allowlists]]
+description = "Historical Telegram announcement value is an idempotency identifier, not an authentication credential."
+condition = "AND"
+paths = ['''^src/index\.ts$''']
+regexTarget = "line"
+regexes = [
+  '''TELEGRAM_ANNOUNCEMENT_KEY\s*=\s*["'][A-Za-z0-9_-]{20,}["']''',
+]
+
+[[allowlists]]
+description = "RAFIQ i18n API binding is a code identifier, not a credential."
+condition = "AND"
+paths = ['''^public/js/rafiq-intake-pages\.js$''']
+regexTarget = "line"
+regexes = [
+  '''const\s+api\s*=\s*globalThis\.RAFIQ_I18N;''',
+]
+
+[[allowlists]]
+description = "Physiotherapist translation literal is not a secret."
+condition = "AND"
+paths = ['''^public/i18n\.js$''']
+regexTarget = "line"
+regexes = [
+  '''["']Physiotherapist["']\s*:\s*["'][^"']{8,}["']''',
+]
