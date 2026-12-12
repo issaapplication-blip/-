@@ -1,0 +1,25 @@
+name: Sync RAFIQ Backend to Hugging Face
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out RAFIQ repository
+        uses: actions/checkout@v6
+
+      - name: Sync repository to RAFIQ-api Space
+        uses: huggingface/hub-sync@v0.3.0
+        with:
+          github_repo_id: ${{ github.repository }}
+          huggingface_repo_id: RAFIQ-Lebanon-2026/RAFIQ-api
+          hf_token: ${{ secrets.HF_TOKEN }}
+          space_sdk: docker
