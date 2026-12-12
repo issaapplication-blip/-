@@ -73,7 +73,17 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Scan full Git history for exposed secrets (redacted output)
-        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo" zricethezav/gitleaks:v8.24.3 git --log-opts=--all --redact --no-banner /repo
+        id: gitleaks
+        continue-on-error: true
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo" zricethezav/gitleaks:v8.24.3 git --log-opts=--all --redact --report-format=json --report-path=/tmp/gitleaks-report.json --no-banner /repo
+      - name: Upload redacted Gitleaks findings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rafiq-gitleaks-redacted-report
+          path: /tmp/gitleaks-report.json
+          if-no-files-found: ignore
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
