@@ -59,7 +59,6 @@ jobs:
           fetch-depth: 0
       - name: Scan full Git history for exposed secrets (redacted output)
         id: gitleaks
-        continue-on-error: true
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/repo" zricethezav/gitleaks:v8.24.3 git --gitleaks-ignore-path=/repo/.gitleaksignore --log-opts=--all --redact --report-format=json --report-path=/repo/gitleaks-report.json --no-banner /repo
       - name: Upload redacted Gitleaks findings
