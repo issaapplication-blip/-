@@ -50,7 +50,7 @@ concurrency:
 jobs:
   browser-qa:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Checkout source without persisting credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -72,6 +72,42 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
+      - name: Install isolated Supabase CLI and PostgreSQL client
+        run: |
+          npm install --no-save supabase@2.67.1
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Start ephemeral Supabase stack (Docker; no production credentials)
+        run: npx supabase start -x studio,edge-runtime,imgproxy,logflare,vector
+      - name: Apply migrations and run rollback-only RLS/security integration tests
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          npx supabase db reset --local
+          eval "$(npx supabase status -o env)"
+          : "${DB_URL:?Supabase local DB_URL was not returned}"
+          mkdir -p /tmp/rafig-security-evidence
+          psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/rafiq-security-posture.sql 2>&1 | tee /tmp/rafig-security-evidence/security-posture.log
+          psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/rafiq-tenant-isolation.sql 2>&1 | tee /tmp/rafig-security-evidence/tenant-isolation.log
+          {
+            echo "### Isolated Supabase security tests"
+            echo "- Ephemeral local Supabase database: started"
+            echo "- Migrations: applied with supabase db reset --local"
+            echo "- Security posture SQL: passed"
+            echo "- Tenant isolation SQL (synthetic partner A/B): passed"
+            echo "- Synthetic records were rolled back; production was not contacted."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Stop isolated Supabase stack
+        if: always()
+        run: npx supabase stop --no-backup || true
+      - name: Upload isolated Supabase SQL evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rafiq-isolated-supabase-security-evidence
+          path: /tmp/rafig-security-evidence/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Install pinned Playwright
         run: npm install --no-save @playwright/test@1.55.0
       - name: Install Chromium
