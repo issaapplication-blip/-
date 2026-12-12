@@ -13,6 +13,10 @@ on:
       - "public/agent.html"
       - "public/_headers"
       - "ops/build-cloudflare-pages.sh"
+      - "supabase/config.toml"
+      - "supabase/tests/rafiq-security-posture.sql"
+      - "supabase/tests/rafiq-tenant-isolation.sql"
+      - "supabase/migrations/**"
       - ".github/workflows/rafiq-production-readonly-qa.yml"
   push:
     branches:
@@ -36,6 +40,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  database-rls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source without persisting credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Supabase CLI
+        uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
+        with:
+          version: 3.6.0
+      - name: Start isolated local Supabase stack
+        run: supabase start -x studio,logflare,vector,imgproxy,edge-runtime
+      - name: Apply migrations to ephemeral local database
+        run: supabase db reset --local
+      - name: Execute synthetic cross-tenant and private-storage RLS tests
+        run: |
+          docker exec -i supabase_db_qmuxaehrahfsnabyjens psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/rafiq-tenant-isolation.sql
+      - name: Stop isolated Supabase stack
+        if: always()
+        run: supabase stop --no-backup
+
   browser-qa:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
