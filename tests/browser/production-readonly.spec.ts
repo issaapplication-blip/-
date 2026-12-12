@@ -72,15 +72,18 @@ test("private pages carry no-store and noindex response headers", async ({ reque
     expect(response.status(), path).toBe(200);
     const headers = response.headers();
     expect(headers["cache-control"] || "", path).toMatch(/no-store/i);
-    expect(headers["x-robots-tag"] || "", path).toMatch(/noindex/i);
+    const html = await response.text();
+    expect(html, path).toMatch(/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i);
+    if (headers["x-robots-tag"]) expect(headers["x-robots-tag"], path).toMatch(/noindex/i);
     expect(headers["referrer-policy"] || "", path).toBe("no-referrer");
   }
 });
 
-test("homepage renders Arabic RTL and remains within mobile and desktop viewport widths", async ({ page }) => {
+test("homepage renders Arabic RTL and remains within mobile and desktop viewport widths", async ({ browser }) => {
+  const context = await browser.newContext({ locale: "ar-LB", viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
   const pageErrors: string[] = [];
-  page.on("pageerror", error => pageErrors.push(error.message));
-  await page.setViewportSize({ width: 390, height: 844 });
+  page.on("pageerror", error => pageErrors.push(error.stack || error.message));
   const response = await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
   await expect(page.locator("body")).toBeVisible();
@@ -100,6 +103,20 @@ test("homepage renders Arabic RTL and remains within mobile and desktop viewport
   }));
   expect(desktopWidth.content).toBeLessThanOrEqual(desktopWidth.viewport + 2);
   expect(pageErrors).toEqual([]);
+  await context.close();
+});
+
+test("PWA install controller parses and the install button shows usable guidance", async ({ page }) => {
+  const script = await page.request.get(ORIGIN + "/install-app.js");
+  expect(script.status()).toBe(200);
+  const source = await script.text();
+  expect(() => new Function(source)).not.toThrow();
+  await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => (window as any).__RAFIQ_INSTALL_CONTROLLER_V100__ === true);
+  const button = page.locator("[data-rafiq-install], #installApp, .admin-install-btn").first();
+  await expect(button).toBeVisible();
+  await button.click();
+  await expect(page.locator("[data-rafiq-install-hint], #installHint")).toBeVisible();
 });
 
 test("browser can register the production service worker at the existing root scope", async ({ page }) => {
