@@ -9,7 +9,8 @@ export function validateNutritionEntry(input) {
   const consumed_on = String(input?.consumed_on ?? "");
   if (!meal_name || meal_name.length > 120) throw new TypeError("أدخل اسماً للوجبة لا يتجاوز 120 حرفاً.");
   if (!MEAL_TYPES.has(meal_type)) throw new TypeError("نوع الوجبة غير صالح.");
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(consumed_on) || Number.isNaN(Date.parse(consumed_on + "T00:00:00Z"))) {
+  const parsedDate = new Date(consumed_on + "T00:00:00.000Z");
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(consumed_on) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== consumed_on) {
     throw new TypeError("التاريخ غير صالح.");
   }
   const limits = { calories: 20000, protein_g: 2000, carbs_g: 2000, fat_g: 2000, fiber_g: 2000, sugar_g: 2000 };
