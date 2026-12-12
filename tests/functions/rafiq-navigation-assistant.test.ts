@@ -103,7 +103,7 @@ test("public specialty pages link only to their approved dedicated application r
     expect(page).toContain('href="' + cleanRoute + '"' );
     expect(page).not.toContain('id="rafigPartnerApplication"');
     expect(page).not.toContain("rafiq-partner-application.js");
-    expect(page).toContain('data-rafiq-install');
+    expect(page).toContain('/install-app.js?v=99');
     expect(page).toContain('rel="manifest"');
     expect(page).toContain("wa.me/96181506299");
     expect(redirects).toContain(cleanRoute);
