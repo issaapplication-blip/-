@@ -41,8 +41,7 @@ const allowPublicAgentChat = (request: Request) => {
   }
   return true;
 };
-const TELEGRAM_ANNOUNCEMENT_KEY = "rafig-family-launch-2026-10";
-const TELEGRAM_ONBOARDING_KEY = "rafig-telegram-channel-bot-invite-2026-10";
+const TELEGRAM_ANNOUNCEMENT_DEDUPE_ID = "rafig-family-launch-2026-10";
 const RAFIQ_TELEGRAM_INVITE = `${RAFIQ_TELEGRAM_BOT}?start=rafiq`;
 const TELEGRAM_ONBOARDING_MESSAGE = [
   "👋 أهلًا بكم من رفيق | RAFIQ 🇱🇧",
