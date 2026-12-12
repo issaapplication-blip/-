@@ -222,11 +222,11 @@ test("production homepage is informational and contains no partner application f
   }
 });
 
-test("production specialty pages embed forms only for laboratories, radiology, and medical equipment", async ({ browser }) => {
+test("production specialty pages link to dedicated forms only for the three approved categories", async ({ browser }) => {
   const approved = [
-    { path: "/laboratories.html", title: /المختبرات الطبية/, formTitle: /تسجيل مختبر طبي/, category: "laboratory" },
-    { path: "/radiology.html", title: /مراكز الأشعة والتصوير الطبي/, formTitle: /تسجيل مركز أشعة وتصوير طبي/, category: "radiology_center" },
-    { path: "/medical-equipment.html", title: /بيع وتأجير المعدات الطبية/, formTitle: /تسجيل جهة بيع وتأجير المعدات الطبية/, category: "medical_equipment_center" }
+    { path: "/laboratories.html", link: "/join-laboratory", form: "/join-laboratory.html", title: /المختبرات الطبية/ },
+    { path: "/radiology.html", link: "/join-radiology", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
+    { path: "/medical-equipment.html", link: "/join-medical-equipment", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
   ];
   const context = await browser.newContext({ locale: "ar-LB", viewport: { width: 390, height: 844 } });
   for (const item of approved) {
@@ -234,8 +234,10 @@ test("production specialty pages embed forms only for laboratories, radiology, a
     const response = await page.goto(ORIGIN + item.path, { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toContainText(item.title);
+    await expect(page.locator('a[href="' + item.link + '"]')).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
+    await page.goto(ORIGIN + item.form, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
-    await expect(page.locator("#rafigPartnerApplication")).toContainText(item.formTitle);
     await expect(page.locator('#rafigPartnerApplication input[name="name"]')).toBeVisible();
     await expect(page.locator('#rafigPartnerApplication input[name="contact_email"]')).toBeVisible();
     await expect(page.locator('#rafigPartnerApplication textarea[name="services"]')).toBeVisible();
@@ -249,7 +251,7 @@ test("production specialty pages embed forms only for laboratories, radiology, a
   await expect(physio.locator("h1")).toContainText(/مراكز العلاج الفيزيائي/);
   await expect(physio.locator("#rafigPartnerApplication")).toHaveCount(0);
   await expect(physio.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
-  await expect(physio.locator('a[href="/join-physiotherapy"]')).toHaveCount(1);
+  await expect(physio.locator('a[href="/join-physiotherapy"]')).toHaveCount(0);
   await physio.close();
   await context.close();
 });
@@ -258,10 +260,10 @@ test("the four exact approved specialty URLs remain reachable with their origina
   test.skip(process.env.GITHUB_EVENT_NAME !== "push", "Run after the Pages release is deployed.");
   const aliasOrigin = "https://ui-rafiq-global-header-and-s-es7i.rafiq-lebanon.pages.dev";
   const cases = [
-    { path: "/laboratories.html?utm_source=chatgpt.com", title: /المختبرات الطبية/, embedded: true },
-    { path: "/radiology.html?utm_source=chatgpt.com", title: /مراكز الأشعة والتصوير الطبي/, embedded: true },
-    { path: "/physiotherapy.html?utm_source=chatgpt.com", title: /مراكز العلاج الفيزيائي/, embedded: false },
-    { path: "/medical-equipment.html?utm_source=chatgpt.com", title: /بيع وتأجير المعدات الطبية/, embedded: true }
+    { path: "/laboratories.html?utm_source=chatgpt.com", title: /المختبرات الطبية/, applicationRoute: "/join-laboratory" },
+    { path: "/radiology.html?utm_source=chatgpt.com", title: /مراكز الأشعة والتصوير الطبي/, applicationRoute: "/join-radiology" },
+    { path: "/physiotherapy.html?utm_source=chatgpt.com", title: /مراكز العلاج الفيزيائي/, applicationRoute: null },
+    { path: "/medical-equipment.html?utm_source=chatgpt.com", title: /بيع وتأجير المعدات الطبية/, applicationRoute: "/join-medical-equipment" }
   ];
   for (const item of cases) {
     const url = aliasOrigin + item.path;
@@ -274,12 +276,11 @@ test("the four exact approved specialty URLs remain reachable with their origina
     expect(resolved.search).toBe(requested.search);
     const html = await response.text();
     expect(html).toMatch(item.title);
-    if (item.embedded) {
-      expect(html).toContain('id="rafigPartnerApplication"');
-      expect(html).toContain("rafiq-partner-application.js?v=5");
+    expect(html).not.toContain('id="rafigPartnerApplication"');
+    if (item.applicationRoute) {
+      expect(html).toContain('href="' + item.applicationRoute + '"');
     } else {
-      expect(html).not.toContain('id="rafigPartnerApplication"');
-      expect(html).not.toContain("rafiq-partner-application.js");
+      expect(html).not.toContain('href="/join-physiotherapy"');
     }
   }
 });
