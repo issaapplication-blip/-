@@ -1,7 +1,8 @@
 const DEFAULT_SUPABASE_URL = "https://qmuxaehrahfsnabyjens.supabase.co";
 
 export async function checkSupabase(env: Record<string, string | undefined>) {
-  const url = (env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\\/+$/, "");
+  let url = env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
+  while (url.endsWith("/")) url = url.slice(0, -1);
   const key = env.SUPABASE_ANON_KEY || env.SUPABASE_PUBLISHABLE_KEY || "";
   if (!key) {
     return {
