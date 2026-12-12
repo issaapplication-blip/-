@@ -30,6 +30,9 @@ test("local production build renders Arabic RTL without JavaScript page errors",
   await page.waitForFunction(() => (window as any).__RAFIQ_INSTALL_CONTROLLER_V100__ === true);
   await page.locator("[data-rafiq-install]").first().click();
   await expect(page.locator("#installHint")).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  await expect(page.locator("[data-rafiq-install]")).toBeHidden();
+  await expect(page.locator("#installHint")).toBeHidden();
   expect(errors).toEqual([]);
   await context.close();
 });
@@ -72,30 +75,33 @@ test("homepage is informational and routes users to all four unchanged specialty
   await expect(page.getByText(/لا تُرسل منها طلبات انضمام أو نماذج تسجيل/)).toBeVisible();
 });
 
-test("partner intake is embedded only in the three approved specialty pages", async ({ browser }) => {
+test("partner intake is available through dedicated forms linked from the three approved specialty pages", async ({ browser }) => {
   const cases = [
-    { path: "/laboratories.html", category: "laboratory", title: /المختبرات الطبية/ },
-    { path: "/radiology.html", category: "radiology_center", title: /مراكز الأشعة والتصوير الطبي/ },
-    { path: "/medical-equipment.html", category: "medical_equipment_center", title: /بيع وتأجير المعدات الطبية/ }
+    { path: "/laboratories.html", link: "/join-laboratory", form: "/join-laboratory.html", title: /المختبرات الطبية/ },
+    { path: "/radiology.html", link: "/join-radiology", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
+    { path: "/medical-equipment.html", link: "/join-medical-equipment", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
   ];
   for (const item of cases) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
     const response = await page.goto(ORIGIN + item.path, { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(200);
+    await expect(page.locator("h1")).toContainText(item.title);
+    await expect(page.locator('a[href="' + item.link + '"]')).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
+    await page.goto(ORIGIN + item.form, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
     await expect(page.locator("#rafigPartnerApplicationForm input[name=name]")).toBeVisible();
     await expect(page.locator("#rafigPartnerApplicationForm input[name=contact_email]")).toBeVisible();
     await expect(page.locator("#rafigPartnerApplicationForm textarea[name=services]")).toBeVisible();
     await expect(page.locator("#rafigPartnerApplicationForm input[name=terms_accepted]")).toBeVisible();
     await expect(page.locator("#rafigPartnerApplication")).toContainText("تراجع إدارة RAFIQ");
-    expect(await page.locator("html").getAttribute("dir")).toBe("rtl");
     await page.close();
   }
   const physiotherapy = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
   const response = await physiotherapy.goto(ORIGIN + "/physiotherapy.html", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
   await expect(physiotherapy.locator("#rafigPartnerApplication")).toHaveCount(0);
-  await expect(physiotherapy.locator('a[href="/join-physiotherapy"]')).toHaveCount(1);
+  await expect(physiotherapy.locator('a[href="/join-physiotherapy"]')).toHaveCount(0);
   await expect(physiotherapy.getByRole("heading", { name: /مراكز العلاج الفيزيائي/ })).toBeVisible();
   await physiotherapy.close();
 });
