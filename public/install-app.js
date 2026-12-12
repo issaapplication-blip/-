@@ -54,9 +54,13 @@
     installButtons().forEach(function (button) { button.hidden = false; });
   }
   function isEmbeddedAndroidBrowser() {
-    var ua = navigator.userAgent || "";
-    return isAndroid && (/(; wv\\)|\\bwv\\b|WebView|Version\\/4\\.0/i.test(ua) ||
-      (!/Chrome\\/\\d+/i.test(ua) && !/CriOS\\/\\d+/i.test(ua)));
+    var ua = String(navigator.userAgent || "").toLowerCase();
+    var embedded = ua.indexOf("; wv)") !== -1 ||
+      ua.indexOf(" wv") !== -1 ||
+      ua.indexOf("webview") !== -1 ||
+      ua.indexOf("version/4.0") !== -1;
+    var chromiumBrowser = ua.indexOf("chrome/") !== -1 || ua.indexOf("crios/") !== -1;
+    return isAndroid && (embedded || !chromiumBrowser);
   }
   function openAdminInChrome() {
     if (!isAndroid || !isEmbeddedAndroidBrowser()) return false;

@@ -671,3 +671,10 @@ test("member approval QR payloads use the official Cloudflare Pages origin", () 
   expect(migration).toMatch(/on conflict\(application_id\) do update/i);
   expect(migration).toMatch(/on conflict\(user_id\) do update/i);
 });
+
+
+test("PWA install controller is valid JavaScript and detects embedded Android browsers without malformed regex literals", () => {
+  expect(() => new Function(installApp)).not.toThrow();
+  expect(installApp).toContain('ua.indexOf("version/4.0")');
+  expect(installApp).toContain('ua.indexOf("chrome/")');
+});
