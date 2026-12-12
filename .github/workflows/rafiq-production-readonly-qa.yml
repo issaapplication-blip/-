@@ -28,7 +28,12 @@ on:
       - "tests/functions/cloudflare-pages.test.ts"
       - "public/install-app.js"
       - "public/agent.html"
+      - "public/_headers"
       - "ops/build-cloudflare-pages.sh"
+      - "supabase/config.toml"
+      - "supabase/tests/rafiq-security-posture.sql"
+      - "supabase/tests/rafiq-tenant-isolation.sql"
+      - "supabase/migrations/**"
       - ".github/workflows/rafiq-production-readonly-qa.yml"
   workflow_dispatch:
 
