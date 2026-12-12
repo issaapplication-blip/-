@@ -255,6 +255,7 @@ test("production specialty pages embed forms only for laboratories, radiology, a
 });
 
 test("the four exact approved specialty URLs remain reachable with their original query strings", async ({ request }) => {
+  test.skip(process.env.GITHUB_EVENT_NAME !== "push", "Run after the Pages middleware is deployed.");
   const aliasOrigin = "https://ui-rafiq-global-header-and-s-es7i.rafiq-lebanon.pages.dev";
   const cases = [
     { path: "/laboratories.html?utm_source=chatgpt.com", title: /المختبرات الطبية/, embedded: true },
