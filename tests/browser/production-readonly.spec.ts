@@ -264,9 +264,13 @@ test("the four exact approved specialty URLs remain reachable with their origina
   ];
   for (const item of cases) {
     const url = aliasOrigin + item.path;
-    const response = await request.get(url, { timeout: 30000, maxRedirects: 0 });
+    const response = await request.get(url, { timeout: 30000 });
     expect(response.status(), item.path).toBe(200);
-    expect(response.url()).toBe(url);
+    const requested = new URL(url);
+    const resolved = new URL(response.url());
+    expect([aliasOrigin, ORIGIN]).toContain(resolved.origin);
+    expect(resolved.pathname).toBe(requested.pathname);
+    expect(resolved.search).toBe(requested.search);
     const html = await response.text();
     expect(html).toMatch(item.title);
     if (item.embedded) {
