@@ -109,7 +109,7 @@ test("unauthenticated admin and partner surfaces expose only their login gates",
 });
 
 test("private pages carry no-store and noindex metadata", async ({ request }) => {
-  const privatePages = ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html"];
+  const privatePages = ["/admin.html", "/manager.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html"];
   if (process.env.GITHUB_EVENT_NAME === "push") privatePages.push("/agent.html");
   for (const path of privatePages) {
     const response = await request.get(ORIGIN + path);
