@@ -109,7 +109,7 @@ test("unauthenticated admin and partner surfaces expose only their login gates",
 });
 
 test("private pages carry no-store and noindex metadata", async ({ request }) => {
-  const privatePages = ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html"];
+  const privatePages = ["/admin.html", "/dashboard.html", "/manager.html", "/partner-management.html", "/partner-portal.html"];
   if (process.env.GITHUB_EVENT_NAME === "push") privatePages.push("/agent.html");
   for (const path of privatePages) {
     const response = await request.get(ORIGIN + path);
@@ -188,7 +188,7 @@ test("production security headers protect public and private RAFIQ pages", async
   expect(publicHeaders["x-frame-options"]).toBe("DENY");
   expect(publicHeaders["content-security-policy"] || "").toContain("frame-ancestors 'none'");
 
-  for (const path of ["/admin.html", "/dashboard.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]) {
+  for (const path of ["/admin.html", "/dashboard.html", "/manager.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]) {
     const response = await request.get(ORIGIN + path);
     expect(response.status(), path).toBe(200);
     const headers = response.headers();
