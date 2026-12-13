@@ -621,6 +621,17 @@ test("homepage replaces the three directory explainer tiles with the medical res
   expect(homepage).toContain('id="approved-announcements"');
 });
 
+test("allergen safety tools are linked from the homepage and included in the PWA", () => {
+  expect(homepage).toContain('<a href="/allergen-safety.html">🛡️ مساعد سلامة الغذاء والحساسية</a>');
+  expect(manifest.shortcuts.some((x: any) => x.url === "/allergen-safety.html")).toBe(true);
+  expect(serviceWorker).toContain('"/allergen-safety.html"');
+  expect(serviceWorker).toContain('"/js/rafiq-allergen-checks.js"');
+  expect(serviceWorker).toContain('"/js/rafiq-allergen-safety.js"');
+  const page = read("public/allergen-safety.html");
+  for (const id of ['id="check-form"','id="substitute-form"','id="questions-form"']) expect(page).toContain(id);
+  expect(() => new Function(read("public/js/rafiq-allergen-safety.js"))).not.toThrow();
+});
+
 test("research library is accessible from the three-dot homepage menu and cached by the PWA", () => {
   expect(homepage).toContain('<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>');
   expect(serviceWorker).toContain('"/research-library.html"');
