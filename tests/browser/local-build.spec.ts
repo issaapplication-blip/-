@@ -1,0 +1,117 @@
+import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const ORIGIN = "http://127.0.0.1:4173";
+
+test("built PWA install controller is valid JavaScript", () => {
+  const source = readFileSync(resolve(process.cwd(), "public/install-app.js"), "utf8");
+  expect(() => new Function(source)).not.toThrow();
+  expect(source).toContain('ua.indexOf("version/4.0")');
+});
+
+test("local production build renders Arabic RTL without JavaScript page errors", async ({ browser }) => {
+  const context = await browser.newContext({ locale: "ar-LB", viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.stack || error.message));
+  const response = await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("body")).toBeVisible();
+  expect(await page.locator("html").getAttribute("lang")).toBe("ar");
+  expect(await page.locator("html").getAttribute("dir")).toBe("rtl");
+  expect((await page.locator("body").innerText()).trim().length).toBeGreaterThan(50);
+  const widths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+  }));
+  expect(widths.content).toBeLessThanOrEqual(widths.viewport + 2);
+  await expect(page.locator("[data-rafiq-install]")).toBeVisible();
+  await page.waitForFunction(() => (window as any).__RAFIQ_INSTALL_CONTROLLER_V103__ === true);
+  await page.locator("[data-rafiq-install]").first().click();
+  await expect(page.locator("#installHint")).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  await expect(page.locator("[data-rafiq-install]")).toBeHidden();
+  await expect(page.locator("#installHint")).toBeHidden();
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test("built PWA manifests and service worker retain the root scope", async ({ request }) => {
+  for (const path of ["/manifest.json", "/manifest.webmanifest"]) {
+    const response = await request.get(ORIGIN + path);
+    expect(response.status()).toBe(200);
+    const manifest = await response.json();
+    expect(manifest.dir).toBe("rtl");
+    expect(manifest.display).toBe("standalone");
+    expect(manifest.scope).toBe("/");
+  }
+  const sw = await request.get(ORIGIN + "/sw.js");
+  expect(sw.status()).toBe(200);
+  expect(await sw.text()).toMatch(/var CACHE = ["']rafig-v\d{3}-\d{8}["']/);
+});
+
+test("built Cloudflare headers keep no-referrer scoped to private pages", () => {
+  const headers = readFileSync(resolve(process.cwd(), "dist/_headers"), "utf8");
+  expect(headers).toContain("Referrer-Policy: no-referrer");
+  expect(headers).not.toContain("Referrer-Policy: strict-origin-when-cross-origin");
+  for (const path of ["/admin.html", "/dashboard.html", "/manager.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]) {
+    const start = headers.indexOf(path + "\n");
+    expect(start, path).toBeGreaterThanOrEqual(0);
+    const next = headers.indexOf("\n\n", start);
+    const block = headers.slice(start, next < 0 ? undefined : next);
+    expect(block, path).toContain("Referrer-Policy: no-referrer");
+  }
+});
+
+
+test("homepage is informational and routes users to all four unchanged specialty pages", async ({ page }) => {
+  await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
+  await expect(page.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
+  for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
+    await expect(page.locator('.service-category-grid a[href="' + path + '"]')).toBeVisible();
+  }
+  await expect(page.getByText(/لا تُرسل منها طلبات انضمام أو نماذج تسجيل/)).toBeVisible();
+});
+
+test("partner intake forms stay separate from informational specialty pages and provide local Arabic writing help", async ({ browser }) => {
+  const cases = [
+    { path: "/laboratories.html", form: "/join-laboratory.html", title: /المختبرات الطبية/ },
+    { path: "/radiology.html", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
+    { path: "/medical-equipment.html", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
+  ];
+  for (const item of cases) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
+    const response = await page.goto(ORIGIN + item.path, { waitUntil: "domcontentloaded" });
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("h1")).toContainText(item.title);
+    await expect(page.locator('a[href*="/join-"]')).toHaveCount(0);
+    await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
+    await page.goto(ORIGIN + item.form, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplicationForm input[name=name]")).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplicationForm input[name=contact_email]")).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplicationForm textarea[name=services]")).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplicationForm input[name=terms_accepted]")).toBeVisible();
+    await expect(page.locator("#rafigPartnerApplication")).toContainText("تراجع إدارة RAFIQ");
+    await expect(page.locator("#rafigPartnerWritingAssistant")).toBeVisible();
+    await page.locator('input[name="name"]').fill("مؤسسة تجريبية");
+    await page.locator('select[name="region"]').selectOption({ label: "طرابلس" });
+    await page.locator('input[name="address"]').fill("طرابلس - شارع تجريبي");
+    await page.locator('input[name="public_phone"]').fill("+961 70 000 000");
+    await page.locator('textarea[name="services"]').fill("تحاليل الدم\nالفحوصات الكيميائية");
+    await page.locator("#rafigWritingGenerate").click();
+    await expect(page.locator("#rafigWritingOutput")).toHaveValue(/مؤسسة تجريبية/);
+    await page.locator("#rafigWritingInsert").click();
+    await expect(page.locator('textarea[name="description"]')).toHaveValue(/مؤسسة تجريبية/);
+    await page.close();
+  }
+  const physiotherapy = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
+  const response = await physiotherapy.goto(ORIGIN + "/physiotherapy.html", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(physiotherapy.locator("#rafigPartnerApplication")).toHaveCount(0);
+  await expect(physiotherapy.locator('a[href="/join-physiotherapy"]')).toHaveCount(0);
+  await expect(physiotherapy.getByRole("heading", { name: /مراكز العلاج الفيزيائي/ })).toBeVisible();
+  await physiotherapy.close();
+});
