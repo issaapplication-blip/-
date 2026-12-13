@@ -27,7 +27,7 @@ test("local production build renders Arabic RTL without JavaScript page errors",
   }));
   expect(widths.content).toBeLessThanOrEqual(widths.viewport + 2);
   await expect(page.locator("[data-rafiq-install]")).toBeVisible();
-  await page.waitForFunction(() => (window as any).__RAFIQ_INSTALL_CONTROLLER_V103__ === true);
+  await page.waitForFunction(() => (window as any).__RAFIQ_INSTALL_CONTROLLER_V100__ === true);
   await page.locator("[data-rafiq-install]").first().click();
   await expect(page.locator("#installHint")).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
