@@ -12,14 +12,30 @@ export const COMMON_ALLERGENS = [
 ];
 const clean = (value) => String(value || "").normalize("NFKC").toLowerCase().replace(/[ًٌٍَُِّْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
 const unique = (values) => [...new Set((values || []).map(clean).filter(Boolean))];
+const aliases = {
+  milk: ["milk", "dairy", "الحليب", "حليب", "مشتقات الحليب", "الحليب ومشتقاته"],
+  egg: ["egg", "eggs", "البيض", "بيض"],
+  fish: ["fish", "الأسماك", "سمك", "السمك"],
+  shellfish: ["shellfish", "crustacean shellfish", "القشريات والمحار", "القشريات", "المحار"],
+  "tree-nuts": ["tree nuts", "nuts", "المكسرات الشجرية", "المكسرات", "جوز", "لوز", "بندق"],
+  peanut: ["peanut", "peanuts", "الفول السوداني", "سوداني"],
+  wheat: ["wheat", "القمح", "قمح"],
+  soy: ["soy", "soya", "الصويا", "صويا"],
+  sesame: ["sesame", "السمسم", "سمسم"],
+};
+const canonical = (value) => {
+  const normalized = clean(value);
+  return Object.keys(aliases).find((id) => aliases[id].some((alias) => clean(alias) === normalized)) || normalized;
+};
 export function compareDeclaredAllergens({ avoid = [], declared = [], labelChecked = false, crossContactStatus = "unknown" } = {}) {
-  const checked = unique(avoid), declarations = unique(declared);
-  const matches = checked.filter((item) => declarations.includes(item));
-  const notDeclared = checked.filter((item) => !declarations.includes(item));
+  const checked = unique(avoid), declarations = unique(declared).map(canonical);
+  const matches = checked.filter((item) => declarations.includes(canonical(item)));
+  const notDeclared = checked.filter((item) => !declarations.includes(canonical(item)));
   const uncertainties = [];
   if (!labelChecked) uncertainties.push("لم يتم تأكيد مراجعة الملصق الفعلي.");
   if (crossContactStatus === "unknown") uncertainties.push("معلومات التلامس العرضي أو التلوث التبادلي غير معروفة.");
   if (crossContactStatus === "supplier confirmed") uncertainties.push("أُدخلت إفادة المورد يدوياً؛ لم يتحقق RAFIQ منها بصورة مستقلة.");
+  if (crossContactStatus === "not applicable") uncertainties.push("أُدخلت إفادة المورد بأن التلامس التبادلي غير منطبق؛ لم يتحقق RAFIQ منها بصورة مستقلة.");
   if (!checked.length) uncertainties.push("لم تُحدد مسببات حساسية للمقارنة.");
   return { matches, notDeclared, uncertainties, labelChecked: Boolean(labelChecked), crossContactStatus };
 }
