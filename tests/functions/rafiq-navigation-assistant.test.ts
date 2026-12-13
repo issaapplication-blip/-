@@ -11,7 +11,7 @@ const approvedOffers = read("public/js/rafiq-approved-offers.js");
 const partnerManagement = read("public/partner-management.html");
 const partnerApplicationForm = read("public/js/rafiq-partner-application.js");
 test("universal RAFIQ assistant is a navigation-only local widget", () => {
-  for (const route of ["/services.html","/hospitals.html","/laboratories.html","/radiology.html","/physiotherapy.html","/medical-equipment.html","/regions.html","/map.html","/#approved-announcements","/caregivers.html#cv-service","/faq.html","/guide.html"]) expect(assistant).toContain('url:"' + route + '"');
+  for (const route of ["/services.html","/hospitals.html","/laboratories.html","/radiology.html","/physiotherapy.html","/medical-equipment.html","/regions.html","/map.html","/#approved-announcements","/caregivers.html#cv-service","/allergen-safety.html","/faq.html","/guide.html"]) expect(assistant).toContain('url:"' + route + '"');
   expect(assistant).toContain("RAFIQ navigation assistant");
   expect(assistant).not.toContain("fetch(");
   expect(assistant).not.toContain("localStorage");
@@ -26,6 +26,9 @@ test("Pages build injects assistant into public pages and excludes protected das
 });
 test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
   expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
+  expect(worker).toContain('"/allergen-safety.html"');
+  expect(worker).toContain('"/js/rafiq-allergen-checks.js"');
+  expect(worker).toContain('"/js/rafiq-allergen-safety.js"');
   expect(worker).toMatch(/var CACHE = "rafig-v\d{3}-\d{8}";/);
 });
 test("existing home-care page routes and navigation links remain available", () => {
