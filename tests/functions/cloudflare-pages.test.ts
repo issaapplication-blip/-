@@ -629,7 +629,7 @@ test("allergen safety tools are linked from the homepage and included in the PWA
   expect(serviceWorker).toContain('"/js/rafiq-allergen-safety.js"');
   const page = read("public/allergen-safety.html");
   for (const id of ['id="check-form"','id="substitute-form"','id="questions-form"']) expect(page).toContain(id);
-  const allergenClientScript = read("public/js/rafiq-allergen-safety.js").replace(/^import \{[^}]+\} from ["\'][^"\']+["\'];\\s*/m, "");
+  const allergenClientScript = read("public/js/rafiq-allergen-safety.js").split("\n").filter(line => !line.startsWith("import ")).join("\n");
   expect(() => new Function(allergenClientScript)).not.toThrow();
 });
 
