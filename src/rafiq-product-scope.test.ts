@@ -117,7 +117,7 @@ describe("RAFIQ current product scope", () => {
     expect(adminHtml).not.toContain("institution_intakes");
   });
 
-  test("partner intake uses dedicated forms for the three approved specialty pages while physiotherapy stays informational", async () => {
+  test("partner application pages remain separate from the public informational directory", async () => {
     const routes = [
       ["join-laboratory.html", "laboratories.html", "laboratory", "/join-laboratory"],
       ["join-radiology.html", "radiology.html", "radiology_center", "/join-radiology"],
@@ -134,7 +134,7 @@ describe("RAFIQ current product scope", () => {
       expect(applicationPage).toContain('data-category="' + category + '"' );
       expect(applicationPage).toContain("rafiq-partner-application.js");
       expect(applicationPage).toContain("لا يعني الموافقة أو النشر");
-      expect(servicePage).toContain('href="' + cleanRoute + '.html"' );
+      expect(servicePage).not.toContain('href="' + cleanRoute + '.html"' );
       expect(servicePage).not.toContain('id="rafigPartnerApplication"');
       expect(servicePage).not.toContain("rafiq-partner-application.js");
       expect(redirects).toContain("/" + joinPath + " " + cleanRoute + " 301");
