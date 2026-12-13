@@ -96,9 +96,9 @@ test("new partner registration and admin review scripts are syntactically valid"
 
 test("public specialty pages link only to their approved dedicated application routes", () => {
   const routes = [
-    ["laboratories.html", "/join-laboratory"],
-    ["radiology.html", "/join-radiology"],
-    ["medical-equipment.html", "/join-medical-equipment"]
+    ["laboratories.html", "/join-laboratory.html"],
+    ["radiology.html", "/join-radiology.html"],
+    ["medical-equipment.html", "/join-medical-equipment.html"]
   ];
   const redirects = read("public/_redirects");
   for (const [pageName, cleanRoute] of routes) {
@@ -106,7 +106,7 @@ test("public specialty pages link only to their approved dedicated application r
     expect(page).toContain('href="' + cleanRoute + '"' );
     expect(page).not.toContain('id="rafigPartnerApplication"');
     expect(page).not.toContain("rafiq-partner-application.js");
-    expect(page).toContain('/install-app.js?v=99');
+    expect(page).toContain('/install-app.js?v=103');
     expect(page).toContain('rel="manifest"');
     expect(page).toContain("wa.me/96181506299");
     expect(redirects).toContain(cleanRoute);
