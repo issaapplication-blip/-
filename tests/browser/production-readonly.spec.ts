@@ -222,11 +222,11 @@ test("production homepage is informational and contains no partner application f
   }
 });
 
-test("production specialty pages link to dedicated forms only for the three approved categories", async ({ browser }) => {
+test("production partner forms stay separate from informational specialty pages and provide local writing assistance", async ({ browser }) => {
   const approved = [
-    { path: "/laboratories.html", link: "/join-laboratory", form: "/join-laboratory.html", title: /المختبرات الطبية/ },
-    { path: "/radiology.html", link: "/join-radiology", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
-    { path: "/medical-equipment.html", link: "/join-medical-equipment", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
+    { path: "/laboratories.html", form: "/join-laboratory.html", title: /المختبرات الطبية/ },
+    { path: "/radiology.html", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
+    { path: "/medical-equipment.html", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
   ];
   const context = await browser.newContext({ locale: "ar-LB", viewport: { width: 390, height: 844 } });
   for (const item of approved) {
@@ -234,7 +234,7 @@ test("production specialty pages link to dedicated forms only for the three appr
     const response = await page.goto(ORIGIN + item.path, { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toContainText(item.title);
-    await expect(page.locator('a[href="' + item.link + '"]')).toBeVisible();
+    await expect(page.locator('a[href*="/join-"]')).toHaveCount(0);
     await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
     await page.goto(ORIGIN + item.form, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
@@ -242,6 +242,16 @@ test("production specialty pages link to dedicated forms only for the three appr
     await expect(page.locator('#rafigPartnerApplication input[name="contact_email"]')).toBeVisible();
     await expect(page.locator('#rafigPartnerApplication textarea[name="services"]')).toBeVisible();
     await expect(page.locator('#rafigPartnerApplication input[name="terms_accepted"]')).toBeVisible();
+    await expect(page.locator("#rafigPartnerWritingAssistant")).toBeVisible();
+    await page.locator('input[name="name"]').fill("مؤسسة تجريبية");
+    await page.locator('select[name="region"]').selectOption({ label: "طرابلس" });
+    await page.locator('input[name="address"]').fill("طرابلس - شارع تجريبي");
+    await page.locator('input[name="public_phone"]').fill("+961 70 000 000");
+    await page.locator('textarea[name="services"]').fill("تحاليل الدم\nالفحوصات الكيميائية");
+    await page.locator("#rafigWritingGenerate").click();
+    await expect(page.locator("#rafigWritingOutput")).toHaveValue(/مؤسسة تجريبية/);
+    await page.locator("#rafigWritingInsert").click();
+    await expect(page.locator('textarea[name="description"]')).toHaveValue(/مؤسسة تجريبية/);
     expect(await page.locator("html").getAttribute("dir")).toBe("rtl");
     await page.close();
   }
