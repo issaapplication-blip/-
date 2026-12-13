@@ -1,6 +1,9 @@
 (function () {
   "use strict";
 
+  // Editorial policy: /docs/RAFIQ_CONTENT_QUALITY_STANDARD.md
+  // This helper stays deterministic and local; it is not a Slop Curator API client.
+
   const mount = document.getElementById("rafigPartnerApplication");
   if (!mount) return;
   const form = mount.querySelector("#rafigPartnerApplicationForm");
