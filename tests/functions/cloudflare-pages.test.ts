@@ -18,6 +18,8 @@ const manifest = JSON.parse(read("public/manifest.webmanifest"));
 const sitemap = read("public/sitemap.xml");
 const mapPage = read("public/map.html");
 const homepage = read("public/index.html");
+const aboutPage = read("public/about-rafiq.html");
+const globalI18n = read("public/i18n.js");
 const serviceWorker = read("public/sw.js");
 const installApp = read("public/install-app.js");
 const adminReports = read("public/js/rafiq-admin-reports.js");
@@ -619,6 +621,19 @@ test("homepage replaces the three directory explainer tiles with the medical res
   expect(homepage).not.toContain("🏥 المراكز والإعلانات");
   expect(homepage).toContain('id="cv-service"');
   expect(homepage).toContain('id="approved-announcements"');
+});
+
+test("institutional profile from the RAFIQ presentation is published, discoverable, and cached", () => {
+  expect(homepage).toContain('href="/about-rafiq.html"');
+  expect(globalI18n).toContain("['عن منصة رفيق', '/about-rafiq.html']");
+  expect(aboutPage).toContain("رؤيتنا ورسالتنا");
+  expect(aboutPage).toContain("الخدمات الطبية الأربع");
+  expect(aboutPage).toContain("التحقق والاعتماد");
+  expect(aboutPage).toContain("العروض ورموز QR");
+  expect(aboutPage).toContain("المكتبة الطبية والدراسات");
+  expect(aboutPage).toContain('href="/partner-portal.html?mode=supervisor"');
+  expect(serviceWorker).toContain('"/about-rafiq.html"');
+  expect(sitemap).toContain("https://rafiq-lebanon.pages.dev/about-rafiq.html");
 });
 
 test("allergen safety tools are linked from the homepage and included in the PWA", () => {
