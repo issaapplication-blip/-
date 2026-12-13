@@ -158,7 +158,7 @@ test("deployed PWA install controller parses and responds to the install button"
   expect(() => new Function(source)).not.toThrow();
   expect(source).toContain('ua.indexOf("version/4.0")');
   await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
-  await page.waitForFunction(() => (window as any).__RAFIQ_INSTALL_CONTROLLER_V100__ === true);
+  await page.waitForFunction(() => (window as any).__RAFIQ_INSTALL_CONTROLLER_V103__ === true);
   const button = page.locator("[data-rafiq-install], #installApp, .admin-install-btn").first();
   await expect(button).toBeVisible();
   await button.click();
