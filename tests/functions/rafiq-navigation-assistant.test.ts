@@ -46,7 +46,7 @@ test("existing home-care page routes and navigation links remain available", () 
   expect(worker).toContain('"/home-services-menu.js"');
 });
 
-test("partner intake is available through dedicated forms linked only from the three approved specialty pages", () => {
+test("partner intake forms stay separate from informational specialty pages", () => {
   const routes = [
     ["join-laboratory.html", "laboratories.html", "laboratory", "/join-laboratory"],
     ["join-radiology.html", "radiology.html", "radiology_center", "/join-radiology"],
@@ -60,7 +60,7 @@ test("partner intake is available through dedicated forms linked only from the t
     expect(page).toContain("rafiq-partner-application.js");
     expect(page).toContain("لا يعني الموافقة أو النشر");
     expect(page).not.toContain("rafiq-partner-join.js");
-    expect(directory).toContain('href="' + cleanRoute + '.html"' );
+    expect(directory).not.toContain('href="' + cleanRoute + '.html"' );
     expect(directory).not.toContain('id="rafigPartnerApplication"');
     expect(directory).not.toContain("rafiq-partner-application.js");
   }
@@ -94,7 +94,7 @@ test("new partner registration and admin review scripts are syntactically valid"
   expect(() => new Function(inlineAdminScript)).not.toThrow();
 });
 
-test("public specialty pages link only to their approved dedicated application routes", () => {
+test("public specialty pages remain informational without partner-application calls to action", () => {
   const routes = [
     ["laboratories.html", "/join-laboratory.html"],
     ["radiology.html", "/join-radiology.html"],
@@ -103,7 +103,7 @@ test("public specialty pages link only to their approved dedicated application r
   const redirects = read("public/_redirects");
   for (const [pageName, cleanRoute] of routes) {
     const page = read("public/" + pageName);
-    expect(page).toContain('href="' + cleanRoute + '"' );
+    expect(page).not.toContain('href="' + cleanRoute + '"' );
     expect(page).not.toContain('id="rafigPartnerApplication"');
     expect(page).not.toContain("rafiq-partner-application.js");
     expect(page).toContain('/install-app.js?v=103');
