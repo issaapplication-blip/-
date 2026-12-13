@@ -629,7 +629,8 @@ test("allergen safety tools are linked from the homepage and included in the PWA
   expect(serviceWorker).toContain('"/js/rafiq-allergen-safety.js"');
   const page = read("public/allergen-safety.html");
   for (const id of ['id="check-form"','id="substitute-form"','id="questions-form"']) expect(page).toContain(id);
-  expect(() => new Function(read("public/js/rafiq-allergen-safety.js"))).not.toThrow();
+  const allergenClientScript = read("public/js/rafiq-allergen-safety.js").replace(/^import \{[^}]+\} from ["\'][^"\']+["\'];\\s*/m, "");
+  expect(() => new Function(allergenClientScript)).not.toThrow();
 });
 
 test("research library is accessible from the three-dot homepage menu and cached by the PWA", () => {
