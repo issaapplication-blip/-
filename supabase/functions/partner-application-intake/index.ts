@@ -124,11 +124,22 @@ function validatePayload(value: unknown): Record<string, unknown> {
     throw new HttpError(400, "invalid_services_or_branches");
   }
   const details = p.service_details === undefined ? {} : p.service_details;
-  if (!details || typeof details !== "object" || Array.isArray(details) ||
-      Object.keys(details as Record<string, unknown>).some((key) => key !== "description") ||
-      (Object.hasOwn(details, "description") && (typeof (details as Record<string, unknown>).description !== "string" ||
-        ((details as Record<string, unknown>).description as string).length > 4000))) {
+  if (!details || typeof details !== "object" || Array.isArray(details)) {
     throw new HttpError(400, "invalid_service_details");
+  }
+  const detailRecord = details as Record<string, unknown>;
+  const allowedDetailKeys = new Set(["description", "center_discount_percent", "patient_discount_percent"]);
+  if (Object.keys(detailRecord).some((key) => !allowedDetailKeys.has(key)) ||
+      (Object.hasOwn(detailRecord, "description") &&
+        (typeof detailRecord.description !== "string" || detailRecord.description.length > 4000))) {
+    throw new HttpError(400, "invalid_service_details");
+  }
+  for (const key of ["center_discount_percent", "patient_discount_percent"] as const) {
+    const value = detailRecord[key];
+    if (value !== undefined && value !== null &&
+        (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 100)) {
+      throw new HttpError(400, "invalid_service_details");
+    }
   }
   return p;
 }
