@@ -1,5 +1,9 @@
 import { expect, test } from "bun:test";
 import { onRequestGet } from "../../functions/api/search";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const documents = [
   { url: "/laboratories.html", title: "المختبرات الطبية", description: "تحاليل وفحوصات", text: "مختبرات طبية وتحاليل وفحوصات مخبرية في لبنان", category: "laboratories" },
@@ -64,6 +68,35 @@ test("Pages build generates a public-only search index and includes the search r
   expect(script).toContain('python3 ops/build-search-index.py public "$OUT_DIR/search-index.json"');
   expect(script).toContain('test -f "$OUT_DIR/search-index.json"');
   expect(indexer).toContain('"admin.html"');
+  expect(indexer).toContain("SKIP_DIRS");
+  expect(indexer).toContain("relative_parts[:-1]");
   expect(indexer).toContain('"application"');
   expect(indexer).toContain('"request"');
+});
+
+test("Python search index excludes private directories at every nesting depth", () => {
+  const root = mkdtempSync(join(tmpdir(), "rafig-search-index-"));
+  try {
+    const publicDir = join(root, "public");
+    const privateDir = join(publicDir, "nested", "private");
+    const publicNestedDir = join(publicDir, "nested", "public");
+    mkdirSync(privateDir, { recursive: true });
+    mkdirSync(publicNestedDir, { recursive: true });
+    const html = "<html><head><title>مختبر</title></head><body>" +
+      "معلومات عامة عن المختبرات الطبية في لبنان. ".repeat(3) +
+      "</body></html>";
+    writeFileSync(join(privateDir, "leak.html"), html);
+    writeFileSync(join(publicNestedDir, "directory.html"), html);
+    writeFileSync(join(publicDir, "admin.html"), html);
+    const output = join(root, "search-index.json");
+    const indexer = new URL("../../ops/build-search-index.py", import.meta.url).pathname;
+    execFileSync("python3", [indexer, publicDir, output], { encoding: "utf8" });
+    const index = JSON.parse(readFileSync(output, "utf8"));
+    const urls = index.documents.map((item: { url: string }) => item.url);
+    expect(urls).toContain("/nested/public/directory.html");
+    expect(urls).not.toContain("/nested/private/leak.html");
+    expect(urls).not.toContain("/admin.html");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
