@@ -83,7 +83,7 @@ test("partner intake is available through dedicated forms linked only from the t
     expect(worker).toContain('"' + route + '"' );
   }
   expect(worker).not.toContain("/js/rafiq-partner-join.js");
-  expect(worker).toContain('"/js/rafiq-partner-application.js?v=5"');
+  expect(worker).toContain('"/js/rafiq-partner-application.js?v=9"');
   expect(build).toContain('rm -f "$OUT_DIR/js/rafiq-partner-join.js"');
 });
 
