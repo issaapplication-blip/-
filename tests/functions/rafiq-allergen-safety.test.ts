@@ -17,3 +17,9 @@ test("supplier questions include selected allergens, cross-contact, and custom u
   expect(questions.some((q) => q.includes("milk"))).toBe(true); expect(questions.some((q) => q.includes("peanut"))).toBe(true);
   expect(questions.some((q) => q.includes("التلوث التبادلي"))).toBe(true); expect(questions).toContain("Are the utensils shared?");
 });
+
+test("Arabic and English allergen names resolve to the same declared category", () => {
+  const result = compareDeclaredAllergens({ avoid: ["الحليب ومشتقاته", "الفول السوداني"], declared: ["milk"], labelChecked: true, crossContactStatus: "unknown" });
+  expect(result.matches).toEqual(["الحليب ومشتقاته"]);
+  expect(result.notDeclared).toEqual(["الفول السوداني"]);
+});
