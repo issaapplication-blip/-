@@ -538,6 +538,7 @@ const RAFIQ_I18N = (function () {
       panel.className = 'menu-panel';
       var links = [
         ['الرئيسية', '/'],
+        ['عن منصة رفيق', '/about-rafiq.html'],
         ['الخدمات', '/services.html'],
         ['دليل المستشفيات', '/hospitals.html'],
         ['المختبرات الطبية', '/laboratories.html'],
