@@ -61,6 +61,7 @@ test("unsafe paths from a malformed index are never returned", async () => {
     { url: "https://evil.example/", title: "معلومات طبية", description: "معلومات", text: "معلومات طبية", category: "general" },
     { url: "//evil.example/", title: "معلومات طبية", description: "معلومات", text: "معلومات طبية", category: "general" },
     { url: "/../../admin.html", title: "معلومات طبية", description: "معلومات", text: "معلومات طبية", category: "general" },
+    { url: "/%2e%2e/admin.html", title: "معلومات طبية", description: "معلومات", text: "معلومات طبية", category: "general" },
     { url: "/safe.html", title: "معلومات طبية", description: "معلومات", text: "معلومات طبية", category: "general" },
   ];
   const response = await onRequestGet(makeContext("https://rafiq.test/api/search?q=طبي", { version: 1, documents: malicious }));
