@@ -627,6 +627,7 @@ test("institutional profile from the RAFIQ presentation is published, discoverab
   expect(homepage).toContain('href="/about-rafiq.html"');
   expect(globalI18n).toContain("['عن منصة رفيق', '/about-rafiq.html']");
   expect(aboutPage).toContain("رؤيتنا ورسالتنا");
+  expect(aboutPage).toContain('href="https://rafiq-lebanon.pages.dev/about-rafiq.html"');
   expect(aboutPage).toContain("الخدمات الطبية الأربع");
   expect(aboutPage).toContain("التحقق والاعتماد");
   expect(aboutPage).toContain("العروض ورموز QR");
