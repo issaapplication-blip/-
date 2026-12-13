@@ -38,8 +38,8 @@ test("writing helper is local-only and does not transmit or persist institutiona
 });
 
 test("writing drafts use only information entered by the institution and keep review disclaimers", () => {
-  for (const field of ['"name"', '"region"', '"address"', '"public_phone"', '"services"', '"branches"', '"service_details"']) {
-    expect(assistant).toContain("namedItem(" + field + ")");
+  for (const field of ['name', 'region', 'address', 'public_phone', 'services', 'branches', 'service_details']) {
+    expect(assistant).toContain('value("' + field + '")');
   }
   expect(assistant).toContain("تشمل الخدمات التي أدرجتها المؤسسة");
   expect(assistant).toContain("لا يتحقق من الترخيص أو الاعتماد");
