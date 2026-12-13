@@ -34,6 +34,15 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <meta name="apple-mobile-web-app-title" content="رفيق">
+
+<!-- RAFIQ_HOME_ONLY_APPLICATION_LINK_GUARD -->
+<style>
+/* الصفحة الرئيسية فقط: إخفاء روابط تقديم/انتساب الاختصاصات إن أضافها أي مكوّن لاحقاً. لا يُحمّل هذا النمط في صفحات الاختصاصات المستقلة. */
+a[href="/join-laboratory.html"],
+a[href="/join-radiology.html"],
+a[href="/join-physiotherapy.html"],
+a[href="/join-medical-equipment.html"]{display:none!important}
+</style>
 </head>
 <body data-i18n-title="current.site.title">
 <main>
@@ -181,5 +190,15 @@
 </main>
 <script src="/i18n.js?v=8" defer></script><script src="/js/rafiq-approved-offers.js?v=1" defer></script><script src="/home-services-menu.js" defer></script>
 
+
+<script>
+/* حارس خاص بالصفحة الرئيسية لمنع إظهار روابط نماذج الاختصاصات داخلها فقط. */
+(function(){
+  const paths=new Set(['/join-laboratory.html','/join-radiology.html','/join-physiotherapy.html','/join-medical-equipment.html']);
+  document.querySelectorAll('a[href]').forEach(function(a){
+    try { const u=new URL(a.getAttribute('href'),location.origin); if(u.origin===location.origin && paths.has(u.pathname)) a.remove(); } catch(e){}
+  });
+})();
+</script>
 </body>
 </html>
