@@ -27,7 +27,7 @@ test("local production build renders Arabic RTL without JavaScript page errors",
   }));
   expect(widths.content).toBeLessThanOrEqual(widths.viewport + 2);
   await expect(page.locator("[data-rafiq-install]")).toBeVisible();
-  await page.waitForFunction(() => (window as any).__RAFIQ_INSTALL_CONTROLLER_V100__ === true);
+  await page.waitForFunction(() => (window as any).__RAFIQ_INSTALL_CONTROLLER_V103__ === true);
   await page.locator("[data-rafiq-install]").first().click();
   await expect(page.locator("#installHint")).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
@@ -75,18 +75,18 @@ test("homepage is informational and routes users to all four unchanged specialty
   await expect(page.getByText(/لا تُرسل منها طلبات انضمام أو نماذج تسجيل/)).toBeVisible();
 });
 
-test("partner intake is available through dedicated forms linked from the three approved specialty pages", async ({ browser }) => {
+test("partner intake forms stay separate from informational specialty pages and provide local Arabic writing help", async ({ browser }) => {
   const cases = [
-    { path: "/laboratories.html", link: "/join-laboratory", form: "/join-laboratory.html", title: /المختبرات الطبية/ },
-    { path: "/radiology.html", link: "/join-radiology", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
-    { path: "/medical-equipment.html", link: "/join-medical-equipment", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
+    { path: "/laboratories.html", form: "/join-laboratory.html", title: /المختبرات الطبية/ },
+    { path: "/radiology.html", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
+    { path: "/medical-equipment.html", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
   ];
   for (const item of cases) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
     const response = await page.goto(ORIGIN + item.path, { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toContainText(item.title);
-    await expect(page.locator('a[href="' + item.link + '"]')).toBeVisible();
+    await expect(page.locator('a[href*="/join-"]')).toHaveCount(0);
     await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
     await page.goto(ORIGIN + item.form, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
@@ -95,6 +95,16 @@ test("partner intake is available through dedicated forms linked from the three 
     await expect(page.locator("#rafigPartnerApplicationForm textarea[name=services]")).toBeVisible();
     await expect(page.locator("#rafigPartnerApplicationForm input[name=terms_accepted]")).toBeVisible();
     await expect(page.locator("#rafigPartnerApplication")).toContainText("تراجع إدارة RAFIQ");
+    await expect(page.locator("#rafigPartnerWritingAssistant")).toBeVisible();
+    await page.locator('input[name="name"]').fill("مؤسسة تجريبية");
+    await page.locator('select[name="region"]').selectOption({ label: "طرابلس" });
+    await page.locator('input[name="address"]').fill("طرابلس - شارع تجريبي");
+    await page.locator('input[name="public_phone"]').fill("+961 70 000 000");
+    await page.locator('textarea[name="services"]').fill("تحاليل الدم\nالفحوصات الكيميائية");
+    await page.locator("#rafigWritingGenerate").click();
+    await expect(page.locator("#rafigWritingOutput")).toHaveValue(/مؤسسة تجريبية/);
+    await page.locator("#rafigWritingInsert").click();
+    await expect(page.locator('textarea[name="description"]')).toHaveValue(/مؤسسة تجريبية/);
     await page.close();
   }
   const physiotherapy = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
