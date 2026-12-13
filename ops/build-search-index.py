@@ -13,7 +13,7 @@ SKIP = {
     "forgot-password.html", "reset-password.html", "auth.html", "barcode.html",
     "caregiver-work.html", "404.html",
 }
-SKIP_PREFIXES = ("admin/", "private/", "internal/", "auth/")
+SKIP_DIRS = {"admin", "private", "internal", "auth"}
 SKIP_PARTS = ("intake", "application", "membership", "registration", "request", "approval")
 MAX_TEXT = 12000
 CATEGORIES = {
@@ -47,7 +47,7 @@ class Extractor(HTMLParser):
         if tag in {"script", "style", "noscript", "svg"} and self.hidden:
             self.hidden -= 1
     def handle_data(self, data):
-        value = re.sub(r"\s+", " ", data).strip()
+        value = re.sub(r"\\s+", " ", data).strip()
         if not value:
             return
         if self.in_title:
@@ -61,8 +61,9 @@ def main():
     records = []
     for path in sorted(source.rglob("*.html")):
         rel = path.relative_to(source).as_posix()
+        relative_parts = Path(rel).parts
         name = path.name.lower()
-        if name in SKIP or rel.startswith(SKIP_PREFIXES):
+        if name in SKIP or any(part.lower() in SKIP_DIRS for part in relative_parts[:-1]):
             continue
         if any(part in rel.lower() for part in SKIP_PARTS):
             continue
@@ -70,7 +71,7 @@ def main():
             parser = Extractor()
             parser.feed(path.read_text(encoding="utf-8"))
             title = html.unescape(" ".join(parser.title_parts)).strip() or name.removesuffix(".html")
-            body = re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
+            body = re.sub(r"\\s+", " ", " ".join(parser.parts)).strip()
             if len(body) < 40:
                 continue
             records.append({
@@ -83,7 +84,7 @@ def main():
         except (OSError, UnicodeError, ValueError):
             continue
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps({"version": 1, "documents": records}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    output.write_text(json.dumps({"version": 1, "documents": records}, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
     print(f"Search index created: {len(records)} public pages -> {output}")
 
 if __name__ == "__main__":
