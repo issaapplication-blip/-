@@ -91,6 +91,18 @@
       ]
     },
     {
+      "name": "مساعد سلامة الغذاء والحساسية",
+      "short_name": "سلامة الغذاء",
+      "url": "/allergen-safety.html",
+      "icons": [
+        {
+          "src": "/assets/rafig-logo.png?v=20261005-logo",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "خريطة لبنان",
       "short_name": "الخريطة",
       "url": "/map.html",
