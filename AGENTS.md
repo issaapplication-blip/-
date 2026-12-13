@@ -11,6 +11,15 @@ These instructions apply to the entire repository and are intended for Codex and
 5. Add or update tests for behavior changes. Run the narrowest relevant tests first, then the complete applicable checks.
 6. Review the final diff for scope creep, secrets, unsafe defaults, unrelated formatting, and generated artifacts. Report commands and actual results; distinguish executed checks from checks merely inspected in source.
 
+## Content quality and Slop Curator
+
+- Treat `docs/RAFIQ_CONTENT_QUALITY_STANDARD.md` as the canonical editorial policy for all Arabic content in RAFIQ, including the homepage, four service categories, partner profiles, advertisements, forms, and user-facing messages.
+- Before drafting or changing Arabic public copy, read and apply that standard. Preserve factual meaning and verified data; do not invent provider details, medical claims, prices, discounts, availability, credentials, testimonials, or urgency.
+- When Slop Curator skills are available in the active ChatGPT environment, route the writing task through the minimum relevant skills and finish with `slop-quality-gate`. Use Arabic style review for Arabic copy and commercial-copy review for advertisements.
+- If those skills are unavailable, apply the repository standard manually. Never claim Slop Curator ran unless it actually did.
+- Slop Curator is a ChatGPT editorial skill set, not a website API or JavaScript SDK. Do not add external API calls, credentials, paid dependencies, or transmission of partner/user data to connect it to RAFIQ.
+- The local `public/js/rafiq-partner-writing-assistant.js` is a deterministic in-page drafting helper, not an AI model and not a substitute for management verification. Preserve its local-only behavior and its user review step.
+
 ## RAFIQ product and architecture constraints
 
 - Treat the latest owner-approved product direction as authoritative: public informational directory and approved partner advertising by region, plus CV and Cover Letter creation. Do not collect care, nursing, caregiver, family, patient-booking, or admissions requests. Partner onboarding is a separate administrative flow and may be linked only from the approved laboratory, radiology, and medical-equipment category pages; never from the homepage. Keep physiotherapy informational unless the owner explicitly reauthorizes its application flow.
