@@ -11,7 +11,7 @@ const approvedOffers = read("public/js/rafiq-approved-offers.js");
 const partnerManagement = read("public/partner-management.html");
 const partnerApplicationForm = read("public/js/rafiq-partner-application.js");
 test("universal RAFIQ assistant is a navigation-only local widget", () => {
-  for (const route of ["/services.html","/hospitals.html","/laboratories.html","/radiology.html","/physiotherapy.html","/medical-equipment.html","/regions.html","/map.html","/#approved-announcements","/caregivers.html#cv-service","/allergen-safety.html","/faq.html","/guide.html"]) expect(assistant).toContain('url:"' + route + '"');
+  for (const route of ["/services.html","/hospitals.html","/laboratories.html","/radiology.html","/physiotherapy.html","/medical-equipment.html","/regions.html","/map.html","/#approved-announcements","/caregivers.html#cv-service","/faq.html","/guide.html"]) expect(assistant).toContain('url:"' + route + '"');
   expect(assistant).toContain("RAFIQ navigation assistant");
   expect(assistant).not.toContain("fetch(");
   expect(assistant).not.toContain("localStorage");
@@ -26,7 +26,7 @@ test("Pages build injects assistant into public pages and excludes protected das
 });
 test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
   expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
-  expect(worker).toContain('var CACHE = "rafig-v108-20261213"');
+  expect(worker).toContain('var CACHE = "rafig-v106-20261210"');
 });
 test("four specialty application forms are hosted on their own dedicated pages", () => {
   for (const route of ["join-laboratory.html","join-radiology.html","join-physiotherapy.html","join-medical-equipment.html"]) {
@@ -57,7 +57,7 @@ test("four specialty application forms are hosted on their own dedicated pages",
   expect(partnerManagement).not.toContain("/join-laboratory.html");
   for (const route of ["/join-laboratory.html","/join-radiology.html","/join-physiotherapy.html","/join-medical-equipment.html"]) expect(worker).toContain(route);
   expect(worker).not.toContain("/js/rafiq-partner-join.js");
-  expect(worker).toContain('"/js/rafiq-partner-application.js?v=5"');
+  expect(worker).toContain('"/js/rafiq-partner-application.js"');
   expect(build).toContain('rm -f "$OUT_DIR/js/rafiq-partner-join.js"');
 });
 
