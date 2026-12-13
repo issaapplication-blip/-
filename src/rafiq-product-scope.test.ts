@@ -176,7 +176,13 @@ describe("RAFIQ current product scope", () => {
     expect(adminHtml).toContain("data-cancel-coupon");
   });
 
-  test("partner QR scanner can request same-origin camera access without enabling microphone or geolocation", () => {
+  test("partner supervisor Google entry reports auth and runtime failures instead of failing silently", () => {
+  expect(partnerPortal).toContain("تعذر التحقق من صلاحية المدير حالياً");
+  expect(partnerPortal).toContain("تعذر إكمال تسجيل الدخول إلى بوابة الإشراف");
+  expect(partnerPortal).toContain("catch(error)");
+});
+
+test("partner QR scanner can request same-origin camera access without enabling microphone or geolocation", () => {
     expect(partnerPortal).toContain("navigator.mediaDevices.getUserMedia");
     for (const policy of [cloudflareHeaders, cloudflareBuild]) {
       expect(policy).toContain("Permissions-Policy: camera=(self), microphone=(), geolocation=()");
