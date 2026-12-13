@@ -36,12 +36,16 @@ test("public CV intake and file upload CORS allow the official Pages origin and 
 
 test("interactive Lebanon map is linked from the homepage, included in the Pages bundle, and cached by the PWA", () => {
   expect(homepage).toContain('href="/map.html"');
+  expect(homepage).toContain('href="/allergen-safety.html"');
+  expect(read("public/allergen-safety.html")).toContain('id="check-form"');
+  expect(read("public/allergen-safety.html")).toContain('id="substitute-form"');
+  expect(read("public/allergen-safety.html")).toContain('id="questions-form"');
   expect(build).toContain('test -f "$OUT_DIR/map.html"');
   expect(mapPage).toContain('https://www.openstreetmap.org/export/embed.html');
   expect(mapPage).toContain('title="خريطة تفاعلية للبنان من OpenStreetMap"');
   expect(mapPage).toContain('href="/regions.html"');
   expect(serviceWorker).toContain('"/map.html"');
-  expect(serviceWorker).toContain('rafig-v106-20261210');
+  expect(serviceWorker).toContain('rafig-v108-20261213');
   expect(serviceWorker).toContain('"/hospitals.html"');
 });
 
@@ -417,13 +421,14 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(legacyManifest.shortcuts.some((x: any) => x.url === "/map.html")).toBe(true);
   expect(homepage).toContain('rel="apple-touch-icon" href="/apple-touch-icon.png"');
   expect(legacyManifest.shortcuts.some((x: any) => x.url === "/caregivers.html#cv-service")).toBe(true);
+  expect(legacyManifest.shortcuts.some((x: any) => x.url === "/allergen-safety.html")).toBe(true);
   expect(modernManifest.start_url).toBe(legacyManifest.start_url);
   expect(modernManifest.shortcuts.map((x: any) => x.url)).toEqual(legacyManifest.shortcuts.map((x: any) => x.url));
   expect(homepage).toContain('href="https://rafiq-lebanon.pages.dev/"');
   expect(homepage).toContain('/install-app.js?v=92');
   expect(homepage).toContain('/install-pwa.js?v=92');
-  expect(serviceWorker).toContain('rafig-v106-20261210');
-  expect(read("public/install-app.js")).toContain('/sw.js?v=106');
+  expect(serviceWorker).toContain('rafig-v108-20261213');
+  expect(read("public/install-app.js")).toContain('/sw.js?v=108');
   expect(read("public/robots.txt")).toContain('Sitemap: https://rafiq-lebanon.pages.dev/sitemap.xml');
   expect(sitemap).toContain('https://rafiq-lebanon.pages.dev/');
   expect(sitemap).not.toContain('rafiq-o6qd.onrender.com');
@@ -536,7 +541,7 @@ test("ClinicalTrials page is public, Lebanon-filtered, linked, and included in t
   expect(navigation).toContain("clinical-studies.html");
   expect(serviceWorker).toContain('"/clinical-studies.html"');
   expect(serviceWorker).toContain('"/js/rafiq-clinical-studies.js"');
-  expect(serviceWorker).toContain("rafig-v106-20261210");
+  expect(serviceWorker).toContain("rafig-v108-20261213");
 });
 
 test("openFDA lookup stays in the private admin equipment file and its script is not service-worker cached", () => {
@@ -619,5 +624,5 @@ test("research library is accessible from the three-dot homepage menu and cached
   expect(homepage).toContain('<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>');
   expect(serviceWorker).toContain('"/research-library.html"');
   expect(serviceWorker).toContain('"/js/rafiq-research-library.js?v=1"');
-  expect(serviceWorker).toContain('rafig-v106-20261210');
+  expect(serviceWorker).toContain('rafig-v108-20261213');
 });
