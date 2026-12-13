@@ -91,6 +91,11 @@ async function enterInternal(){
   db.rpc('is_admin'),
   db.from('profiles').select('role,status').eq('id',user.id).maybeSingle()
  ]);
+ if(adminError||profileError){
+  $('login').classList.remove('hidden');$('portal').classList.add('hidden');$('supervisorPortal').classList.add('hidden');
+  msg('loginMessage','تعذر التحقق من صلاحية المدير حالياً. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة. التفاصيل: '+(adminError?.message||profileError?.message||'خطأ غير معروف'),'error');
+  return;
+ }
  if(!adminError&&!profileError&&adminFlag===true&&profile?.role==='admin'&&profile?.status==='active'){
   const allowed=await window.RAFIQAdminMFA.ensure(db,{containerId:'supervisorMfaGate',loginContainerId:'login'});
   if(!allowed){$('portal').classList.add('hidden');$('supervisorPortal').classList.add('hidden');return;}
@@ -128,7 +133,15 @@ async function enterInternal(){
 let partnerEntryPromise=null;
 async function enter(){
  if(partnerEntryPromise)return partnerEntryPromise;
- partnerEntryPromise=enterInternal();
+ partnerEntryPromise=(async()=>{
+  try{return await enterInternal();}
+  catch(error){
+   console.error('RAFIQ partner portal entry failed',error);
+   $('login').classList.remove('hidden');$('portal').classList.add('hidden');$('supervisorPortal').classList.add('hidden');
+   msg('loginMessage','تعذر إكمال تسجيل الدخول إلى بوابة الإشراف. أعد تحميل الصفحة، وإذا تكرر الخطأ أرسل نص هذه الرسالة إلى الإدارة. التفاصيل: '+(error?.message||'خطأ تقني غير معروف'),'error');
+   return false;
+  }
+ })();
  try{return await partnerEntryPromise;}finally{partnerEntryPromise=null;}
 }
 
