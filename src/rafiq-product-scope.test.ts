@@ -7,6 +7,8 @@ const adminHtml = await Bun.file(new URL("../public/admin.html", import.meta.url
 const partnerPortal = await Bun.file(new URL("../public/partner-portal.html", import.meta.url)).text();
 const partnerApplicationForm = await Bun.file(new URL("../public/js/rafiq-partner-application.js", import.meta.url)).text();
 const serviceWorker = await Bun.file(new URL("../public/sw.js", import.meta.url)).text();
+const cloudflareHeaders = await Bun.file(new URL("../public/_headers", import.meta.url)).text();
+const cloudflareBuild = await Bun.file(new URL("../ops/build-cloudflare-pages.sh", import.meta.url)).text();
 const partnerManagement = await Bun.file(new URL("../public/partner-management.html", import.meta.url)).text();
 const qrMigration = await Bun.file(new URL("../supabase/migrations/20261207150000_rafiq_partner_coupon_center_binding.sql", import.meta.url)).text();
 const contractMigration = await Bun.file(new URL("../supabase/migrations/20261207151000_rafiq_partner_contract_archive.sql", import.meta.url)).text();
@@ -172,6 +174,14 @@ describe("RAFIQ current product scope", () => {
     expect(adminHtml).toContain('id="contractDocsSection"');
     expect(adminHtml).toContain("db.storage.from('rafiq-contracts').upload");
     expect(adminHtml).toContain("data-cancel-coupon");
+  });
+
+  test("partner QR scanner can request same-origin camera access without enabling microphone or geolocation", () => {
+    expect(partnerPortal).toContain("navigator.mediaDevices.getUserMedia");
+    for (const policy of [cloudflareHeaders, cloudflareBuild]) {
+      expect(policy).toContain("Permissions-Policy: camera=(self), microphone=(), geolocation=()");
+      expect(policy).not.toContain("Permissions-Policy: camera=()");
+    }
   });
 
   test("partner portal requires a single assigned center and sends that center to redemption", () => {
