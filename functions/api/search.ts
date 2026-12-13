@@ -46,6 +46,7 @@ const isSafePublicPath = (value: unknown): value is string =>
   value.startsWith("/") &&
   !value.startsWith("//") &&
   !value.includes("\\") &&
+  !/[?#%\\u0000-\\u001f]/.test(value) &&
   !value.split("/").some((part) => part === "." || part === "..");
 
 const terms = (value: string) => normalize(value).split(" ").filter((term) => term.length > 1);
