@@ -1,6 +1,6 @@
 # RAFIQ — Project Operating Rules
 
-Last reviewed: 2026-11-23
+Last reviewed: 2026-12-13
 
 ## Product scope
 
@@ -9,6 +9,14 @@ RAFIQ is a Lebanon-focused informational directory and advertising platform for 
 The website retains the CV and Cover Letter preparation service. Do not reintroduce general caregiver/provider applications, care-case intake forms, public admission workflows, or automatic booking unless the owner explicitly changes the product scope.
 
 Customer contact is user-initiated through the verified RAFIQ Telegram and WhatsApp destinations. A link opening a chat is not proof that a message was sent. Do not implement automatic WhatsApp replies or unapproved outbound messaging.
+
+## Content quality
+
+Use `docs/RAFIQ_CONTENT_QUALITY_STANDARD.md` as the canonical content review checklist for the homepage, the four service categories, partner profiles, advertisements, partner forms, and user-facing messages.
+
+All public medical and commercial claims must be supported by verified information and approved for publication. Never invent credentials, provider capabilities, prices, discounts, stock, opening hours, appointment availability, testimonials, or treatment outcomes. Keep the Arabic clear and consistent, and distinguish provider-submitted information from management-verified and approved content.
+
+Slop Curator may be used in the ChatGPT editorial workflow when its skills are available. It is not a runtime API or JavaScript SDK. Do not add an external AI service, credentials, paid dependencies, or data transfer to connect it to the website. The local partner writing assistant remains deterministic and local to the form; it does not verify claims or replace management review.
 
 ## Discount policy
 
