@@ -60,7 +60,7 @@ test("partner intake is available through dedicated forms linked only from the t
     expect(page).toContain("rafiq-partner-application.js");
     expect(page).toContain("لا يعني الموافقة أو النشر");
     expect(page).not.toContain("rafiq-partner-join.js");
-    expect(directory).toContain('href="' + cleanRoute + '"' );
+    expect(directory).toContain('href="' + cleanRoute + '.html"' );
     expect(directory).not.toContain('id="rafigPartnerApplication"');
     expect(directory).not.toContain("rafiq-partner-application.js");
   }
