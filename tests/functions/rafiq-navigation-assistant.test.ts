@@ -11,7 +11,7 @@ const approvedOffers = read("public/js/rafiq-approved-offers.js");
 const partnerManagement = read("public/partner-management.html");
 const partnerApplicationForm = read("public/js/rafiq-partner-application.js");
 test("universal RAFIQ assistant is a navigation-only local widget", () => {
-  for (const route of ["/services.html","/hospitals.html","/laboratories.html","/radiology.html","/physiotherapy.html","/medical-equipment.html","/regions.html","/map.html","/#approved-announcements","/caregivers.html#cv-service","/faq.html","/guide.html"]) expect(assistant).toContain('url:"' + route + '"');
+  for (const route of ["/services.html","/hospitals.html","/laboratories.html","/radiology.html","/physiotherapy.html","/medical-equipment.html","/regions.html","/map.html","/#approved-announcements","/caregivers.html#cv-service","/allergen-safety.html","/faq.html","/guide.html"]) expect(assistant).toContain('url:"' + route + '"');
   expect(assistant).toContain("RAFIQ navigation assistant");
   expect(assistant).not.toContain("fetch(");
   expect(assistant).not.toContain("localStorage");
@@ -26,6 +26,9 @@ test("Pages build injects assistant into public pages and excludes protected das
 });
 test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
   expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
+  expect(worker).toContain('"/allergen-safety.html"');
+  expect(worker).toContain('"/js/rafiq-allergen-checks.js"');
+  expect(worker).toContain('"/js/rafiq-allergen-safety.js"');
   expect(worker).toMatch(/var CACHE = "rafig-v\d{3}-\d{8}";/);
 });
 test("existing home-care page routes and navigation links remain available", () => {
@@ -57,7 +60,7 @@ test("partner intake is available through dedicated forms linked only from the t
     expect(page).toContain("rafiq-partner-application.js");
     expect(page).toContain("لا يعني الموافقة أو النشر");
     expect(page).not.toContain("rafiq-partner-join.js");
-    expect(directory).toContain('href="' + cleanRoute + '"' );
+    expect(directory).toContain('href="' + cleanRoute + '.html"' );
     expect(directory).not.toContain('id="rafigPartnerApplication"');
     expect(directory).not.toContain("rafiq-partner-application.js");
   }
@@ -80,7 +83,7 @@ test("partner intake is available through dedicated forms linked only from the t
     expect(worker).toContain('"' + route + '"' );
   }
   expect(worker).not.toContain("/js/rafiq-partner-join.js");
-  expect(worker).toContain('"/js/rafiq-partner-application.js?v=5"');
+  expect(worker).toContain('"/js/rafiq-partner-application.js?v=9"');
   expect(build).toContain('rm -f "$OUT_DIR/js/rafiq-partner-join.js"');
 });
 
@@ -93,9 +96,9 @@ test("new partner registration and admin review scripts are syntactically valid"
 
 test("public specialty pages link only to their approved dedicated application routes", () => {
   const routes = [
-    ["laboratories.html", "/join-laboratory"],
-    ["radiology.html", "/join-radiology"],
-    ["medical-equipment.html", "/join-medical-equipment"]
+    ["laboratories.html", "/join-laboratory.html"],
+    ["radiology.html", "/join-radiology.html"],
+    ["medical-equipment.html", "/join-medical-equipment.html"]
   ];
   const redirects = read("public/_redirects");
   for (const [pageName, cleanRoute] of routes) {
@@ -103,7 +106,7 @@ test("public specialty pages link only to their approved dedicated application r
     expect(page).toContain('href="' + cleanRoute + '"' );
     expect(page).not.toContain('id="rafigPartnerApplication"');
     expect(page).not.toContain("rafiq-partner-application.js");
-    expect(page).toContain('/install-app.js?v=99');
+    expect(page).toContain('/install-app.js?v=103');
     expect(page).toContain('rel="manifest"');
     expect(page).toContain("wa.me/96181506299");
     expect(redirects).toContain(cleanRoute);

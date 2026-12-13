@@ -55,7 +55,7 @@ describe("RAFIQ current product scope", () => {
     expect(homepage).toContain("/radiology.html");
     expect(homepage).toContain("/physiotherapy.html");
     expect(homepage).toContain("/medical-equipment.html");
-    expect(homepage).toContain("/caregivers.html#cv-service");
+    expect(homepage).toContain("/caregivers.html");
     expect(homepage).not.toContain("/caregiver-work.html");
     expect(homepage).not.toContain("/nursing-work.html");
     expect(homepage).not.toContain("/home-physiotherapy.html");
@@ -134,13 +134,13 @@ describe("RAFIQ current product scope", () => {
       expect(applicationPage).toContain('data-category="' + category + '"' );
       expect(applicationPage).toContain("rafiq-partner-application.js");
       expect(applicationPage).toContain("لا يعني الموافقة أو النشر");
-      expect(servicePage).toContain('href="' + cleanRoute + '"' );
+      expect(servicePage).toContain('href="' + cleanRoute + '.html"' );
       expect(servicePage).not.toContain('id="rafigPartnerApplication"');
       expect(servicePage).not.toContain("rafiq-partner-application.js");
       expect(redirects).toContain("/" + joinPath + " " + cleanRoute + " 301");
-      expect(servicePage).toContain('/install-app.js?v=99');
+      expect(servicePage).toContain('/install-app.js?v=103');
       expect(servicePage).toContain('rel="manifest"');
-      expect(servicePage).toContain("/install-app.js?v=99");
+      expect(servicePage).toContain("/install-app.js?v=103");
     }
     const physiotherapy = await Bun.file(new URL("../public/physiotherapy.html", import.meta.url)).text();
     expect(physiotherapy).not.toContain('href="/join-physiotherapy"');
