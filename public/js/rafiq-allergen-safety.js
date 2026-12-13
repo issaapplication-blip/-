@@ -22,7 +22,7 @@ renderAllergenOptions("check-allergens", "check"); renderAllergenOptions("substi
 $("check-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const result = compareDeclaredAllergens({ avoid: selected("check-allergens"), declared: splitList($("declared").value), labelChecked: $("label-checked").checked, crossContactStatus: $("cross-contact").value });
-  showResult("check-result", "نتيجة المقارنة — " + safe($("product-name").value), comparisonHtml(result));
+  showResult("check-result", "نتيجة المقارنة — " + safe($("product-name").value), comparisonHtml(result) + "<strong>قائمة المكونات المدخلة (للمراجعة اليدوية فقط):</strong><p>" + safe($("ingredients").value || "لم تُدخل قائمة مكونات.") + "</p><p class=\"small\">لا يجري تحليل نص المكونات تلقائياً؛ أدخل مسببات الحساسية المعلنة في الحقل المخصص أعلاه.</p>");
 });
 $("check-form").addEventListener("reset", () => { $("check-result").hidden = true; });
 $("substitute-form").addEventListener("submit", (event) => {
