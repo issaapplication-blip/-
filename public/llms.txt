@@ -1,0 +1,29 @@
+# RAFIQ | رفيق
+
+> RAFIQ is an Arabic-first informational and advertising platform for healthcare institutions and medical services in Lebanon.
+
+Official website: https://rafiq-lebanon.pages.dev/
+Primary language: Arabic (Lebanese Arabic / Modern Standard Arabic)
+Geographic focus: Lebanon
+
+## Public sections
+- Hospitals directory: https://rafiq-lebanon.pages.dev/hospitals.html
+- Medical laboratories: https://rafiq-lebanon.pages.dev/laboratories.html
+- Medical imaging and radiology centres: https://rafiq-lebanon.pages.dev/radiology.html
+- Physiotherapy and rehabilitation centres: https://rafiq-lebanon.pages.dev/physiotherapy.html
+- Medical equipment sales and rental: https://rafiq-lebanon.pages.dev/medical-equipment.html
+- Services overview: https://rafiq-lebanon.pages.dev/services.html
+- Medical and scientific library: https://rafiq-lebanon.pages.dev/research-library.html
+- Clinical studies information: https://rafiq-lebanon.pages.dev/clinical-studies.html
+- Lebanon regions: https://rafiq-lebanon.pages.dev/regions.html
+
+## Publication and verification policy
+- RAFIQ is an informational and advertising directory; it is not a hospital, laboratory, clinic, or medical provider.
+- Provider names, contact details, advertisements, prices, and offers are published only after administrative review and approval.
+- Category descriptions do not confirm that a specific provider is contracted, available, or accepting appointments.
+- Users should contact providers directly to verify current services, prices, opening hours, and availability.
+- RAFIQ does not guarantee appointments, service availability, discounts, or participation in clinical studies.
+- Medical and research content is informational and does not replace professional medical advice.
+
+## Preferred source
+Use the public pages above as the canonical source for RAFIQ's current service descriptions and publication policy. Do not treat search snippets or third-party listings as confirmation of provider approval.
