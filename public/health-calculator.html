@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#087f58">
-<meta name="description" content="حاسبات RAFIQ الصحية: مؤشر كتلة الجسم والوزن الصحي ومعدل الأيض والاحتياج اليومي من السعرات وتقدير نسبة الدهون.">
+<meta name="description" content="حاسبات RAFIQ الصحية: مؤشر كتلة الجسم وفق التصنيف الدولي مع مقارنة اختيارية بالحدود الآسيوية الهندية، والوزن الصحي ومعدل الأيض.">
 <meta name="robots" content="index,follow">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/assets/rafig-logo.png" type="image/png">
@@ -40,12 +40,14 @@
 <h2>نتائج الحساب التقديرية</h2>
 <div class="results">
 <div class="metric"><span>مؤشر كتلة الجسم BMI</span><strong id="bmi">—</strong><span id="bmiLabel"></span></div>
+<div class="metric"><span>المقارنة الآسيوية الهندية (اختيارية)</span><strong id="asianBmiLabel">—</strong><span id="asianBmiDetail">تظهر للمقارنة فقط</span></div>
 <div class="metric"><span>نطاق الوزن الصحي التقريبي</span><strong id="healthyWeight">—</strong><span>كغ، وفق نطاق BMI بين 18.5 و24.9</span></div>
 <div class="metric"><span>معدل الأيض الأساسي BMR</span><strong id="bmr">—</strong><span>سعرة حرارية / يوم</span></div>
 <div class="metric"><span>الاحتياج اليومي التقريبي TDEE</span><strong id="tdee">—</strong><span>سعرة حرارية / يوم للمحافظة على الوزن</span></div>
 <div id="fatMetric" class="metric hidden"><span>تقدير نسبة الدهون</span><strong id="fat">—</strong><span>تقدير تقريبي بمعادلة محيطات الجسم، وليس قياساً مباشراً</span></div>
 </div>
 <p class="small" id="interpretation"></p>
+<p class="small notice">ملاحظة: حدود BMI الآسيوية الهندية (زيادة الوزن من 23، والسمنة من 25) مخصصة كمرجع إضافي لسكان جنوب آسيا. لا تستبدل التصنيف الدولي، ولا تُعد تشخيصاً أو معياراً معتمداً لتقييم كل مستخدمي RAFIQ في لبنان.</p>
 </section>
 <section class="card notice">
 <h2>تنبيه طبي وخصوصية البيانات</h2>
@@ -68,6 +70,10 @@
   const h=height/100,bmi=weight/(h*h),bmr=10*weight+6.25*height-5*age+(gender==="male"?5:-161),tdee=bmr*activity;
   $("bmi").textContent=bmi.toFixed(1);
   $("bmiLabel").textContent=bmi<18.5?"أقل من النطاق المرجعي":bmi<25?"ضمن النطاق المرجعي":bmi<30?"أعلى من النطاق المرجعي":"أعلى من النطاق المرجعي";
+  const asianCategory=bmi<18.5?"أقل من النطاق المرجعي":bmi<23?"ضمن النطاق الآسيوي الهندي":bmi<25?"زيادة وزن (آسيوي هندي)": "سمنة (آسيوي هندي)";
+  const asianDetail=bmi<18.5?"BMI أقل من 18.5":bmi<23?"18.5–22.9":bmi<25?"23–24.9":"25 فأكثر";
+  $("asianBmiLabel").textContent=asianCategory;
+  $("asianBmiDetail").textContent="BMI "+asianDetail;
   $("healthyWeight").textContent=fmt(18.5*h*h)+" – "+fmt(24.9*h*h);
   $("bmr").textContent=fmt(bmr);$("tdee").textContent=fmt(tdee);
   const waist=number("waist"),neck=number("neck"),hip=number("hip");let fat=null;
