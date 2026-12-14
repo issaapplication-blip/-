@@ -6,7 +6,7 @@ self.addEventListener("message", function (e) {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-var CACHE = "rafig-v120-20261213";
+var CACHE = "rafig-v121-20261214";
 var ASSETS = [
   "/",
   "/index.html",
@@ -16,6 +16,8 @@ var ASSETS = [
   
   "/faq.html",
   "/clinical-studies.html",
+  "/steps-to-calories.html",
+  "/js/steps-to-calories.js?v=1",
   "/js/rafiq-clinical-studies.js",
   "/research-library.html",
   "/allergen-safety.html",
