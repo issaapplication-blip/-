@@ -41,6 +41,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
 <section class="card">
 <h2>نتائج البحث</h2>
 <div id="results" class="results" aria-live="polite"><p class="meta">جارٍ الاتصال بقاعدة بيانات RAFIQ…</p></div>
+<p class="meta">عدم ظهور نتيجة لا يعني بالضرورة أن الدواء غير مسجّل أو غير متوفر؛ قد تختلف كتابة الاسم أو تكون بياناته غير منشورة في قائمة الأسعار. تحقّق من وزارة الصحة أو الصيدلي.</p>
 </section>
 <section class="card">
 <h2>دليل الصيدليات</h2>
@@ -155,7 +156,7 @@ async function search(q){
  if(rows.length){
   const {data}=await db.from('rafiq_pharmacy_availability_reports')
    .select('id,medication_id,status,report_channel,reported_at,valid_until,pharmacy:rafiq_pharmacies!inner(name,governorate,district,locality,address,public_phone)')
-   .in('medication_id',rows.map(x=>x.id)).eq('approval_status','approved')
+   .in('medication_id',rows.map(x=>x.id)).eq('approval_status','approved').eq('report_channel','pharmacy_verified')
    .gt('valid_until',new Date().toISOString()).order('reported_at',{ascending:false}).limit(200);
   reports=data||[];
  }
