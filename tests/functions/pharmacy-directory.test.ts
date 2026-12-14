@@ -32,6 +32,8 @@ test("pharmacy directory is linked from the homepage and cached as a public page
   expect(home).toContain('href="/pharmacies.html"');
   expect(home).toContain("دليل الأدوية والصيدليات في لبنان");
   expect(worker).toContain('"/pharmacies.html"');
+  expect(worker).toContain('var CACHE = "rafig-v121-20261214";');
+  expect(read("ops/build-cloudflare-pages.sh")).toContain('test -f "$OUT_DIR/pharmacies.html"');
 });
 
 test("directory language avoids promising stock or giving treatment advice", () => {
