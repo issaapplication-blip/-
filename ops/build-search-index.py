@@ -49,7 +49,7 @@ class Extractor(HTMLParser):
             content = attributes.get("content", "").strip().lower()
             if name == "description":
                 self.description = attributes.get("content", "")
-            elif name in {"robots", "googlebot"} and "noindex" in re.split(r"[,\\s]+", content):
+            elif name in {"robots", "googlebot"} and "noindex" in re.split(r"[,\s]+", content):
                 self.noindex = True
 
     def handle_endtag(self, tag: str) -> None:
