@@ -329,7 +329,8 @@ function initNutritionTracker() {
   }
   function importFingerprint(row) {
     return [row.consumed_on, row.meal_type, row.meal_name.trim().toLowerCase(),
-      row.calories, row.protein_g, row.carbs_g, row.fat_g].join("|");
+      row.calories, row.protein_g, row.carbs_g, row.fat_g, row.fiber_g, row.sugar_g,
+      String(row.notes || "").trim().toLowerCase()].join("|");
   }
   $("katoriPreviewButton")?.addEventListener("click", async () => {
     const file = $("katoriImportFile")?.files?.[0];
@@ -353,6 +354,7 @@ function initNutritionTracker() {
         if (response.error) throw response.error;
         existing = response.data || [];
       }
+      if (user && localRows.length) existing = existing.concat(localRows);
       const existingKeys = new Set(existing.map(importFingerprint));
       const fresh = unique.filter((row) => !existingKeys.has(importFingerprint(row)));
       katoriImportRows = fresh;
