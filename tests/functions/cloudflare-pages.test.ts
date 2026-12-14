@@ -708,6 +708,26 @@ test("PWA install controller is valid JavaScript and detects embedded Android br
 });
 
 
+test("public medical service pages provide category-specific FAQs and clear approval/contact guidance", () => {
+  const servicePages = [
+    "public/laboratories.html",
+    "public/radiology.html",
+    "public/physiotherapy.html",
+    "public/medical-equipment.html"
+  ].map(read);
+  for (const html of servicePages) {
+    expect(html).toContain('id="faq"');
+    expect(html).toContain('href="/about-rafiq.html"');
+    expect(html).toContain('href="/faq.html"');
+    expect(html).toContain("لا تعني");
+    expect(html).toContain("تواصل مباشرة");
+  }
+  expect(servicePages[0]).toContain("لا يستقبل نتائج الفحوصات");
+  expect(servicePages[1]).toContain("نوع التصوير المطلوب");
+  expect(servicePages[2]).toContain("العلاج المنزلي");
+  expect(servicePages[3]).toContain("لا تبيع المعدات");
+});
+
 test("public discovery pages use the official Pages origin and complete social metadata", () => {
   const pages = [
     ["public/laboratories.html", "laboratories.html"],
