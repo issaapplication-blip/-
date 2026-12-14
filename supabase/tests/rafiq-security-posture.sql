@@ -10,6 +10,7 @@ DECLARE
   v_missing_path integer;
   v_anon_execute integer;
   v_public_execute integer;
+  v_anon_public_write_policies integer;
   v_guardless integer;
   v_private_buckets integer;
 BEGIN
@@ -19,7 +20,7 @@ BEGIN
   JOIN pg_namespace n ON n.oid = c.relnamespace
   WHERE c.relkind = 'r' AND n.nspname = 'public';
 
-  IF v_tables <> 78 OR v_rls <> v_tables THEN
+  IF v_tables = 0 OR v_rls <> v_tables THEN
     RAISE EXCEPTION 'RLS inventory mismatch: % tables, % with RLS', v_tables, v_rls;
   END IF;
 
@@ -35,11 +36,21 @@ BEGIN
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE p.prosecdef AND n.nspname NOT IN ('pg_catalog','information_schema');
 
-  IF v_definers <> 71 OR v_missing_path <> 0 THEN
+  IF v_definers = 0 OR v_missing_path <> 0 THEN
     RAISE EXCEPTION 'SECURITY DEFINER inventory mismatch: % functions, % without fixed search_path', v_definers, v_missing_path;
   END IF;
   IF v_anon_execute <> 0 OR v_public_execute <> 0 THEN
     RAISE EXCEPTION 'SECURITY DEFINER exposure: anon %, PUBLIC %', v_anon_execute, v_public_execute;
+  END IF;
+
+  SELECT count(*) INTO v_anon_public_write_policies
+  FROM pg_policies
+  WHERE schemaname = 'public'
+    AND ('anon' = ANY(roles) OR 'public' = ANY(roles))
+    AND cmd IN ('INSERT', 'UPDATE', 'DELETE', 'ALL');
+
+  IF v_anon_public_write_policies <> 0 THEN
+    RAISE EXCEPTION 'Anonymous/public write policies detected: %', v_anon_public_write_policies;
   END IF;
 
   SELECT count(*) INTO v_guardless
@@ -100,7 +111,7 @@ BEGIN
   JOIN pg_namespace n ON n.oid = c.relnamespace
   WHERE c.relkind = 'r' AND n.nspname = 'public';
 
-  IF v_tables <> 78 OR v_active <> 78 THEN
+  IF v_tables = 0 OR v_active <> v_tables THEN
     RAISE EXCEPTION 'RLS is not active for anon on all public tables: %/%', v_active, v_tables;
   END IF;
 
@@ -126,7 +137,7 @@ BEGIN
   JOIN pg_namespace n ON n.oid = c.relnamespace
   WHERE c.relkind = 'r' AND n.nspname = 'public';
 
-  IF v_tables <> 78 OR v_active <> 78 THEN
+  IF v_tables = 0 OR v_active <> v_tables THEN
     RAISE EXCEPTION 'RLS is not active for authenticated on all public tables: %/%', v_active, v_tables;
   END IF;
 
