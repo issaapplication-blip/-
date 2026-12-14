@@ -111,3 +111,39 @@ test("Pages build wires the public index and excludes private paths at any depth
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+
+test("exact title matches rank ahead of broad body matches", async () => {
+  const rankedDocs = [
+    { url: "/broad.html", title: "خدمات صحية عامة", description: "معلومات عامة", text: "المختبرات الطبية وخدمات التحاليل", category: "general" },
+    { url: "/laboratories.html", title: "المختبرات الطبية", description: "تحاليل وفحوصات", text: "دليل المختبرات في لبنان", category: "laboratories" },
+  ];
+  const response = await onRequestGet(makeContext("https://rafiq.test/api/search?q=المختبرات", { version: 1, documents: rankedDocs }));
+  const body = await response.json() as any;
+  expect(body.results[0].url).toBe("/laboratories.html");
+});
+
+test("minor typing errors still find the relevant page", async () => {
+  const response = await onRequestGet(makeContext("https://rafiq.test/api/search?q=مختبرات"));
+  const body = await response.json() as any;
+  expect(body.results[0].url).toBe("/laboratories.html");
+});
+
+test("the index builder assigns categories to medicine and research pages", () => {
+  const root = mkdtempSync(join(tmpdir(), "rafiq-search-categories-"));
+  try {
+    const publicDir = join(root, "public");
+    mkdirSync(publicDir, { recursive: true });
+    const page = (title: string) => "<html><head><title>" + title + "</title></head><body>" + "محتوى عام مفيد للبحث في منصة رفيق الطبية. ".repeat(3) + "</body></html>";
+    writeFileSync(join(publicDir, "pharmacies.html"), page("دليل الأدوية والصيدليات"));
+    writeFileSync(join(publicDir, "research-library.html"), page("المكتبة الطبية"));
+    const output = join(root, "search-index.json");
+    const indexer = new URL("../../ops/build-search-index.py", import.meta.url).pathname;
+    execFileSync("python3", [indexer, publicDir, output], { encoding: "utf8" });
+    const index = JSON.parse(readFileSync(output, "utf8"));
+    expect(index.documents.find((item: any) => item.url === "/pharmacies.html").category).toBe("pharmacy");
+    expect(index.documents.find((item: any) => item.url === "/research-library.html").category).toBe("research");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
