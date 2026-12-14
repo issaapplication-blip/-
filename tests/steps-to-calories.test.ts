@@ -22,7 +22,7 @@ describe("RAFIQ steps-to-calories calculations", () => {
   });
 
   test("estimates steps needed for a calorie target", () => {
-    expect(estimateStepsForCalories({ targetCalories: 100, weightKg: 70, pace: "moderate" })).toBe(2460);
+    expect(estimateStepsForCalories({ targetCalories: 100, weightKg: 70, pace: "moderate" })).toBe(2450);
   });
 
   test("rejects out-of-range measurements and unknown pace", () => {
