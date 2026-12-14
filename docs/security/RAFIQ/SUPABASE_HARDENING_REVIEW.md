@@ -11,9 +11,9 @@ The project is reachable and the advisor checks completed. The findings are a ha
 
 ## Verified observations
 
-1. The advisor reports one SECURITY DEFINER function executable by `anon`: `public.rafiq_submit_partner_application(p_data jsonb)`. It is an intentional public-facing partner application intake candidate, but its complete input validation, abuse controls, side effects, and exact grants must be reviewed before changing privileges.
+1. The 2026-12-11 review draft recorded an advisor finding that `public.rafiq_submit_partner_application(p_data jsonb)` was executable by `anon`. A fresh read-only catalog check on 2026-12-14 does not reproduce that finding: the function is `SECURITY DEFINER`, but EXECUTE is false for `anon`, `authenticated`, and `PUBLIC`, and true for `service_role`. Across all 50 `SECURITY DEFINER` functions in `public`, zero are executable by `anon` and 19 are executable by `authenticated`. Treat the earlier advisor count as a historical/stale observation unless revalidated.
 2. The advisor reports 20 SECURITY DEFINER functions executable by `authenticated`. Source inspection of the returned function definitions showed explicit `is_admin()` checks in the administrative functions inspected, and role checks in discount-review functions. This is a useful control but is not a substitute for testing every function's authorization paths, ownership, search_path, and grant matrix.
-3. Four public-schema RLS policies grant anonymous SELECT access: published hospitals, currently approved/published discount offers, active published partners, and active offers belonging to active published partners. These appear to support intended public directory/offer pages. Preserve them unless product requirements change.
+3. A fresh read-only catalog query on 2026-12-14 finds five public-schema RLS policies granting `anon` SELECT: published hospitals, currently approved/published discount offers, active published partners, active published partner ads, and active offers belonging to active published partners. These appear to support intended public directory/offer pages. Preserve them unless product requirements change.
 4. The advisor also reports 49 multiple-permissive-policy findings, 7 RLS initialization-plan findings, and one duplicate-index finding on `public.rafiq_conversations`. These are primarily policy/performance cleanup candidates; policy consolidation must preserve the exact effective access matrix.
 5. The advisor reports anonymous-role policy findings on the `cron` schema. Confirm whether `cron` is exposed through the Data API and whether those policies are necessary before making any change.
 6. Leaked-password protection is disabled. Enabling it may require a paid Supabase plan or a plan upgrade; do not enable or change billing without explicit approval.
@@ -25,8 +25,8 @@ The live definition and catalog metadata for `public.rafiq_submit_partner_applic
 ### Confirmed controls
 
 - Owner is `postgres`; the function is `SECURITY DEFINER`.
-- Function configuration explicitly sets `search_path = public, pg_temp`. Catalog checks show `anon` and `authenticated` do not have CREATE on schema `public`, which reduces object-shadowing exposure for those roles. Keep schema qualification for sensitive objects and review this setting carefully before any change.
-- EXECUTE is granted to `anon`, `authenticated`, and `service_role`; no PUBLIC execute grant was shown in the function ACL.
+- The current catalog configuration on 2026-12-14 sets an empty `search_path` (`search_path=""`). Keep sensitive object references schema-qualified and preserve this hardened setting unless a reviewed change proves otherwise.
+- Current effective privilege checks on 2026-12-14 show EXECUTE granted to `service_role` only; `anon`, `authenticated`, and `PUBLIC` cannot execute this function. Because the browser form source calls this RPC using a publishable key, this mismatch may prevent public partner submissions. Verify the live form response and intended intake architecture; do not grant `anon` or alter the RPC without a separately reviewed security decision.
 - The function rejects null/non-object input, validates the category against the four supported categories, validates required fields and email formats, checks website scheme, applies length limits to several text fields, and caps accepted services at 40 and branches at 30.
 - The function discards submissions with a non-empty honeypot field.
 - The INSERT explicitly writes `status = 'pending'` and `terms_accepted = true`; client-supplied status/approval fields are not used in the INSERT.
@@ -42,7 +42,7 @@ The live definition and catalog metadata for `public.rafiq_submit_partner_applic
 5. **Honeypot is not rate limiting.** It can filter unsophisticated bots but does not stop direct RPC calls or distributed abuse. Verify actual server-side rate limiting at the edge/API layer, logging/alerting, and operational abuse controls; none is established by this function definition alone.
 6. **Service-details semantics need an allowlist.** The function stores the full `service_details` object when it is an object. Confirm downstream consumers do not interpret arbitrary client keys as privileged instructions or trusted verification data.
 7. **Error behavior needs endpoint-level testing.** The function raises exception labels such as `invalid_category` and `invalid_email`; inspect the API/edge response mapping to ensure no SQL internals, personal data, or stack details are exposed.
-8. **The three-role EXECUTE grant needs an explicit product decision.** The public form likely needs `anon`; verify whether `authenticated` and `service_role` also need direct EXECUTE. Do not revoke either grant until all callers are identified and tested.
+8. **The current EXECUTE grant may not match the public form caller.** The live catalog grants `service_role` only, while the browser code calls the RPC with a public publishable key. Confirm whether that form is still active and whether it currently fails; choose a protected Edge Function or a reviewed narrowly scoped grant design. Do not broaden EXECUTE privileges without abuse controls and explicit approval.
 
 ### Table access observations
 
@@ -139,3 +139,8 @@ The current repository files at base commit `b8843dc1eb722e910b73bf5d88736344f66
 - No changes to RAFIQ URLs, routing, DNS, Cloudflare Pages, or Supabase project configuration.
 - Existing PR #199 was not modified, merged, or deployed.
 - This review update is documentation only; it does not implement any database hardening.
+
+
+## Live catalog reconciliation — 2026-12-14
+
+A fresh read-only SQL verification against project `qmuxaehrahfsnabyjens` was performed after the historical 2026-12-11 observations above. It returned 50 public-schema SECURITY DEFINER functions, zero executable by `anon`, and 19 executable by `authenticated`. For `public.rafiq_submit_partner_application(jsonb)`, effective EXECUTE was false for `anon`, `authenticated`, and `PUBLIC`, and true for `service_role`; its function configuration uses an empty `search_path`. The same snapshot found five public-schema `anon` SELECT policies. These are read-only observations, not changes to production. The partner-form caller/grant mismatch is an item for a separate implementation review; no grant, RLS policy, function, or Edge Function was changed.
