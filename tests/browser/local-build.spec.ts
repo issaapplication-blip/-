@@ -156,6 +156,7 @@ test("steps-to-calories page calculates estimates, records locally, and stays re
   await page.locator("#weightKg").fill("70");
   await page.locator("#heightCm").fill("170");
   await page.locator("#pace").selectOption("moderate");
+  await page.locator("#saveHistory").check();
   await page.locator('#walkingForm button[type="submit"]').click();
   await expect(page.locator("#walkingResults")).toBeVisible();
   await expect(page.locator("#distanceResult")).not.toHaveText("—");
