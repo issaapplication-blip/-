@@ -329,11 +329,11 @@ function renderHistory() {
   });
 }
 
-function renderGoal() {
+function renderGoal(currentStepsOverride) {
   const goal = Number($("dailyGoal").value) || 6000;
   const today = localDateKey();
   const todayRow = readLog().find(x => x.date === today);
-  const steps = todayRow ? Number(todayRow.steps) : 0;
+  const steps = Number.isFinite(currentStepsOverride) ? currentStepsOverride : (todayRow ? Number(todayRow.steps) : 0);
   const pct = Math.min(100, goal > 0 ? steps / goal * 100 : 0);
   $("goalProgress").style.width = pct + "%";
   $("goalProgress").setAttribute("aria-valuenow", String(Math.round(pct)));
@@ -378,6 +378,7 @@ function init() {
         renderGoal();
         showMessage(copy().saved);
       } else {
+        renderGoal(metrics.steps);
         showMessage(copy().notSaved);
       }
     } catch {
