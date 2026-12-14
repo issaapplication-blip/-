@@ -2,8 +2,8 @@
 
 Reviewed on 2026-12-12 against the full Git history using Gitleaks v8.24.3.
 
-The 42 baseline fingerprints are narrowly scoped to historical findings that were inspected and classified as non-secrets:
-- 39 matches are Supabase publishable client keys. These are designed to be embedded in browser clients; no `sb_secret_` key or service-role credential was found in these findings.
+The 43 baseline fingerprints are narrowly scoped to historical findings that were inspected and classified as non-secrets:
+- 40 matches are Supabase publishable client keys. These are designed to be embedded in browser clients; no `sb_secret_` key or service-role credential was found in these findings.
 - 1 match is the Telegram announcement deduplication identifier, not an authentication credential. The source identifier was renamed to make its purpose explicit.
 - 1 match is the `RAFIQ_I18N` JavaScript binding identifier.
 - 1 match is an Arabic/English translation literal.
