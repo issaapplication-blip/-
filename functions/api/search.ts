@@ -46,6 +46,7 @@ const editDistance = (a: string, b: string): number => {
 let cachedIndex: SearchIndex | null = null;
 let cachedAt = 0;
 const INDEX_TTL_MS = 30_000;
+export const __resetSearchCacheForTests = () => { cachedIndex = null; cachedAt = 0; };
 
 const loadIndex = async (request: Request, env: SearchContext["env"]): Promise<SearchIndex> => {
   if (cachedIndex && Date.now() - cachedAt < INDEX_TTL_MS) return cachedIndex;
