@@ -5,6 +5,7 @@ const PACE = Object.freeze({
 });
 
 function finiteNumber(value, name, min, max) {
+  if (value === "" || value === null || value === undefined) throw new RangeError(name + " is required.");
   const n = Number(value);
   if (!Number.isFinite(n) || n < min || n > max) {
     throw new RangeError(name + " must be between " + min + " and " + max + ".");
@@ -14,6 +15,7 @@ function finiteNumber(value, name, min, max) {
 
 export function calculateWalkingMetrics({ steps, weightKg, heightCm, pace = "moderate" }) {
   const count = finiteNumber(steps, "steps", 0, 100000);
+  if (!Number.isInteger(count)) throw new RangeError("steps must be a whole number.");
   const weight = finiteNumber(weightKg, "weightKg", 25, 250);
   const height = finiteNumber(heightCm, "heightCm", 120, 220);
   const selectedPace = PACE[pace];
@@ -79,6 +81,8 @@ const COPY = {
     invalid: "تحقق من القيم المدخلة ثم أعد المحاولة.",
     saved: "تم تحديث حساب اليوم على هذا الجهاز.",
     cleared: "تم مسح سجل النشاط المحلي.",
+    saveHistory: "حفظ سجل اليوم على هذا الجهاز",
+    notSaved: "اكتمل الحساب دون حفظ سجل النشاط.",
     stepsUnit: "خطوة",
     km: "كم",
     minutes: "دقيقة",
@@ -122,6 +126,8 @@ const COPY = {
     invalid: "Check the entered values and try again.",
     saved: "Today's calculation was updated on this device.",
     cleared: "Local activity history cleared.",
+    saveHistory: "Save today’s log on this device",
+    notSaved: "Calculation complete; activity was not saved.",
     stepsUnit: "steps",
     km: "km",
     minutes: "min",
@@ -165,6 +171,8 @@ const COPY = {
     invalid: "Vérifiez les valeurs saisies et réessayez.",
     saved: "Le calcul du jour a été mis à jour sur cet appareil.",
     cleared: "Historique local effacé.",
+    saveHistory: "Enregistrer le journal du jour sur cet appareil",
+    notSaved: "Calcul terminé ; activité non enregistrée.",
     stepsUnit: "pas",
     km: "km",
     minutes: "min",
@@ -208,6 +216,8 @@ const COPY = {
     invalid: "Controlla i valori inseriti e riprova.",
     saved: "Il calcolo di oggi è stato aggiornato su questo dispositivo.",
     cleared: "Cronologia locale cancellata.",
+    saveHistory: "Salva il registro di oggi su questo dispositivo",
+    notSaved: "Calcolo completato; attività non salvata.",
     stepsUnit: "passi",
     km: "km",
     minutes: "min",
@@ -251,6 +261,8 @@ const COPY = {
     invalid: "Bitte Eingaben prüfen und erneut versuchen.",
     saved: "Die heutige Berechnung wurde auf diesem Gerät aktualisiert.",
     cleared: "Lokaler Aktivitätsverlauf gelöscht.",
+    saveHistory: "Heutiges Protokoll auf diesem Gerät speichern",
+    notSaved: "Berechnung abgeschlossen; Aktivität nicht gespeichert.",
     stepsUnit: "Schritte",
     km: "km",
     minutes: "Min.",
@@ -359,11 +371,15 @@ function init() {
       $("caloriesResult").textContent = fmt(metrics.calories, 0) + " " + copy().kcal;
       $("walkingResults").hidden = false;
       const today = localDateKey();
-      const next = [{ date: today, steps: metrics.steps, calories: metrics.calories, distanceKm: metrics.distanceKm }, ...readLog().filter(x => x.date !== today)].slice(0, 7);
-      writeLog(next);
-      renderHistory();
-      renderGoal();
-      showMessage(copy().saved);
+      if ($("saveHistory").checked) {
+        const next = [{ date: today, steps: metrics.steps, calories: metrics.calories, distanceKm: metrics.distanceKm }, ...readLog().filter(x => x.date !== today)].slice(0, 7);
+        writeLog(next);
+        renderHistory();
+        renderGoal();
+        showMessage(copy().saved);
+      } else {
+        showMessage(copy().notSaved);
+      }
     } catch {
       $("walkingResults").hidden = true;
       showMessage(copy().invalid, true);
