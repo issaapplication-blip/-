@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#087f58">
-<meta name="description" content="دليل معلوماتي للأدوية والصيدليات في لبنان على منصة RAFIQ.">
+<meta name="description" content="دليل معلوماتي للأدوية المسجلة والمسوقة في لبنان وفق بيانات وزارة الصحة العامة.">
 <link rel="canonical" href="https://rafiq-lebanon.pages.dev/pharmacies.html">
 <link rel="icon" href="/assets/rafig-logo.png" type="image/png">
 <title>دليل الأدوية والصيدليات | RAFIQ</title>
 <style>
-:root{--green:#087f58;--ink:#17372d;--muted:#61736c;--line:#dbe9e2;--bg:#f3f8f5}
+:root{--green:#087f58;--ink:#17372d;--muted:#61736c;--line:#dbe9e2}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#eef7f3,#f8fbf9);color:var(--ink);font-family:Arial,Tahoma,sans-serif;line-height:1.75}
 main{width:min(980px,100%);margin:auto;padding:14px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;background:#fff;border:1px solid var(--line);border-radius:16px}
 a{color:var(--green)}.brand{font-weight:900;text-decoration:none}.card{margin:14px 0;padding:22px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 7px 24px rgba(20,70,50,.06)}
 h1,h2{color:var(--green);margin-top:0}.intro{text-align:center}.intro p{max-width:760px;margin:8px auto;color:var(--muted)}
-.search{display:grid;grid-template-columns:1fr auto;gap:9px}.search input{min-width:0;padding:13px;border:1px solid #b9d5c8;border-radius:12px;font:inherit}.search button,.btn{border:0;border-radius:12px;padding:12px 18px;background:var(--green);color:#fff;font:700 15px Arial,Tahoma,sans-serif;text-decoration:none;cursor:pointer}
+.search{display:grid;grid-template-columns:1fr auto;gap:9px}.search input{min-width:0;padding:13px;border:1px solid #b9d5c8;border-radius:12px;font:inherit}.search button,.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--green);color:#fff;font:700 14px Arial,Tahoma,sans-serif;text-decoration:none;cursor:pointer}
 .meta{font-size:13px;color:var(--muted)}.notice{padding:13px;border-radius:12px;background:#fff8e6;border:1px solid #ead59d;color:#745719}
-.results{display:grid;gap:12px}.result{padding:15px;border:1px solid var(--line);border-radius:14px;background:#fbfdfc}.result h3{margin:0;color:var(--green)}.pill{display:inline-block;margin:7px 0;padding:3px 10px;border-radius:999px;background:#eaf4ef;color:#086747;font-size:12px;font-weight:800}.status-available{background:#e5f5eb;color:#176b3a}.status-limited{background:#fff4d9;color:#7a5900}.status-unavailable{background:#fdebea;color:#9b2c26}
+.results{display:grid;gap:12px}.result{padding:15px;border:1px solid var(--line);border-radius:14px;background:#fbfdfc}.result h3{margin:0;color:var(--green);font-size:18px}
+.pill{display:inline-block;margin:7px 0;padding:3px 10px;border-radius:999px;background:#eaf4ef;color:#086747;font-size:12px;font-weight:800}
+.availability{margin-top:10px;padding:10px;border-radius:10px;background:#f0f7f3;border:1px solid var(--line)}.availability p{margin:2px 0}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
 @media(max-width:620px){main{padding:8px}.card{padding:17px}.search{grid-template-columns:1fr}.search button{width:100%}}
 </style>
@@ -26,25 +28,31 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
 <header class="top"><a class="brand" href="/">RAFIQ | رفيق</a><a href="/">العودة إلى الرئيسية</a></header>
 <section class="card intro">
 <h1>💊 دليل الأدوية والصيدليات في لبنان</h1>
-<p>خدمة معلوماتية قيد الإطلاق تساعد على البحث عن الأدوية ومراجعة بلاغات التوافر المنشورة للصيدليات بعد التحقق والموافقة.</p>
+<p>ابحث في قائمة الأدوية المسوّقة المنشورة من وزارة الصحة العامة اللبنانية، واطّلع على بيانات التسجيل والسعر الرسمي وبلاغات التوافر التي اعتمدتها إدارة RAFIQ.</p>
 </section>
 <section class="card">
 <h2>البحث عن دواء</h2>
 <form class="search" id="searchForm">
-<input id="query" type="search" autocomplete="off" placeholder="اسم الدواء أو المادة الفعالة أو التركيز" aria-label="ابحث عن دواء">
+<input id="query" type="search" autocomplete="off" placeholder="اسم الدواء أو المادة الفعالة أو التركيز أو رقم التسجيل" aria-label="ابحث عن دواء">
 <button type="submit">بحث</button>
 </form>
-<p class="meta">تُعرض البلاغات المعتمدة والسارية فقط. عدم ظهور نتيجة لا يعني أن الدواء غير متوفر.</p>
+<p class="meta">تتضمن النتائج الأدوية المسوّقة في قائمة الوزارة المحدّثة بتاريخ 14/12/2026. الأدوية غير المسوّقة محفوظة في السجل الإداري ولا تظهر ضمن نتائج الأدوية المتداولة.</p>
 </section>
 <section class="card">
 <h2>نتائج البحث</h2>
 <div id="results" class="results" aria-live="polite"><p class="meta">جارٍ الاتصال بقاعدة بيانات RAFIQ…</p></div>
 </section>
 <section class="card">
+<h2>دليل الصيدليات</h2>
+<p>استوردت RAFIQ بيانات الدليل المنشور لدى نقابة صيادلة لبنان. تخضع سجلات الصيدليات حالياً لمراجعة الإدارة وتأكيد بيانات الفروع قبل إظهارها للعامة؛ ولا يعني ورود الصيدلية في الدليل أن دواءً محدداً متوفر لديها الآن.</p>
+<p><a href="https://opl.org.lb/pharmacies.php" target="_blank" rel="noopener noreferrer">الرجوع إلى دليل الصيدليات لدى نقابة صيادلة لبنان</a></p>
+</section>
+<section class="card">
 <h2>تنبيهات مهمة</h2>
-<div class="notice">حالة التوافر ليست حجزاً ولا ضماناً للمخزون. يُرجى الاتصال بالصيدلية للتأكد قبل التوجه إليها.</div>
+<div class="notice">السعر المعروض هو السعر المنشور في لائحة وزارة الصحة بتاريخ 14/12/2026، ولا يشكّل ضماناً للسعر النهائي لدى الصيدلية أو لتوافر المخزون.</div>
+<p class="meta">حالة التوافر ليست حجزاً ولا ضماناً للمخزون. يُرجى الاتصال بالصيدلية للتأكد قبل التوجه إليها.</p>
 <p class="meta">لا يقدم هذا الدليل تشخيصاً أو وصفة علاجية أو توصية بتغيير الدواء أو الجرعة. لا توقف دواءً موصوفاً ولا تستبدله دون الرجوع إلى الطبيب أو الصيدلي.</p>
-<p class="meta">تُميّز RAFIQ بين إفادة الصيدلية الموثقة والبلاغ المجتمعي، مع إظهار تاريخ التحديث وصلاحية كل بلاغ.</p>
+<p class="meta">المصدر الرسمي: <a href="https://www.moph.gov.lb/en/view/20121/" target="_blank" rel="noopener noreferrer">الدليل الوطني للأدوية لدى وزارة الصحة العامة</a>.</p>
 </section>
 <footer>RAFIQ | رفيق — نصل بالحب والأمان لرعاية العائلة</footer>
 </main>
@@ -59,46 +67,69 @@ const form=document.getElementById('searchForm');
 const input=document.getElementById('query');
 if(!window.supabase){root.textContent='تعذر تحميل خدمة البحث. حاول لاحقاً.';return;}
 const db=window.supabase.createClient(URL,KEY);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const statusText={available:'متوفر وفق البلاغ',limited:'كمية محدودة وفق البلاغ',unavailable:'غير متوفر وفق البلاغ'};
-const statusClass={available:'status-available',limited:'status-limited',unavailable:'status-unavailable'};
-function render(rows){
+const columns='id,name,brand_name,active_ingredient,strength,dosage_form,registration_number,moph_code,presentation,public_price_lbp,public_price_usd,source_checked_at';
+const money=(value,currency)=>value===null||value===undefined?'':new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(Number(value))+' '+currency;
+function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined&&text!==null)node.textContent=String(text);return node;}
+function render(rows,reports){
  root.replaceChildren();
- if(!rows.length){const p=document.createElement('p');p.className='meta';p.textContent='لا توجد بلاغات معتمدة وسارية تطابق البحث حالياً.';root.append(p);return;}
- rows.forEach(r=>{
-  const med=r.medication||{},ph=r.pharmacy||{};
-  const card=document.createElement('article');card.className='result';
-  const title=document.createElement('h3');title.textContent=[med.name,med.brand_name].filter(Boolean).join(' — ');card.append(title);
-  const detail=document.createElement('p');detail.className='meta';detail.textContent=[med.active_ingredient,med.strength,med.dosage_form].filter(Boolean).join(' · ');card.append(detail);
-  const badge=document.createElement('span');badge.className='pill '+(statusClass[r.status]||'');badge.textContent=statusText[r.status]||'حالة غير محددة';card.append(badge);
-  const pharmacy=document.createElement('p');pharmacy.textContent='الصيدلية: '+(ph.name||'غير محددة');card.append(pharmacy);
-  const location=document.createElement('p');location.className='meta';location.textContent=[ph.locality,ph.district,ph.governorate,ph.address].filter(Boolean).join(' — ');card.append(location);
-  const source=document.createElement('p');source.className='meta';source.textContent=(r.report_channel==='pharmacy_verified'?'إفادة صيدلية موثقة':'بلاغ مجتمعي راجعته الإدارة')+' · آخر تحديث: '+new Date(r.reported_at).toLocaleDateString('ar-LB');card.append(source);
-  if(ph.public_phone){const tel=document.createElement('a');tel.href='tel:'+ph.public_phone;tel.textContent='الاتصال بالصيدلية';tel.className='btn';card.append(tel);}
+ if(!rows.length){root.append(el('p','meta','لا توجد أدوية مسوّقة تطابق البحث في السجل المنشور حالياً.'));return;}
+ root.append(el('p','meta','عدد النتائج: '+rows.length));
+ rows.forEach(m=>{
+  const card=el('article','result');
+  card.append(el('h3','',m.name));
+  if(m.brand_name&&m.brand_name!==m.name)card.append(el('p','meta','الاسم التجاري: '+m.brand_name));
+  const details=[m.active_ingredient,m.strength,m.dosage_form,m.presentation].filter(Boolean);
+  card.append(el('p','meta',details.length?details.join(' · '):'تفاصيل المادة الفعالة غير متاحة في ملف الأسعار المستورد.'));
+  const reg=[m.registration_number?'رقم التسجيل: '+m.registration_number:null,m.moph_code?'رمز الوزارة: '+m.moph_code:null].filter(Boolean);
+  if(reg.length)card.append(el('p','meta',reg.join(' · ')));
+  const prices=[m.public_price_lbp!==null?'السعر الرسمي: '+money(m.public_price_lbp,'ل.ل.'):null,m.public_price_usd!==null?money(m.public_price_usd,'USD'):null].filter(Boolean);
+  if(prices.length)card.append(el('p','meta',prices.join(' · ')));
+  card.append(el('span','pill','مدرج في قائمة الأدوية المسوّقة لدى وزارة الصحة'));
+  const current=(reports||[]).filter(r=>r.medication_id===m.id);
+  if(current.length){
+   const box=el('div','availability');
+   box.append(el('strong','','بلاغات التوافر المعتمدة'));
+   current.slice(0,3).forEach(r=>{
+    const ph=r.pharmacy||{};
+    box.append(el('p','', (r.status==='available'?'متوفر وفق البلاغ':r.status==='limited'?'كمية محدودة وفق البلاغ':'غير متوفر وفق البلاغ')+' — '+(ph.name||'صيدلية غير محددة')));
+    box.append(el('p','meta',[ph.locality,ph.district,ph.governorate,ph.address].filter(Boolean).join('، ')+' · '+new Date(r.reported_at).toLocaleDateString('ar-LB')));
+    if(ph.public_phone){const a=el('a','btn','الاتصال بالصيدلية');a.href='tel:'+ph.public_phone;box.append(a);}
+   });
+   card.append(box);
+  }else{
+   card.append(el('p','meta','لا يوجد بلاغ توافر معتمد وساري لهذا الدواء حالياً.'));
+  }
   root.append(card);
  });
 }
-async function load(){
- root.textContent='جارٍ تحميل البلاغات المعتمدة…';
- const {data,error}=await db.from('rafiq_pharmacy_availability_reports')
- .select('id,status,report_channel,reported_at,valid_until,medication:rafiq_medication_catalog!inner(name,brand_name,active_ingredient,strength,dosage_form),pharmacy:rafiq_pharmacies!inner(name,governorate,district,locality,address,public_phone)')
- .eq('approval_status','approved').gt('valid_until',new Date().toISOString())
- .order('reported_at',{ascending:false}).limit(200);
- if(error){root.textContent='خدمة الدليل قيد الإعداد. لا تتوفر نتائج منشورة حالياً.';return;}
- render(data||[]);
+async function search(q){
+ root.textContent='جارٍ البحث في السجل الوطني للأدوية…';
+ let rows=[];
+ if(!q){
+  const {data,error}=await db.from('rafiq_medication_catalog').select(columns).eq('publication_status','published').eq('market_status','marketed').order('name').limit(30);
+  if(error){root.textContent='تعذر تحميل قائمة الأدوية حالياً.';return;}
+  rows=data||[];
+ }else{
+  const fields=['name','brand_name','active_ingredient','strength','registration_number','moph_code'];
+  const results=await Promise.all(fields.map(field=>db.from('rafiq_medication_catalog').select(columns).eq('publication_status','published').eq('market_status','marketed').ilike(field,'%'+q+'%').limit(40)));
+  const failed=results.find(x=>x.error);
+  if(failed){root.textContent='تعذر تنفيذ البحث حالياً. حاول مجدداً.';return;}
+  const unique=new Map();
+  results.forEach(x=>(x.data||[]).forEach(row=>unique.set(row.id,row)));
+  rows=[...unique.values()].slice(0,60);
+ }
+ let reports=[];
+ if(rows.length){
+  const {data}=await db.from('rafiq_pharmacy_availability_reports')
+   .select('id,medication_id,status,report_channel,reported_at,valid_until,pharmacy:rafiq_pharmacies!inner(name,governorate,district,locality,address,public_phone)')
+   .in('medication_id',rows.map(x=>x.id)).eq('approval_status','approved')
+   .gt('valid_until',new Date().toISOString()).order('reported_at',{ascending:false}).limit(200);
+  reports=data||[];
+ }
+ render(rows,reports);
 }
-form.addEventListener('submit',async e=>{
- e.preventDefault();const q=input.value.trim().toLocaleLowerCase('ar');
- if(!q){load();return;}
- const {data,error}=await db.from('rafiq_pharmacy_availability_reports')
- .select('id,status,report_channel,reported_at,valid_until,medication:rafiq_medication_catalog!inner(name,brand_name,active_ingredient,strength,dosage_form),pharmacy:rafiq_pharmacies!inner(name,governorate,district,locality,address,public_phone)')
- .eq('approval_status','approved').gt('valid_until',new Date().toISOString())
- .order('reported_at',{ascending:false}).limit(200);
- if(error){root.textContent='تعذر تنفيذ البحث حالياً.';return;}
- const rows=(data||[]).filter(r=>{const m=r.medication||{};return [m.name,m.brand_name,m.active_ingredient,m.strength].some(v=>String(v||'').toLocaleLowerCase('ar').includes(q));});
- render(rows);
-});
-load();
+form.addEventListener('submit',e=>{e.preventDefault();search(input.value.trim());});
+search('');
 })();
 </script>
 </body>
