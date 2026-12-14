@@ -706,3 +706,28 @@ test("PWA install controller is valid JavaScript and detects embedded Android br
   expect(installApp).toContain('ua.indexOf("version/4.0")');
   expect(installApp).toContain('ua.indexOf("chrome/")');
 });
+
+
+test("public discovery pages use the official Pages origin and complete social metadata", () => {
+  const pages = [
+    ["public/laboratories.html", "laboratories.html"],
+    ["public/radiology.html", "radiology.html"],
+    ["public/physiotherapy.html", "physiotherapy.html"],
+    ["public/medical-equipment.html", "medical-equipment.html"],
+    ["public/services.html", "services.html"],
+  ] as const;
+  for (const [path, slug] of pages) {
+    const html = read(path);
+    expect(html).toContain(`https://rafiq-lebanon.pages.dev/${slug}`);
+    expect(html).toContain('property="og:title"');
+    expect(html).toContain('property="og:description"');
+    expect(html).toContain('property="og:image"');
+    expect(html).toContain('name="twitter:card"');
+    expect(html).toContain('"@type":"CollectionPage"');
+    expect(html).not.toContain("rafiq-o6qd.onrender.com");
+  }
+  expect(read("public/index.html")).toContain('property="og:image"');
+  expect(read("public/index.html")).toContain('name="twitter:card"');
+  expect(read("public/llms.txt")).toContain("https://rafiq-lebanon.pages.dev/");
+  expect(build).toContain('test -f "$OUT_DIR/llms.txt"');
+});
