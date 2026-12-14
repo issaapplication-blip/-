@@ -19,7 +19,7 @@ alter table public.rafiq_pharmacies
       lower(trim(governorate)) || '|' ||
       lower(coalesce(district,'')) || '|' ||
       lower(coalesce(address,'')) || '|' ||
-      regexp_replace(coalesce(public_phone,''), '\\s+', '', 'g')
+      regexp_replace(coalesce(public_phone,''), '[[:space:]]+', '', 'g')
     )
   ) stored;
 do $$ begin
