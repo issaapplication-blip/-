@@ -266,7 +266,10 @@ const GOAL_KEY = "rafiq.steps-calories.goal.v1";
 const $ = (id) => document.getElementById(id);
 const fmt = (n, digits = 0) => new Intl.NumberFormat(document.documentElement.lang || "ar", { maximumFractionDigits: digits }).format(n);
 
-function localDateKey() {\n  const d = new Date();\n  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");\n}\n\nfunction currentLanguage() {
+function localDateKey() {
+  const d = new Date();
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+}\n\nfunction currentLanguage() {
   try { return localStorage.getItem("rafiq.lang") || document.documentElement.lang || "ar"; }
   catch { return document.documentElement.lang || "ar"; }
 }
@@ -382,10 +385,15 @@ function init() {
   });
 
   goalInput.addEventListener("change", () => {
-    const goal = finiteNumber(goalInput.value, "dailyGoal", 500, 50000);
-    goalInput.value = String(Math.round(goal));
-    try { localStorage.setItem(GOAL_KEY, goalInput.value); } catch {}
-    renderGoal();
+    try {
+      const goal = finiteNumber(goalInput.value, "dailyGoal", 500, 50000);
+      goalInput.value = String(Math.round(goal));
+      try { localStorage.setItem(GOAL_KEY, goalInput.value); } catch {}
+      renderGoal();
+    } catch {
+      goalInput.value = "6000";
+      showMessage(copy().invalid, true);
+    }
   });
 
   $("clearHistory").addEventListener("click", () => {
