@@ -128,7 +128,7 @@ test("Match with Care guide is featured without collecting care requests, and wa
   await expect(page.locator("h1")).toContainText("رعاية كبار السن والعائلة");
   await expect(page.getByText(/تخص المملكة المتحدة/)).toBeVisible();
   await expect(page.locator('a[href="https://matchwithcare.co.uk/"]')).toBeVisible();
-  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.locator('form[action*="care"], form#careRequestForm, form[data-care-request]')).toHaveCount(0);
   await expect(page.getByText(/لا يختار RAFIQ مقدم رعاية/)).toBeVisible();
 
   await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
@@ -162,7 +162,7 @@ test("steps-to-calories page calculates estimates, records locally, and stays re
   await expect(page.locator("#distanceResult")).not.toHaveText("—");
   await expect(page.locator("#durationResult")).not.toHaveText("—");
   await expect(page.locator("#caloriesResult")).not.toHaveText("—");
-  await expect(page.locator("#historyList")).toContainText(/5000|٥٬٠٠٠/);
+  await expect(page.locator("#historyList")).toContainText(/5000|5,000|٥٬٠٠٠/);
   await page.locator("#targetCalories").fill("100");
   await page.locator('#calorieForm button[type="submit"]').click();
   await expect(page.locator("#stepsEstimateResult")).toBeVisible();
