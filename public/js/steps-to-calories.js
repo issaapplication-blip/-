@@ -269,7 +269,9 @@ const fmt = (n, digits = 0) => new Intl.NumberFormat(document.documentElement.la
 function localDateKey() {
   const d = new Date();
   return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
-}\n\nfunction currentLanguage() {
+}
+
+function currentLanguage() {
   try { return localStorage.getItem("rafiq.lang") || document.documentElement.lang || "ar"; }
   catch { return document.documentElement.lang || "ar"; }
 }
