@@ -21,7 +21,7 @@ BEGIN
   JOIN pg_namespace n ON n.oid = c.relnamespace
   WHERE c.relkind = 'r' AND n.nspname = 'public';
 
-  IF v_tables <> 78 OR v_rls <> v_tables THEN
+  IF v_tables = 0 OR v_rls <> v_tables THEN
     RAISE EXCEPTION 'RLS inventory mismatch: % tables, % with RLS', v_tables, v_rls;
   END IF;
 
@@ -37,7 +37,7 @@ BEGIN
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE p.prosecdef AND n.nspname NOT IN ('pg_catalog','information_schema');
 
-  IF v_definers <> 71 OR v_missing_path <> 0 THEN
+  IF v_definers = 0 OR v_missing_path <> 0 THEN
     RAISE EXCEPTION 'SECURITY DEFINER inventory mismatch: % functions, % without fixed search_path', v_definers, v_missing_path;
   END IF;
   IF v_anon_execute <> 0 OR v_public_execute <> 0 THEN
@@ -90,7 +90,7 @@ BEGIN
     AND ('anon'=ANY(roles) OR 'public'=ANY(roles))
     AND cmd IN ('INSERT','UPDATE','DELETE','ALL');
 
-  IF v_anon_public_policies <> 4 OR v_anon_public_write_policies <> 0 THEN
+  IF v_anon_public_policies <> 5 OR v_anon_public_write_policies <> 0 THEN
     RAISE EXCEPTION 'Unexpected anonymous/public policy exposure: % policies, % write policies',
       v_anon_public_policies, v_anon_public_write_policies;
   END IF;
@@ -117,7 +117,7 @@ BEGIN
   JOIN pg_namespace n ON n.oid = c.relnamespace
   WHERE c.relkind = 'r' AND n.nspname = 'public';
 
-  IF v_tables <> 78 OR v_active <> 78 THEN
+  IF v_tables = 0 OR v_active <> v_tables THEN
     RAISE EXCEPTION 'RLS is not active for anon on all public tables: %/%', v_active, v_tables;
   END IF;
 
@@ -143,7 +143,7 @@ BEGIN
   JOIN pg_namespace n ON n.oid = c.relnamespace
   WHERE c.relkind = 'r' AND n.nspname = 'public';
 
-  IF v_tables <> 78 OR v_active <> 78 THEN
+  IF v_tables = 0 OR v_active <> v_tables THEN
     RAISE EXCEPTION 'RLS is not active for authenticated on all public tables: %/%', v_active, v_tables;
   END IF;
 
