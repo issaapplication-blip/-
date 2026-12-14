@@ -183,3 +183,16 @@ test("steps calculator is linked from the homepage and shared three-dot menu", a
   await menu.locator("summary").click();
   await expect(menu.locator('a[href="/steps-to-calories.html"]')).toBeVisible();
 });
+
+
+test("steps calculator keeps opt-out activity in session without writing local history", async ({ page }) => {
+  await page.goto(ORIGIN + "/steps-to-calories.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#saveHistory")).not.toBeChecked();
+  await page.locator("#steps").fill("5000");
+  await page.locator("#weightKg").fill("70");
+  await page.locator("#heightCm").fill("170");
+  await page.locator('#walkingForm button[type="submit"]').click();
+  await expect(page.locator("#goalProgress")).toHaveAttribute("aria-valuenow", "83");
+  const savedLog = await page.evaluate(() => localStorage.getItem("rafiq.steps-calories.log.v1"));
+  expect(savedLog).toBeNull();
+});
