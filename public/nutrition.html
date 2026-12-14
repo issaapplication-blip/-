@@ -93,6 +93,15 @@
   <h2>سجل الوجبات</h2>
   <div id="mealList"><p class="muted">لا توجد وجبات مسجلة لهذا التاريخ.</p></div>
 </section>
+<section class="card" id="katoriImportSection">
+  <h2>استيراد سجل Katori إلى RAFIQ</h2>
+  <p class="muted">استورد نسخة CSV أو JSON من سجل Katori. تتم معاينة السجلات وفحص التكرار أولاً؛ لا تُحفظ أي بيانات قبل ضغط زر الاستيراد. لا يحتاج هذا المسار إلى اشتراك مدفوع أو مشاركة كلمة مرور Katori.</p>
+  <div class="notice">اختر ملف التصدير الذي حصلت عليه من Katori. يحتفظ RAFIQ بتاريخ الوجبة كما ورد في الملف؛ راجع التواريخ قبل الاستيراد، خصوصاً إذا كان توقيت حساب Katori مختلفاً عن توقيت لبنان.</div>
+  <div class="field" style="margin-top:12px"><label for="katoriImportFile">ملف Katori (CSV أو JSON)</label><input id="katoriImportFile" type="file" accept=".csv,.json,text/csv,application/json"></div>
+  <div class="actions"><button class="btn alt" id="katoriPreviewButton" type="button">فحص الملف ومعاينته</button><button class="btn" id="katoriImportButton" type="button" disabled>استيراد السجلات المقبولة</button></div>
+  <p id="katoriImportStatus" class="status" role="status" aria-live="polite">لم يتم اختيار ملف بعد.</p>
+  <div id="katoriImportPreview"></div>
+</section>
 <section class="card">
   <p class="small">تُحفظ بيانات الزائر محلياً على هذا الجهاز. عند تسجيل الدخول بحساب Google، تُحفظ السجلات الجديدة في Supabase ضمن حسابك فقط وفق سياسات RLS. نقل السجلات المحلية إلى الحساب يتطلب ضغط زر النقل صراحةً. RAFIQ لا يرسل بيانات الوجبات إلى تطبيق Calorie Tracker الخارجي.</p>
   <p><a class="btn alt" href="/">العودة إلى RAFIQ</a></p>
