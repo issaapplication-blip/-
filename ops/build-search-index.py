@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build a deterministic search index from RAFIQ's public HTML directory."""
 from __future__ import annotations
-
 import html
 import json
 import re
@@ -27,7 +26,6 @@ CATEGORIES = {
     "nutrition.html": "nutrition",
 }
 
-
 class Extractor(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -49,7 +47,7 @@ class Extractor(HTMLParser):
             content = attributes.get("content", "").strip().lower()
             if name == "description":
                 self.description = attributes.get("content", "")
-            elif name in {"robots", "googlebot"} and "noindex" in re.split(r"[,\\s]+", content):
+            elif name in {"robots", "googlebot"} and "noindex" in re.split(r"[,\s]+", content):
                 self.noindex = True
 
     def handle_endtag(self, tag: str) -> None:
@@ -59,14 +57,13 @@ class Extractor(HTMLParser):
             self.hidden_tags.remove(tag)
 
     def handle_data(self, data: str) -> None:
-        value = re.sub(r"\\s+", " ", data).strip()
+        value = re.sub(r"\s+", " ", data).strip()
         if not value:
             return
         if self.in_title:
             self.title_parts.append(value)
         if not self.hidden_tags:
             self.parts.append(value)
-
 
 def is_public_html(path: Path, source: Path) -> bool:
     relative = path.relative_to(source)
@@ -75,7 +72,6 @@ def is_public_html(path: Path, source: Path) -> bool:
     if path.name.lower() in SKIP_FILES or any(part.lower() in SKIP_DIRS for part in parts[:-1]):
         return False
     return not any(part in lowered for part in SKIP_PARTS)
-
 
 def main() -> None:
     source = Path(sys.argv[1] if len(sys.argv) > 1 else "public").resolve()
@@ -92,7 +88,7 @@ def main() -> None:
             if parser.noindex:
                 continue
             title = html.unescape(" ".join(parser.title_parts)).strip() or path.stem
-            body = re.sub(r"\\s+", " ", " ".join(parser.parts)).strip()
+            body = re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
             if len(body) < 40:
                 continue
             records.append({"url": "/" + path.relative_to(source).as_posix(),
@@ -102,9 +98,8 @@ def main() -> None:
             continue
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({"version": 1, "documents": records},
-        ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+        ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Search index created: {len(records)} public pages -> {output}")
-
 
 if __name__ == "__main__":
     main()
