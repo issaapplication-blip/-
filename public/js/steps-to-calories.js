@@ -266,7 +266,7 @@ const GOAL_KEY = "rafiq.steps-calories.goal.v1";
 const $ = (id) => document.getElementById(id);
 const fmt = (n, digits = 0) => new Intl.NumberFormat(document.documentElement.lang || "ar", { maximumFractionDigits: digits }).format(n);
 
-function currentLanguage() {
+function localDateKey() {\n  const d = new Date();\n  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");\n}\n\nfunction currentLanguage() {
   try { return localStorage.getItem("rafiq.lang") || document.documentElement.lang || "ar"; }
   catch { return document.documentElement.lang || "ar"; }
 }
@@ -314,7 +314,7 @@ function renderHistory() {
 
 function renderGoal() {
   const goal = Number($("dailyGoal").value) || 6000;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateKey();
   const todayRow = readLog().find(x => x.date === today);
   const steps = todayRow ? Number(todayRow.steps) : 0;
   const pct = Math.min(100, goal > 0 ? steps / goal * 100 : 0);
@@ -353,7 +353,7 @@ function init() {
       $("durationResult").textContent = fmt(metrics.durationMinutes, 0) + " " + copy().minutes;
       $("caloriesResult").textContent = fmt(metrics.calories, 0) + " " + copy().kcal;
       $("walkingResults").hidden = false;
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localDateKey();
       const next = [{ date: today, steps: metrics.steps, calories: metrics.calories, distanceKm: metrics.distanceKm }, ...readLog().filter(x => x.date !== today)].slice(0, 7);
       writeLog(next);
       renderHistory();
