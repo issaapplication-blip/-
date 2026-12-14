@@ -91,6 +91,8 @@ test("Pages build wires the public index and excludes private paths at any depth
     writeFileSync(join(publicNestedDir, "directory.html"), page);
     writeFileSync(join(publicDir, "admin.html"), page);
     writeFileSync(join(publicDir, "partner-portal.html"), page);
+    writeFileSync(join(publicDir, "manager.html"), '<html><head><meta name="robots" content="noindex,nofollow"><title>لوحة المدير</title></head><body>' + "معلومات خاصة بلوحة المدير لا يجب فهرستها. ".repeat(3) + "</body></html>");
+    writeFileSync(join(publicDir, "private-search.html"), '<html><head><meta name="googlebot" content="index, noindex"><title>صفحة خاصة</title></head><body>' + "هذه الصفحة مستثناة من فهرسة البحث العام. ".repeat(3) + "</body></html>");
     const output = join(root, "search-index.json");
     const indexer = new URL("../../ops/build-search-index.py", import.meta.url).pathname;
     execFileSync("python3", [indexer, publicDir, output], { encoding: "utf8" });
@@ -100,6 +102,8 @@ test("Pages build wires the public index and excludes private paths at any depth
     expect(urls).not.toContain("/nested/private/leak.html");
     expect(urls).not.toContain("/admin.html");
     expect(urls).not.toContain("/partner-portal.html");
+    expect(urls).not.toContain("/manager.html");
+    expect(urls).not.toContain("/private-search.html");
     const build = readFileSync(new URL("../../ops/build-cloudflare-pages.sh", import.meta.url), "utf8");
     expect(build).toContain('python3 ops/build-search-index.py public "$OUT_DIR/search-index.json"');
     expect(build).toContain('test -f "$OUT_DIR/search-index.json"');
