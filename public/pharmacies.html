@@ -47,6 +47,17 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
 <p>استوردت RAFIQ بيانات الدليل المنشور لدى نقابة صيادلة لبنان. تخضع سجلات الصيدليات حالياً لمراجعة الإدارة وتأكيد بيانات الفروع قبل إظهارها للعامة؛ ولا يعني ورود الصيدلية في الدليل أن دواءً محدداً متوفر لديها الآن.</p>
 <p><a href="https://opl.org.lb/pharmacies.php" target="_blank" rel="noopener noreferrer">الرجوع إلى دليل الصيدليات لدى نقابة صيادلة لبنان</a></p>
 </section>
+<section class="card" id="gsdp-warehouses">
+<h2>مستودعات وشركات التوزيع الحاصلة على شهادة GSDP</h2>
+<p>هذه قائمة المستودعات التي أدرجتها وزارة الصحة العامة ضمن شهادة ممارسات التخزين والتوزيع الجيد للمستحضرات الصيدلانية (GSDP). تظهر هنا المواقع التي كانت شهادتها سارية وفق تاريخ انتهاء الشهادة في أحدث ملف رسمي متاح لدينا (يوليو 2026). هذه الصفة لا تعني أن كل شركة مستورد دواء أو أن لديها دواءً بعينه متوفراً.</p>
+<div id="warehouseResults" class="results" aria-live="polite"><p class="meta">جارٍ تحميل المستودعات المعتمدة…</p></div>
+<p class="meta"><a href="https://moph.gov.lb/userfiles/files/HealthCareSystem/Pharmaceuticals/QualityAssuranceofPharmaceuticalProducts/ListofGSDPCertifiedWarehouses-July%202026.pdf" target="_blank" rel="noopener noreferrer">عرض ملف وزارة الصحة الرسمي لشهادات GSDP – يوليو 2026</a></p>
+</section>
+<section class="card">
+<h2>المستوردون والوكلاء الدوائيون</h2>
+<p>تُستخدم قائمة المستوردين لدى نقابة صيادلة لبنان كمرجع منفصل عن قائمة المستودعات الحاصلة على GSDP. لم تُنشر أسماء المستوردين في الصفحة العامة التي أمكن الوصول إليها في هذا الفحص؛ لذلك لا نخلط بين المستودع المعتمد والمستورد المرخّص، ولا ننسب صفة الاستيراد إلى شركة دون إثبات رسمي.</p>
+<p><a href="https://www.opl.org.lb/importers.php" target="_blank" rel="noopener noreferrer">دليل المستوردين لدى نقابة صيادلة لبنان</a> · <a href="https://www.opl.org.lb/" target="_blank" rel="noopener noreferrer">الموقع الرسمي للنقابة</a></p>
+</section>
 <section class="card">
 <h2>تنبيهات مهمة</h2>
 <div class="notice">السعر المعروض من لائحة وزارة الصحة المحدّثة بتاريخ 14/12/2026، وفق سعر الصرف الصادر بتاريخ 03/12/2026. لا يشكّل ضماناً للسعر النهائي لدى الصيدلية أو لتوافر المخزون.</div>
@@ -102,6 +113,25 @@ function render(rows,reports){
   root.append(card);
  });
 }
+async function loadWarehouses(){
+ const target=document.getElementById('warehouseResults');
+ if(!target)return;
+ const {data,error}=await db.from('rafiq_gsdp_warehouses')
+  .select('company_name,facility_address,certification_date,certification_expires_on')
+  .eq('publication_status','published').gte('certification_expires_on',new Date().toISOString().slice(0,10))
+  .order('company_name').limit(100);
+ target.replaceChildren();
+ if(error){target.append(el('p','meta','تعذر تحميل قائمة المستودعات حالياً.'));return;}
+ if(!data||!data.length){target.append(el('p','meta','لا توجد سجلات منشورة حالياً.'));return;}
+ target.append(el('p','meta','عدد المواقع ذات الشهادة السارية بحسب تاريخ الانتهاء: '+data.length));
+ data.forEach(item=>{
+  const card=el('article','result');
+  card.append(el('h3','',item.company_name));
+  card.append(el('p','meta',item.facility_address));
+  card.append(el('span','pill','شهادة GSDP سارية حتى '+new Date(item.certification_expires_on+'T00:00:00').toLocaleDateString('ar-LB')));
+  target.append(card);
+ });
+}
 async function search(q){
  root.textContent='جارٍ البحث في السجل الوطني للأدوية…';
  let rows=[];
@@ -129,7 +159,7 @@ async function search(q){
  render(rows,reports);
 }
 form.addEventListener('submit',e=>{e.preventDefault();search(input.value.trim());});
-search('');
+loadWarehouses();\nsearch('');
 })();
 </script>
 </body>
