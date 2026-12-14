@@ -115,3 +115,27 @@ test("partner intake forms stay separate from informational specialty pages and 
   await expect(physiotherapy.getByRole("heading", { name: /مراكز العلاج الفيزيائي/ })).toBeVisible();
   await physiotherapy.close();
 });
+
+
+test("Match with Care guide is featured without collecting care requests, and walking remains in the three-dot menu", async ({ browser }) => {
+  const context = await browser.newContext({ locale: "ar-LB", viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const care = await page.goto(ORIGIN + "/elderly-care.html", { waitUntil: "domcontentloaded" });
+  expect(care?.status()).toBe(200);
+  await expect(page.locator("h1")).toContainText("رعاية كبار السن والعائلة");
+  await expect(page.getByText(/تخص المملكة المتحدة/)).toBeVisible();
+  await expect(page.locator('a[href="https://matchwithcare.co.uk/"]')).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.getByText(/لا يختار RAFIQ مقدم رعاية/)).toBeVisible();
+
+  await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#elderly-care-feature a[href='/elderly-care.html']")).toBeVisible();
+  const menu = page.locator(".topbar-menu");
+  await menu.locator("summary").click();
+  await expect(menu.locator('a[href="/elderly-care.html"]')).toBeVisible();
+  await expect(menu.locator('a[href="/walking-challenge.html"]')).toBeVisible();
+  await menu.locator('a[href="/walking-challenge.html"]').click();
+  await expect(page).toHaveURL(/walking-challenge\.html$/);
+  await expect(page.locator("h1")).toContainText("تحدّي المشي المجتمعي");
+  await context.close();
+});
