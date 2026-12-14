@@ -14,8 +14,8 @@ const aliases: Record<string, string[]> = {
   equipment: ["معدات طبيه", "معدات", "اجهزه طبيه", "اجهزه", "تاجير معدات", "بيع معدات", "medical equipment"],
   hospitals: ["مستشفى", "مستشفيات", "hospital"],
   pharmacy: ["صيدليه", "صيدليات", "دواء", "ادويه", "دوائي", "pharmacy", "medicine"],
-  research: ["مكتبه طبيه", "ابحاث", "بحث علمي", "دراسات", "research", "library"],
   studies: ["دراسات سريريه", "تجارب سريريه", "clinical studies"],
+  research: ["مكتبه طبيه", "ابحاث", "بحث علمي", "دراسات", "research", "library"],
   nutrition: ["تغذيه", "سعرات", "وجبات", "nutrition"],
   "elderly-care": ["رعايه كبار السن", "رعايه المسنين", "elderly care"],
 };
