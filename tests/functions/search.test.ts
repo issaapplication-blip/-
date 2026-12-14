@@ -51,6 +51,7 @@ test("result count is capped at fifteen", async () => {
 });
 
 test("missing or malformed index returns a controlled 503", async () => {
+  __resetSearchCacheForTests();
   const missing = {
     request: new Request("https://rafiq.test/api/search?q=مختبر"),
     env: { ASSETS: { fetch: async () => new Response("missing", { status: 404 }) } },
