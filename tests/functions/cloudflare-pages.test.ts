@@ -719,9 +719,12 @@ test("public medical service pages provide category-specific FAQs and clear appr
     expect(html).toContain('id="faq"');
     expect(html).toContain('href="/about-rafiq.html"');
     expect(html).toContain('href="/faq.html"');
-    expect(html).toContain("لا تعني");
     expect(html).toContain("تواصل مباشرة");
   }
+  expect(servicePages[0]).toContain("لا تعني المعلومات التعريفية اعتماد المختبر");
+  expect(servicePages[1]).toContain("لا تُمنح صفة الاعتماد");
+  expect(servicePages[2]).toContain("لا تعني الصفحة التعريفية أن المركز معتمد");
+  expect(servicePages[3]).toContain("لا تُعد المعلومات التعريفية اعتماداً");
   expect(servicePages[0]).toContain("لا يستقبل نتائج الفحوصات");
   expect(servicePages[1]).toContain("نوع التصوير المطلوب");
   expect(servicePages[2]).toContain("العلاج المنزلي");
