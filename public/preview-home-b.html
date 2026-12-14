@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087f58">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/rafig-logo.png" type="image/png">
+<link rel="manifest" href="/manifest.json">
+<title>التصميم الثاني — ضوء الجبل | RAFIQ</title>
+<style>
+:root{--green:#28745e;--green-dark:#245b50;--ink:#263b3c;--muted:#647778;--gold:#c09b58;--line:#d9e5e5;--paper:#f3f8f7}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#e4eff1 0%,#f8faf8 45%,#eef4f1 100%);color:var(--ink);font-family:Arial,Tahoma,sans-serif;line-height:1.75}
+main{width:min(1120px,100%);margin:auto;padding:12px}
+.preview-banner{position:sticky;top:0;z-index:10010;margin:0 0 10px;padding:9px 14px;border:1px solid #ead7a8;border-radius:12px;background:#fff8e8;color:#745719;text-align:center;font-size:13px;font-weight:900}
+.topbar{position:sticky;top:48px;z-index:1000;display:flex;align-items:center;justify-content:space-between;min-height:58px;padding:7px 10px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 22px rgba(20,70,50,.08);direction:ltr}
+.topbar-menu{position:relative;margin-right:auto}
+.topbar-menu summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#eef7f3;color:var(--green);font-size:25px;font-weight:900;cursor:pointer}
+.topbar-menu summary::-webkit-details-marker{display:none}
+.menu-panel{position:absolute;left:0;top:49px;z-index:10002;width:min(290px,82vw);max-height:70vh;overflow:auto;padding:8px;background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 16px 40px #0002;direction:rtl}
+.menu-panel a{display:block;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:800}
+.menu-panel a:hover{background:#eef7f3;color:var(--green)}
+.hero{margin:14px 0;padding:clamp(22px,5vw,48px) 18px;text-align:center;background:linear-gradient(160deg,#fafdff 0%,#e8f1f1 56%,#f7f0df 100%);border:1px solid var(--line);border-radius:26px;box-shadow:0 12px 34px #174b3210}
+.logo{display:block;width:min(170px,42vw);height:auto;margin:0 auto 8px;object-fit:contain}
+h1{margin:4px 0;color:var(--green);font-size:clamp(28px,4vw,40px);line-height:1.35}
+.tagline{margin:0 0 12px;color:#8b681a;font-weight:900;font-size:clamp(17px,2.4vw,23px)}
+.intro{max-width:790px;margin:12px auto 20px;color:#40594f;font-size:16px}
+.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 17px;border-radius:12px;background:var(--green);color:white;text-decoration:none;font-weight:900}
+.btn.alt{background:#eaf4ef;color:var(--green)}
+.section{margin:14px 0;padding:clamp(18px,3vw,28px);background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 25px #174b3209}
+.section-head{text-align:center;margin:0 0 17px}
+.section-head h2{margin:0;color:var(--green-dark);font-size:clamp(22px,3vw,30px)}
+.section-head p{margin:5px auto 0;max-width:780px;color:var(--muted)}
+.services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.service{min-width:0;padding:18px 14px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(180deg,#fff,#f7fbf8);text-align:center}
+.service .ico{font-size:32px}
+.service h3{margin:5px 0;color:var(--green);font-size:17px}
+.service p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.service .btn{width:100%;font-size:13px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.feature{padding:18px;border:1px solid #cfe5d8;border-radius:17px;background:linear-gradient(135deg,#f0faf4,#fff)}
+.feature.gold{border-color:#eadcb5;background:linear-gradient(135deg,#fff9e9,#fff)}
+.feature h3{margin:4px 0;color:var(--green);font-size:19px}
+.feature p{margin:0 0 14px;color:#526b60;font-size:14px}
+.feature .btn{width:100%}
+.feature .kicker{font-size:25px}
+.note{margin:12px auto 0;max-width:850px;color:var(--muted);font-size:12px;text-align:center}
+.footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+@media(max-width:760px){
+ main{padding:8px}.topbar{top:46px}.hero{border-radius:20px;padding:22px 13px}.logo{width:145px}
+ .services{display:flex;overflow-x:auto;gap:10px;padding:2px 1px 12px;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain}
+ .service{flex:0 0 min(76vw,255px);scroll-snap-align:start}
+ .feature-grid{grid-template-columns:1fr}.section{border-radius:18px;padding:16px}
+}
+.landscape-b{height:150px;max-width:760px;margin:0 auto 12px;position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(180deg,#cfe2e7 0%,#edf1e8 65%,#e8ddc4 100%);border:1px solid #d2e0df}.landscape-b .ridge{position:absolute;inset:28px -4% -28px;background:#8ba7a1;clip-path:polygon(0 100%,16% 55%,27% 70%,42% 12%,53% 57%,66% 26%,82% 70%,100% 35%,100% 100%)}.landscape-b .ridge:after{content:'';position:absolute;inset:0;background:#557e70;clip-path:polygon(0 100%,35% 72%,52% 24%,68% 64%,100% 100%)}.landscape-b span{position:absolute;z-index:3;top:8px;left:12px;font-size:28px}.landscape-b .cedar{position:absolute;z-index:4;bottom:9px;left:50%;font-size:36px;color:#176b4d;text-shadow:0 1px 1px #fff}\n</style>
+</head>
+<body>
+<main>
+<div class="preview-banner">نسخة معاينة تجريبية فقط — غير منشورة على رابط RAFIQ الأساسي</div>
+<header class="topbar" aria-label="شريط RAFIQ الرئيسي">
+<details class="topbar-menu">
+<summary aria-label="القائمة">⋮</summary>
+<div class="menu-panel">
+<a href="/">الرئيسية</a>
+<a href="/elderly-care.html">👵 رعاية كبار السن والعائلة</a>
+<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>
+<a href="/clinical-studies.html">🔬 الدراسات السريرية</a>
+<a href="/walking-challenge.html">🚶 تحدّي المشي</a>
+<a href="/services.html">دليل الخدمات</a>
+<a href="/regions.html">المناطق</a>
+<a href="/faq.html">الأسئلة الشائعة</a>
+</div>
+</details>
+</header>
+<section class="hero">
+<img class="logo" src="/assets/rafig-logo.png" alt="الشعار الرسمي لمنصة RAFIQ" width="512" height="512">
+<div class="landscape-b" aria-hidden="true"><span>🇱🇧</span><div class="ridge"></div><div class="cedar">♣</div></div><h1>رفيق | RAFIQ</h1>
+<p class="tagline">نصل بالحب والأمان لرعاية العائلة</p>
+<p class="intro">دليل معلوماتي وإعلاني للجهات الصحية في لبنان، يجمع الخدمات الطبية والمصادر العلمية ومعلومات الرعاية العائلية في واجهة واضحة وسهلة الاستخدام.</p>
+<div class="actions">
+<a class="btn" href="/services.html">استكشف الخدمات</a>
+<a class="btn alt" href="/map.html">🗺️ خريطة لبنان</a>
+<a class="btn alt" href="https://wa.me/96181506299" target="_blank" rel="noopener noreferrer">💬 تواصل مع RAFIQ</a>
+</div>
+</section>
+<section class="section" aria-labelledby="services-title">
+<div class="section-head"><h2 id="services-title">الخدمات الطبية</h2><p>اختر الاختصاص لفتح صفحته المستقلة ومعلوماته المعتمدة.</p></div>
+<div class="services">
+<article class="service"><div class="ico">🧪</div><h3>المختبرات الطبية</h3><p>الفحوصات والتحاليل المخبرية.</p><a class="btn alt" href="/laboratories.html">عرض المختبرات</a></article>
+<article class="service"><div class="ico">🩻</div><h3>الأشعة والتصوير</h3><p>مراكز التصوير والخدمات التشخيصية.</p><a class="btn alt" href="/radiology.html">عرض المراكز</a></article>
+<article class="service"><div class="ico">🧑‍🦽</div><h3>العلاج الفيزيائي</h3><p>التأهيل والحركة والعلاج الفيزيائي.</p><a class="btn alt" href="/physiotherapy.html">عرض المراكز</a></article>
+<article class="service"><div class="ico">🦽</div><h3>المعدات الطبية</h3><p>بيع وتأجير المعدات والأجهزة الطبية.</p><a class="btn alt" href="/medical-equipment.html">عرض المعدات</a></article>
+</div>
+<p class="note">تُدرج الجهات والإعلانات بعد مراجعة الإدارة والتحقق من البيانات.</p>
+</section>
+<section class="section">
+<div class="section-head"><h2>المعرفة والرعاية العائلية</h2><p>وصول مباشر إلى الموارد المعلوماتية الأساسية من الصفحة الرئيسية.</p></div>
+<div class="feature-grid">
+<article class="feature"><div class="kicker">📚</div><h3>المكتبة الطبية والعلمية</h3><p>استكشف الأبحاث والمراجع المنشورة حسب الاختصاص، مع الإحالة إلى المصادر الأصلية.</p><a class="btn" href="/research-library.html">افتح المكتبة الطبية</a></article>
+<article class="feature"><div class="kicker">🔬</div><h3>الدراسات السريرية في لبنان</h3><p>بوابة معلوماتية للطلاب والباحثين والعائلات للاطلاع على الدراسات المسجلة ذات الصلة بلبنان.</p><a class="btn" href="/clinical-studies.html">اكتشف الدراسات</a></article>
+<article class="feature gold"><div class="kicker">👵</div><h3>رعاية كبار السن والعائلة</h3><p>دليل توعوي لأنواع الرعاية والتكاليف وترتيب الدعم، مع توضيح اختلاف الأنظمة بين البلدان.</p><a class="btn" href="/elderly-care.html">افتح دليل الرعاية</a></article>
+</div>
+<p class="note">المحتوى التوعوي لا يُعد حجزاً أو تأكيداً لتوفر خدمة أو مقدم رعاية.</p>
+</section>
+<section class="section">
+<div class="section-head"><h2>التواصل والوصول</h2><p>روابط عملية للوصول إلى RAFIQ وقنواته الرسمية.</p></div>
+<div class="actions">
+<a class="btn" href="https://t.me/RAFIQ_Care_Bot" target="_blank" rel="noopener noreferrer">🤖 بوت Telegram</a>
+<a class="btn alt" href="https://wa.me/96181506299" target="_blank" rel="noopener noreferrer">💬 WhatsApp الإدارة</a>
+<a class="btn alt" href="/regions.html">📍 اختر المنطقة</a>
+</div>
+</section>
+<footer class="footer">RAFIQ | رفيق — نصل بالحب والأمان لرعاية العائلة</footer>
+</main>
+<script src="/i18n.js?v=8" defer></script>
+</body>
+</html>
