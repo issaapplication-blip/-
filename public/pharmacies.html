@@ -33,7 +33,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
 <section class="card">
 <h2>البحث عن دواء</h2>
 <form class="search" id="searchForm">
-<input id="query" type="search" autocomplete="off" placeholder="اسم الدواء أو المادة الفعالة أو التركيز أو رقم التسجيل" aria-label="ابحث عن دواء">
+<input id="query" type="search" autocomplete="off" placeholder="اسم الدواء أو التركيز أو رقم التسجيل أو رمز الوزارة" aria-label="ابحث عن دواء">
 <button type="submit">بحث</button>
 </form>
 <p class="meta">تتضمن النتائج الأدوية المسوّقة في قائمة الوزارة المحدّثة بتاريخ 14/12/2026. الأدوية غير المسوّقة محفوظة في السجل الإداري ولا تظهر ضمن نتائج الأدوية المتداولة.</p>
@@ -110,7 +110,7 @@ async function search(q){
   if(error){root.textContent='تعذر تحميل قائمة الأدوية حالياً.';return;}
   rows=data||[];
  }else{
-  const fields=['name','brand_name','active_ingredient','strength','registration_number','moph_code'];
+  const fields=['name','brand_name','strength','registration_number','moph_code'];
   const results=await Promise.all(fields.map(field=>db.from('rafiq_medication_catalog').select(columns).eq('publication_status','published').eq('market_status','marketed').ilike(field,'%'+q+'%').limit(40)));
   const failed=results.find(x=>x.error);
   if(failed){root.textContent='تعذر تنفيذ البحث حالياً. حاول مجدداً.';return;}
