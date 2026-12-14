@@ -47,6 +47,7 @@ input,select{width:100%;min-height:48px;padding:10px 12px;border:1px solid #cbda
 <div><label for="pace" data-step-i18n="pace">سرعة المشي</label><select id="pace"><option value="easy" data-step-i18n="easy">هادئة</option><option value="moderate" selected data-step-i18n="moderate">متوسطة</option><option value="brisk" data-step-i18n="brisk">سريعة</option></select></div>
 </div>
 <div class="actions"><button class="btn" type="submit" data-step-i18n="calculate">احسب النتائج</button></div>
+<label class="small" style="display:flex;align-items:center;gap:9px;margin-top:12px"><input id="saveHistory" type="checkbox" checked style="width:20px;min-height:20px"> <span data-step-i18n="saveHistory">حفظ سجل اليوم على هذا الجهاز</span></label>
 </form>
 <div id="walkingResults" class="results" hidden aria-live="polite">
 <div class="metric"><span data-step-i18n="distance">المسافة التقديرية</span><strong id="distanceResult">—</strong></div>
