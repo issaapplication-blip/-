@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { onRequestGet } from "../../functions/api/search";
+import { onRequestGet, __resetSearchCacheForTests } from "../../functions/api/search";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,10 +10,13 @@ const documents = [
   { url: "/radiology.html", title: "الأشعة والتصوير", description: "مراكز الأشعة", text: "تصوير طبي ورنين مغناطيسي وأشعة", category: "radiology" },
   { url: "/physiotherapy.html", title: "العلاج الفيزيائي", description: "مراكز العلاج", text: "علاج فيزيائي وتأهيل حركي", category: "physiotherapy" },
 ];
-const makeContext = (url: string, index: unknown = { version: 1, documents }) => ({
+const makeContext = (url: string, index: unknown = { version: 1, documents }) => {
+  __resetSearchCacheForTests();
+  return ({
   request: new Request(url),
   env: { ASSETS: { fetch: async () => Response.json(index) } },
-});
+  });
+};
 
 test("Arabic search normalizes diacritics and returns the matching directory", async () => {
   const response = await onRequestGet(makeContext("https://rafiq.test/api/search?q=مُختبرات"));
@@ -124,9 +127,10 @@ test("exact title matches rank ahead of broad body matches", async () => {
 });
 
 test("minor typing errors still find the relevant page", async () => {
-  const response = await onRequestGet(makeContext("https://rafiq.test/api/search?q=مختبرات"));
+  const typoDocs = [{ url: "/laboratory.html", title: "مختبر", description: "تحاليل", text: "خدمات الفحوص الطبية في لبنان", category: "laboratories" }];
+  const response = await onRequestGet(makeContext("https://rafiq.test/api/search?q=مختبرر", { version: 1, documents: typoDocs }));
   const body = await response.json() as any;
-  expect(body.results[0].url).toBe("/laboratories.html");
+  expect(body.results[0].url).toBe("/laboratory.html");
 });
 
 test("the index builder assigns categories to medicine and research pages", () => {
