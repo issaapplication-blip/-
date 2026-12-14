@@ -124,6 +124,7 @@ with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
 print(f"Cloudflare Pages static bundle created at {root}; replaced {replaced} suspended-host URLs.")
 PY
 
+test -f "$OUT_DIR/llms.txt"
 test -f "$OUT_DIR/index.html"
 test -f "$OUT_DIR/search.html"
 test -f "$OUT_DIR/search.js"
