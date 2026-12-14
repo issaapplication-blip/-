@@ -244,6 +244,163 @@ function initNutritionTracker() {
     showStatus("تم نقل السجلات المحلية إلى حسابك وحذف النسخة المحلية.");
   });
 
+
+  // Katori CSV/JSON bridge: local file only; preview and explicit user confirmation required.
+  let katoriImportRows = [];
+  function parseCsvRows(source) {
+    const first = source.split(/\r?\n/, 1)[0] || "";
+    const candidates = [",", ";", "\t"];
+    const delimiter = candidates.sort((a, b) => first.split(b).length - first.split(a).length)[0];
+    const out = []; let row = [], cell = "", quoted = false;
+    for (let i = 0; i < source.length; i++) {
+      const ch = source[i], next = source[i + 1];
+      if (ch === '"' && quoted && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') quoted = !quoted;
+      else if (ch === delimiter && !quoted) { row.push(cell); cell = ""; }
+      else if ((ch === "\n" || ch === "\r") && !quoted) {
+        if (ch === "\r" && next === "\n") i++;
+        row.push(cell); cell = "";
+        if (row.some((v) => String(v).trim() !== "")) out.push(row);
+        row = [];
+      } else cell += ch;
+    }
+    row.push(cell);
+    if (row.some((v) => String(v).trim() !== "")) out.push(row);
+    if (out.length < 2) throw new Error("ملف CSV فارغ أو لا يحتوي صفوف بيانات.");
+    const headers = out.shift().map((v) => String(v).trim().replace(/^\uFEFF/, ""));
+    return out.map((cells) => Object.fromEntries(headers.map((key, i) => [key, cells[i] ?? ""])));
+  }
+  function flattenKatoriJson(input) {
+    if (Array.isArray(input)) return input;
+    if (Array.isArray(input?.entries)) return input.entries;
+    if (Array.isArray(input?.items)) return input.items;
+    if (Array.isArray(input?.days)) return input.days.flatMap((day) =>
+      (day.meals || []).flatMap((meal) => (meal.entries || []).map((entry) => ({
+        ...entry, date: day.date || day.day || input.date, meal: meal.id || meal.name || meal.meal
+      }))));
+    if (Array.isArray(input?.meals)) return input.meals.flatMap((meal) =>
+      (meal.entries || []).map((entry) => ({
+        ...entry, date: entry.date || input.date || input.day, meal: entry.meal || meal.id || meal.name
+      })));
+    throw new Error("لم أتعرف إلى بنية JSON. يلزم أن يحتوي الملف على entries أو items أو meals أو days.");
+  }
+  function normalizeImportRow(raw) {
+    const normalized = Object.fromEntries(Object.entries(raw || {}).map(([k, v]) => [
+      String(k).toLowerCase().replace(/[\s_-]+/g, "").replace(/[^\p{L}\p{N}]/gu, ""), v
+    ]));
+    const pick = (...keys) => {
+      for (const key of keys) {
+        const value = normalized[key.toLowerCase().replace(/[\s_-]+/g, "").replace(/[^\p{L}\p{N}]/gu, "")];
+        if (value !== undefined && value !== null && String(value).trim() !== "") return value;
+      }
+      return "";
+    };
+    const nutrients = raw?.nutrients || raw?.nutrition || {};
+    const dateValue = pick("consumed_on", "date", "day", "logged_at", "created_at", "timestamp") || raw?.date;
+    const date = String(dateValue || "").trim().slice(0, 10);
+    const name = pick("meal_name", "food_name", "food", "item", "name", "description") || raw?.name;
+    const slot = String(pick("meal_type", "meal_slot", "slot", "meal") || "").toLowerCase();
+    const mealMap = {
+      breakfast: "breakfast", "morning-snack": "snack", lunch: "lunch",
+      "evening-snack": "snack", dinner: "dinner", "late-night-snack": "snack",
+      فطور: "breakfast", الفطور: "breakfast", غداء: "lunch", الغداء: "lunch",
+      عشاء: "dinner", العشاء: "dinner", وجبةخفيفة: "snack", snack: "snack"
+    };
+    const number = (direct, nested) => {
+      const value = direct !== "" && direct !== undefined ? direct : nested;
+      if (value === null || value === undefined || String(value).trim() === "") return 0;
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : NaN;
+    };
+    const entry = {
+      meal_name: String(name || "").trim(),
+      meal_type: mealMap[slot] || "snack",
+      consumed_on: date,
+      calories: number(pick("calories", "kcal", "energy"), nutrients.calories),
+      protein_g: number(pick("protein_g", "protein"), nutrients.protein),
+      carbs_g: number(pick("carbs_g", "carbs", "carbohydrates"), nutrients.carbs),
+      fat_g: number(pick("fat_g", "fat"), nutrients.fat),
+      fiber_g: number(pick("fiber_g", "fibre_g", "fiber", "fibre"), nutrients.fibre ?? nutrients.fiber),
+      sugar_g: number(pick("sugar_g", "sugar"), nutrients.sugar),
+      notes: String(pick("notes", "portion", "serving", "quantity") || "").slice(0, 500)
+    };
+    try { return { value: validateNutritionEntry(entry), error: null }; }
+    catch (error) { return { value: null, error: error.message }; }
+  }
+  function importFingerprint(row) {
+    return [row.consumed_on, row.meal_type, row.meal_name.trim().toLowerCase(),
+      row.calories, row.protein_g, row.carbs_g, row.fat_g].join("|");
+  }
+  $("katoriPreviewButton")?.addEventListener("click", async () => {
+    const file = $("katoriImportFile")?.files?.[0];
+    const status = $("katoriImportStatus"), preview = $("katoriImportPreview"), button = $("katoriImportButton");
+    katoriImportRows = []; button.disabled = true; preview.innerHTML = "";
+    if (!file) { status.textContent = "اختر ملف CSV أو JSON أولاً."; status.classList.add("error"); return; }
+    try {
+      const source = await file.text();
+      const parsed = file.name.toLowerCase().endsWith(".json") ? flattenKatoriJson(JSON.parse(source)) : parseCsvRows(source);
+      const results = parsed.map((raw, index) => ({ index: index + 1, ...normalizeImportRow(raw) }));
+      const accepted = results.filter((item) => item.value);
+      const invalid = results.filter((item) => !item.value);
+      const seen = new Set(), unique = [];
+      for (const item of accepted) {
+        const key = importFingerprint(item.value);
+        if (!seen.has(key)) { seen.add(key); unique.push(item.value); }
+      }
+      let existing = localRows;
+      if (user && db) {
+        const response = await db.from("rafiq_nutrition_entries").select("consumed_on,meal_type,meal_name,calories,protein_g,carbs_g,fat_g").eq("user_id", user.id);
+        if (response.error) throw response.error;
+        existing = response.data || [];
+      }
+      const existingKeys = new Set(existing.map(importFingerprint));
+      const fresh = unique.filter((row) => !existingKeys.has(importFingerprint(row)));
+      katoriImportRows = fresh;
+      const sample = results.slice(0, 8).map((item) => item.value
+        ? "<tr><td>" + escapeHtml(item.value.consumed_on) + "</td><td>" + escapeHtml(item.value.meal_name) + "</td><td>" + money(item.value.calories) + "</td><td>صالح</td></tr>"
+        : "<tr><td colspan=\"3\">السطر " + item.index + ": " + escapeHtml(item.error) + "</td><td>مرفوض</td></tr>").join("");
+      preview.innerHTML = "<div class=\"summary\" style=\"margin:12px 0\">" +
+        "<div class=\"metric\"><b>" + parsed.length + "</b><span>إجمالي السجلات</span></div>" +
+        "<div class=\"metric\"><b>" + fresh.length + "</b><span>جاهزة للاستيراد</span></div>" +
+        "<div class=\"metric\"><b>" + (unique.length - fresh.length) + "</b><span>مكررة أو موجودة</span></div>" +
+        "<div class=\"metric\"><b>" + invalid.length + "</b><span>غير صالحة</span></div></div>" +
+        "<div style=\"overflow:auto\"><table style=\"width:100%;border-collapse:collapse;text-align:right\">" +
+        "<thead><tr><th>التاريخ</th><th>الوجبة</th><th>السعرات</th><th>الحالة</th></tr></thead><tbody>" + sample + "</tbody></table></div>";
+      status.textContent = "اكتملت المعاينة. لن تُحفظ السجلات إلا بعد ضغط زر الاستيراد.";
+      status.classList.remove("error"); button.disabled = fresh.length === 0;
+    } catch (error) {
+      status.textContent = error?.message || "تعذر قراءة الملف."; status.classList.add("error");
+    }
+  });
+  $("katoriImportButton")?.addEventListener("click", async () => {
+    if (!katoriImportRows.length) return;
+    const count = katoriImportRows.length;
+    if (!confirm("سيتم استيراد " + count + " سجلاً إلى RAFIQ. لن يتم تعديل أو حذف أي بيانات في Katori. هل تريد المتابعة؟")) return;
+    const button = $("katoriImportButton"); button.disabled = true;
+    try {
+      if (user && db) {
+        for (let i = 0; i < katoriImportRows.length; i += 50) {
+          const batch = katoriImportRows.slice(i, i + 50).map((row) => ({ ...row, user_id: user.id }));
+          const { error } = await db.from("rafiq_nutrition_entries").insert(batch);
+          if (error) throw error;
+        }
+      } else {
+        const now = new Date().toISOString();
+        localRows.push(...katoriImportRows.map((row) => ({ ...row, id: crypto.randomUUID(), created_at: now })));
+        if (!writeLocal(localRows)) throw new Error("تعذر حفظ السجلات على هذا الجهاز.");
+      }
+      katoriImportRows = [];
+      $("katoriImportStatus").textContent = "تم استيراد " + count + " سجلاً إلى " + (user ? "حساب RAFIQ الخاص" : "التخزين المحلي") + ".";
+      $("katoriImportStatus").classList.remove("error");
+      $("katoriImportPreview").innerHTML = "";
+      $("katoriImportFile").value = "";
+      await loadRows(); setMode();
+    } catch (error) {
+      $("katoriImportStatus").textContent = "لم يكتمل الاستيراد: " + (error?.message || "خطأ غير معروف") + ". راجع السجل قبل إعادة المحاولة لتجنب التكرار.";
+      $("katoriImportStatus").classList.add("error"); button.disabled = false;
+    }
+  });
+
   async function restoreSession() {
     if (!db) { user = null; setMode(); await loadRows(); showStatus("الحفظ المحلي متاح؛ تعذر تحميل مكتبة Supabase.", true); return; }
     const { data, error } = await db.auth.getSession();
