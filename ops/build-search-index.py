@@ -13,7 +13,7 @@ SKIP_FILES = {
     "admin.html", "agent.html", "dashboard.html", "login.html", "register.html",
     "forgot-password.html", "reset-password.html", "auth.html", "barcode.html",
     "caregiver-work.html", "partner-portal.html", "partner-management.html",
-    "404.html",
+    "404.html", "manager.html",
 }
 SKIP_DIRS = {"admin", "private", "internal", "auth", "partner"}
 SKIP_PARTS = ("intake", "application", "membership", "registration", "request", "approval")
@@ -34,6 +34,7 @@ class Extractor(HTMLParser):
         self.parts: list[str] = []
         self.title_parts: list[str] = []
         self.description = ""
+        self.noindex = False
         self.in_title = False
         self.hidden_tags: list[str] = []
 
@@ -43,8 +44,13 @@ class Extractor(HTMLParser):
             self.in_title = True
         if tag in {"script", "style", "noscript", "svg"}:
             self.hidden_tags.append(tag)
-        if tag == "meta" and attributes.get("name", "").lower() == "description":
-            self.description = attributes.get("content", "")
+        if tag == "meta":
+            name = attributes.get("name", "").strip().lower()
+            content = attributes.get("content", "").strip().lower()
+            if name == "description":
+                self.description = attributes.get("content", "")
+            elif name in {"robots", "googlebot"} and "noindex" in re.split(r"[,\\s]+", content):
+                self.noindex = True
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
@@ -86,6 +92,8 @@ def main() -> None:
         try:
             parser = Extractor()
             parser.feed(path.read_text(encoding="utf-8"))
+            if parser.noindex:
+                continue
             title = html.unescape(" ".join(parser.title_parts)).strip()
             title = title or path.stem
             body = re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
