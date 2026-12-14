@@ -139,3 +139,43 @@ test("Match with Care guide is featured without collecting care requests, and wa
   await expect(page.locator("h1")).toContainText("تحدّي المشي المجتمعي");
   await context.close();
 });
+
+
+test("steps-to-calories page calculates estimates, records locally, and stays responsive", async ({ browser }) => {
+  const context = await browser.newContext({ locale: "ar-LB", viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.stack || error.message));
+  const response = await page.goto(ORIGIN + "/steps-to-calories.html", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "حاسبة الخطوات والسعرات" })).toBeVisible();
+  await page.locator("#steps").fill("5000");
+  await page.locator("#weightKg").fill("70");
+  await page.locator("#heightCm").fill("170");
+  await page.locator("#pace").selectOption("moderate");
+  await page.locator('#walkingForm button[type="submit"]').click();
+  await expect(page.locator("#walkingResults")).toBeVisible();
+  await expect(page.locator("#distanceResult")).not.toHaveText("—");
+  await expect(page.locator("#durationResult")).not.toHaveText("—");
+  await expect(page.locator("#caloriesResult")).not.toHaveText("—");
+  await expect(page.locator("#historyList")).toContainText(/5000|٥٬٠٠٠/);
+  await page.locator("#targetCalories").fill("100");
+  await page.locator('#calorieForm button[type="submit"]').click();
+  await expect(page.locator("#stepsEstimateResult")).toBeVisible();
+  await expect(page.locator("#stepsEstimate")).not.toHaveText("—");
+  const widths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+  }));
+  expect(widths.content).toBeLessThanOrEqual(widths.viewport + 2);
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test("steps calculator is linked from the homepage and shared three-dot menu", async ({ page }) => {
+  await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('a[href="/steps-to-calories.html"]')).toBeVisible();
+  const menu = page.locator(".topbar-menu");
+  await menu.locator("summary").click();
+  await expect(menu.locator('a[href="/steps-to-calories.html"]')).toBeVisible();
+});
