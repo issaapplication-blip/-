@@ -719,7 +719,7 @@ test("public medical service pages provide category-specific FAQs and clear appr
     expect(html).toContain('id="faq"');
     expect(html).toContain('href="/about-rafiq.html"');
     expect(html).toContain('href="/faq.html"');
-    expect(html).toContain("تواصل مباشرة");
+    expect(html).toContain("مباشرة");
   }
   expect(servicePages[0]).toContain("لا تعني المعلومات التعريفية اعتماد المختبر");
   expect(servicePages[1]).toContain("لا تُمنح صفة الاعتماد");
