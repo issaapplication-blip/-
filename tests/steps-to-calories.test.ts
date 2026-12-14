@@ -27,6 +27,8 @@ describe("RAFIQ steps-to-calories calculations", () => {
 
   test("rejects out-of-range measurements and unknown pace", () => {
     expect(() => calculateWalkingMetrics({ steps: 100001, weightKg: 70, heightCm: 170 })).toThrow();
+    expect(() => calculateWalkingMetrics({ steps: 10.5, weightKg: 70, heightCm: 170 })).toThrow();
+    expect(() => calculateWalkingMetrics({ steps: "", weightKg: 70, heightCm: 170 })).toThrow();
     expect(() => calculateWalkingMetrics({ steps: 100, weightKg: 20, heightCm: 170 })).toThrow();
     expect(() => calculateWalkingMetrics({ steps: 100, weightKg: 70, heightCm: 170, pace: "run" })).toThrow();
     expect(() => estimateStepsForCalories({ targetCalories: 0, weightKg: 70 })).toThrow();
