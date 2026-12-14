@@ -9,6 +9,7 @@ on:
       - 'supabase/functions/public-application-upload/**'
       - 'supabase/functions/public-pwa-install/**'
       - 'tests/functions/**'
+      - 'tests/steps-to-calories.test.ts'
       - 'src/index.ts'
       - 'src/agent.ts'
       - 'src/rafiq-config.ts'
@@ -168,6 +169,9 @@ jobs:
       - name: Validate Bun lockfile reproducibility
         if: always()
         run: bun install --frozen-lockfile
+      - name: Run RAFIQ steps-to-calories unit tests
+        if: always()
+        run: bun test tests/steps-to-calories.test.ts
       - name: Validate backup script syntax
         if: always()
         run: bash -n ops/backup.sh ops/verify.sh
