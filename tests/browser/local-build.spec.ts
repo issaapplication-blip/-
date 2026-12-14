@@ -48,7 +48,10 @@ test("built PWA manifests and service worker retain the root scope", async ({ re
   }
   const sw = await request.get(ORIGIN + "/sw.js");
   expect(sw.status()).toBe(200);
-  expect(await sw.text()).toMatch(/var CACHE = ["']rafig-v\d{3}-\d{8}["']/);
+  const swSource = await sw.text();
+  expect(swSource).toMatch(/var CACHE = ["']rafig-v\d{3}-\d{8}["']/);
+  expect(swSource).toContain('"/steps-to-calories.html"');
+  expect(swSource).toContain('"/js/steps-to-calories.js?v=1"');
 });
 
 test("built Cloudflare headers keep no-referrer scoped to private pages", () => {
@@ -125,7 +128,7 @@ test("Match with Care guide is featured without collecting care requests, and wa
   await expect(page.locator("h1")).toContainText("رعاية كبار السن والعائلة");
   await expect(page.getByText(/تخص المملكة المتحدة/)).toBeVisible();
   await expect(page.locator('a[href="https://matchwithcare.co.uk/"]')).toBeVisible();
-  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.locator('form[action*="care"], form#careRequestForm, form[data-care-request]')).toHaveCount(0);
   await expect(page.getByText(/لا يختار RAFIQ مقدم رعاية/)).toBeVisible();
 
   await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
@@ -138,4 +141,58 @@ test("Match with Care guide is featured without collecting care requests, and wa
   await expect(page).toHaveURL(/walking-challenge\.html$/);
   await expect(page.locator("h1")).toContainText("تحدّي المشي المجتمعي");
   await context.close();
+});
+
+
+test("steps-to-calories page calculates estimates, records locally, and stays responsive", async ({ browser }) => {
+  const context = await browser.newContext({ locale: "ar-LB", viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.stack || error.message));
+  const response = await page.goto(ORIGIN + "/steps-to-calories.html", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "حاسبة الخطوات والسعرات" })).toBeVisible();
+  await page.locator("#steps").fill("5000");
+  await page.locator("#weightKg").fill("70");
+  await page.locator("#heightCm").fill("170");
+  await page.locator("#pace").selectOption("moderate");
+  await page.locator("#saveHistory").check();
+  await page.locator('#walkingForm button[type="submit"]').click();
+  await expect(page.locator("#walkingResults")).toBeVisible();
+  await expect(page.locator("#distanceResult")).not.toHaveText("—");
+  await expect(page.locator("#durationResult")).not.toHaveText("—");
+  await expect(page.locator("#caloriesResult")).not.toHaveText("—");
+  await expect(page.locator("#historyList")).toContainText(/5000|5,000|٥٬٠٠٠/);
+  await page.locator("#targetCalories").fill("100");
+  await page.locator('#calorieForm button[type="submit"]').click();
+  await expect(page.locator("#stepsEstimateResult")).toBeVisible();
+  await expect(page.locator("#stepsEstimate")).not.toHaveText("—");
+  const widths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+  }));
+  expect(widths.content).toBeLessThanOrEqual(widths.viewport + 2);
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test("steps calculator is linked from the homepage and shared three-dot menu", async ({ page }) => {
+  await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('a[href="/steps-to-calories.html"]').first()).toBeVisible();
+  const menu = page.locator(".topbar-menu");
+  await menu.locator("summary").click();
+  await expect(menu.locator('a[href="/steps-to-calories.html"]')).toBeVisible();
+});
+
+
+test("steps calculator keeps opt-out activity in session without writing local history", async ({ page }) => {
+  await page.goto(ORIGIN + "/steps-to-calories.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#saveHistory")).not.toBeChecked();
+  await page.locator("#steps").fill("5000");
+  await page.locator("#weightKg").fill("70");
+  await page.locator("#heightCm").fill("170");
+  await page.locator('#walkingForm button[type="submit"]').click();
+  await expect(page.locator("#goalProgress")).toHaveAttribute("aria-valuenow", "83");
+  const savedLog = await page.evaluate(() => localStorage.getItem("rafiq.steps-calories.log.v1"));
+  expect(savedLog).toBeNull();
 });

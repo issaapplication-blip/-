@@ -549,6 +549,7 @@ const RAFIQ_I18N = (function () {
         ['خريطة لبنان التفاعلية', '/map.html'],
         ['خدمة CV وCover Letter', '/caregivers.html#cv-service'],
         ['الدراسات السريرية في لبنان', '/clinical-studies.html'],
+        ['المشي والسعرات', '/steps-to-calories.html'],
         ['الأسئلة الشائعة', '/faq.html']
       ];
       var excludedLinks = (host.getAttribute('data-rafiq-nav-exclude') || '').split(',').map(function (path) { return path.trim(); }).filter(Boolean);

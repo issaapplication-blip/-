@@ -16,6 +16,8 @@ var ASSETS = [
   
   "/faq.html",
   "/clinical-studies.html",
+  "/steps-to-calories.html",
+  "/js/steps-to-calories.js?v=1",
   "/js/rafiq-clinical-studies.js",
   "/research-library.html",
   "/allergen-safety.html",
