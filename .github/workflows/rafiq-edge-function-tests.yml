@@ -194,6 +194,7 @@ jobs:
             grep -q "^/$private_route$" dist/_headers
           done
           grep -q 'X-Robots-Tag: noindex, nofollow, noarchive' dist/_headers
+          grep -q 'Referrer-Policy: no-referrer' dist/_headers
           for private_route in admin.html manager.html dashboard.html partner-management.html partner-portal.html agent.html; do
             grep -qi '<meta name="referrer" content="no-referrer">' "dist/$private_route"
           done
