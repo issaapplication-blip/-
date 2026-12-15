@@ -1,5 +1,5 @@
 (() => {
-  if (window.__RAFIQ_UI_GUARD_V18__) return;
+  if (window.__RAFIQ_UI_GUARD_V19__) return;
   window.__RAFIQ_UI_GUARD_V19__ = true;
 
   const INTAKE_URL = 'https://qmuxaehrahfsnabyjens.supabase.co/functions/v1/public-application-intake';
