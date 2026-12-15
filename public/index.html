@@ -40,6 +40,51 @@
 @media(max-width:720px){.service-category-grid{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;padding:0 0 10px;scrollbar-width:thin}.service-category-grid>.service{flex:0 0 min(78vw,270px);scroll-snap-align:start;margin:0}}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+ 
+/* RAFIQ visual refresh: keep the platform's original logo asset and all existing destinations. */
+.topbar{min-height:68px;gap:12px;padding:8px 14px;box-shadow:0 10px 30px rgba(8,78,53,.10)}
+.topbar .topbar-menu{order:1;margin-right:0}
+.topbar .header-shortcuts{order:2;display:flex;align-items:center;justify-content:center;gap:10px;flex:1;min-width:0}
+.topbar .header-shortcuts a{color:#075f43;text-decoration:none;font-weight:900;padding:9px 13px;border-radius:12px;background:#eff8f3;border:1px solid #d9eee2;white-space:nowrap}
+.topbar .header-shortcuts a:hover{background:#dff2e7}
+.topbar .brand-mini{order:3;display:flex;align-items:center;gap:7px;flex:0 0 auto;color:var(--green);font-size:18px;font-weight:900;text-decoration:none;white-space:nowrap}
+.topbar .brand-mini img{width:54px;height:54px;object-fit:contain;border-radius:8px;background:#fff}
+.topbar .ra-lang{order:4;margin-left:0}
+.hero{border:1px solid #d7e9df;box-shadow:0 14px 38px rgba(8,78,53,.09)}
+.hero-logo{width:min(170px,38vw);max-height:160px;object-fit:contain;border-radius:12px}
+.home-feature-figure{border:1px solid #e0eee6;border-radius:24px;padding:8px;background:linear-gradient(135deg,#f2faf5,#fff)}
+.home-feature-image{border-radius:18px;object-fit:cover;object-position:center 38%;height:auto;min-height:220px}
+.service-category-grid{gap:14px}
+.service-category-grid>.service{border:1px solid rgba(18,92,65,.10);border-radius:20px;box-shadow:0 8px 22px rgba(16,74,53,.09);min-height:190px;transition:transform .18s ease,box-shadow .18s ease}
+.service-category-grid>.service:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(16,74,53,.14)}
+.service-category-grid .service-body{height:100%;min-height:190px;display:flex;flex-direction:column;padding:18px}
+.service-category-grid .service h3{font-size:20px;margin:4px 0 8px}
+.service-category-grid .service p{font-size:14px;line-height:1.65}
+.service-category-grid .service:nth-child(1){background:linear-gradient(145deg,#e6f6ec,#f7fff9)}
+.service-category-grid .service:nth-child(1) h3{color:#087447}
+.service-category-grid .service:nth-child(2){background:linear-gradient(145deg,#e7f2ff,#f8fbff)}
+.service-category-grid .service:nth-child(2) h3{color:#07579a}
+.service-category-grid .service:nth-child(3){background:linear-gradient(145deg,#f5e9fb,#fff8ff)}
+.service-category-grid .service:nth-child(3) h3{color:#74318a}
+.service-category-grid .service:nth-child(4){background:linear-gradient(145deg,#e2f7f5,#f7fffe)}
+.service-category-grid .service:nth-child(4) h3{color:#08736d}
+.service-category-grid .service .btn{margin-top:auto;background:#fff;color:var(--green);border:1px solid #cce5d7;box-shadow:none}
+@media(max-width:720px){
+ .topbar{padding:7px 9px;min-height:60px;gap:8px}
+ .topbar .header-shortcuts{display:none}
+ .topbar .brand-mini{order:2;margin:0 auto;gap:5px}
+ .topbar .brand-mini img{width:48px;height:48px}
+ .topbar .brand-mini span{font-size:14px}
+ .topbar .ra-lang{order:3}
+ .hero{padding:17px 12px 20px}
+ .hero-logo{width:116px;max-height:110px}
+ .home-feature-image{min-height:200px}
+ .service-category-grid{gap:10px}
+ .service-category-grid>.service{flex-basis:min(78vw,270px);min-height:180px}
+ .service-category-grid .service-body{min-height:180px}
+}
+@media(prefers-reduced-motion:reduce){.service-category-grid>.service{transition:none}}
+
 </style>
 <meta name="apple-mobile-web-app-title" content="رفيق">
 
@@ -83,6 +128,14 @@ a[href="/join-medical-equipment.html"]{display:none!important}
 <a href="/faq.html">الأسئلة الشائعة</a>
 </div>
 </details>
+<nav class="header-shortcuts" aria-label="روابط المعرفة الطبية">
+<a href="/research-library.html">📚 المكتبة الطبية</a>
+<a href="/clinical-studies.html">🔬 دراسات سريرية</a>
+</nav>
+<a class="brand-mini" href="/" aria-label="الصفحة الرئيسية لرفيق">
+<img src="/assets/rafig-logo.png?v=20261215-brand" alt="الشعار الرسمي لرفيق" width="64" height="64">
+<span>رفيق | RAFIQ</span>
+</a>
 </header>
 
 <section class="card hero" id="home">
