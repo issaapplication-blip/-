@@ -143,6 +143,25 @@ with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
     pages_branch = os.environ.get("CF_PAGES_BRANCH", "")
     if pages_branch and pages_branch != "ui-rafiq-global-header-and-s":
         headers.insert(headers.index("  Referrer-Policy: no-referrer") + 1, "  X-Robots-Tag: noindex, nofollow, noarchive")
+        # Keep HTML-level crawler directives consistent with the response header.
+        for here, dirs, files in os.walk(root):
+            dirs.sort()
+            for name in files:
+                if not name.lower().endswith(".html"):
+                    continue
+                path = os.path.join(here, name)
+                with open(path, "r", encoding="utf-8") as page_file:
+                    page = page_file.read()
+                page = re.sub(
+                    r'<meta\\s+name=["\\']robots["\\']\\s+content=["\\'][^"\\']*["\\']\\s*/?>',
+                    '<meta name="robots" content="noindex,nofollow,noarchive">',
+                    page,
+                    flags=re.IGNORECASE,
+                )
+                if not re.search(r'<meta\\s+name=["\\']robots["\\']', page, flags=re.IGNORECASE):
+                    page = page.replace("</head>", '<meta name="robots" content="noindex,nofollow,noarchive">\\n</head>', 1)
+                with open(path, "w", encoding="utf-8", newline="") as page_file:
+                    page_file.write(page)
     f.write(chr(10).join(headers) + chr(10))
 print(f"Cloudflare Pages static bundle created at {root}; replaced {replaced} suspended-host URLs.")
 PY
