@@ -3,7 +3,16 @@ set -Eeuo pipefail
 
 # Use the stable project origin for production SEO and canonical links; a Pages deployment URL is immutable and changes on every release.
 SITE_URL="${RAFIQ_PUBLIC_BASE_URL:-https://rafiq-lebanon.pages.dev}"
-OUT_DIR="${1:-dist}"
+REPO_ROOT="$(pwd -P)"
+OUT_DIR_INPUT="${1:-dist}"
+OUT_DIR="$(realpath -m -- "$OUT_DIR_INPUT")"
+case "$OUT_DIR" in
+  "$REPO_ROOT/dist"|"$REPO_ROOT/dist/"*) ;;
+  *)
+    echo "refusing OUT_DIR outside the dedicated repository dist/ directory: $OUT_DIR" >&2
+    exit 2
+    ;;
+esac
 if [[ -z "$SITE_URL" ]]; then
   echo "RAFIQ_PUBLIC_BASE_URL must be the final https://<project>.pages.dev or custom domain" >&2
   exit 2
@@ -64,6 +73,11 @@ with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
         "  X-Permitted-Cross-Domain-Policies: none",
         "  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
         "  Referrer-Policy: no-referrer",
+        "",
+        "/",
+        "  Cache-Control: no-store",
+        "",
+        "/*.html",
         "  Cache-Control: no-store",
         "",
         "/sw.js",
@@ -118,6 +132,12 @@ with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
         "  Referrer-Policy: no-referrer",
         "",
         "/assets/*",
+        "  Cache-Control: public, max-age=86400, stale-while-revalidate=604800",
+        "",
+        "/js/*",
+        "  Cache-Control: public, max-age=86400, stale-while-revalidate=604800",
+        "",
+        "/css/*",
         "  Cache-Control: public, max-age=86400, stale-while-revalidate=604800",
     ]
     f.write(chr(10).join(headers) + chr(10))
@@ -194,10 +214,10 @@ test -f "$OUT_DIR/join-radiology.html"
 test -f "$OUT_DIR/join-physiotherapy.html"
 test -f "$OUT_DIR/join-medical-equipment.html"
 test -f "$OUT_DIR/js/rafiq-partner-application.js"
-grep -q "^/join-laboratory.html /join-laboratory 301$" "$OUT_DIR/_redirects"
-grep -q "^/join-radiology.html /join-radiology 301$" "$OUT_DIR/_redirects"
-grep -q "^/join-physiotherapy.html /join-physiotherapy 301$" "$OUT_DIR/_redirects"
-grep -q "^/join-medical-equipment.html /join-medical-equipment 301$" "$OUT_DIR/_redirects"
+grep -Eq "^[[:space:]]*/join-laboratory\\.html[[:space:]]+/join-laboratory[[:space:]]+301[[:space:]]*$" "$OUT_DIR/_redirects"
+grep -Eq "^[[:space:]]*/join-radiology\\.html[[:space:]]+/join-radiology[[:space:]]+301[[:space:]]*$" "$OUT_DIR/_redirects"
+grep -Eq "^[[:space:]]*/join-physiotherapy\\.html[[:space:]]+/join-physiotherapy[[:space:]]+301[[:space:]]*$" "$OUT_DIR/_redirects"
+grep -Eq "^[[:space:]]*/join-medical-equipment\\.html[[:space:]]+/join-medical-equipment[[:space:]]+301[[:space:]]*$" "$OUT_DIR/_redirects"
 test -f "$OUT_DIR/_redirects"
 ! grep -Eq "^/admin/?[[:space:]]" "$OUT_DIR/_redirects"
 ! grep -Eq "^/partner-portal/?[[:space:]]" "$OUT_DIR/_redirects"
