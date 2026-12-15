@@ -37,7 +37,7 @@ rm -f "$OUT_DIR/auto-reply.mjs"
 rm -f "$OUT_DIR/js/rafiq-partner-join.js"
 
 python3 - "$SITE_URL" "$OUT_DIR" <<'PY'
-import os, sys
+import os, re, sys
 base=sys.argv[1].rstrip("/")
 root=sys.argv[2]
 text_ext={".html",".js",".mjs",".css",".xml",".txt",".json",".webmanifest",".svg"}
