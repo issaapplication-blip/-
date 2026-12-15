@@ -54,6 +54,7 @@ test("homepage uses the original RAFIQ logo asset and preserves medical knowledg
   expect(homepage).toContain('href="/research-library.html"');
   expect(homepage).toContain('href="/clinical-studies.html"');
   expect(homepage).toContain("service-category-grid");
+  expect(homepage).not.toContain(".home-feature-figure:after");
   for (const route of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
     expect(homepage).toContain('href="' + route + '"');
   }
