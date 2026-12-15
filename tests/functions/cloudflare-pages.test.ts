@@ -782,6 +782,12 @@ test("explicit language query overrides stored language and accepts only support
   expect(globalI18n).toContain("if (isKnown(queryLang)) return queryLang;");
 });
 
+test("public membership UI does not call a non-public Supabase count RPC", () => {
+  expect(installPwa).not.toContain("public_member_count");
+  expect(installPwa).not.toContain("sb_publishable_");
+  expect(installPwa).toContain("يُعلن عدد المنتسبين بعد مراجعة طلبات العضوية");
+});
+
 test("PWA UI guard checks and sets the same version", () => {
   expect(installPwa).toContain("if (window.__RAFIQ_UI_GUARD_V19__) return;");
   expect(installPwa).toContain("window.__RAFIQ_UI_GUARD_V19__ = true;");
