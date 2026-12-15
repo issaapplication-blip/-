@@ -1427,6 +1427,292 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+  /* Exact translations for the dynamically rendered partner application fields and placeholders. */
+  Object.assign(extraTranslations, {
+  "تسجيل مختبر طبي": {
+    "en": "Register a medical laboratory",
+    "fr": "Enregistrer un laboratoire médical",
+    "it": "Registra un laboratorio medico",
+    "de": "Medizinisches Labor registrieren"
+  },
+  "الفحوصات والتحاليل المخبرية": {
+    "en": "Laboratory tests and analyses",
+    "fr": "Analyses et examens de laboratoire",
+    "it": "Analisi ed esami di laboratorio",
+    "de": "Labortests und Analysen"
+  },
+  "تسجيل مركز أشعة وتصوير طبي": {
+    "en": "Register a radiology and imaging centre",
+    "fr": "Enregistrer un centre de radiologie et d’imagerie",
+    "it": "Registra un centro di radiologia e diagnostica per immagini",
+    "de": "Radiologie- und Bildgebungszentrum registrieren"
+  },
+  "خدمات التصوير الطبي": {
+    "en": "Medical imaging services",
+    "fr": "Services d’imagerie médicale",
+    "it": "Servizi di diagnostica per immagini",
+    "de": "Medizinische Bildgebungsdienste"
+  },
+  "تسجيل مركز علاج فيزيائي": {
+    "en": "Register a physiotherapy centre",
+    "fr": "Enregistrer un centre de physiothérapie",
+    "it": "Registra un centro di fisioterapia",
+    "de": "Physiotherapiezentrum registrieren"
+  },
+  "خدمات العلاج الفيزيائي والتأهيل": {
+    "en": "Physiotherapy and rehabilitation services",
+    "fr": "Services de physiothérapie et de rééducation",
+    "it": "Servizi di fisioterapia e riabilitazione",
+    "de": "Physiotherapie- und Rehabilitationsleistungen"
+  },
+  "تسجيل جهة بيع وتأجير المعدات الطبية": {
+    "en": "Register a medical equipment provider",
+    "fr": "Enregistrer un fournisseur de matériel médical",
+    "it": "Registra un fornitore di attrezzature mediche",
+    "de": "Anbieter medizinischer Geräte registrieren"
+  },
+  "فئات المعدات الطبية": {
+    "en": "Medical equipment categories",
+    "fr": "Catégories de matériel médical",
+    "it": "Categorie di attrezzature mediche",
+    "de": "Kategorien medizinischer Geräte"
+  },
+  "بيانات المركز": {
+    "en": "Centre details",
+    "fr": "Informations sur le centre",
+    "it": "Dati del centro",
+    "de": "Angaben zum Zentrum"
+  },
+  "الاسم الرسمي للمختبر / المركز / المؤسسة *": {
+    "en": "Official laboratory / centre / institution name *",
+    "fr": "Nom officiel du laboratoire / centre / établissement *",
+    "it": "Nome ufficiale del laboratorio / centro / ente *",
+    "de": "Offizieller Name des Labors / Zentrums / der Einrichtung *"
+  },
+  "الاسم كما يظهر في السجل أو الترخيص": {
+    "en": "Name as shown on the registration or licence",
+    "fr": "Nom figurant sur le registre ou la licence",
+    "it": "Nome come indicato nel registro o nella licenza",
+    "de": "Name laut Register oder Zulassung"
+  },
+  "رقم الترخيص أو السجل التجاري": {
+    "en": "Licence or commercial registration number",
+    "fr": "Numéro de licence ou d’immatriculation commerciale",
+    "it": "Numero di licenza o registrazione commerciale",
+    "de": "Lizenz- oder Handelsregisternummer"
+  },
+  "رقم الترخيص أو السجل إن وجد": {
+    "en": "Licence or registration number, if available",
+    "fr": "Numéro de licence ou d’enregistrement, le cas échéant",
+    "it": "Numero di licenza o registrazione, se disponibile",
+    "de": "Lizenz- oder Registernummer, falls vorhanden"
+  },
+  "المحافظة / المنطقة *": {
+    "en": "Governorate / area *",
+    "fr": "Gouvernorat / région *",
+    "it": "Governatorato / zona *",
+    "de": "Gouvernement / Gebiet *"
+  },
+  "اختر المنطقة": {
+    "en": "Select an area",
+    "fr": "Choisissez une région",
+    "it": "Seleziona una zona",
+    "de": "Gebiet auswählen"
+  },
+  "العنوان التفصيلي *": {
+    "en": "Detailed address *",
+    "fr": "Adresse détaillée *",
+    "it": "Indirizzo dettagliato *",
+    "de": "Detaillierte Adresse *"
+  },
+  "البلدة، الشارع، المبنى، الطابق": {
+    "en": "Town, street, building, floor",
+    "fr": "Ville, rue, bâtiment, étage",
+    "it": "Località, via, edificio, piano",
+    "de": "Ort, Straße, Gebäude, Etage"
+  },
+  "رقم هاتف المؤسسة المنشور *": {
+    "en": "Published institution phone number *",
+    "fr": "Numéro de téléphone public de l’établissement *",
+    "it": "Numero di telefono pubblico dell’ente *",
+    "de": "Öffentliche Telefonnummer der Einrichtung *"
+  },
+  "واتساب المؤسسة (اختياري)": {
+    "en": "Institution WhatsApp (optional)",
+    "fr": "WhatsApp de l’établissement (facultatif)",
+    "it": "WhatsApp dell’ente (facoltativo)",
+    "de": "WhatsApp der Einrichtung (optional)"
+  },
+  "بيانات إضافية ومسؤول التواصل": {
+    "en": "Additional details and contact person",
+    "fr": "Informations complémentaires et personne de contact",
+    "it": "Dettagli aggiuntivi e referente",
+    "de": "Weitere Angaben und Ansprechpartner"
+  },
+  "الموقع الإلكتروني (اختياري)": {
+    "en": "Website (optional)",
+    "fr": "Site web (facultatif)",
+    "it": "Sito web (facoltativo)",
+    "de": "Website (optional)"
+  },
+  "اسم الشخص المخوّل بالتواصل *": {
+    "en": "Authorised contact person *",
+    "fr": "Personne de contact autorisée *",
+    "it": "Referente autorizzato *",
+    "de": "Bevollmächtigte Kontaktperson *"
+  },
+  "البريد الإلكتروني للشخص المسؤول *": {
+    "en": "Contact person’s email address *",
+    "fr": "Adresse e-mail de la personne responsable *",
+    "it": "E-mail del referente *",
+    "de": "E-Mail-Adresse der Kontaktperson *"
+  },
+  "رقم هاتف الشخص المسؤول *": {
+    "en": "Contact person’s phone number *",
+    "fr": "Téléphone de la personne responsable *",
+    "it": "Telefono del referente *",
+    "de": "Telefonnummer der Kontaktperson *"
+  },
+  "البريد الذي سيُستخدم لحساب موظف المؤسسة لاحقاً *": {
+    "en": "Email for the institution staff account later *",
+    "fr": "E-mail du futur compte du personnel de l’établissement *",
+    "it": "E-mail per il futuro account del personale dell’ente *",
+    "de": "E-Mail für das spätere Mitarbeiterkonto der Einrichtung *"
+  },
+  "اسم مسؤول الفواتير (اختياري)": {
+    "en": "Billing contact name (optional)",
+    "fr": "Nom du responsable de facturation (facultatif)",
+    "it": "Nome del referente per la fatturazione (facoltativo)",
+    "de": "Name des Rechnungskontakts (optional)"
+  },
+  "بريد الفواتير (اختياري)": {
+    "en": "Billing email (optional)",
+    "fr": "E-mail de facturation (facultatif)",
+    "it": "E-mail di fatturazione (facoltativo)",
+    "de": "Rechnungs-E-Mail (optional)"
+  },
+  "واتساب الفواتير (اختياري)": {
+    "en": "Billing WhatsApp (optional)",
+    "fr": "WhatsApp de facturation (facultatif)",
+    "it": "WhatsApp per la fatturazione (facoltativo)",
+    "de": "WhatsApp für Rechnungen (optional)"
+  },
+  "فروع المؤسسة (اختياري)": {
+    "en": "Institution branches (optional)",
+    "fr": "Agences de l’établissement (facultatif)",
+    "it": "Filiali dell’ente (facoltativo)",
+    "de": "Niederlassungen der Einrichtung (optional)"
+  },
+  "اسم المنطقة أو عنوان كل فرع في سطر مستقل": {
+    "en": "Enter each branch area or address on a separate line",
+    "fr": "Saisissez la région ou l’adresse de chaque agence sur une ligne distincte",
+    "it": "Inserisci la zona o l’indirizzo di ogni filiale su una riga separata",
+    "de": "Geben Sie Gebiet oder Adresse jeder Niederlassung in einer eigenen Zeile ein"
+  },
+  "مقترح نسب الخصم": {
+    "en": "Proposed discount rates",
+    "fr": "Taux de réduction proposés",
+    "it": "Percentuali di sconto proposte",
+    "de": "Vorgeschlagene Rabattsätze"
+  },
+  "أدخل النسب المقترحة من المؤسسة. تبقى هذه النسب قيد مراجعة واعتماد إدارة RAFIQ، ولا تصبح عرضاً منشوراً بمجرد إرسال الطلب.": {
+    "en": "Enter the rates proposed by the institution. They remain subject to RAFIQ management review and approval and are not published offers upon submission.",
+    "fr": "Saisissez les taux proposés par l’établissement. Ils restent soumis à l’examen et à l’approbation de l’administration RAFIQ et ne constituent pas une offre publiée dès l’envoi.",
+    "it": "Inserisci le percentuali proposte dall’ente. Restano soggette alla verifica e all’approvazione della direzione RAFIQ e non diventano offerte pubblicate con l’invio.",
+    "de": "Geben Sie die von der Einrichtung vorgeschlagenen Sätze ein. Sie bedürfen der Prüfung und Freigabe durch die RAFIQ-Verwaltung und werden nicht automatisch veröffentlicht."
+  },
+  "نسبة الخصم التي يقدمها المركز ضمن اتفاق RAFIQ (%)": {
+    "en": "Discount rate offered by the centre under the RAFIQ agreement (%)",
+    "fr": "Taux de réduction proposé par le centre dans le cadre de l’accord RAFIQ (%)",
+    "it": "Percentuale di sconto offerta dal centro nell’accordo RAFIQ (%)",
+    "de": "Vom Zentrum im Rahmen der RAFIQ-Vereinbarung angebotener Rabatt (%)"
+  },
+  "نسبة الخصم المقترحة للمريض من خلال RAFIQ (%)": {
+    "en": "Proposed patient discount through RAFIQ (%)",
+    "fr": "Taux de réduction proposé au patient via RAFIQ (%)",
+    "it": "Percentuale di sconto proposta al paziente tramite RAFIQ (%)",
+    "de": "Vorgeschlagener Patientenrabatt über RAFIQ (%)"
+  },
+  "نبذة عن المؤسسة وملاحظات للإدارة (اختياري)": {
+    "en": "Institution overview and notes for management (optional)",
+    "fr": "Présentation de l’établissement et remarques à l’administration (facultatif)",
+    "it": "Presentazione dell’ente e note per la direzione (facoltativo)",
+    "de": "Kurzbeschreibung der Einrichtung und Hinweise an die Verwaltung (optional)"
+  },
+  "نبذة مختصرة عن المؤسسة وخبرتها ونطاق عملها": {
+    "en": "Briefly describe the institution, its experience and service area",
+    "fr": "Présentez brièvement l’établissement, son expérience et sa zone d’activité",
+    "it": "Descrivi brevemente l’ente, la sua esperienza e l’area di attività",
+    "de": "Beschreiben Sie kurz die Einrichtung, ihre Erfahrung und ihr Tätigkeitsgebiet"
+  },
+  "ملاحظات إضافية (اختياري)": {
+    "en": "Additional notes (optional)",
+    "fr": "Remarques supplémentaires (facultatif)",
+    "it": "Note aggiuntive (facoltativo)",
+    "de": "Zusätzliche Hinweise (optional)"
+  },
+  "أي معلومات تساعد الإدارة على مراجعة الطلب": {
+    "en": "Any information that may help management review the request",
+    "fr": "Toute information pouvant aider l’administration à examiner la demande",
+    "it": "Qualsiasi informazione utile alla direzione per esaminare la richiesta",
+    "de": "Weitere Angaben, die der Verwaltung bei der Prüfung helfen"
+  },
+  "اترك هذا الحقل فارغاً": {
+    "en": "Leave this field empty",
+    "fr": "Laissez ce champ vide",
+    "it": "Lascia vuoto questo campo",
+    "de": "Dieses Feld leer lassen"
+  },
+  "أقرّ بأن المعلومات المقدمة صحيحة، وأن RAFIQ يحق لها مراجعتها والتواصل معي، وأفهم أن الإدراج والنشر لا يتمان إلا بعد التحقق وموافقة الإدارة وتوقيع الاتفاق المناسب. *": {
+    "en": "I confirm that the information is accurate, RAFIQ may review it and contact me, and listing and publication occur only after verification, management approval and the appropriate agreement. *",
+    "fr": "Je confirme l’exactitude des informations, j’autorise RAFIQ à les examiner et à me contacter ; l’inscription et la publication n’auront lieu qu’après vérification, approbation et signature de l’accord approprié. *",
+    "it": "Confermo che le informazioni sono corrette, che RAFIQ può verificarle e contattarmi e che inserimento e pubblicazione avverranno solo dopo verifica, approvazione e firma dell’accordo appropriato. *",
+    "de": "Ich bestätige die Richtigkeit der Angaben, erlaube RAFIQ deren Prüfung und Kontaktaufnahme und verstehe, dass Eintrag und Veröffentlichung erst nach Prüfung, Freigabe und Abschluss der entsprechenden Vereinbarung erfolgen. *"
+  },
+  "تنبيه: لا ترفق أو تكتب أي معلومات تخص المرضى أو نتائج الفحوصات. يمكن للإدارة طلب مستندات الترخيص والسجل التجاري والعقود عبر قناة آمنة بعد استلام الطلب.": {
+    "en": "Notice: Do not attach or enter patient information or test results. Management may request licence, commercial registration and contract documents through a secure channel after receiving the request.",
+    "fr": "Attention : ne joignez et ne saisissez aucune information concernant les patients ni aucun résultat d’examen. L’administration peut demander les licences, documents d’immatriculation et contrats par un canal sécurisé après réception.",
+    "it": "Avviso: non allegare né inserire informazioni sui pazienti o risultati degli esami. La direzione può richiedere licenze, registrazione commerciale e contratti tramite un canale sicuro dopo la richiesta.",
+    "de": "Hinweis: Geben Sie keine Patientendaten oder Untersuchungsergebnisse an. Die Verwaltung kann nach Eingang des Antrags Lizenz-, Handelsregister- und Vertragsunterlagen über einen sicheren Kanal anfordern."
+  },
+  "مثال: 15": {
+    "en": "Example: 15",
+    "fr": "Exemple : 15",
+    "it": "Esempio: 15",
+    "de": "Beispiel: 15"
+  },
+  "مثال: 10": {
+    "en": "Example: 10",
+    "fr": "Exemple : 10",
+    "it": "Esempio: 10",
+    "de": "Beispiel: 10"
+  },
+  "تم استلام الطلب.": {
+    "en": "Request received.",
+    "fr": "Demande reçue.",
+    "it": "Richiesta ricevuta.",
+    "de": "Antrag eingegangen."
+  },
+  "تحقق من صحة عناوين البريد الإلكتروني.": {
+    "en": "Please check that the email addresses are valid.",
+    "fr": "Veuillez vérifier que les adresses e-mail sont valides.",
+    "it": "Verifica che gli indirizzi e-mail siano validi.",
+    "de": "Bitte prüfen Sie die Gültigkeit der E-Mail-Adressen."
+  },
+  "يرجى تعبئة الحقول الإلزامية والموافقة على الإقرار.": {
+    "en": "Complete all required fields and accept the declaration.",
+    "fr": "Veuillez remplir les champs obligatoires et accepter la déclaration.",
+    "it": "Compila i campi obbligatori e accetta la dichiarazione.",
+    "de": "Bitte füllen Sie alle Pflichtfelder aus und stimmen Sie der Erklärung zu."
+  },
+  "تعذر إرسال الطلب حالياً. حاول مجدداً لاحقاً أو تواصل مع إدارة RAFIQ.": {
+    "en": "The request could not be submitted at this time. Try again later or contact RAFIQ management.",
+    "fr": "La demande n’a pas pu être envoyée pour le moment. Réessayez plus tard ou contactez l’administration RAFIQ.",
+    "it": "Impossibile inviare la richiesta al momento. Riprova più tardi o contatta la direzione RAFIQ.",
+    "de": "Der Antrag konnte derzeit nicht übermittelt werden. Versuchen Sie es später erneut oder kontaktieren Sie die RAFIQ-Verwaltung."
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
@@ -1481,8 +1767,8 @@ const RAFIQ_I18N = (function () {
 
   function translateAttributes(lang) {
     var changed = 0;
-    var attrs = ['title','alt','aria-label','content'];
-    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[name^="twitter:"],meta[property^="og:"]');
+    var attrs = ['title','alt','aria-label','content','placeholder'];
+    var els = document.querySelectorAll('[title],[alt],[aria-label],[placeholder],meta[name="description"],meta[name^="twitter:"],meta[property^="og:"]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.closest('.ra-lang,script,style,template')) continue;
@@ -1503,6 +1789,22 @@ const RAFIQ_I18N = (function () {
       }
     }
     return changed;
+  }
+
+  function observeDynamicContent() {
+    var root = document.querySelector('main') || document.body;
+    if (!root || typeof MutationObserver === 'undefined') return;
+    var observer = new MutationObserver(function () {
+      if (current === DEFAULT) return;
+      var changed = translateLegacyPage(current) + translateAttributes(current);
+      var ph = root.querySelectorAll('[data-i18n-placeholder]');
+      for (var i = 0; i < ph.length; i++) {
+        var value = translate(ph[i].getAttribute('data-i18n-placeholder'), current);
+        if (value && ph[i].getAttribute('placeholder') !== value) { ph[i].setAttribute('placeholder', value); changed++; }
+      }
+      if (changed) showBanner(current, 0, changed);
+    });
+    observer.observe(root, { childList: true, subtree: true });
   }
 
   /* Apply a language to the current page */
@@ -1549,7 +1851,7 @@ const RAFIQ_I18N = (function () {
       ogLocale.setAttribute('content', localeCodes[code] || 'ar_LB');
     }
 
-    // placeholder attributes, so inputs are never in the wrong language
+    // Translate explicit placeholder keys; legacy placeholder copy is handled by translateAttributes.
     var ph = document.querySelectorAll('[data-i18n-placeholder]');
     for (var j = 0; j < ph.length; j++) {
       var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
@@ -1836,6 +2138,7 @@ const RAFIQ_I18N = (function () {
     buildButton();
     return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
       var r = setLanguage(want);
+      observeDynamicContent();
       r.auto = auto;
       r.detected = detected;
       return r;
