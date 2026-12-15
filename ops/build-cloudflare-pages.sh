@@ -124,6 +124,60 @@ with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
 print(f"Cloudflare Pages static bundle created at {root}; replaced {replaced} suspended-host URLs.")
 PY
 
+# Install the shared RAFIQ language switcher and navigation on internal pages.
+# i18n.js owns the actual menu, language controls, layout, and RTL behavior.
+python3 - "$OUT_DIR" <<'PY'
+import os, re, sys
+root=sys.argv[1]
+targets=[
+    "admin.html",
+    "partner-portal.html",
+    "join-laboratory.html",
+    "join-radiology.html",
+    "join-physiotherapy.html",
+    "join-medical-equipment.html",
+]
+tag='<script src="/i18n.js?v=8" defer></script>'
+for name in targets:
+    path=os.path.join(root,name)
+    if not os.path.isfile(path):
+        raise SystemExit("Missing internal page for shared navigation: "+name)
+    with open(path,"r",encoding="utf-8") as f:
+        html=f.read()
+    if name.startswith("join-"):
+        start=html.find('<header class="card">')
+        if start < 0:
+            raise SystemExit("Expected specialty form header not found: "+name)
+        end=html.find("</header>",start)
+        if end < 0:
+            raise SystemExit("Unclosed specialty form header: "+name)
+        header=html[start:end]
+        if 'src="/assets/rafig-logo.png"' in header:
+            header=re.sub(r'<img\b(?=[^>]*\bsrc="/assets/rafig-logo\.png")[^>]*>\s*', "", header, count=1)
+            html=html[:start]+header+html[end:]
+            brand='<div class="rafig-join-brand" style="display:flex;justify-content:center;margin:10px auto 4px"><img src="/assets/rafig-logo.png" alt="شعار RAFIQ" style="display:block;width:min(150px,38vw);height:auto;border-radius:18px"></div>\n'
+            html=html.replace('<header class="card">',brand+'<header class="card">',1)
+        elif 'class="rafig-join-brand"' not in html:
+            raise SystemExit("Specialty logo was not found inside expected header: "+name)
+    if tag not in html:
+        if "</body>" not in html:
+            raise SystemExit("Missing body close for shared navigation injection: "+name)
+        html=html.replace("</body>",tag+"\n</body>",1)
+    with open(path,"w",encoding="utf-8",newline="") as f:
+        f.write(html)
+print("Shared RAFIQ navigation enabled on: "+", ".join(targets))
+PY
+
+
+for page in admin partner-portal join-laboratory join-radiology join-physiotherapy join-medical-equipment; do
+  grep -Fq '<script src="/i18n.js?v=8" defer></script>' "$OUT_DIR/$page.html" || { echo "missing shared i18n script: $page"; exit 1; }
+done
+for page in join-laboratory join-radiology join-physiotherapy join-medical-equipment; do
+  grep -Fq 'class="rafig-join-brand"' "$OUT_DIR/$page.html" || { echo "missing standalone RAFIQ logo: $page"; exit 1; }
+  ! sed -n '/<header class="card">/,/<\/header>/p' "$OUT_DIR/$page.html" | grep -q 'rafig-logo.png' || { echo "logo remains inside specialty header: $page"; exit 1; }
+done
+grep -q '<header class="topbar"' "$OUT_DIR/admin.html" || { echo "admin topbar placeholder missing"; exit 1; }
+
 test -f "$OUT_DIR/llms.txt"
 test -f "$OUT_DIR/index.html"
 test -f "$OUT_DIR/search.html"
