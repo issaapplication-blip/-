@@ -864,6 +864,569 @@ const RAFIQ_I18N = (function () {
 
   };
 
+
+  /* Exact-match translations for remaining legacy homepage, four application shells and partner portal UI. */
+  Object.assign(extraTranslations, {
+  "رعاية كبار السن والعائلة": {
+    "en": "Elderly and family care",
+    "fr": "Soins aux personnes âgées et aux familles",
+    "it": "Assistenza agli anziani e alle famiglie",
+    "de": "Senioren- und Familienpflege"
+  },
+  "مساعد سلامة الغذاء والحساسية": {
+    "en": "Food safety and allergy assistant",
+    "fr": "Assistant sécurité alimentaire et allergies",
+    "it": "Assistente sicurezza alimentare e allergie",
+    "de": "Assistent für Lebensmittelsicherheit und Allergien"
+  },
+  "أخبار ومقالات RAFIQ": {
+    "en": "RAFIQ news and articles",
+    "fr": "Actualités et articles RAFIQ",
+    "it": "Notizie e articoli RAFIQ",
+    "de": "RAFIQ-Nachrichten und Artikel"
+  },
+  "دليل الخدمات المنزلية": {
+    "en": "Home services directory",
+    "fr": "Annuaire des services à domicile",
+    "it": "Elenco dei servizi a domicilio",
+    "de": "Verzeichnis der Hausdienste"
+  },
+  "استكشف خريطة لبنان": {
+    "en": "Explore the map of Lebanon",
+    "fr": "Explorer la carte du Liban",
+    "it": "Esplora la mappa del Libano",
+    "de": "Karte des Libanon erkunden"
+  },
+  "تثبيت تطبيق RAFIQ": {
+    "en": "Install the RAFIQ app",
+    "fr": "Installer l’application RAFIQ",
+    "it": "Installa l’app RAFIQ",
+    "de": "RAFIQ-App installieren"
+  },
+  "📲 تثبيت تطبيق رفيق": {
+    "en": "📲 Install the RAFIQ app",
+    "fr": "📲 Installer l’application RAFIQ",
+    "it": "📲 Installa l’app RAFIQ",
+    "de": "📲 RAFIQ-App installieren"
+  },
+  "خدمة معلوماتية جديدة قيد الإطلاق": {
+    "en": "New information service launching soon",
+    "fr": "Nouveau service d’information bientôt disponible",
+    "it": "Nuovo servizio informativo in arrivo",
+    "de": "Neuer Informationsdienst in Kürze"
+  },
+  "مساحة المعرفة والبحث الطبي في RAFIQ": {
+    "en": "RAFIQ’s knowledge and medical research space",
+    "fr": "Espace de connaissance et de recherche médicale de RAFIQ",
+    "it": "Spazio di conoscenza e ricerca medica di RAFIQ",
+    "de": "RAFIQ-Wissens- und Forschungsbereich"
+  },
+  "افتح دليل الأدوية والصيدليات": {
+    "en": "Open the medicines and pharmacies directory",
+    "fr": "Ouvrir l’annuaire des médicaments et des pharmacies",
+    "it": "Apri l’elenco di medicinali e farmacie",
+    "de": "Verzeichnis für Medikamente und Apotheken öffnen"
+  },
+  "رفيق | RAFIQ": {
+    "en": "Rafiq | RAFIQ",
+    "fr": "Rafiq | RAFIQ",
+    "it": "Rafiq | RAFIQ",
+    "de": "Rafiq | RAFIQ"
+  },
+  "يعرّفك بالمستشفيات، والمختبرات، ومراكز الأشعة والتصوير، والعلاج الفيزيائي، وموردي المعدات الطبية. لكل فئة صفحة مستقلة؛ وتُضاف بيانات الجهات والإعلانات بعد التحقق وموافقة الإدارة.": {
+    "en": "It introduces hospitals, laboratories, radiology and imaging centres, physiotherapy centres, and medical-equipment suppliers. Each category has its own page; provider details and advertisements are added only after verification and management approval.",
+    "fr": "Il vous présente les hôpitaux, laboratoires, centres de radiologie et d’imagerie, de physiothérapie et les fournisseurs de matériel médical. Chaque catégorie dispose de sa propre page ; les informations des prestataires et les publicités ne sont ajoutées qu’après vérification et approbation de l’administration.",
+    "it": "Presenta ospedali, laboratori, centri di radiologia e diagnostica per immagini, fisioterapia e fornitori di attrezzature mediche. Ogni categoria ha una pagina dedicata; i dati dei fornitori e gli annunci vengono aggiunti solo dopo verifica e approvazione della direzione.",
+    "de": "Sie stellt Krankenhäuser, Labore, Radiologie- und Bildgebungszentren, Physiotherapie sowie Anbieter medizinischer Geräte vor. Jede Kategorie hat eine eigene Seite; Anbieterdaten und Anzeigen werden erst nach Prüfung und Freigabe durch die Verwaltung ergänzt."
+  },
+  "تقديم طلب إدراج مختبر طبي | RAFIQ": {
+    "en": "Apply to list a medical laboratory | RAFIQ",
+    "fr": "Demande d’inscription d’un laboratoire médical | RAFIQ",
+    "it": "Richiesta di inserimento di un laboratorio medico | RAFIQ",
+    "de": "Antrag auf Aufnahme eines medizinischen Labors | RAFIQ"
+  },
+  "تقديم طلب إدراج مركز أشعة وتصوير طبي | RAFIQ": {
+    "en": "Apply to list a radiology and imaging centre | RAFIQ",
+    "fr": "Demande d’inscription d’un centre de radiologie et d’imagerie | RAFIQ",
+    "it": "Richiesta di inserimento di un centro di radiologia e diagnostica per immagini | RAFIQ",
+    "de": "Antrag auf Aufnahme eines Radiologie- und Bildgebungszentrums | RAFIQ"
+  },
+  "تقديم طلب إدراج مركز علاج فيزيائي | RAFIQ": {
+    "en": "Apply to list a physiotherapy centre | RAFIQ",
+    "fr": "Demande d’inscription d’un centre de physiothérapie | RAFIQ",
+    "it": "Richiesta di inserimento di un centro di fisioterapia | RAFIQ",
+    "de": "Antrag auf Aufnahme eines Physiotherapiezentrums | RAFIQ"
+  },
+  "تقديم طلب إدراج جهة معدات طبية | RAFIQ": {
+    "en": "Apply to list a medical equipment provider | RAFIQ",
+    "fr": "Demande d’inscription d’un fournisseur de matériel médical | RAFIQ",
+    "it": "Richiesta di inserimento di un fornitore di attrezzature mediche | RAFIQ",
+    "de": "Antrag auf Aufnahme eines Anbieters medizinischer Geräte | RAFIQ"
+  },
+  "تقديم طلب إدراج مختبر طبي": {
+    "en": "Apply to list a medical laboratory",
+    "fr": "Demander l’inscription d’un laboratoire médical",
+    "it": "Richiedi l’inserimento di un laboratorio medico",
+    "de": "Aufnahme eines medizinischen Labors beantragen"
+  },
+  "تقديم طلب إدراج مركز أشعة وتصوير طبي": {
+    "en": "Apply to list a radiology and imaging centre",
+    "fr": "Demander l’inscription d’un centre de radiologie et d’imagerie",
+    "it": "Richiedi l’inserimento di un centro di radiologia e diagnostica per immagini",
+    "de": "Aufnahme eines Radiologie- und Bildgebungszentrums beantragen"
+  },
+  "تقديم طلب إدراج مركز علاج فيزيائي": {
+    "en": "Apply to list a physiotherapy centre",
+    "fr": "Demander l’inscription d’un centre de physiothérapie",
+    "it": "Richiedi l’inserimento di un centro di fisioterapia",
+    "de": "Aufnahme eines Physiotherapiezentrums beantragen"
+  },
+  "تقديم طلب إدراج جهة معدات طبية": {
+    "en": "Apply to list a medical equipment provider",
+    "fr": "Demander l’inscription d’un fournisseur de matériel médical",
+    "it": "Richiedi l’inserimento di un fornitore di attrezzature mediche",
+    "de": "Aufnahme eines Anbieters medizinischer Geräte beantragen"
+  },
+  "النموذج مخصص للمختبرات الطبية الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.": {
+    "en": "This form is for medical laboratories requesting a directory listing and review of their details by RAFIQ management.",
+    "fr": "Ce formulaire est destiné aux laboratoires médicaux qui souhaitent demander leur inscription à l’annuaire et faire vérifier leurs informations par l’administration RAFIQ.",
+    "it": "Questo modulo è destinato ai laboratori medici che richiedono l’inserimento nell’elenco e la verifica dei propri dati da parte della direzione RAFIQ.",
+    "de": "Dieses Formular richtet sich an medizinische Labore, die einen Verzeichniseintrag und die Prüfung ihrer Angaben durch die RAFIQ-Verwaltung beantragen."
+  },
+  "النموذج مخصص لمراكز الأشعة والتصوير الطبي الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.": {
+    "en": "This form is for radiology and imaging centres requesting a directory listing and review of their details by RAFIQ management.",
+    "fr": "Ce formulaire est destiné aux centres de radiologie et d’imagerie qui souhaitent demander leur inscription à l’annuaire et faire vérifier leurs informations par l’administration RAFIQ.",
+    "it": "Questo modulo è destinato ai centri di radiologia e diagnostica per immagini che richiedono l’inserimento nell’elenco e la verifica dei propri dati da parte della direzione RAFIQ.",
+    "de": "Dieses Formular richtet sich an Radiologie- und Bildgebungszentren, die einen Verzeichniseintrag und die Prüfung ihrer Angaben durch die RAFIQ-Verwaltung beantragen."
+  },
+  "النموذج مخصص لمراكز العلاج الفيزيائي والتأهيل الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.": {
+    "en": "This form is for physiotherapy and rehabilitation centres requesting a directory listing and review of their details by RAFIQ management.",
+    "fr": "Ce formulaire est destiné aux centres de physiothérapie et de rééducation qui souhaitent demander leur inscription à l’annuaire et faire vérifier leurs informations par l’administration RAFIQ.",
+    "it": "Questo modulo è destinato ai centri di fisioterapia e riabilitazione che richiedono l’inserimento nell’elenco e la verifica dei propri dati da parte della direzione RAFIQ.",
+    "de": "Dieses Formular richtet sich an Physiotherapie- und Rehabilitationszentren, die einen Verzeichniseintrag und die Prüfung ihrer Angaben durch die RAFIQ-Verwaltung beantragen."
+  },
+  "النموذج مخصص للمؤسسات العاملة في بيع وتأجير المعدات الطبية والراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.": {
+    "en": "This form is for medical equipment sales and rental providers requesting a directory listing and review of their details by RAFIQ management.",
+    "fr": "Ce formulaire est destiné aux fournisseurs de matériel médical qui souhaitent demander leur inscription à l’annuaire et faire vérifier leurs informations par l’administration RAFIQ.",
+    "it": "Questo modulo è destinato ai fornitori di attrezzature mediche che richiedono l’inserimento nell’elenco e la verifica dei propri dati da parte della direzione RAFIQ.",
+    "de": "Dieses Formular richtet sich an Anbieter medizinischer Geräte, die einen Verzeichniseintrag und die Prüfung ihrer Angaben durch die RAFIQ-Verwaltung beantragen."
+  },
+  "جارٍ تحميل نموذج التقديم…": {
+    "en": "Loading the application form…",
+    "fr": "Chargement du formulaire de demande…",
+    "it": "Caricamento del modulo di richiesta…",
+    "de": "Antragsformular wird geladen…"
+  },
+  "العودة إلى صفحة الاختصاص": {
+    "en": "Back to category page",
+    "fr": "Retour à la page de la catégorie",
+    "it": "Torna alla pagina della categoria",
+    "de": "Zurück zur Kategorieseite"
+  },
+  "الصفحة الرئيسية": {
+    "en": "Home page",
+    "fr": "Page d’accueil",
+    "it": "Pagina iniziale",
+    "de": "Startseite"
+  },
+  "© RAFIQ | جميع الطلبات تخضع لمراجعة الإدارة": {
+    "en": "© RAFIQ | All applications are subject to management review",
+    "fr": "© RAFIQ | Toutes les demandes sont soumises à l’examen de l’administration",
+    "it": "© RAFIQ | Tutte le richieste sono soggette alla verifica della direzione",
+    "de": "© RAFIQ | Alle Anträge werden von der Verwaltung geprüft"
+  },
+  "بوابة المؤسسة المعتمدة | RAFIQ": {
+    "en": "Approved institution portal | RAFIQ",
+    "fr": "Portail de l’établissement agréé | RAFIQ",
+    "it": "Portale dell’ente approvato | RAFIQ",
+    "de": "Portal der zugelassenen Einrichtung | RAFIQ"
+  },
+  "بوابة المؤسسة المتعاقدة": {
+    "en": "Contracted institution portal",
+    "fr": "Portail de l’établissement partenaire",
+    "it": "Portale dell’ente convenzionato",
+    "de": "Portal der Vertragseinrichtung"
+  },
+  "سجّل الدخول بحساب المؤسسة المعتمد. لا يمكن لحساب مؤسسة الاطلاع على بيانات مؤسسة أخرى.": {
+    "en": "Sign in with the institution’s approved account. An institution account cannot view another institution’s data.",
+    "fr": "Connectez-vous avec le compte agréé de l’établissement. Un compte ne peut pas consulter les données d’un autre établissement.",
+    "it": "Accedi con l’account approvato dell’ente. Un account non può visualizzare i dati di un altro ente.",
+    "de": "Melden Sie sich mit dem freigegebenen Konto der Einrichtung an. Ein Einrichtungskonto kann keine Daten einer anderen Einrichtung einsehen."
+  },
+  "البريد الإلكتروني": {
+    "en": "Email address",
+    "fr": "Adresse e-mail",
+    "it": "Indirizzo e-mail",
+    "de": "E-Mail-Adresse"
+  },
+  "كلمة المرور": {
+    "en": "Password",
+    "fr": "Mot de passe",
+    "it": "Password",
+    "de": "Passwort"
+  },
+  "دخول": {
+    "en": "Sign in",
+    "fr": "Connexion",
+    "it": "Accedi",
+    "de": "Anmelden"
+  },
+  "دخول مدير RAFIQ والإشراف عبر Google": {
+    "en": "RAFIQ manager and supervisor sign-in with Google",
+    "fr": "Connexion du responsable RAFIQ et supervision via Google",
+    "it": "Accesso del responsabile RAFIQ e supervisione tramite Google",
+    "de": "Anmeldung der RAFIQ-Verwaltung und Aufsicht über Google"
+  },
+  "⬇️ تثبيت بوابة المدير": {
+    "en": "⬇️ Install manager portal",
+    "fr": "⬇️ Installer le portail du responsable",
+    "it": "⬇️ Installa il portale del responsabile",
+    "de": "⬇️ Managerportal installieren"
+  },
+  "منصة RAFIQ": {
+    "en": "RAFIQ platform",
+    "fr": "Plateforme RAFIQ",
+    "it": "Piattaforma RAFIQ",
+    "de": "RAFIQ-Plattform"
+  },
+  "إنشاء حساب الموظف": {
+    "en": "Create staff account",
+    "fr": "Créer un compte employé",
+    "it": "Crea account dipendente",
+    "de": "Mitarbeiterkonto erstellen"
+  },
+  "إنشاء كلمة مرور (8 أحرف على الأقل)": {
+    "en": "Create password (at least 8 characters)",
+    "fr": "Créer un mot de passe (8 caractères minimum)",
+    "it": "Crea password (almeno 8 caratteri)",
+    "de": "Passwort erstellen (mindestens 8 Zeichen)"
+  },
+  "إشراف مدير RAFIQ على المراكز": {
+    "en": "RAFIQ manager centre oversight",
+    "fr": "Supervision des centres par la direction RAFIQ",
+    "it": "Supervisione dei centri da parte della direzione RAFIQ",
+    "de": "Aufsicht der RAFIQ-Verwaltung über Zentren"
+  },
+  "العودة إلى لوحة المدير": {
+    "en": "Back to manager dashboard",
+    "fr": "Retour au tableau de bord de gestion",
+    "it": "Torna alla dashboard del responsabile",
+    "de": "Zurück zum Verwaltungs-Dashboard"
+  },
+  "تحديث البيانات": {
+    "en": "Refresh data",
+    "fr": "Actualiser les données",
+    "it": "Aggiorna dati",
+    "de": "Daten aktualisieren"
+  },
+  "خروج المدير": {
+    "en": "Manager sign out",
+    "fr": "Déconnexion du responsable",
+    "it": "Esci dall’account responsabile",
+    "de": "Verwaltung abmelden"
+  },
+  "المركز": {
+    "en": "Centre",
+    "fr": "Centre",
+    "it": "Centro",
+    "de": "Zentrum"
+  },
+  "الاختصاص والمنطقة": {
+    "en": "Specialty and area",
+    "fr": "Spécialité et région",
+    "it": "Specializzazione e zona",
+    "de": "Fachgebiet und Region"
+  },
+  "حالة التعاقد": {
+    "en": "Contract status",
+    "fr": "Statut du contrat",
+    "it": "Stato del contratto",
+    "de": "Vertragsstatus"
+  },
+  "العروض النشطة": {
+    "en": "Active offers",
+    "fr": "Offres actives",
+    "it": "Offerte attive",
+    "de": "Aktive Angebote"
+  },
+  "الإحالات": {
+    "en": "Referrals",
+    "fr": "Orientations",
+    "it": "Referral",
+    "de": "Weiterleitungen"
+  },
+  "المعاملات": {
+    "en": "Transactions",
+    "fr": "Transactions",
+    "it": "Transazioni",
+    "de": "Transaktionen"
+  },
+  "إجمالي حصة RAFIQ": {
+    "en": "Total RAFIQ share",
+    "fr": "Part totale de RAFIQ",
+    "it": "Quota totale RAFIQ",
+    "de": "Gesamtanteil von RAFIQ"
+  },
+  "بوابة المؤسسة": {
+    "en": "Institution portal",
+    "fr": "Portail de l’établissement",
+    "it": "Portale dell’ente",
+    "de": "Einrichtungsportal"
+  },
+  "تحديث": {
+    "en": "Refresh",
+    "fr": "Actualiser",
+    "it": "Aggiorna",
+    "de": "Aktualisieren"
+  },
+  "خروج": {
+    "en": "Sign out",
+    "fr": "Déconnexion",
+    "it": "Esci",
+    "de": "Abmelden"
+  },
+  "قراءة QR الخاص بإحالة العميل": {
+    "en": "Scan the customer referral QR",
+    "fr": "Lire le QR de référence du client",
+    "it": "Scansiona il QR di referral del cliente",
+    "de": "Kunden-Referral-QR scannen"
+  },
+  "امسح الرمز الذي أصدرته إدارة RAFIQ. ستظهر بيانات الخدمة والخصم المعتمد للقراءة فقط؛ لا يستطيع المركز تغييرها.": {
+    "en": "Scan the code issued by RAFIQ management. The service details and approved discount will appear as read-only; the centre cannot change them.",
+    "fr": "Scannez le code émis par l’administration RAFIQ. Les détails du service et la réduction approuvée s’afficheront en lecture seule ; le centre ne peut pas les modifier.",
+    "it": "Scansiona il codice emesso dalla direzione RAFIQ. I dettagli del servizio e lo sconto approvato appariranno in sola lettura; il centro non può modificarli.",
+    "de": "Scannen Sie den von der RAFIQ-Verwaltung ausgestellten Code. Leistungsdetails und genehmigter Rabatt werden schreibgeschützt angezeigt; das Zentrum kann sie nicht ändern."
+  },
+  "📷 تشغيل كاميرا QR": {
+    "en": "📷 Start QR camera",
+    "fr": "📷 Démarrer la caméra QR",
+    "it": "📷 Avvia fotocamera QR",
+    "de": "📷 QR-Kamera starten"
+  },
+  "إيقاف الكاميرا": {
+    "en": "Stop camera",
+    "fr": "Arrêter la caméra",
+    "it": "Ferma fotocamera",
+    "de": "Kamera stoppen"
+  },
+  "رمز الإحالة": {
+    "en": "Referral code",
+    "fr": "Code de référence",
+    "it": "Codice referral",
+    "de": "Referral-Code"
+  },
+  "عرض تفاصيل الإحالة": {
+    "en": "View referral details",
+    "fr": "Afficher les détails de l’orientation",
+    "it": "Visualizza dettagli referral",
+    "de": "Details der Weiterleitung anzeigen"
+  },
+  "قيمة الخدمة الفعلية قبل الخصم": {
+    "en": "Actual service amount before discount",
+    "fr": "Montant réel du service avant réduction",
+    "it": "Importo effettivo del servizio prima dello sconto",
+    "de": "Tatsächlicher Leistungspreis vor Rabatt"
+  },
+  "تأكيد إتمام المعاملة": {
+    "en": "Confirm transaction completion",
+    "fr": "Confirmer la réalisation de la transaction",
+    "it": "Conferma completamento della transazione",
+    "de": "Transaktion abschließen bestätigen"
+  },
+  "الاتفاقات والأسعار المعتمدة": {
+    "en": "Approved agreements and prices",
+    "fr": "Accords et tarifs approuvés",
+    "it": "Accordi e prezzi approvati",
+    "de": "Genehmigte Vereinbarungen und Preise"
+  },
+  "العرض": {
+    "en": "Offer",
+    "fr": "Offre",
+    "it": "Offerta",
+    "de": "Angebot"
+  },
+  "الخدمة": {
+    "en": "Service",
+    "fr": "Service",
+    "it": "Servizio",
+    "de": "Leistung"
+  },
+  "خصم المؤسسة": {
+    "en": "Institution discount",
+    "fr": "Réduction de l’établissement",
+    "it": "Sconto dell’ente",
+    "de": "Einrichtungsrabatt"
+  },
+  "خصم العميل": {
+    "en": "Customer discount",
+    "fr": "Réduction client",
+    "it": "Sconto cliente",
+    "de": "Kundenrabatt"
+  },
+  "حصة RAFIQ": {
+    "en": "RAFIQ share",
+    "fr": "Part de RAFIQ",
+    "it": "Quota RAFIQ",
+    "de": "RAFIQ-Anteil"
+  },
+  "قائمة الأسعار": {
+    "en": "Price list",
+    "fr": "Liste des prix",
+    "it": "Listino prezzi",
+    "de": "Preisliste"
+  },
+  "ملخص الإحالات والأكواد": {
+    "en": "Referrals and codes summary",
+    "fr": "Résumé des orientations et des codes",
+    "it": "Riepilogo referral e codici",
+    "de": "Übersicht über Weiterleitungen und Codes"
+  },
+  "مرجع الحالة": {
+    "en": "Case reference",
+    "fr": "Référence du dossier",
+    "it": "Riferimento pratica",
+    "de": "Fallreferenz"
+  },
+  "حالة الإحالة": {
+    "en": "Referral status",
+    "fr": "Statut de l’orientation",
+    "it": "Stato del referral",
+    "de": "Status der Weiterleitung"
+  },
+  "حالة الكود": {
+    "en": "Code status",
+    "fr": "Statut du code",
+    "it": "Stato del codice",
+    "de": "Code-Status"
+  },
+  "تاريخ الإصدار": {
+    "en": "Issue date",
+    "fr": "Date d’émission",
+    "it": "Data di emissione",
+    "de": "Ausstellungsdatum"
+  },
+  "المعاملات المكتملة": {
+    "en": "Completed transactions",
+    "fr": "Transactions terminées",
+    "it": "Transazioni completate",
+    "de": "Abgeschlossene Transaktionen"
+  },
+  "التاريخ": {
+    "en": "Date",
+    "fr": "Date",
+    "it": "Data",
+    "de": "Datum"
+  },
+  "قيمة الخدمة": {
+    "en": "Service amount",
+    "fr": "Montant du service",
+    "it": "Importo del servizio",
+    "de": "Leistungsbetrag"
+  },
+  "المستحق لـ RAFIQ": {
+    "en": "Due to RAFIQ",
+    "fr": "Dû à RAFIQ",
+    "it": "Dovuto a RAFIQ",
+    "de": "An RAFIQ fällig"
+  },
+  "صافي المركز بعد التسوية": {
+    "en": "Centre net after settlement",
+    "fr": "Net du centre après règlement",
+    "it": "Netto del centro dopo il saldo",
+    "de": "Netto des Zentrums nach Abrechnung"
+  },
+  "إشعارات RAFIQ": {
+    "en": "RAFIQ notifications",
+    "fr": "Notifications RAFIQ",
+    "it": "Notifiche RAFIQ",
+    "de": "RAFIQ-Benachrichtigungen"
+  },
+  "لا توجد إشعارات جديدة.": {
+    "en": "No new notifications.",
+    "fr": "Aucune nouvelle notification.",
+    "it": "Nessuna nuova notifica.",
+    "de": "Keine neuen Benachrichtigungen."
+  },
+  "الكشوف اليومية — 16:00 بتوقيت لبنان": {
+    "en": "Daily statements — 16:00 Lebanon time",
+    "fr": "Relevés quotidiens — 16 h, heure du Liban",
+    "it": "Rendiconti giornalieri — 16:00 ora del Libano",
+    "de": "Tagesabrechnungen — 16:00 Uhr libanesischer Zeit"
+  },
+  "تاريخ الإقفال": {
+    "en": "Closing date",
+    "fr": "Date de clôture",
+    "it": "Data di chiusura",
+    "de": "Abschlussdatum"
+  },
+  "عدد العمليات": {
+    "en": "Number of transactions",
+    "fr": "Nombre de transactions",
+    "it": "Numero di transazioni",
+    "de": "Anzahl der Transaktionen"
+  },
+  "عمولة RAFIQ المستحقة": {
+    "en": "RAFIQ fee due",
+    "fr": "Commission due à RAFIQ",
+    "it": "Commissione dovuta a RAFIQ",
+    "de": "Fällige RAFIQ-Gebühr"
+  },
+  "الحالة": {
+    "en": "Status",
+    "fr": "Statut",
+    "it": "Stato",
+    "de": "Status"
+  },
+  "التسويات الأسبوعية": {
+    "en": "Weekly settlements",
+    "fr": "Règlements hebdomadaires",
+    "it": "Saldi settimanali",
+    "de": "Wöchentliche Abrechnungen"
+  },
+  "الفترة": {
+    "en": "Period",
+    "fr": "Période",
+    "it": "Periodo",
+    "de": "Zeitraum"
+  },
+  "موعد التسوية": {
+    "en": "Settlement date",
+    "fr": "Date de règlement",
+    "it": "Data di saldo",
+    "de": "Abrechnungstermin"
+  },
+  "المبلغ": {
+    "en": "Amount",
+    "fr": "Montant",
+    "it": "Importo",
+    "de": "Betrag"
+  },
+  "لا توجد مراكز مسجلة.": {
+    "en": "No registered centres.",
+    "fr": "Aucun centre enregistré.",
+    "it": "Nessun centro registrato.",
+    "de": "Keine Zentren registriert."
+  },
+  "أكواد بانتظار الاستخدام": {
+    "en": "Codes awaiting redemption",
+    "fr": "Codes en attente d’utilisation",
+    "it": "Codici in attesa di utilizzo",
+    "de": "Codes zur Einlösung ausstehend"
+  },
+  "إحالة معتمدة من إدارة RAFIQ": {
+    "en": "Referral approved by RAFIQ management",
+    "fr": "Orientation approuvée par l’administration RAFIQ",
+    "it": "Referral approvato dalla direzione RAFIQ",
+    "de": "Von der RAFIQ-Verwaltung genehmigte Weiterleitung"
+  },
+  "تم تسجيل المعاملة بنجاح.": {
+    "en": "The transaction was recorded successfully.",
+    "fr": "La transaction a été enregistrée avec succès.",
+    "it": "La transazione è stata registrata correttamente.",
+    "de": "Die Transaktion wurde erfolgreich erfasst."
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
