@@ -88,6 +88,20 @@ test("Cloudflare build requires an HTTPS Pages origin and excludes the legacy au
   expect(build).toContain('include":["/api/*"]');
 });
 
+test("Cloudflare Pages build confines destructive output cleanup to dist and scopes cache headers by asset type", () => {
+  expect(build).toContain('OUT_DIR="$(realpath -m -- "$OUT_DIR_INPUT")"');
+  expect(build).toContain('"$REPO_ROOT/dist"|"$REPO_ROOT/dist/"*');
+  expect(build).toContain('refusing OUT_DIR outside the dedicated repository dist/ directory');
+  expect(build).toContain('"/*.html"');
+  expect(build).toContain('"  Cache-Control: no-store"');
+  expect(build).toContain('"/js/*"');
+  expect(build).toContain('"/css/*"');
+  expect(build).not.toContain('"  Cache-Control: no-store",\n        "",\n        "/sw.js"');
+  for (const page of ["laboratory", "radiology", "physiotherapy", "medical-equipment"]) {
+    expect(build).toContain('grep -Eq "^[[:space:]]*/join-' + page + '\\\\.html[[:space:]]+/join-' + page + '[[:space:]]+301[[:space:]]*$"');
+  }
+});
+
 test("legacy-host validation scans only the built bundle, not source templates", () => {
   expect(workflow).toContain("grep -RniE 'onrender\\.com|rafiq-o6qd' dist/;");
   expect(workflow).not.toContain("dist/ public/");
