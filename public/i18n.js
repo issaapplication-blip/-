@@ -1849,6 +1849,14 @@ const RAFIQ_I18N = (function () {
     var observer = new MutationObserver(function () {
       if (current === DEFAULT) return;
       var changed = translateLegacyPage(current) + translateAttributes(current);
+      var dynamicMarked = root.querySelectorAll('[data-i18n]');
+      for (var m = 0; m < dynamicMarked.length; m++) {
+        var dynamicValue = translate(dynamicMarked[m].getAttribute('data-i18n'), current);
+        if (dynamicValue && dynamicMarked[m].textContent !== dynamicValue) {
+          dynamicMarked[m].textContent = dynamicValue;
+          changed++;
+        }
+      }
       var ph = root.querySelectorAll('[data-i18n-placeholder]');
       for (var i = 0; i < ph.length; i++) {
         var value = translate(ph[i].getAttribute('data-i18n-placeholder'), current);
