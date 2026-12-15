@@ -22,6 +22,7 @@ const aboutPage = read("public/about-rafiq.html");
 const globalI18n = read("public/i18n.js");
 const serviceWorker = read("public/sw.js");
 const installApp = read("public/install-app.js");
+const installPwa = read("public/install-pwa.js");
 const adminReports = read("public/js/rafiq-admin-reports.js");
 const publicIntakeFunction = read("supabase/functions/public-application-intake/index.ts");
 const publicUploadFunction = read("supabase/functions/public-application-upload/index.ts");
@@ -773,4 +774,32 @@ test("public discovery pages use the official Pages origin and complete social m
   expect(read("public/index.html")).toContain('name="twitter:card"');
   expect(read("public/llms.txt")).toContain("https://rafiq-lebanon.pages.dev/");
   expect(build).toContain('test -f "$OUT_DIR/llms.txt"');
+});
+
+
+test("explicit language query overrides stored language and accepts only supported codes", () => {
+  expect(globalI18n).toContain("new URLSearchParams(window.location.search)");
+  expect(globalI18n).toContain("if (isKnown(queryLang)) return queryLang;");
+});
+
+test("PWA UI guard checks and sets the same version", () => {
+  expect(installPwa).toContain("if (window.__RAFIQ_UI_GUARD_V19__) return;");
+  expect(installPwa).toContain("window.__RAFIQ_UI_GUARD_V19__ = true;");
+  expect(installPwa).not.toContain("__RAFIQ_UI_GUARD_V18__");
+});
+
+test("admin favicon and manifest shortcut icons use the dedicated 192px PNG", () => {
+  expect(adminHtml).toContain('<link rel="icon" href="/icon-192.png?v=85" type="image/png">');
+  expect(adminHtml).not.toContain("/rafig-approved-logo-192.jpg");
+  for (const shortcut of manifest.shortcuts) {
+    for (const icon of shortcut.icons || []) {
+      if (icon.sizes === "192x192") expect(icon.src).toContain("/icon-192.png");
+    }
+  }
+});
+
+test("Cloudflare Pages branch previews receive noindex without changing production branch behavior", () => {
+  expect(build).toContain('pages_branch = os.environ.get("CF_PAGES_BRANCH", "")');
+  expect(build).toContain('pages_branch != "ui-rafiq-global-header-and-s"');
+  expect(build).toContain('"  X-Robots-Tag: noindex, nofollow, noarchive"');
 });
