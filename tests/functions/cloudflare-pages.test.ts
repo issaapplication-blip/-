@@ -18,6 +18,9 @@ const manifest = JSON.parse(read("public/manifest.webmanifest"));
 const sitemap = read("public/sitemap.xml");
 const mapPage = read("public/map.html");
 const homepage = read("public/index.html");
+const i18n = read("public/i18n.js");
+const partnerPortal = read("public/partner-portal.html");
+const partnerManagement = read("public/partner-management.html");
 const serviceWorker = read("public/sw.js");
 const adminReports = read("public/js/rafiq-admin-reports.js");
 const publicIntakeFunction = read("supabase/functions/public-application-intake/index.ts");
@@ -625,4 +628,22 @@ test("research library is accessible from the three-dot homepage menu and cached
   expect(serviceWorker).toContain('"/research-library.html"');
   expect(serviceWorker).toContain('"/js/rafiq-research-library.js?v=1"');
   expect(serviceWorker).toContain('rafig-v108-20261213');
+});
+
+
+test("official RAFIQ topbar and logo are consistent on admin and partner portals", () => {
+  for (const page of [adminHtml, read("public/manager.html"), partnerPortal, partnerManagement, legacyDashboard]) {
+    expect(page).toContain('<header class="topbar" aria-label="شريط RAFIQ الرئيسي"></header>');
+    expect(page).toContain('/i18n.js?v=');
+  }
+  for (const page of [adminHtml, read("public/manager.html"), partnerPortal, partnerManagement, homepage, legacyDashboard]) {
+    expect(page).toContain('/assets/rafig-logo.png');
+  }
+  expect(adminHtml).toContain('href="/assets/rafig-logo.png?v=20261004" type="image/png"');
+  expect(read("public/manager.html")).toContain('href="/assets/rafig-logo.png?v=20261004" type="image/png"');
+  expect(i18n).toContain("'.topbar>.topbar-menu{order:1");
+  expect(i18n).toContain("'.topbar>.ra-lang{order:2");
+  expect(i18n).toContain("host.insertBefore(details, host.firstChild)");
+  expect(partnerPortal).toContain('data-rafiq-internal');
+  expect(partnerManagement).toContain('data-rafiq-internal');
 });
