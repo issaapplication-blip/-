@@ -919,7 +919,7 @@ const RAFIQ_I18N = (function () {
   function translateAttributes(lang) {
     var changed = 0;
     var attrs = ['title','alt','aria-label','content'];
-    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[property^="og:"]');
+    var els = document.querySelectorAll('[title],[alt],[aria-label],meta[name="description"],meta[name^="twitter:"],meta[property^="og:"]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.closest('.ra-lang,script,style,template')) continue;
