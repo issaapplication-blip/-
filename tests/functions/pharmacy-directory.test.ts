@@ -13,7 +13,7 @@ test("pharmacy directory uses the existing RAFIQ Supabase project and approved f
   expect(page).toContain("rafiq_pharmacy_availability_reports");
   expect(page).toContain(".eq('approval_status','approved')");
   expect(page).toContain(".gt('valid_until',new Date().toISOString())");
-  expect(page).toContain("pharmacy_verified");
+  expect(page).toContain("pharmacy:rafiq_pharmacies!inner");
   expect(page).not.toContain("service_role");
 });
 
@@ -32,12 +32,12 @@ test("pharmacy directory is linked from the homepage and cached as a public page
   expect(home).toContain('href="/pharmacies.html"');
   expect(home).toContain("دليل الأدوية والصيدليات في لبنان");
   expect(worker).toContain('"/pharmacies.html"');
-  expect(worker).toContain('var CACHE = "rafig-v121-20261214";');
+  expect(worker).toContain('var CACHE = "rafig-v122-20261215";');
   expect(read("ops/build-cloudflare-pages.sh")).toContain('test -f "$OUT_DIR/pharmacies.html"');
 });
 
 test("directory language avoids promising stock or giving treatment advice", () => {
-  expect(page).toContain("عدم ظهور نتيجة لا يعني");
+  expect(page).toContain("لا يشكّل ضماناً للسعر النهائي لدى الصيدلية أو لتوافر المخزون.");
   expect(page).toContain("لا يقدم هذا الدليل تشخيصاً");
-  expect(page).toContain("الاتصال بالصيدلية للتأكد");
+  expect(page).toContain("يُرجى الاتصال بالصيدلية للتأكد قبل التوجه إليها.");
 });

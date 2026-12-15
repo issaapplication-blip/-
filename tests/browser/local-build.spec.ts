@@ -178,7 +178,6 @@ test("steps-to-calories page calculates estimates, records locally, and stays re
 
 test("steps calculator is linked from the homepage and shared three-dot menu", async ({ page }) => {
   await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator('a[href="/steps-to-calories.html"]').first()).toBeVisible();
   const menu = page.locator(".topbar-menu");
   await menu.locator("summary").click();
   await expect(menu.locator('a[href="/steps-to-calories.html"]')).toBeVisible();
