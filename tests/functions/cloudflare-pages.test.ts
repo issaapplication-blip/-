@@ -779,7 +779,7 @@ test("public discovery pages use the official Pages origin and complete social m
 
 test("explicit language query overrides stored language and accepts only supported codes", () => {
   expect(globalI18n).toContain("new URLSearchParams(window.location.search)");
-  expect(globalI18n).toContain("if (isKnown(queryLang)) return queryLang;");
+  expect(globalI18n).toContain("if (isKnown(queryLang)) { write(queryLang); return queryLang; }");
 });
 
 test("public membership UI does not call a non-public Supabase count RPC", () => {
