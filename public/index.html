@@ -43,13 +43,13 @@
  
 /* RAFIQ visual refresh: keep the platform's original logo asset and all existing destinations. */
 .topbar{min-height:68px;gap:12px;padding:8px 14px;box-shadow:0 10px 30px rgba(8,78,53,.10)}
-.topbar .topbar-menu{order:1;margin-right:0}
+.topbar .topbar-menu{order:1;margin-right:auto}
 .topbar .header-shortcuts{order:2;display:flex;align-items:center;justify-content:center;gap:10px;flex:1;min-width:0}
 .topbar .header-shortcuts a{color:#075f43;text-decoration:none;font-weight:900;padding:9px 13px;border-radius:12px;background:#eff8f3;border:1px solid #d9eee2;white-space:nowrap}
 .topbar .header-shortcuts a:hover{background:#dff2e7}
 .topbar .brand-mini{order:3;display:flex;align-items:center;gap:7px;flex:0 0 auto;color:var(--green);font-size:18px;font-weight:900;text-decoration:none;white-space:nowrap}
 .topbar .brand-mini img{width:54px;height:54px;object-fit:contain;border-radius:8px;background:#fff}
-.topbar .ra-lang{order:4;margin-left:0}
+.topbar .ra-lang{order:2;margin-left:auto}
 .hero{border:1px solid #d7e9df;box-shadow:0 14px 38px rgba(8,78,53,.09)}
 .hero-logo{width:min(170px,38vw);max-height:160px;object-fit:contain;border-radius:12px}
 .home-feature-figure{border:1px solid #e0eee6;border-radius:24px;padding:8px;background:linear-gradient(135deg,#f2faf5,#fff)}
@@ -71,11 +71,7 @@
 .service-category-grid .service .btn{margin-top:auto;background:#fff;color:var(--green);border:1px solid #cce5d7;box-shadow:none}
 @media(max-width:720px){
  .topbar{padding:7px 9px;min-height:60px;gap:8px}
- .topbar .header-shortcuts{display:none}
- .topbar .brand-mini{order:2;margin:0 auto;gap:5px}
- .topbar .brand-mini img{width:48px;height:48px}
- .topbar .brand-mini span{font-size:14px}
- .topbar .ra-lang{order:3}
+ .topbar .ra-lang{order:2;margin-left:auto}
  .hero{padding:17px 12px 20px}
  .hero-logo{width:116px;max-height:110px}
  .home-feature-image{min-height:200px}
@@ -128,14 +124,6 @@ a[href="/join-medical-equipment.html"]{display:none!important}
 <a href="/faq.html">الأسئلة الشائعة</a>
 </div>
 </details>
-<nav class="header-shortcuts" aria-label="روابط المعرفة الطبية">
-<a href="/research-library.html">📚 المكتبة الطبية</a>
-<a href="/clinical-studies.html">🔬 دراسات سريرية</a>
-</nav>
-<a class="brand-mini" href="/" aria-label="الصفحة الرئيسية لرفيق">
-<img src="/assets/rafig-logo.png?v=20261215-brand" alt="الشعار الرسمي لرفيق" width="64" height="64">
-<span>رفيق | RAFIQ</span>
-</a>
 </header>
 
 <section class="card hero" id="home">
