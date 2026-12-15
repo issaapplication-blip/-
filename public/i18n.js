@@ -51,7 +51,7 @@ const RAFIQ_I18N = (function () {
       var queryLang = new URLSearchParams(window.location.search).get('lang');
       if (queryLang) {
         queryLang = String(queryLang).trim().toLowerCase();
-        if (isKnown(queryLang)) return queryLang;
+        if (isKnown(queryLang)) { write(queryLang); return queryLang; }
       }
     } catch (e) { /* malformed URL or restricted environment */ }
     try { return localStorage.getItem(KEY); } catch (e) { return null; }
