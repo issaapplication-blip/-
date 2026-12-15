@@ -49,6 +49,17 @@ test("interactive Lebanon map is linked from the homepage, included in the Pages
   expect(serviceWorker).toContain('"/hospitals.html"');
 });
 
+test("homepage uses the original RAFIQ logo asset and preserves medical knowledge and specialty navigation", () => {
+  expect(homepage).toContain('src="/assets/rafig-logo.png?v=20261215-brand"');
+  expect(homepage).toContain('href="/research-library.html"');
+  expect(homepage).toContain('href="/clinical-studies.html"');
+  expect(homepage).toContain('class="service-category-grid"');
+  for (const route of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
+    expect(homepage).toContain('href="' + route + '"');
+  }
+  expect(homepage).toContain("header-shortcuts");
+});
+
 test("admin review is limited to CV and Cover Letter and never sends automatic messages", () => {
   expect(cvAdmin).toContain(".eq('application_type','CV + Cover Letter')");
   expect(cvAdmin).not.toContain("send-completion-request");
