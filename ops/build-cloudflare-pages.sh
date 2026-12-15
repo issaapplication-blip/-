@@ -140,6 +140,9 @@ with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
         "/css/*",
         "  Cache-Control: public, max-age=86400, stale-while-revalidate=604800",
     ]
+    pages_branch = os.environ.get("CF_PAGES_BRANCH", "")
+    if pages_branch and pages_branch != "ui-rafiq-global-header-and-s":
+        headers.insert(headers.index("  Referrer-Policy: no-referrer") + 1, "  X-Robots-Tag: noindex, nofollow, noarchive")
     f.write(chr(10).join(headers) + chr(10))
 print(f"Cloudflare Pages static bundle created at {root}; replaced {replaced} suspended-host URLs.")
 PY
