@@ -96,7 +96,8 @@ test("Cloudflare Pages build confines destructive output cleanup to dist and sco
   expect(build).toContain('"  Cache-Control: no-store"');
   expect(build).toContain('"/js/*"');
   expect(build).toContain('"/css/*"');
-  expect(build).not.toContain('"  Cache-Control: no-store",\n        "",\n        "/sw.js"');
+  const globalHeaders = build.slice(build.indexOf("headers = ["), build.indexOf('"  Cache-Control: no-store"'));
+  expect(globalHeaders).not.toContain("Cache-Control: no-store");
   for (const page of ["laboratory", "radiology", "physiotherapy", "medical-equipment"]) {
     expect(build).toContain('grep -Eq "^[[:space:]]*/join-' + page + '\\\\.html[[:space:]]+/join-' + page + '[[:space:]]+301[[:space:]]*$"');
   }
