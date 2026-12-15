@@ -153,13 +153,13 @@ with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
                 with open(path, "r", encoding="utf-8") as page_file:
                     page = page_file.read()
                 page = re.sub(
-                    r'<meta\\s+name=["\\']robots["\\']\\s+content=["\\'][^"\\']*["\\']\\s*/?>',
+                    r'<meta\s+name=["\']robots["\']\s+content=["\'][^"\']*["\']\s*/?>',
                     '<meta name="robots" content="noindex,nofollow,noarchive">',
                     page,
                     flags=re.IGNORECASE,
                 )
-                if not re.search(r'<meta\\s+name=["\\']robots["\\']', page, flags=re.IGNORECASE):
-                    page = page.replace("</head>", '<meta name="robots" content="noindex,nofollow,noarchive">\\n</head>', 1)
+                if not re.search(r'<meta\s+name=["\']robots["\']', page, flags=re.IGNORECASE):
+                    page = page.replace("</head>", '<meta name="robots" content="noindex,nofollow,noarchive">\n</head>', 1)
                 with open(path, "w", encoding="utf-8", newline="") as page_file:
                     page_file.write(page)
     f.write(chr(10).join(headers) + chr(10))
