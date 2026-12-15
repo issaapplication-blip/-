@@ -1713,6 +1713,58 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+  /* Service-specific hints for the four dynamically rendered partner forms. */
+  Object.assign(extraTranslations, {
+  "اكتب أنواع التحاليل المتاحة، مثل الدم والكيمياء والهرمونات والفيتامينات والفحوصات المتخصصة، واذكر خدمات سحب العينات إن كانت متوفرة.": {
+    "en": "List available tests such as blood tests, chemistry, hormones, vitamins and specialist tests. Mention sample collection if available.",
+    "fr": "Indiquez les analyses disponibles : analyses sanguines, biochimie, hormones, vitamines et examens spécialisés. Mentionnez le prélèvement d’échantillons s’il est proposé.",
+    "it": "Elenca gli esami disponibili, come analisi del sangue, chimica, ormoni, vitamine ed esami specialistici. Indica se è disponibile il prelievo dei campioni.",
+    "de": "Listen Sie verfügbare Tests wie Blutuntersuchungen, Chemie, Hormone, Vitamine und Spezialuntersuchungen auf. Geben Sie an, ob Proben entnommen werden."
+  },
+  "اذكر أجهزة وتقنيات التحليل، الفحوصات المتخصصة، آلية استلام النتائج، وخدمات سحب العينات أو الفروع إن وجدت. لا تذكر أي بيانات مرضى.": {
+    "en": "Describe laboratory equipment and methods, specialist tests, result delivery, and any sample collection or branches. Do not include patient information.",
+    "fr": "Décrivez les équipements et techniques d’analyse, les examens spécialisés, la réception des résultats et les services de prélèvement ou antennes éventuels. N’incluez aucune donnée de patient.",
+    "it": "Descrivi apparecchiature e tecniche di analisi, esami specialistici, modalità di ricezione dei risultati ed eventuali servizi di prelievo o filiali. Non inserire dati dei pazienti.",
+    "de": "Beschreiben Sie Analysegeräte und -verfahren, Spezialuntersuchungen, Ergebnisübermittlung sowie gegebenenfalls Probenentnahme oder Niederlassungen. Keine Patientendaten angeben."
+  },
+  "اكتب أنواع التصوير المتوفرة مثل الأشعة السينية والسونار والطبقي المحوري والرنين المغناطيسي وتصوير الثدي، بحسب تجهيزات المركز.": {
+    "en": "List available imaging services such as X-rays, ultrasound, CT, MRI and mammography, according to the centre’s equipment.",
+    "fr": "Indiquez les examens disponibles : radiographie, échographie, scanner, IRM et mammographie, selon l’équipement du centre.",
+    "it": "Elenca gli esami disponibili, come radiografie, ecografie, TC, risonanza magnetica e mammografia, in base alle apparecchiature del centro.",
+    "de": "Listen Sie verfügbare Bildgebungsverfahren wie Röntgen, Ultraschall, CT, MRT und Mammographie entsprechend der Ausstattung des Zentrums auf."
+  },
+  "اذكر أنواع أجهزة التصوير المتوفرة، التقارير الطبية، التصوير الرقمي، خدمات التصوير المتنقل إن وجدت، ومناطق التغطية. لا تذكر بيانات مرضى أو مواعيد مؤكدة.": {
+    "en": "Describe imaging equipment, medical reports, digital imaging, any mobile imaging services and service areas. Do not include patient data or confirmed appointments.",
+    "fr": "Décrivez les équipements d’imagerie, les rapports médicaux, l’imagerie numérique, les services mobiles éventuels et les zones couvertes. N’incluez aucune donnée de patient ni rendez-vous confirmé.",
+    "it": "Descrivi le apparecchiature, i referti, l’imaging digitale, eventuali servizi mobili e le aree coperte. Non inserire dati dei pazienti né appuntamenti confermati.",
+    "de": "Beschreiben Sie Bildgebungsgeräte, medizinische Berichte, digitale Bildgebung, gegebenenfalls mobile Dienste und Versorgungsgebiete. Keine Patientendaten oder bestätigten Termine angeben."
+  },
+  "اكتب مجالات العلاج والتأهيل المتوفرة مثل العظام والأعصاب وإصابات الرياضة وتأهيل ما بعد العمليات وعلاج الأطفال، بحسب اختصاص المركز.": {
+    "en": "List available treatment and rehabilitation areas, such as orthopaedics, neurology, sports injuries, post-operative rehabilitation and paediatric care.",
+    "fr": "Indiquez les domaines proposés : orthopédie, neurologie, blessures sportives, rééducation postopératoire et soins pédiatriques.",
+    "it": "Elenca le aree disponibili, come ortopedia, neurologia, infortuni sportivi, riabilitazione post-operatoria e assistenza pediatrica.",
+    "de": "Listen Sie verfügbare Bereiche wie Orthopädie, Neurologie, Sportverletzungen, postoperative Rehabilitation und Kindertherapie auf."
+  },
+  "اذكر الاختصاصات المهنية، أنواع جلسات التأهيل، التجهيزات العلاجية، خدمات العلاج المنزلي إن وجدت، والفئات العمرية التي يخدمها المركز. لا تذكر بيانات مرضى.": {
+    "en": "Describe professional specialities, rehabilitation sessions, treatment equipment, any home-therapy services and age groups served. Do not include patient information.",
+    "fr": "Décrivez les spécialités, les séances de rééducation, les équipements thérapeutiques, les éventuels soins à domicile et les tranches d’âge prises en charge. N’incluez aucune donnée de patient.",
+    "it": "Descrivi specialità, sedute riabilitative, attrezzature terapeutiche, eventuali servizi domiciliari e fasce d’età assistite. Non inserire dati dei pazienti.",
+    "de": "Beschreiben Sie Fachgebiete, Rehabilitationssitzungen, Therapieausstattung, gegebenenfalls häusliche Therapieangebote und betreute Altersgruppen. Keine Patientendaten angeben."
+  },
+  "اكتب فئات المنتجات مع توضيح ما إذا كانت للبيع أو التأجير، مثل الكراسي المتحركة والأسرة الطبية وأجهزة الأكسجين وأجهزة المراقبة ومستلزمات الرعاية.": {
+    "en": "List product categories and indicate whether each is for sale or rental, such as wheelchairs, medical beds, oxygen devices, monitors and care supplies.",
+    "fr": "Indiquez les catégories de produits et précisez s’ils sont à vendre ou à louer : fauteuils roulants, lits médicalisés, appareils à oxygène, moniteurs et matériel de soins.",
+    "it": "Elenca le categorie di prodotti e specifica se sono in vendita o a noleggio, come sedie a rotelle, letti medicali, dispositivi per ossigeno, monitor e forniture per l’assistenza.",
+    "de": "Listen Sie Produktkategorien auf und geben Sie an, ob sie verkauft oder vermietet werden, z. B. Rollstühle, Pflegebetten, Sauerstoffgeräte, Monitore und Pflegebedarf."
+  },
+  "اذكر العلامات التجارية والموديلات والفئات المتاحة للبيع أو التأجير، وخدمات التوصيل والتركيب والصيانة والضمان ومناطق التغطية. لا تضع أسعاراً نهائية أو عروضاً منشورة هنا.": {
+    "en": "List brands, models and categories for sale or rental, plus delivery, installation, maintenance, warranty and service areas. Do not enter final prices or published offers here.",
+    "fr": "Indiquez les marques, modèles et catégories disponibles à la vente ou à la location, ainsi que la livraison, l’installation, la maintenance, les garanties et les zones couvertes. N’indiquez pas de prix définitifs ni d’offres publiées ici.",
+    "it": "Indica marchi, modelli e categorie disponibili per vendita o noleggio, oltre a consegna, installazione, manutenzione, garanzia e aree coperte. Non inserire prezzi definitivi o offerte pubblicate.",
+    "de": "Listen Sie Marken, Modelle und Kategorien zum Verkauf oder zur Vermietung sowie Lieferung, Installation, Wartung, Garantie und Versorgungsgebiete auf. Keine endgültigen Preise oder veröffentlichten Angebote eintragen."
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
@@ -1802,7 +1854,15 @@ const RAFIQ_I18N = (function () {
         var value = translate(ph[i].getAttribute('data-i18n-placeholder'), current);
         if (value && ph[i].getAttribute('placeholder') !== value) { ph[i].setAttribute('placeholder', value); changed++; }
       }
-      if (changed) showBanner(current, 0, changed);
+      if (changed) {
+        var marked = root.querySelectorAll('[data-i18n]');
+        var missing = 0;
+        for (var j = 0; j < marked.length; j++) {
+          var key = marked[j].getAttribute('data-i18n');
+          if (!translate(key, current)) missing++;
+        }
+        showBanner(current, missing, changed);
+      }
     });
     observer.observe(root, { childList: true, subtree: true });
   }
