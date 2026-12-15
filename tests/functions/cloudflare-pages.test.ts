@@ -402,6 +402,11 @@ test("interactive map exposes functional region filters and accessible Map/List 
   expect(mapPage).toContain('href="/regions.html"');
 });
 
+test("homepage feature image does not receive a logo overlay", () => {
+  expect(homepage).not.toContain(".home-feature-figure:after");
+  expect(homepage).toContain('class="hero-logo"');
+});
+
 test("homepage and CV navigation retain the official service routes", () => {
   expect(homepage).toContain('href="/services.html"');
   expect(homepage).toContain('href="/map.html"');
