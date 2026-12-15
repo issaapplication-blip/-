@@ -1765,6 +1765,88 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+  /* Emoji-prefixed variants used by homepage cards and menu entries. */
+  Object.assign(extraTranslations, {
+  "🏥 دليل المستشفيات": {
+    "en": "🏥 Hospitals directory",
+    "fr": "🏥 Annuaire des hôpitaux",
+    "it": "🏥 Elenco degli ospedali",
+    "de": "🏥 Krankenhausverzeichnis"
+  },
+  "💊 دليل الأدوية والصيدليات": {
+    "en": "💊 Medicines and pharmacies directory",
+    "fr": "💊 Annuaire des médicaments et des pharmacies",
+    "it": "💊 Elenco di medicinali e farmacie",
+    "de": "💊 Verzeichnis für Medikamente und Apotheken"
+  },
+  "🗺️ خريطة لبنان التفاعلية": {
+    "en": "🗺️ Interactive map of Lebanon",
+    "fr": "🗺️ Carte interactive du Liban",
+    "it": "🗺️ Mappa interattiva del Libano",
+    "de": "🗺️ Interaktive Libanon-Karte"
+  },
+  "👵 رعاية كبار السن والعائلة": {
+    "en": "👵 Elderly and family care",
+    "fr": "👵 Soins aux personnes âgées et aux familles",
+    "it": "👵 Assistenza agli anziani e alle famiglie",
+    "de": "👵 Senioren- und Familienpflege"
+  },
+  "📚 المكتبة الطبية والعلمية": {
+    "en": "📚 Medical and scientific library",
+    "fr": "📚 Bibliothèque médicale et scientifique",
+    "it": "📚 Biblioteca medica e scientifica",
+    "de": "📚 Medizinische und wissenschaftliche Bibliothek"
+  },
+  "🛡️ مساعد سلامة الغذاء والحساسية": {
+    "en": "🛡️ Food safety and allergy assistant",
+    "fr": "🛡️ Assistant sécurité alimentaire et allergies",
+    "it": "🛡️ Assistente sicurezza alimentare e allergie",
+    "de": "🛡️ Assistent für Lebensmittelsicherheit und Allergien"
+  },
+  "🚶 تحدّي المشي المجتمعي": {
+    "en": "🚶 Community walking challenge",
+    "fr": "🚶 Défi de marche communautaire",
+    "it": "🚶 Sfida di camminata della comunità",
+    "de": "🚶 Community-Walking-Challenge"
+  },
+  "🥗 التغذية الصحية وحساب السعرات": {
+    "en": "🥗 Healthy nutrition and calorie tracking",
+    "fr": "🥗 Nutrition saine et suivi des calories",
+    "it": "🥗 Nutrizione sana e conteggio calorie",
+    "de": "🥗 Gesunde Ernährung und Kalorienzählung"
+  },
+  "📰 أخبار ومقالات RAFIQ": {
+    "en": "📰 RAFIQ news and articles",
+    "fr": "📰 Actualités et articles RAFIQ",
+    "it": "📰 Notizie e articoli RAFIQ",
+    "de": "📰 RAFIQ-Nachrichten und Artikel"
+  },
+  "💊 خدمة معلوماتية جديدة قيد الإطلاق": {
+    "en": "💊 New information service launching soon",
+    "fr": "💊 Nouveau service d’information bientôt disponible",
+    "it": "💊 Nuovo servizio informativo in arrivo",
+    "de": "💊 Neuer Informationsdienst in Kürze"
+  },
+  "📲 تثبيت تطبيق RAFIQ": {
+    "en": "📲 Install the RAFIQ app",
+    "fr": "📲 Installer l’application RAFIQ",
+    "it": "📲 Installa l’app RAFIQ",
+    "de": "📲 RAFIQ-App installieren"
+  },
+  "🔬 مساحة المعرفة والبحث الطبي في RAFIQ": {
+    "en": "🔬 RAFIQ medical knowledge and research",
+    "fr": "🔬 Espace de connaissance et de recherche médicale RAFIQ",
+    "it": "🔬 Spazio RAFIQ di conoscenza e ricerca medica",
+    "de": "🔬 RAFIQ-Wissens- und medizinischer Forschungsbereich"
+  },
+  "🔎 افتح دليل الأدوية والصيدليات": {
+    "en": "🔎 Open the medicines and pharmacies directory",
+    "fr": "🔎 Ouvrir l’annuaire des médicaments et des pharmacies",
+    "it": "🔎 Apri l’elenco di medicinali e farmacie",
+    "de": "🔎 Verzeichnis für Medikamente und Apotheken öffnen"
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
