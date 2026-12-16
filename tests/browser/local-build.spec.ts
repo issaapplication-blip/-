@@ -68,6 +68,23 @@ test("built Cloudflare headers keep no-referrer scoped to private pages", () => 
 });
 
 
+test("Spanish can be selected as an additional locale while the other language options remain available", async ({ page }) => {
+  await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.documentElement.lang === "es" && document.documentElement.dir === "ltr");
+  await expect(page.locator(".ra-lang-btn")).toContainText("Español");
+  await expect(page.locator("main")).toContainText("Directorio RAFIQ de centros y servicios médicos en Líbano");
+  await page.locator(".ra-lang-btn").click();
+  for (const code of ["ar", "en", "fr", "it", "de", "es"]) {
+    await expect(page.locator(`.ra-lang-menu button[data-lang="${code}"]`)).toBeVisible();
+  }
+  await page.locator('.ra-lang-menu button[data-lang="fr"]').click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await page.locator(".ra-lang-btn").click();
+  await page.locator('.ra-lang-menu button[data-lang="es"]').click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+});
+
 test("Spanish locale bundle loads, switches the document to LTR, and translates the shared navigation", async ({ page }) => {
   await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "es" && document.documentElement.dir === "ltr");
