@@ -1,5 +1,5 @@
 (() => {
-  if (window.__RAFIQ_UI_GUARD_V18__) return;
+  if (window.__RAFIQ_UI_GUARD_V19__) return;
   window.__RAFIQ_UI_GUARD_V19__ = true;
 
   const INTAKE_URL = 'https://qmuxaehrahfsnabyjens.supabase.co/functions/v1/public-application-intake';
@@ -78,17 +78,9 @@
     if(document.getElementById('rafig-public-membership'))return;
     const join=document.getElementById('join'); if(!join)return;
     const wrap=document.createElement('section'); wrap.id='rafig-public-membership'; wrap.style.cssText='margin:18px 0;padding:20px;border:2px solid #087f58;border-radius:20px;background:#effaf5;position:relative';
-    wrap.innerHTML=`<div style="text-align:center"><div style="font-size:34px">👨‍👩‍👧‍👦</div><h3 style="margin:6px 0;color:#087f58">الانتساب العام إلى منصة رفيق</h3><p style="margin:0 auto 10px;max-width:720px;line-height:1.8">الانتساب العام مجاني للجميع. انضم إلى رفيق للاستفادة من الخدمات والعروض والمفاجآت التي ستعلن عبر قناة رفيق، والمشاركة في شبكة الخدمات التي تتوسع من الضنية إلى جميع المناطق اللبنانية.</p><div id="rafig-public-count" style="font-weight:900;color:#17372d;margin:8px 0">عدد المنتسبين المقبولين حاليًا: —</div><button type="button" class="btn primary" id="rafig-public-join-btn">طلب الانتساب العام مجانًا</button></div><div id="rafig-public-membership-panel" style="display:none;margin-top:15px"></div>`;
+    wrap.innerHTML=`<div style="text-align:center"><div style="font-size:34px">👨‍👩‍👧‍👦</div><h3 style="margin:6px 0;color:#087f58">الانتساب العام إلى منصة رفيق</h3><p style="margin:0 auto 10px;max-width:720px;line-height:1.8">الانتساب العام مجاني للجميع. انضم إلى رفيق للاستفادة من الخدمات والعروض والمفاجآت التي ستعلن عبر قناة رفيق، والمشاركة في شبكة الخدمات التي تتوسع من الضنية إلى جميع المناطق اللبنانية.</p><div id="rafig-public-count" style="font-weight:900;color:#17372d;margin:8px 0">يُعلن عدد المنتسبين بعد مراجعة طلبات العضوية واعتمادها من الإدارة.</div><button type="button" class="btn primary" id="rafig-public-join-btn">طلب الانتساب العام مجانًا</button></div><div id="rafig-public-membership-panel" style="display:none;margin-top:15px"></div>`;
     join.insertAdjacentElement('afterend',wrap);
-    loadPublicMemberCount();
     document.getElementById('rafig-public-join-btn').addEventListener('click',()=>openPublicMembershipForm());
-  }
-
-  async function loadPublicMemberCount(){
-    try{
-      const r=await fetch('https://qmuxaehrahfsnabyjens.supabase.co/rest/v1/rpc/public_member_count',{method:'POST',headers:{apikey:'sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD','Content-Type':'application/json'},body:'{}'});
-      if(r.ok){const n=await r.json();const el=document.getElementById('rafig-public-count');if(el)el.textContent='عدد المنتسبين المقبولين حاليًا: '+Number(n||0);}
-    }catch(_){}
   }
 
   function openPublicMembershipForm(){

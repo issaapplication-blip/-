@@ -20,8 +20,10 @@ const mapPage = read("public/map.html");
 const homepage = read("public/index.html");
 const aboutPage = read("public/about-rafiq.html");
 const globalI18n = read("public/i18n.js");
+const spanishLocale = read("public/js/locales/es.js");
 const serviceWorker = read("public/sw.js");
 const installApp = read("public/install-app.js");
+const installPwa = read("public/install-pwa.js");
 const adminReports = read("public/js/rafiq-admin-reports.js");
 const publicIntakeFunction = read("supabase/functions/public-application-intake/index.ts");
 const publicUploadFunction = read("supabase/functions/public-application-upload/index.ts");
@@ -86,6 +88,21 @@ test("Cloudflare build requires an HTTPS Pages origin and excludes the legacy au
   expect(build).toContain('test -f "$OUT_DIR/caregivers.html"');
   expect(build).not.toContain('test -f "$OUT_DIR/app.html"');
   expect(build).toContain('include":["/api/*"]');
+});
+
+test("Cloudflare Pages build confines destructive output cleanup to dist and scopes cache headers by asset type", () => {
+  expect(build).toContain('OUT_DIR="$(realpath -m -- "$OUT_DIR_INPUT")"');
+  expect(build).toContain('"$REPO_ROOT/dist"|"$REPO_ROOT/dist/"*');
+  expect(build).toContain('refusing OUT_DIR outside the dedicated repository dist/ directory');
+  expect(build).toContain('"/*.html"');
+  expect(build).toContain('"  Cache-Control: no-store"');
+  expect(build).toContain('"/js/*"');
+  expect(build).toContain('"/css/*"');
+  const globalHeaders = build.slice(build.indexOf("headers = ["), build.indexOf('"  Cache-Control: no-store"'));
+  expect(globalHeaders).not.toContain("Cache-Control: no-store");
+  for (const page of ["laboratory", "radiology", "physiotherapy", "medical-equipment"]) {
+    expect(build).toContain('grep -Eq "^[[:space:]]*/join-' + page + '\\\\.html[[:space:]]+/join-' + page + '[[:space:]]+301[[:space:]]*$"');
+  }
 });
 
 test("legacy-host validation scans only the built bundle, not source templates", () => {
@@ -758,4 +775,48 @@ test("public discovery pages use the official Pages origin and complete social m
   expect(read("public/index.html")).toContain('name="twitter:card"');
   expect(read("public/llms.txt")).toContain("https://rafiq-lebanon.pages.dev/");
   expect(build).toContain('test -f "$OUT_DIR/llms.txt"');
+});
+
+
+test("explicit language query overrides stored language and accepts only supported codes", () => {
+  expect(globalI18n).toContain("new URLSearchParams(window.location.search)");
+  expect(globalI18n).toContain("if (isKnown(queryLang)) { write(queryLang); return queryLang; }");
+});
+
+test("Spanish is registered as the sixth language and its bundle is shipped and cached", () => {
+  expect(globalI18n).toContain("code: 'es', label: 'Español'");
+  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '73'");
+  expect(spanishLocale).toContain("RAFIQ_I18N.register('es', dict)");
+  expect(spanishLocale).toContain("'lang.note': 'Elige un idioma");
+  expect(spanishLocale).toContain("'nav.home': 'Inicio'");
+  expect(build).toContain('test -f "$OUT_DIR/js/locales/es.js"');
+  expect(serviceWorker).toContain('"/js/locales/es.js?v=73"');
+});
+
+test("public membership UI does not call a non-public Supabase count RPC", () => {
+  expect(installPwa).not.toContain("public_member_count");
+  expect(installPwa).not.toContain("sb_publishable_");
+  expect(installPwa).toContain("يُعلن عدد المنتسبين بعد مراجعة طلبات العضوية");
+});
+
+test("PWA UI guard checks and sets the same version", () => {
+  expect(installPwa).toContain("if (window.__RAFIQ_UI_GUARD_V19__) return;");
+  expect(installPwa).toContain("window.__RAFIQ_UI_GUARD_V19__ = true;");
+  expect(installPwa).not.toContain("__RAFIQ_UI_GUARD_V18__");
+});
+
+test("admin favicon and manifest shortcut icons use the dedicated 192px PNG", () => {
+  expect(adminHtml).toContain('<link rel="icon" href="/icon-192.png?v=85" type="image/png">');
+  expect(adminHtml).not.toContain("/rafig-approved-logo-192.jpg");
+  for (const shortcut of manifest.shortcuts) {
+    for (const icon of shortcut.icons || []) {
+      if (icon.sizes === "192x192") expect(icon.src).toContain("/icon-192.png");
+    }
+  }
+});
+
+test("Cloudflare Pages branch previews receive noindex without changing production branch behavior", () => {
+  expect(build).toContain('pages_branch = os.environ.get("CF_PAGES_BRANCH", "")');
+  expect(build).toContain('pages_branch != "ui-rafiq-global-header-and-s"');
+  expect(build).toContain('"  X-Robots-Tag: noindex, nofollow, noarchive"');
 });

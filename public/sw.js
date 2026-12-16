@@ -64,6 +64,7 @@ var ASSETS = [
   "/js/rafiq-home-partners.js?v=1",
   "/install-pwa.js",
   "/i18n.js",
+  "/js/locales/es.js?v=73",
   "/js/rafiq-kb.js",
   "/js/rafiq-agent.js",
   "/js/rafiq-welcome.js",

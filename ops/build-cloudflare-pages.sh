@@ -3,7 +3,16 @@ set -Eeuo pipefail
 
 # Use the stable project origin for production SEO and canonical links; a Pages deployment URL is immutable and changes on every release.
 SITE_URL="${RAFIQ_PUBLIC_BASE_URL:-https://rafiq-lebanon.pages.dev}"
-OUT_DIR="${1:-dist}"
+REPO_ROOT="$(pwd -P)"
+OUT_DIR_INPUT="${1:-dist}"
+OUT_DIR="$(realpath -m -- "$OUT_DIR_INPUT")"
+case "$OUT_DIR" in
+  "$REPO_ROOT/dist"|"$REPO_ROOT/dist/"*) ;;
+  *)
+    echo "refusing OUT_DIR outside the dedicated repository dist/ directory: $OUT_DIR" >&2
+    exit 2
+    ;;
+esac
 if [[ -z "$SITE_URL" ]]; then
   echo "RAFIQ_PUBLIC_BASE_URL must be the final https://<project>.pages.dev or custom domain" >&2
   exit 2
@@ -28,7 +37,7 @@ rm -f "$OUT_DIR/auto-reply.mjs"
 rm -f "$OUT_DIR/js/rafiq-partner-join.js"
 
 python3 - "$SITE_URL" "$OUT_DIR" <<'PY'
-import os, sys
+import os, re, sys
 base=sys.argv[1].rstrip("/")
 root=sys.argv[2]
 text_ext={".html",".js",".mjs",".css",".xml",".txt",".json",".webmanifest",".svg"}
@@ -64,6 +73,11 @@ with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
         "  X-Permitted-Cross-Domain-Policies: none",
         "  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
         "  Referrer-Policy: no-referrer",
+        "",
+        "/",
+        "  Cache-Control: no-store",
+        "",
+        "/*.html",
         "  Cache-Control: no-store",
         "",
         "/sw.js",
@@ -119,10 +133,92 @@ with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
         "",
         "/assets/*",
         "  Cache-Control: public, max-age=86400, stale-while-revalidate=604800",
+        "",
+        "/js/*",
+        "  Cache-Control: public, max-age=86400, stale-while-revalidate=604800",
+        "",
+        "/css/*",
+        "  Cache-Control: public, max-age=86400, stale-while-revalidate=604800",
     ]
+    pages_branch = os.environ.get("CF_PAGES_BRANCH", "")
+    if pages_branch and pages_branch != "ui-rafiq-global-header-and-s":
+        headers.insert(headers.index("  Referrer-Policy: no-referrer") + 1, "  X-Robots-Tag: noindex, nofollow, noarchive")
+        # Keep HTML-level crawler directives consistent with the response header.
+        for here, dirs, files in os.walk(root):
+            dirs.sort()
+            for name in files:
+                if not name.lower().endswith(".html"):
+                    continue
+                path = os.path.join(here, name)
+                with open(path, "r", encoding="utf-8") as page_file:
+                    page = page_file.read()
+                page = re.sub(
+                    r'<meta\s+name=["\']robots["\']\s+content=["\'][^"\']*["\']\s*/?>',
+                    '<meta name="robots" content="noindex,nofollow,noarchive">',
+                    page,
+                    flags=re.IGNORECASE,
+                )
+                if not re.search(r'<meta\s+name=["\']robots["\']', page, flags=re.IGNORECASE):
+                    page = page.replace("</head>", '<meta name="robots" content="noindex,nofollow,noarchive">\n</head>', 1)
+                with open(path, "w", encoding="utf-8", newline="") as page_file:
+                    page_file.write(page)
     f.write(chr(10).join(headers) + chr(10))
 print(f"Cloudflare Pages static bundle created at {root}; replaced {replaced} suspended-host URLs.")
 PY
+
+# Install the shared RAFIQ language switcher and navigation on internal pages.
+# i18n.js owns the actual menu, language controls, layout, and RTL behavior.
+python3 - "$OUT_DIR" <<'PY'
+import os, re, sys
+root=sys.argv[1]
+targets=[
+    "admin.html",
+    "partner-portal.html",
+    "join-laboratory.html",
+    "join-radiology.html",
+    "join-physiotherapy.html",
+    "join-medical-equipment.html",
+]
+tag='<script src="/i18n.js?v=8" defer></script>'
+for name in targets:
+    path=os.path.join(root,name)
+    if not os.path.isfile(path):
+        raise SystemExit("Missing internal page for shared navigation: "+name)
+    with open(path,"r",encoding="utf-8") as f:
+        html=f.read()
+    if name.startswith("join-"):
+        start=html.find('<header class="card">')
+        if start < 0:
+            raise SystemExit("Expected specialty form header not found: "+name)
+        end=html.find("</header>",start)
+        if end < 0:
+            raise SystemExit("Unclosed specialty form header: "+name)
+        header=html[start:end]
+        if 'src="/assets/rafig-logo.png"' in header:
+            header=re.sub(r'<img\b(?=[^>]*\bsrc="/assets/rafig-logo\.png")[^>]*>\s*', "", header, count=1)
+            html=html[:start]+header+html[end:]
+            brand='<div class="rafig-join-brand" style="display:flex;justify-content:center;margin:10px auto 4px"><img src="/assets/rafig-logo.png" alt="شعار RAFIQ" style="display:block;width:min(150px,38vw);height:auto;border-radius:18px"></div>\n'
+            html=html.replace('<header class="card">',brand+'<header class="card">',1)
+        elif 'class="rafig-join-brand"' not in html:
+            raise SystemExit("Specialty logo was not found inside expected header: "+name)
+    if tag not in html:
+        if "</body>" not in html:
+            raise SystemExit("Missing body close for shared navigation injection: "+name)
+        html=html.replace("</body>",tag+"\n</body>",1)
+    with open(path,"w",encoding="utf-8",newline="") as f:
+        f.write(html)
+print("Shared RAFIQ navigation enabled on: "+", ".join(targets))
+PY
+
+
+for page in admin partner-portal join-laboratory join-radiology join-physiotherapy join-medical-equipment; do
+  grep -Fq '<script src="/i18n.js?v=8" defer></script>' "$OUT_DIR/$page.html" || { echo "missing shared i18n script: $page"; exit 1; }
+done
+for page in join-laboratory join-radiology join-physiotherapy join-medical-equipment; do
+  grep -Fq 'class="rafig-join-brand"' "$OUT_DIR/$page.html" || { echo "missing standalone RAFIQ logo: $page"; exit 1; }
+  ! sed -n '/<header class="card">/,/<\/header>/p' "$OUT_DIR/$page.html" | grep -q 'rafig-logo.png' || { echo "logo remains inside specialty header: $page"; exit 1; }
+done
+grep -q '<header class="topbar"' "$OUT_DIR/admin.html" || { echo "admin topbar placeholder missing"; exit 1; }
 
 test -f "$OUT_DIR/llms.txt"
 test -f "$OUT_DIR/index.html"
@@ -140,10 +236,11 @@ test -f "$OUT_DIR/join-radiology.html"
 test -f "$OUT_DIR/join-physiotherapy.html"
 test -f "$OUT_DIR/join-medical-equipment.html"
 test -f "$OUT_DIR/js/rafiq-partner-application.js"
-grep -q "^/join-laboratory.html /join-laboratory 301$" "$OUT_DIR/_redirects"
-grep -q "^/join-radiology.html /join-radiology 301$" "$OUT_DIR/_redirects"
-grep -q "^/join-physiotherapy.html /join-physiotherapy 301$" "$OUT_DIR/_redirects"
-grep -q "^/join-medical-equipment.html /join-medical-equipment 301$" "$OUT_DIR/_redirects"
+test -f "$OUT_DIR/js/locales/es.js"
+grep -Eq "^[[:space:]]*/join-laboratory\\.html[[:space:]]+/join-laboratory[[:space:]]+301[[:space:]]*$" "$OUT_DIR/_redirects"
+grep -Eq "^[[:space:]]*/join-radiology\\.html[[:space:]]+/join-radiology[[:space:]]+301[[:space:]]*$" "$OUT_DIR/_redirects"
+grep -Eq "^[[:space:]]*/join-physiotherapy\\.html[[:space:]]+/join-physiotherapy[[:space:]]+301[[:space:]]*$" "$OUT_DIR/_redirects"
+grep -Eq "^[[:space:]]*/join-medical-equipment\\.html[[:space:]]+/join-medical-equipment[[:space:]]+301[[:space:]]*$" "$OUT_DIR/_redirects"
 test -f "$OUT_DIR/_redirects"
 ! grep -Eq "^/admin/?[[:space:]]" "$OUT_DIR/_redirects"
 ! grep -Eq "^/partner-portal/?[[:space:]]" "$OUT_DIR/_redirects"
