@@ -98,7 +98,7 @@
         if (!ads.length) grid.append(text("p","small","لا توجد إعلانات معتمدة وسارية حالياً ضمن هذا الاختصاص."));
         for (const ad of ads) {
           const card = text("article","home-approved-ad","");
-          if (ad.image_url && /^https?:\\/\\//i.test(ad.image_url)) {
+          if (ad.image_url && (ad.image_url.startsWith("https://") || ad.image_url.startsWith("http://"))) {
             const img = document.createElement("img"); img.className="ad-image"; img.src=ad.image_url;
             img.alt=ad.title||"إعلان RAFIQ"; img.loading="lazy"; img.referrerPolicy="no-referrer"; img.onerror=()=>img.remove(); card.append(img);
           }
@@ -108,7 +108,7 @@
           const actions=text("div","ad-actions","");
           if (ad.contact_phone) {const a=text("a","","اتصال");a.href="tel:"+String(ad.contact_phone).replace(/[^0-9+]/g,"");actions.append(a);}
           if (ad.contact_whatsapp) {const a=text("a","","واتساب");a.href="https://wa.me/"+String(ad.contact_whatsapp).replace(/[^0-9]/g,"");a.target="_blank";a.rel="noopener";actions.append(a);}
-          if (ad.website_url && /^https?:\\/\\//i.test(ad.website_url)) {const a=text("a","","الموقع الإلكتروني");a.href=ad.website_url;a.target="_blank";a.rel="noopener";actions.append(a);}
+          if (ad.website_url && (ad.website_url.startsWith("https://") || ad.website_url.startsWith("http://"))) {const a=text("a","","الموقع الإلكتروني");a.href=ad.website_url;a.target="_blank";a.rel="noopener";actions.append(a);}
           if (actions.childNodes.length) card.append(actions);
           grid.append(card);
         }
