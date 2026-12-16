@@ -2097,6 +2097,436 @@ const RAFIQ_I18N = (function () {
     }
   });
 
+  /* Additional administrator and centre-portal labels; exact-match translation through the existing engine. */
+  Object.assign(extraTranslations, {
+    "قيد المراجعة": {
+      "en": "Under review",
+      "fr": "En cours d’examen",
+      "it": "In revisione",
+      "de": "In Prüfung"
+    },
+    "مقبول": {
+      "en": "Approved",
+      "fr": "Approuvé",
+      "it": "Approvato",
+      "de": "Genehmigt"
+    },
+    "مرفوض": {
+      "en": "Rejected",
+      "fr": "Refusé",
+      "it": "Rifiutato",
+      "de": "Abgelehnt"
+    },
+    "نشاط التثبيت خلال آخر 7 أيام": {
+      "en": "Install activity in the last 7 days",
+      "fr": "Activité d’installation au cours des 7 derniers jours",
+      "it": "Attività di installazione negli ultimi 7 giorni",
+      "de": "Installationsaktivität der letzten 7 Tage"
+    },
+    "تعذر تحميل طلبات CV:": {
+      "en": "Could not load CV requests:",
+      "fr": "Impossible de charger les demandes de CV :",
+      "it": "Impossibile caricare le richieste CV:",
+      "de": "CV-Anfragen konnten nicht geladen werden:"
+    },
+    "لا توجد ملفات CV أو إثباتات دفع بعد.": {
+      "en": "There are no CV files or payment proofs yet.",
+      "fr": "Aucun fichier CV ni justificatif de paiement pour le moment.",
+      "it": "Non ci sono ancora file CV o prove di pagamento.",
+      "de": "Es liegen noch keine Lebenslaufdateien oder Zahlungsnachweise vor."
+    },
+    "لا توجد ملفات مرفوعة لهذا الطلب.": {
+      "en": "No files have been uploaded for this request.",
+      "fr": "Aucun fichier n’a été téléversé pour cette demande.",
+      "it": "Non sono stati caricati file per questa richiesta.",
+      "de": "Für diese Anfrage wurden keine Dateien hochgeladen."
+    },
+    "سبب رفض ملف CV (اختياري):": {
+      "en": "Reason for rejecting the CV file (optional):",
+      "fr": "Motif du rejet du fichier CV (facultatif) :",
+      "it": "Motivo del rifiuto del file CV (facoltativo):",
+      "de": "Grund für die Ablehnung der CV-Datei (optional):"
+    },
+    "ملاحظات اعتماد ملف CV (اختياري):": {
+      "en": "CV approval notes (optional):",
+      "fr": "Notes d’approbation du CV (facultatif) :",
+      "it": "Note per l’approvazione del CV (facoltativo):",
+      "de": "Anmerkungen zur Freigabe des Lebenslaufs (optional):"
+    },
+    "ملاحظات المراجعة (اختياري):": {
+      "en": "Review notes (optional):",
+      "fr": "Notes de révision (facultatif) :",
+      "it": "Note di revisione (facoltativo):",
+      "de": "Prüfhinweise (optional):"
+    },
+    "تم اعتماد ملف CV وCover Letter. سيتم التواصل يدويًا عند الحاجة.": {
+      "en": "The CV and cover letter file has been approved. We will contact the applicant manually if needed.",
+      "fr": "Le CV et la lettre de motivation ont été approuvés. Nous contacterons le candidat manuellement si nécessaire.",
+      "it": "Il CV e la lettera di presentazione sono stati approvati. Se necessario, il contatto avverrà manualmente.",
+      "de": "Lebenslauf und Anschreiben wurden freigegeben. Bei Bedarf erfolgt eine manuelle Kontaktaufnahme."
+    },
+    "تم حفظ رفض ملف CV في الأرشيف.": {
+      "en": "The CV rejection was saved in the archive.",
+      "fr": "Le refus du CV a été enregistré dans les archives.",
+      "it": "Il rifiuto del CV è stato salvato nell’archivio.",
+      "de": "Die Ablehnung des Lebenslaufs wurde im Archiv gespeichert."
+    },
+    "تم وضع ملف CV قيد المراجعة. لا تُرسل رسائل تلقائية.": {
+      "en": "The CV file was placed under review. No automatic messages are sent.",
+      "fr": "Le CV a été placé en cours d’examen. Aucun message automatique n’est envoyé.",
+      "it": "Il CV è stato messo in revisione. Non vengono inviati messaggi automatici.",
+      "de": "Der Lebenslauf wurde zur Prüfung vorgemerkt. Es werden keine automatischen Nachrichten gesendet."
+    },
+    "لا توجد ملفات CV معتمدة حاليًا.": {
+      "en": "There are no approved CV files at this time.",
+      "fr": "Aucun CV n’est actuellement approuvé.",
+      "it": "Al momento non ci sono file CV approvati.",
+      "de": "Derzeit sind keine Lebensläufe freigegeben."
+    },
+    "المختبرات": {
+      "en": "Laboratories",
+      "fr": "Laboratoires",
+      "it": "Laboratori",
+      "de": "Labore"
+    },
+    "مراكز التصوير الطبي": {
+      "en": "Medical imaging centres",
+      "fr": "Centres d’imagerie médicale",
+      "it": "Centri di diagnostica per immagini",
+      "de": "Medizinische Bildgebungszentren"
+    },
+    "بيع وتأجير المعدات الطبية": {
+      "en": "Medical equipment sales and rental",
+      "fr": "Vente et location de matériel médical",
+      "it": "Vendita e noleggio di attrezzature mediche",
+      "de": "Verkauf und Vermietung medizinischer Geräte"
+    },
+    "مراكز العلاج الفيزيائي": {
+      "en": "Physiotherapy centres",
+      "fr": "Centres de physiothérapie",
+      "it": "Centri di fisioterapia",
+      "de": "Physiotherapiezentren"
+    },
+    "منشور": {
+      "en": "Published",
+      "fr": "Publié",
+      "it": "Pubblicato",
+      "de": "Veröffentlicht"
+    },
+    "مسودة": {
+      "en": "Draft",
+      "fr": "Brouillon",
+      "it": "Bozza",
+      "de": "Entwurf"
+    },
+    "مخفي": {
+      "en": "Hidden",
+      "fr": "Masqué",
+      "it": "Nascosto",
+      "de": "Ausgeblendet"
+    },
+    "غير محدد": {
+      "en": "Unspecified",
+      "fr": "Non précisé",
+      "it": "Non specificato",
+      "de": "Nicht angegeben"
+    },
+    "عقد ساري": {
+      "en": "Active contract",
+      "fr": "Contrat actif",
+      "it": "Contratto attivo",
+      "de": "Aktiver Vertrag"
+    },
+    "بانتظار الاتفاق": {
+      "en": "Awaiting agreement",
+      "fr": "En attente d’accord",
+      "it": "In attesa dell’accordo",
+      "de": "Vereinbarung ausstehend"
+    },
+    "قيد التفاوض": {
+      "en": "Under negotiation",
+      "fr": "En négociation",
+      "it": "In trattativa",
+      "de": "In Verhandlung"
+    },
+    "موقوف": {
+      "en": "Suspended",
+      "fr": "Suspendu",
+      "it": "Sospeso",
+      "de": "Ausgesetzt"
+    },
+    "منتهٍ": {
+      "en": "Expired",
+      "fr": "Expiré",
+      "it": "Scaduto",
+      "de": "Abgelaufen"
+    },
+    "الاختصاص:": {
+      "en": "Specialty:",
+      "fr": "Spécialité :",
+      "it": "Specialità:",
+      "de": "Fachgebiet:"
+    },
+    "المنطقة:": {
+      "en": "Area:",
+      "fr": "Région :",
+      "it": "Zona:",
+      "de": "Gebiet:"
+    },
+    "العنوان:": {
+      "en": "Address:",
+      "fr": "Adresse :",
+      "it": "Indirizzo:",
+      "de": "Adresse:"
+    },
+    "الهاتف:": {
+      "en": "Phone:",
+      "fr": "Téléphone :",
+      "it": "Telefono:",
+      "de": "Telefon:"
+    },
+    "واتساب:": {
+      "en": "WhatsApp:",
+      "fr": "WhatsApp :",
+      "it": "WhatsApp:",
+      "de": "WhatsApp:"
+    },
+    "الموقع:": {
+      "en": "Website:",
+      "fr": "Site web :",
+      "it": "Sito web:",
+      "de": "Website:"
+    },
+    "مسؤول الفواتير:": {
+      "en": "Billing contact:",
+      "fr": "Contact facturation :",
+      "it": "Referente fatturazione:",
+      "de": "Rechnungskontakt:"
+    },
+    "بريد الفواتير:": {
+      "en": "Billing email:",
+      "fr": "E-mail de facturation :",
+      "it": "E-mail fatturazione:",
+      "de": "Rechnungs-E-Mail:"
+    },
+    "التعاقد:": {
+      "en": "Contract:",
+      "fr": "Contrat :",
+      "it": "Contratto:",
+      "de": "Vertrag:"
+    },
+    "النشر:": {
+      "en": "Publication:",
+      "fr": "Publication :",
+      "it": "Pubblicazione:",
+      "de": "Veröffentlichung:"
+    },
+    "التسوية:": {
+      "en": "Settlement:",
+      "fr": "Règlement :",
+      "it": "Liquidazione:",
+      "de": "Abrechnung:"
+    },
+    "يومية": {
+      "en": "Daily",
+      "fr": "Quotidien",
+      "it": "Giornaliera",
+      "de": "Täglich"
+    },
+    "أسبوعية": {
+      "en": "Weekly",
+      "fr": "Hebdomadaire",
+      "it": "Settimanale",
+      "de": "Wöchentlich"
+    },
+    "وصف المركز:": {
+      "en": "Centre description:",
+      "fr": "Description du centre :",
+      "it": "Descrizione del centro:",
+      "de": "Beschreibung des Zentrums:"
+    },
+    "الخدمات:": {
+      "en": "Services:",
+      "fr": "Services :",
+      "it": "Servizi:",
+      "de": "Dienstleistungen:"
+    },
+    "المسؤولون المرتبطون بهذا المركز": {
+      "en": "Users linked to this centre",
+      "fr": "Utilisateurs associés à ce centre",
+      "it": "Utenti collegati a questo centro",
+      "de": "Mit diesem Zentrum verknüpfte Benutzer"
+    },
+    "مسؤول المؤسسة": {
+      "en": "Institution owner",
+      "fr": "Responsable de l’établissement",
+      "it": "Responsabile dell’ente",
+      "de": "Einrichtungsverantwortlicher"
+    },
+    "موظف المركز": {
+      "en": "Centre staff member",
+      "fr": "Employé du centre",
+      "it": "Dipendente del centro",
+      "de": "Mitarbeiter des Zentrums"
+    },
+    "حساب مرتبط": {
+      "en": "Linked account",
+      "fr": "Compte associé",
+      "it": "Account collegato",
+      "de": "Verknüpftes Konto"
+    },
+    "لا توجد حسابات مسؤولين أو موظفين مرتبطة بهذا المركز حالياً.": {
+      "en": "No owner or staff accounts are currently linked to this centre.",
+      "fr": "Aucun compte de responsable ou d’employé n’est actuellement associé à ce centre.",
+      "it": "Nessun account di responsabile o dipendente è attualmente collegato a questo centro.",
+      "de": "Derzeit sind diesem Zentrum keine Verantwortlichen- oder Mitarbeiterkonten zugeordnet."
+    },
+    "فروع المركز": {
+      "en": "Centre branches",
+      "fr": "Agences du centre",
+      "it": "Filiali del centro",
+      "de": "Zweigstellen des Zentrums"
+    },
+    "لا توجد بيانات فروع محفوظة في سجل هذا المركز حالياً.": {
+      "en": "No branch information is currently saved in this centre’s record.",
+      "fr": "Aucune information sur les agences n’est actuellement enregistrée dans le dossier de ce centre.",
+      "it": "Non sono attualmente salvate informazioni sulle filiali nel record di questo centro.",
+      "de": "Im Datensatz dieses Zentrums sind derzeit keine Filialinformationen gespeichert."
+    },
+    "عروض هذا المركز وأسعاره فقط": {
+      "en": "This centre’s offers and prices only",
+      "fr": "Offres et tarifs de ce centre uniquement",
+      "it": "Solo offerte e prezzi di questo centro",
+      "de": "Nur Angebote und Preise dieses Zentrums"
+    },
+    "لا توجد عروض مسجلة لهذا المركز.": {
+      "en": "No offers are registered for this centre.",
+      "fr": "Aucune offre n’est enregistrée pour ce centre.",
+      "it": "Non ci sono offerte registrate per questo centro.",
+      "de": "Für dieses Zentrum sind keine Angebote registriert."
+    },
+    "رموز QR الخاصة بهذا المركز": {
+      "en": "QR codes for this centre",
+      "fr": "Codes QR de ce centre",
+      "it": "Codici QR di questo centro",
+      "de": "QR-Codes für dieses Zentrum"
+    },
+    "صادر": {
+      "en": "Issued",
+      "fr": "Émis",
+      "it": "Emesso",
+      "de": "Ausgestellt"
+    },
+    "مستعمل": {
+      "en": "Redeemed",
+      "fr": "Utilisé",
+      "it": "Utilizzato",
+      "de": "Eingelöst"
+    },
+    "ملغى": {
+      "en": "Cancelled",
+      "fr": "Annulé",
+      "it": "Annullato",
+      "de": "Storniert"
+    },
+    "منتهي": {
+      "en": "Expired",
+      "fr": "Expiré",
+      "it": "Scaduto",
+      "de": "Abgelaufen"
+    },
+    "لا توجد رموز صادرة لهذا المركز.": {
+      "en": "No codes have been issued for this centre.",
+      "fr": "Aucun code n’a été émis pour ce centre.",
+      "it": "Non sono stati emessi codici per questo centro.",
+      "de": "Für dieses Zentrum wurden keine Codes ausgestellt."
+    },
+    "سجل استعمال هذا المركز": {
+      "en": "Usage history for this centre",
+      "fr": "Historique d’utilisation de ce centre",
+      "it": "Cronologia utilizzi di questo centro",
+      "de": "Nutzungsverlauf dieses Zentrums"
+    },
+    "لا توجد عمليات استعمال مسجلة.": {
+      "en": "No redemptions are recorded.",
+      "fr": "Aucune utilisation n’est enregistrée.",
+      "it": "Non risultano utilizzi registrati.",
+      "de": "Es sind keine Einlösungen verzeichnet."
+    },
+    "عقود ومستندات وأسعار هذا المركز": {
+      "en": "Contracts, documents and prices for this centre",
+      "fr": "Contrats, documents et tarifs de ce centre",
+      "it": "Contratti, documenti e prezzi di questo centro",
+      "de": "Verträge, Dokumente und Preise dieses Zentrums"
+    },
+    "لا توجد مستندات محفوظة لهذا المركز.": {
+      "en": "No documents are saved for this centre.",
+      "fr": "Aucun document n’est enregistré pour ce centre.",
+      "it": "Non ci sono documenti salvati per questo centro.",
+      "de": "Für dieses Zentrum sind keine Dokumente gespeichert."
+    },
+    "لم تبدأ المراجعة": {
+      "en": "Not yet reviewed",
+      "fr": "Pas encore examiné",
+      "it": "Non ancora esaminato",
+      "de": "Noch nicht geprüft"
+    },
+    "قيد التحقق": {
+      "en": "Verification in progress",
+      "fr": "Vérification en cours",
+      "it": "Verifica in corso",
+      "de": "Prüfung läuft"
+    },
+    "تم التحقق من المعلومات المقدمة": {
+      "en": "Submitted information verified",
+      "fr": "Informations fournies vérifiées",
+      "it": "Informazioni fornite verificate",
+      "de": "Eingereichte Angaben überprüft"
+    },
+    "لم يتم التحقق": {
+      "en": "Not verified",
+      "fr": "Non vérifié",
+      "it": "Non verificato",
+      "de": "Nicht verifiziert"
+    },
+    "السجل التجاري / مستند تسجيل المؤسسة": {
+      "en": "Commercial register / institution registration document",
+      "fr": "Registre du commerce / document d’enregistrement de l’établissement",
+      "it": "Registro delle imprese / documento di registrazione dell’ente",
+      "de": "Handelsregister / Registrierungsdokument der Einrichtung"
+    },
+    "صفة الشخص المخوّل بالتواصل": {
+      "en": "Authority of the authorised contact person",
+      "fr": "Qualité de la personne de contact autorisée",
+      "it": "Qualifica del referente autorizzato",
+      "de": "Befugnis der bevollmächtigten Kontaktperson"
+    },
+    "تأكيد عنوان المركز": {
+      "en": "Confirm centre address",
+      "fr": "Confirmer l’adresse du centre",
+      "it": "Conferma l’indirizzo del centro",
+      "de": "Adresse des Zentrums bestätigen"
+    },
+    "مراجعة قائمة الخدمات المقدمة": {
+      "en": "Review the list of services offered",
+      "fr": "Examiner la liste des services proposés",
+      "it": "Esaminare l’elenco dei servizi offerti",
+      "de": "Angebotene Dienstleistungen prüfen"
+    },
+    "التحقق من وسائل التواصل": {
+      "en": "Verify contact details",
+      "fr": "Vérifier les coordonnées",
+      "it": "Verificare i recapiti",
+      "de": "Kontaktdaten überprüfen"
+    },
+    "لا توجد طلبات انتساب مسجلة حتى الآن. ستظهر هنا طلبات المختبرات والأشعة والعلاج الفيزيائي والمعدات الطبية فور إرسالها.": {
+      "en": "No partner applications have been registered yet. Laboratory, radiology, physiotherapy and medical equipment applications will appear here when submitted.",
+      "fr": "Aucune demande de partenariat n’a encore été enregistrée. Les demandes des laboratoires, centres d’imagerie, centres de physiothérapie et fournisseurs de matériel médical apparaîtront ici dès leur envoi.",
+      "it": "Non sono ancora state registrate richieste di adesione. Le richieste di laboratori, centri di radiologia, fisioterapia e attrezzature mediche appariranno qui al momento dell’invio.",
+      "de": "Bisher wurden keine Partneranträge registriert. Anträge von Laboren, Radiologiezentren, Physiotherapiezentren und Anbietern medizinischer Geräte erscheinen nach dem Absenden hier."
+    }
+  });
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
