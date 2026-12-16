@@ -17,7 +17,7 @@
 
 /* Cache-buster. install-app.js defines RAFIQ_VERSION, but the language
    engine must work on pages that never load it, so we fall back. */
-if (typeof globalThis.RAFIQ_VERSION === 'undefined') globalThis.RAFIQ_VERSION = '73';
+if (typeof globalThis.RAFIQ_VERSION === 'undefined') globalThis.RAFIQ_VERSION = '76';
 
 const RAFIQ_I18N = (function () {
   'use strict';
@@ -2547,6 +2547,10 @@ const RAFIQ_I18N = (function () {
   function translateSource(text, lang) {
     var normalized = normalizeSource(text);
     if (!normalized) return null;
+    // Prefer an exact locale entry for legacy source text. This lets every locale
+    // bundle cover pages whose copy predates the keyed data-i18n system.
+    var localeDirect = translate(normalized, lang || current);
+    if (localeDirect !== null && localeDirect !== '') return localeDirect;
     var direct = extraTranslations[normalized];
     if (direct && direct[lang || current]) return direct[lang || current];
     var key = sourceToKey[normalized];
