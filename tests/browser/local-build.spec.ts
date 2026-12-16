@@ -224,3 +224,35 @@ test("steps calculator keeps opt-out activity in session without writing local h
   const savedLog = await page.evaluate(() => localStorage.getItem("rafiq.steps-calories.log.v1"));
   expect(savedLog).toBeNull();
 });
+
+
+test("Spanish translates headings and document titles across the public route set", async ({ page }) => {
+  const cases = [
+    { path: "/", phrase: "Directorio RAFIQ de centros y servicios médicos en Líbano" },
+    { path: "/laboratories.html", phrase: "Laboratorios médicos" },
+    { path: "/radiology.html", phrase: "Centros de radiología e imágenes médicas" },
+    { path: "/physiotherapy.html", phrase: "Centros de fisioterapia y rehabilitación" },
+    { path: "/medical-equipment.html", phrase: "Venta y alquiler de equipos médicos" },
+    { path: "/hospitals.html", phrase: "Hospitales en Líbano" },
+    { path: "/pharmacies.html", phrase: "Directorio de medicamentos y farmacias en Líbano" },
+    { path: "/clinical-studies.html", phrase: "Estudios clínicos en Líbano" },
+    { path: "/elderly-care.html", phrase: "Atención a personas mayores y familias" },
+    { path: "/walking-challenge.html", phrase: "Reto comunitario de caminata" },
+    { path: "/research-library.html", phrase: "Biblioteca médica y científica" },
+    { path: "/nutrition.html", phrase: "Seguimiento nutricional y cálculo de calorías" },
+    { path: "/faq.html", phrase: "Preguntas frecuentes sobre el directorio de RAFIQ" },
+    { path: "/guide.html", phrase: "¿Cómo se utiliza el directorio de RAFIQ?" }
+  ];
+  for (const item of cases) {
+    const response = await page.goto(ORIGIN + item.path + "?lang=es", { waitUntil: "domcontentloaded" });
+    expect(response?.status(), item.path).toBe(200);
+    await page.waitForFunction(() => document.documentElement.lang === "es" && document.documentElement.dir === "ltr");
+    await expect(page.locator("main"), item.path).toContainText(item.phrase);
+  }
+  await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.documentElement.lang === "es");
+  await page.locator(".ra-lang-btn").click();
+  await page.locator('.ra-lang-menu button[data-lang="ar"]').click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+});
