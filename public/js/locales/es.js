@@ -690,5 +690,47 @@
   "الأسئلة الشائعة | RAFIQ": "Preguntas frecuentes | RAFIQ"
 });
 
+
+  // Spanish coverage for search and the four partner-intake entry pages.
+  Object.assign(dict, {
+    "البحث في دليل RAFIQ | رفيق": "Buscar en el directorio de RAFIQ | Rafiq",
+    "ابحث في دليل RAFIQ الطبي": "Buscar en el directorio médico de RAFIQ",
+    "ابحث بالعربية عن مستشفى أو مختبر أو أشعة أو علاج فيزيائي أو معدات طبية أو منطقة في لبنان": "Busca un hospital, laboratorio, centro de radiología, fisioterapia, equipo médico o localidad de Líbano.",
+    "عبارة البحث": "Término de búsqueda",
+    "بحث": "Buscar",
+    "تقديم طلب إدراج مختبر طبي | RAFIQ": "Solicitar la inclusión de un laboratorio médico | RAFIQ",
+    "تقديم طلب إدراج جهة معدات طبية | RAFIQ": "Solicitar la inclusión de un proveedor de equipos médicos | RAFIQ",
+    "تقديم طلب إدراج مركز علاج فيزيائي | RAFIQ": "Solicitar la inclusión de un centro de fisioterapia | RAFIQ",
+    "تقديم طلب إدراج مركز أشعة وتصوير طبي | RAFIQ": "Solicitar la inclusión de un centro de radiología e imágenes médicas | RAFIQ",
+    "🧪 المختبرات الطبية": "🧪 Laboratorios médicos",
+    "🦽 بيع وتأجير المعدات الطبية": "🦽 Venta y alquiler de equipos médicos",
+    "🦿 مراكز العلاج الفيزيائي": "🦿 Centros de fisioterapia",
+    "🏥 مراكز الأشعة والتصوير الطبي": "🏥 Centros de radiología e imágenes médicas",
+    "تقديم طلب إدراج مختبر طبي": "Solicitar la inclusión de un laboratorio médico",
+    "تقديم طلب إدراج جهة معدات طبية": "Solicitar la inclusión de un proveedor de equipos médicos",
+    "تقديم طلب إدراج مركز علاج فيزيائي": "Solicitar la inclusión de un centro de fisioterapia",
+    "تقديم طلب": "Enviar solicitud",
+    "النموذج مخصص للمختبرات الطبية الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ": "Este formulario está destinado a laboratorios médicos que desean solicitar su inclusión y que la administración de RAFIQ revise sus datos.",
+    "النموذج مخصص للمؤسسات العاملة في بيع وتأجير المعدات الطبية والراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ": "Este formulario está destinado a proveedores de venta y alquiler de equipos médicos que desean solicitar su inclusión y que la administración de RAFIQ revise sus datos.",
+    "النموذج مخصص لمراكز العلاج الفيزيائي والتأهيل الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ": "Este formulario está destinado a centros de fisioterapia y rehabilitación que desean solicitar su inclusión y que la administración de RAFIQ revise sus datos.",
+    "النموذج مخصص لمراكز الأشعة والتصوير الطبي الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ": "Este formulario está destinado a centros de radiología e imágenes médicas que desean solicitar su inclusión y que la administración de RAFIQ revise sus datos.",
+    "📲 تثبيت RAFIQ": "📲 Instalar RAFIQ",
+    "فتح صفحة الاختصاص والخدمات": "Abrir la página de especialidad y servicios",
+    "فتح المنصة الرئيسية": "Abrir la página principal",
+    "الانتقال إلى نموذج الطلب": "Ir al formulario de solicitud",
+    "إرسال الطلب لا يعني الموافقة أو النشر": "Enviar la solicitud no implica su aprobación ni publicación.",
+    "يصل الطلب إلى ملف طلبات هذا الاختصاص في لوحة إدارة RAFIQ، وتراجعه الإدارة قبل إنشاء ملف المركز": "La solicitud llega a la sección de esta especialidad en el panel de administración de RAFIQ. La administración la revisa antes de crear el expediente del centro.",
+    "ولا يُنشر أي مركز إلا بعد التحقق واستكمال المتطلبات والعقد وتفعيل النشر من الإدارة": "Ningún centro se publica hasta que la administración complete la verificación, los requisitos, el contrato y autorice su publicación.",
+    "جارٍ تحميل نموذج التقديم…": "Cargando el formulario de solicitud…",
+    "إذا لم يظهر النموذج، حدّث الصفحة أو تواصل مع إدارة RAFIQ": "Si el formulario no aparece, actualiza la página o contacta con la administración de RAFIQ.",
+    "العودة إلى صفحة الاختصاص": "Volver a la página de la especialidad",
+    "الصفحة الرئيسية": "Página principal",
+    "التواصل مع إدارة RAFIQ": "Contactar con la administración de RAFIQ",
+    "© RAFIQ | جميع الطلبات تخضع لمراجعة الإدارة": "© RAFIQ | Todas las solicitudes están sujetas a revisión administrativa",
+    "الرئيسية": "Inicio",
+    "دليل الخدمات": "Directorio de servicios",
+    "العودة إلى RAFIQ": "Volver a RAFIQ"
+  });
+
   RAFIQ_I18N.register('es', dict);
 })();
