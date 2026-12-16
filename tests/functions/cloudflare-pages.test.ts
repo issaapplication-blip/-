@@ -792,7 +792,7 @@ test("Spanish is an additional language: all existing locales remain and Spanish
   expect(globalI18n).toContain("code: 'de', label: 'Deutsch'");
   expect(globalI18n).toContain("code: 'es', label: 'Español'");
   expect(globalI18n).toContain("var DEFAULT = 'ar';");
-  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '73'");
+  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '74'");
   expect(spanishLocale).toContain("RAFIQ_I18N.register('es', dict)");
   expect(spanishLocale).toContain("'lang.note': 'Elige un idioma");
   expect(spanishLocale).toContain("'nav.home': 'Inicio'");
