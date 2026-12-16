@@ -1847,6 +1847,256 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+  /* Additional exact-match translations for remaining partner form and portal runtime text. */
+  Object.assign(extraTranslations, {
+    "هذا نموذج طلب إدراج وتعاقد للمؤسسات والجهات الصحية فقط. إرسال الطلب لا يعني قبول المركز أو نشره؛ تراجع إدارة RAFIQ المعلومات وتتواصل مع الجهة لاستكمال التحقق والعقد.": {
+      "en": "This is a listing and contracting application for healthcare institutions only. Submission does not mean acceptance or publication; RAFIQ management reviews the information and contacts the institution to complete verification and contracting.",
+      "fr": "Ce formulaire de référencement et de contractualisation est réservé aux établissements de santé. L’envoi ne vaut ni acceptation ni publication ; l’administration de RAFIQ examine les informations et contacte l’établissement pour terminer la vérification et la contractualisation.",
+      "it": "Questo modulo di inserimento e convenzionamento è riservato agli enti sanitari. L’invio non comporta accettazione o pubblicazione; la direzione RAFIQ esamina le informazioni e contatta l’ente per completare la verifica e l’accordo.",
+      "de": "Dieses Aufnahme- und Vertragsformular ist ausschließlich für Gesundheitseinrichtungen bestimmt. Die Einreichung bedeutet keine Annahme oder Veröffentlichung; die RAFIQ-Verwaltung prüft die Angaben und kontaktiert die Einrichtung zur Verifizierung und zum Vertragsabschluss."
+    },
+    "إرسال طلب تسجيل المؤسسة إلى RAFIQ": {
+      "en": "Submit institution registration request to RAFIQ",
+      "fr": "Envoyer la demande d’inscription de l’établissement à RAFIQ",
+      "it": "Invia la richiesta di registrazione dell’ente a RAFIQ",
+      "de": "Registrierungsantrag der Einrichtung an RAFIQ senden"
+    },
+    "جارٍ إرسال الطلب…": {
+      "en": "Submitting request…",
+      "fr": "Envoi de la demande…",
+      "it": "Invio della richiesta…",
+      "de": "Antrag wird gesendet…"
+    },
+    "تم إرسال طلبك بنجاح. رقم المتابعة:": {
+      "en": "Your request was submitted successfully. Reference number:",
+      "fr": "Votre demande a été envoyée. Numéro de suivi :",
+      "it": "La richiesta è stata inviata correttamente. Numero di riferimento:",
+      "de": "Ihr Antrag wurde erfolgreich übermittelt. Referenznummer:"
+    },
+    ". ستراجع الإدارة البيانات وتتواصل مع الشخص المسؤول.": {
+      "en": ". Management will review the information and contact the responsible person.",
+      "fr": ". L’administration examinera les informations et contactera la personne responsable.",
+      "it": ". La direzione esaminerà le informazioni e contatterà il referente.",
+      "de": ". Die Verwaltung prüft die Angaben und kontaktiert die zuständige Person."
+    },
+    "تم استلام طلب حديث باستخدام بيانات التواصل نفسها. يرجى الانتظار أو التواصل مع الإدارة.": {
+      "en": "A recent request using the same contact details has already been received. Please wait or contact management.",
+      "fr": "Une demande récente utilisant les mêmes coordonnées a déjà été reçue. Veuillez patienter ou contacter l’administration.",
+      "it": "È già stata ricevuta una richiesta recente con gli stessi recapiti. Attendi o contatta la direzione.",
+      "de": "Ein kürzlich eingereichter Antrag mit denselben Kontaktdaten ist bereits eingegangen. Bitte warten Sie oder wenden Sie sich an die Verwaltung."
+    },
+    "عكار": {
+      "en": "Akkar",
+      "fr": "Akkar",
+      "it": "Akkar",
+      "de": "Akkar"
+    },
+    "طرابلس": {
+      "en": "Tripoli",
+      "fr": "Tripoli",
+      "it": "Tripoli",
+      "de": "Tripolis"
+    },
+    "المنية": {
+      "en": "Minieh",
+      "fr": "Minieh",
+      "it": "Minieh",
+      "de": "Minieh"
+    },
+    "الضنية": {
+      "en": "Danniyeh",
+      "fr": "Danniyeh",
+      "it": "Dinniyeh",
+      "de": "Dinniyeh"
+    },
+    "زغرتا": {
+      "en": "Zgharta",
+      "fr": "Zgharta",
+      "it": "Zgharta",
+      "de": "Zgharta"
+    },
+    "إهدن": {
+      "en": "Ehden",
+      "fr": "Ehden",
+      "it": "Ehden",
+      "de": "Ehden"
+    },
+    "الكورة": {
+      "en": "Koura",
+      "fr": "Koura",
+      "it": "Koura",
+      "de": "Koura"
+    },
+    "بشري": {
+      "en": "Bsharri",
+      "fr": "Bcharré",
+      "it": "Bsharri",
+      "de": "Bcharre"
+    },
+    "مجدليا": {
+      "en": "Majdalaya",
+      "fr": "Majdalaya",
+      "it": "Majdalaya",
+      "de": "Majdalaya"
+    },
+    "أبي سمراء": {
+      "en": "Abi Samra",
+      "fr": "Abi Samra",
+      "it": "Abi Samra",
+      "de": "Abi Samra"
+    },
+    "بيروت": {
+      "en": "Beirut",
+      "fr": "Beyrouth",
+      "it": "Beirut",
+      "de": "Beirut"
+    },
+    "جبل لبنان": {
+      "en": "Mount Lebanon",
+      "fr": "Mont-Liban",
+      "it": "Monte Libano",
+      "de": "Libanonberg"
+    },
+    "كسروان": {
+      "en": "Keserwan",
+      "fr": "Kesrouan",
+      "it": "Keserwan",
+      "de": "Keserwan"
+    },
+    "جبيل": {
+      "en": "Byblos",
+      "fr": "Byblos",
+      "it": "Biblo",
+      "de": "Byblos"
+    },
+    "البقاع": {
+      "en": "Bekaa",
+      "fr": "Békaa",
+      "it": "Beqaa",
+      "de": "Bekaa"
+    },
+    "بعلبك الهرمل": {
+      "en": "Baalbek-Hermel",
+      "fr": "Baalbek-Hermel",
+      "it": "Baalbek-Hermel",
+      "de": "Baalbek-Hermel"
+    },
+    "الجنوب": {
+      "en": "South Lebanon",
+      "fr": "Liban-Sud",
+      "it": "Libano meridionale",
+      "de": "Südlibanon"
+    },
+    "النبطية": {
+      "en": "Nabatieh",
+      "fr": "Nabatiyeh",
+      "it": "Nabatiyeh",
+      "de": "Nabatäa"
+    },
+    "منطقة أخرى": {
+      "en": "Other area",
+      "fr": "Autre région",
+      "it": "Altra zona",
+      "de": "Anderes Gebiet"
+    },
+    "تعذر إنشاء معرّف آمن لهذا الجهاز.": {
+      "en": "Could not create a secure identifier for this device.",
+      "fr": "Impossible de créer un identifiant sécurisé pour cet appareil.",
+      "it": "Impossibile creare un identificativo sicuro per questo dispositivo.",
+      "de": "Für dieses Gerät konnte keine sichere Kennung erstellt werden."
+    },
+    "جهاز المدير": {
+      "en": "Administrator device",
+      "fr": "Appareil de l’administrateur",
+      "it": "Dispositivo amministratore",
+      "de": "Administratorgerät"
+    },
+    "تعذر تسجيل هذا الجهاز. فعّل التخزين المحلي في المتصفح ثم أعد المحاولة.": {
+      "en": "Could not register this device. Enable browser local storage and try again.",
+      "fr": "Impossible d’enregistrer cet appareil. Activez le stockage local du navigateur puis réessayez.",
+      "it": "Impossibile registrare questo dispositivo. Attiva l’archiviazione locale del browser e riprova.",
+      "de": "Dieses Gerät konnte nicht registriert werden. Aktivieren Sie den lokalen Browserspeicher und versuchen Sie es erneut."
+    },
+    "جهاز غير محدد": {
+      "en": "Unknown device",
+      "fr": "Appareil non identifié",
+      "it": "Dispositivo sconosciuto",
+      "de": "Unbekanntes Gerät"
+    },
+    "تعذر التحقق من حد الأجهزة المسموح به. لا يمكن استخدام البوابة حتى تفعيل تسجيل الجهازين من الإدارة.": {
+      "en": "Could not verify the device limit. The portal cannot be used until device registration is enabled by management.",
+      "fr": "Impossible de vérifier la limite d’appareils. Le portail reste inaccessible jusqu’à l’activation de l’enregistrement des appareils par l’administration.",
+      "it": "Impossibile verificare il limite dei dispositivi. Il portale non può essere utilizzato finché la direzione non abilita la registrazione dei dispositivi.",
+      "de": "Das Gerätelimit konnte nicht überprüft werden. Das Portal kann erst genutzt werden, wenn die Verwaltung die Geräteregistrierung aktiviert."
+    },
+    "وصل المركز إلى الحد الأقصى: جهازان مسجلان. تواصل مع الإدارة لإلغاء ربط جهاز قديم.": {
+      "en": "The centre has reached its limit: two devices are registered. Contact management to unlink an old device.",
+      "fr": "Le centre a atteint sa limite : deux appareils sont enregistrés. Contactez l’administration pour dissocier un ancien appareil.",
+      "it": "Il centro ha raggiunto il limite: sono registrati due dispositivi. Contatta la direzione per scollegare un vecchio dispositivo.",
+      "de": "Das Zentrum hat sein Limit erreicht: Zwei Geräte sind registriert. Wenden Sie sich an die Verwaltung, um ein altes Gerät zu entkoppeln."
+    },
+    "المراكز المسجلة": {
+      "en": "Registered centres",
+      "fr": "Centres enregistrés",
+      "it": "Centri registrati",
+      "de": "Registrierte Zentren"
+    },
+    "مراكز بعقود فعالة": {
+      "en": "Centres with active contracts",
+      "fr": "Centres avec contrats actifs",
+      "it": "Centri con contratti attivi",
+      "de": "Zentren mit aktiven Verträgen"
+    },
+    "إجمالي الإحالات": {
+      "en": "Total referrals",
+      "fr": "Total des recommandations",
+      "it": "Totale segnalazioni",
+      "de": "Empfehlungen insgesamt"
+    },
+    "معاملات مكتملة": {
+      "en": "Completed transactions",
+      "fr": "Transactions terminées",
+      "it": "Transazioni completate",
+      "de": "Abgeschlossene Transaktionen"
+    },
+    "لا توجد إشعارات محفوظة حالياً.": {
+      "en": "There are no saved notifications at this time.",
+      "fr": "Aucune notification enregistrée pour le moment.",
+      "it": "Al momento non ci sono notifiche salvate.",
+      "de": "Derzeit sind keine Benachrichtigungen gespeichert."
+    },
+    "رمز QR غير مكتمل أو غير صالح.": {
+      "en": "The QR code is incomplete or invalid.",
+      "fr": "Le code QR est incomplet ou invalide.",
+      "it": "Il codice QR è incompleto o non valido.",
+      "de": "Der QR-Code ist unvollständig oder ungültig."
+    },
+    "تعذر تحميل بيانات الإشراف:": {
+      "en": "Could not load supervisor data:",
+      "fr": "Impossible de charger les données de supervision :",
+      "it": "Impossibile caricare i dati di supervisione:",
+      "de": "Betreuungsdaten konnten nicht geladen werden:"
+    },
+    "تحقق من صلاحيات قاعدة البيانات.": {
+      "en": "Check the database permissions.",
+      "fr": "Vérifiez les autorisations de la base de données.",
+      "it": "Verifica i permessi del database.",
+      "de": "Überprüfen Sie die Datenbankberechtigungen."
+    },
+    "لا توجد طلبات تسجيل واردة لهذا الاختصاص حالياً.": {
+      "en": "There are currently no registration requests for this specialty.",
+      "fr": "Aucune demande d’inscription n’est actuellement reçue pour cette spécialité.",
+      "it": "Al momento non ci sono richieste di registrazione per questa specialità.",
+      "de": "Für dieses Fachgebiet liegen derzeit keine Registrierungsanträge vor."
+    },
+    "لا توجد طلبات تطابق عوامل التصفية الحالية. غيّر الاختصاص أو الحالة أو عبارة البحث.": {
+      "en": "No requests match the current filters. Change the specialty, status or search term.",
+      "fr": "Aucune demande ne correspond aux filtres actuels. Modifiez la spécialité, le statut ou le terme recherché.",
+      "it": "Nessuna richiesta corrisponde ai filtri attuali. Modifica la specialità, lo stato o il termine di ricerca.",
+      "de": "Keine Anträge entsprechen den aktuellen Filtern. Ändern Sie Fachgebiet, Status oder Suchbegriff."
+    }
+  });
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
