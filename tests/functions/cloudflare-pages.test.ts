@@ -206,7 +206,7 @@ const currentPublicCopyKeys = [
 ];
 
 test("current RAFIQ homepage copy has non-empty translations in all five supported languages", () => {
-  for (const language of ["ar", "en", "fr", "it", "de"]) {
+  for (const language of ["ar", "en", "fr", "it", "de", "es"]) {
     const bundle = read(`public/js/locales/${language}.js`);
     for (const key of currentPublicCopyKeys) {
       expect(bundle).toContain(JSON.stringify(key));
@@ -829,4 +829,25 @@ test("Cloudflare Pages branch previews receive noindex without changing producti
   expect(build).toContain('pages_branch = os.environ.get("CF_PAGES_BRANCH", "")');
   expect(build).toContain('pages_branch != "ui-rafiq-global-header-and-s"');
   expect(build).toContain('"  X-Robots-Tag: noindex, nofollow, noarchive"');
+});
+
+
+test("Spanish locale translates legacy source copy across all public directory pages", () => {
+  expect(spanishLocale).toContain("Spanish legacy-page copy");
+  expect(globalI18n).toContain("var localeDirect = translate(normalized, lang || current)");
+  const requiredSpanishCopy = [
+    "دليل المراكز والخدمات الطبية المعتمدة",
+    "المختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، ومراكز بيع وتأجير المعدات الطبية.",
+    "الدراسات السريرية في لبنان",
+    "دليل رعاية كبار السن والعائلة",
+    "تحدّي المشي المجتمعي",
+    "المكتبة الطبية والعلمية",
+    "التغذية الصحية وحساب السعرات",
+    "العروض والخصومات المعتمدة",
+    "الدفع المسبق عبر Whish Money فقط. لا ترسل ملفات CV أو مستندات شخصية قبل تأكيد الدفع من إدارة RAFIQ. لا تشارك كلمة مرور Whish أو رمز OTP."
+  ];
+  for (const source of requiredSpanishCopy) expect(spanishLocale).toContain(JSON.stringify(source));
+  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '74'");
+  expect(serviceWorker).toContain('"/js/locales/es.js?v=74"');
+  expect(serviceWorker).toContain('rafig-v123-20261216');
 });
