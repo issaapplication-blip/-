@@ -665,5 +665,30 @@
   "الشعار الرسمي لمنصة RAFIQ | رفيق": "Logotipo oficial de la plataforma RAFIQ | Rafiq"
 });
 
+  // Explicit Spanish titles and headings for the public route set.
+  Object.assign(dict, {
+  "RAFIQ | رفيق — دليل المراكز الطبية في لبنان": "RAFIQ | Rafiq — Directorio de centros médicos en Líbano",
+  "المختبرات الطبية | RAFIQ رفيق": "Laboratorios médicos | RAFIQ Rafiq",
+  "🧪 المختبرات الطبية": "🧪 Laboratorios médicos",
+  "مراكز الأشعة والتصوير الطبي | RAFIQ رفيق": "Centros de radiología e imágenes médicas | RAFIQ Rafiq",
+  "🩻 مراكز الأشعة والتصوير الطبي": "🩻 Centros de radiología e imágenes médicas",
+  "مراكز العلاج الفيزيائي والتأهيل | RAFIQ رفيق": "Centros de fisioterapia y rehabilitación | RAFIQ Rafiq",
+  "🦿 مراكز العلاج الفيزيائي والتأهيل": "🦿 Centros de fisioterapia y rehabilitación",
+  "بيع وتأجير المعدات الطبية | RAFIQ رفيق": "Venta y alquiler de equipos médicos | RAFIQ Rafiq",
+  "🦽 بيع وتأجير المعدات الطبية": "🦽 Venta y alquiler de equipos médicos",
+  "دليل المستشفيات في لبنان | RAFIQ": "Directorio de hospitales en Líbano | RAFIQ",
+  "💊 دليل الأدوية والصيدليات في لبنان": "💊 Directorio de medicamentos y farmacias en Líbano",
+  "دليل الأدوية والصيدليات | RAFIQ": "Directorio de medicamentos y farmacias | RAFIQ",
+  "الدراسات السريرية في لبنان | RAFIQ": "Estudios clínicos en Líbano | RAFIQ",
+  "رعاية كبار السن والعائلة": "Atención a personas mayores y familias",
+  "رعاية كبار السن والعائلة | RAFIQ": "Atención a personas mayores y familias | RAFIQ",
+  "🚶 تحدّي المشي المجتمعي": "🚶 Reto comunitario de caminata",
+  "تحدي المشي المجتمعي | RAFIQ": "Reto comunitario de caminata | RAFIQ",
+  "المكتبة الطبية والعلمية | RAFIQ": "Biblioteca médica y científica | RAFIQ",
+  "متابع التغذية وحساب السعرات": "Seguimiento nutricional y cálculo de calorías",
+  "التغذية الصحية وحساب السعرات | RAFIQ": "Nutrición saludable y cálculo de calorías | RAFIQ",
+  "الأسئلة الشائعة | RAFIQ": "Preguntas frecuentes | RAFIQ"
+});
+
   RAFIQ_I18N.register('es', dict);
 })();
