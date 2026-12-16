@@ -71,7 +71,7 @@ var ASSETS = [
   "/js/rafiq-welcome.js",
   "/js/rafig-locations.js",
   "/assets/rafig-logo.png",
-  "/assets/rafig-logo-official.webp",
+  "/assets/rafig-logo-official.webp?v=2",
   "/icon-192.png",
   "/icon-512.png",
   "/icon-maskable-512.png",
