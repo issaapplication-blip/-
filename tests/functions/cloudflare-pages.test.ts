@@ -792,7 +792,7 @@ test("Spanish is an additional language: all existing locales remain and Spanish
   expect(globalI18n).toContain("code: 'de', label: 'Deutsch'");
   expect(globalI18n).toContain("code: 'es', label: 'Español'");
   expect(globalI18n).toContain("var DEFAULT = 'ar';");
-  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '74'");
+  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '75'");
   expect(spanishLocale).toContain("RAFIQ_I18N.register('es', dict)");
   expect(spanishLocale).toContain("'lang.note': 'Elige un idioma");
   expect(spanishLocale).toContain("'nav.home': 'Inicio'");
@@ -800,7 +800,7 @@ test("Spanish is an additional language: all existing locales remain and Spanish
   const spanishKeys = new Set(keys(spanishLocale));
   for (const key of keys(arabicLocale)) expect(spanishKeys.has(key), `Missing Spanish translation: ${key}`).toBe(true);
   expect(build).toContain('test -f "$OUT_DIR/js/locales/es.js"');
-  expect(serviceWorker).toContain('"/js/locales/es.js?v=74"');
+  expect(serviceWorker).toContain('"/js/locales/es.js?v=75"');
 });
 
 test("public membership UI does not call a non-public Supabase count RPC", () => {
@@ -849,5 +849,5 @@ test("Spanish locale translates legacy source copy across all public directory p
   for (const source of requiredSpanishCopy) expect(spanishLocale).toContain(JSON.stringify(source));
   expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '74'");
   expect(serviceWorker).toContain('"/js/locales/es.js?v=74"');
-  expect(serviceWorker).toContain('rafig-v123-20261216');
+  expect(serviceWorker).toContain('rafig-v124-20261216');
 });
