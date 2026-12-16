@@ -69,7 +69,7 @@ test("built Cloudflare headers keep no-referrer scoped to private pages", () => 
 
 
 test("homepage is informational and routes users to all four unchanged specialty pages", async ({ page }) => {
-  await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
   await expect(page.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
   for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
