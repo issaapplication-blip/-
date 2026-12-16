@@ -68,6 +68,18 @@ test("built Cloudflare headers keep no-referrer scoped to private pages", () => 
 });
 
 
+test("Spanish locale bundle loads, switches the document to LTR, and translates the shared navigation", async ({ page }) => {
+  await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.documentElement.lang === "es" && document.documentElement.dir === "ltr");
+  await expect(page.locator(".ra-lang-btn")).toContainText("Español");
+  await expect(page.locator('.topbar-menu a[href="/"]')).toHaveText("Inicio");
+  await page.locator(".ra-lang-btn").click();
+  await expect(page.locator('.ra-lang-menu button[data-lang="es"]')).toBeVisible();
+  await page.locator('.ra-lang-menu button[data-lang="es"]').click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+});
+
 test("homepage is informational and routes users to all four unchanged specialty pages", async ({ page }) => {
   await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
