@@ -195,7 +195,7 @@ for name in targets:
             raise SystemExit("Unclosed specialty form header: "+name)
         header=html[start:end]
         if 'src="/assets/rafig-logo-official.webp"' in header:
-            header=re.sub(r'<img\b(?=[^>]*\bsrc="/assets/rafig-logo\.png")[^>]*>\s*', "", header, count=1)
+            header=re.sub(r'<img\b(?=[^>]*\bsrc="/assets/rafig-logo-official\.webp")[^>]*>\s*', "", header, count=1)
             html=html[:start]+header+html[end:]
             brand='<div class="rafig-join-brand" style="display:flex;justify-content:center;margin:10px auto 4px"><img src="/assets/rafig-logo-official.webp" alt="شعار RAFIQ" style="display:block;width:min(150px,38vw);height:auto;border-radius:18px"></div>\n'
             html=html.replace('<header class="card">',brand+'<header class="card">',1)
