@@ -1,7 +1,7 @@
 /* ==========================================================
    RAFIQ | رفيق — language engine
    ------------------------------------------------------------
-   One button at the top-left of every page, five languages.
+   One button at the top-left of every page, six languages.
 
    Design rules, in order of importance:
      1. Never show a blank string. Anything with no translation
@@ -27,7 +27,8 @@ const RAFIQ_I18N = (function () {
     { code: 'en', label: 'English',  flag: '🇬🇧', dir: 'ltr' },
     { code: 'fr', label: 'Français', flag: '🇫🇷', dir: 'ltr' },
     { code: 'it', label: 'Italiano', flag: '🇮🇹', dir: 'ltr' },
-    { code: 'de', label: 'Deutsch', flag: '🇩🇪', dir: 'ltr' }
+    { code: 'de', label: 'Deutsch', flag: '🇩🇪', dir: 'ltr' },
+    { code: 'es', label: 'Español', flag: '🇪🇸', dir: 'ltr' }
   ];
 
   var DEFAULT = 'ar';
@@ -2677,7 +2678,7 @@ const RAFIQ_I18N = (function () {
     // Keep Open Graph locale aligned with the selected language.
     var ogLocale = document.querySelector('meta[property="og:locale"]');
     if (ogLocale) {
-      var localeCodes = { ar: 'ar_LB', en: 'en_US', fr: 'fr_FR', it: 'it_IT', de: 'de_DE' };
+      var localeCodes = { ar: 'ar_LB', en: 'en_US', fr: 'fr_FR', it: 'it_IT', de: 'de_DE', es: 'es_ES' };
       ogLocale.setAttribute('content', localeCodes[code] || 'ar_LB');
     }
 
