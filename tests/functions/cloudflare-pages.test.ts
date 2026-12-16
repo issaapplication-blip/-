@@ -20,6 +20,7 @@ const mapPage = read("public/map.html");
 const homepage = read("public/index.html");
 const aboutPage = read("public/about-rafiq.html");
 const globalI18n = read("public/i18n.js");
+const spanishLocale = read("public/js/locales/es.js");
 const serviceWorker = read("public/sw.js");
 const installApp = read("public/install-app.js");
 const installPwa = read("public/install-pwa.js");
@@ -780,6 +781,16 @@ test("public discovery pages use the official Pages origin and complete social m
 test("explicit language query overrides stored language and accepts only supported codes", () => {
   expect(globalI18n).toContain("new URLSearchParams(window.location.search)");
   expect(globalI18n).toContain("if (isKnown(queryLang)) { write(queryLang); return queryLang; }");
+});
+
+test("Spanish is registered as the sixth language and its bundle is shipped and cached", () => {
+  expect(globalI18n).toContain("code: 'es', label: 'Español'");
+  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '73'");
+  expect(spanishLocale).toContain("RAFIQ_I18N.register('es', dict)");
+  expect(spanishLocale).toContain("'lang.note': 'Elige un idioma");
+  expect(spanishLocale).toContain("'nav.home': 'Inicio'");
+  expect(build).toContain('test -f "$OUT_DIR/js/locales/es.js"');
+  expect(serviceWorker).toContain('"/js/locales/es.js?v=73"');
 });
 
 test("public membership UI does not call a non-public Supabase count RPC", () => {
