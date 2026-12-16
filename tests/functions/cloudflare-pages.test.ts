@@ -796,7 +796,7 @@ test("Spanish is an additional language: all existing locales remain and Spanish
   expect(spanishLocale).toContain("RAFIQ_I18N.register('es', dict)");
   expect(spanishLocale).toContain("'lang.note': 'Elige un idioma");
   expect(spanishLocale).toContain("'nav.home': 'Inicio'");
-  const keys = (source: string) => Array.from(source.matchAll(/^\\s*['"]([^'"]+)['"]\\s*:/gm), match => match[1]);
+  const keys = (source: string) => Array.from(source.matchAll(/^\s*['"]([^'"]+)['"]\s*:/gm), match => match[1]);
   const spanishKeys = new Set(keys(spanishLocale));
   for (const key of keys(arabicLocale)) expect(spanishKeys.has(key), `Missing Spanish translation: ${key}`).toBe(true);
   expect(build).toContain('test -f "$OUT_DIR/js/locales/es.js"');
