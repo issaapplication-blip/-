@@ -276,7 +276,7 @@ test("Spanish translates full specialty-page introductions, dynamic directory st
     await page.goto(ORIGIN + item.path + "?lang=es", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".lead")).toContainText(item.phrase);
     const lead = await page.locator(".lead").innerText();
-    expect(lead).not.toMatch(/[\\u0600-\\u06FF]/);
+    expect(lead).not.toMatch(/[\u0600-\u06FF]/);
   }
   await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
   await expect.poll(() => page.evaluate(() => (window as any).RAFIQ_I18N?.current)).toBe("es");
