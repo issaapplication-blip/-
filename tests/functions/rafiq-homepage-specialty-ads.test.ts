@@ -17,6 +17,10 @@ test("the homepage uses the official logo and displays separate specialty ad fol
   expect(ads).toContain('from("rafiq_partner_ads")');
   expect(ads).toContain('.eq("status","approved")');
   expect(ads).toContain('SPECIALTIES.map(x=>x.key)');
+  expect(ads).toContain('await loadSpecialtyAds(db)');
+  expect(ads).not.toContain(';\\n      await loadSpecialtyAds(db);');
+  expect(home).toContain('rafiq-approved-offers.js?v=2');
+  expect(read("ops/build-cloudflare-pages.sh")).toContain('rafig-logo-official.webp');
 });
 
 test("the four registration forms, administrator ad review, and center portal retain their shared workflow", () => {

@@ -126,7 +126,8 @@
       return;
     }
     try {
-      const db = window.supabase.createClient(SUPABASE_URL,PUBLISHABLE_KEY);\n      await loadSpecialtyAds(db);
+      const db = window.supabase.createClient(SUPABASE_URL,PUBLISHABLE_KEY);
+      await loadSpecialtyAds(db);
       const {data,error} = await db.from("rafig_discount_offers")
         .select("center_name,service_type,offer_title,approved_discount_label,coupon_code,branches,regions,terms,starts_on,ends_on")
         .eq("review_status","approved")
