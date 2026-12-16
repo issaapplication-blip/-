@@ -847,7 +847,7 @@ test("Spanish locale translates legacy source copy across all public directory p
     "الدفع المسبق عبر Whish Money فقط. لا ترسل ملفات CV أو مستندات شخصية قبل تأكيد الدفع من إدارة RAFIQ. لا تشارك كلمة مرور Whish أو رمز OTP."
   ];
   for (const source of requiredSpanishCopy) expect(spanishLocale).toContain(JSON.stringify(source));
-  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '74'");
-  expect(serviceWorker).toContain('"/js/locales/es.js?v=74"');
+  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '75'");
+  expect(serviceWorker).toContain('"/js/locales/es.js?v=75"');
   expect(serviceWorker).toContain('rafig-v124-20261216');
 });
