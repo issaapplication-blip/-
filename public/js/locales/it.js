@@ -472,5 +472,41 @@
     "hospitals.source.note": "Fonti dell’elenco: Ministero della Salute Pubblica libanese. La presenza nell’elenco non implica una partnership commerciale, un’approvazione pubblicitaria o un accordo di sconto con RAFIQ.",
   };
 
+  Object.assign(dict, {
+  "home.hero.eyebrow": "🇱🇧 Piattaforma informativa e pubblicitaria per gli operatori sanitari in Libano",
+  "home.hero.lead.suffix": "presenta alle famiglie ospedali, laboratori, centri di radiologia e diagnostica per immagini, centri di fisioterapia e fornitori di attrezzature mediche in Libano. L’amministrazione RAFIQ verifica le informazioni degli operatori e gli annunci prima della pubblicazione.",
+  "home.hero.region": "Da Dinniyeh a tutto il Libano",
+  "home.hero.promise": "Assistenza più chiara, informazioni affidabili e partnership sanitarie responsabili.",
+  "home.hero.value.verified": "🛡️ Informazioni verificate",
+  "home.hero.value.partnership": "🤝 Partnership sanitaria",
+  "home.hero.value.family": "❤️ Assistenza alla famiglia",
+  "home.photo.credit": "Sfondo: valle di Qamamin nel distretto di Dinniyeh — foto di Aedallou,",
+  "home.photo.source": "Wikimedia Commons",
+  "home.photo.license": "con licenza",
+  "home.services.title": "I servizi RAFIQ in breve",
+  "home.services.intro": "La homepage ha esclusivamente finalità informative e orientative. Non inviare richieste di adesione o moduli di registrazione da questa pagina; ogni specialità ha una pagina dedicata e l’amministrazione verifica i dati dei fornitori prima dell’approvazione e della pubblicazione.",
+  "home.service.lab.title": "🧪 Laboratori medici",
+  "home.service.lab.description": "Elenco dei servizi di analisi mediche e test di laboratorio in base alle attrezzature disponibili.",
+  "home.service.lab.cta": "Esplora i laboratori",
+  "home.service.radiology.title": "🩻 Radiologia e diagnostica per immagini",
+  "home.service.radiology.description": "Informazioni su radiografie, ecografie, TAC e risonanze magnetiche quando disponibili presso il centro.",
+  "home.service.radiology.cta": "Esplora i centri di radiologia",
+  "home.service.physio.title": "🦿 Centri di fisioterapia",
+  "home.service.physio.description": "Elenco dei servizi di fisioterapia, riabilitazione e mobilità funzionale.",
+  "home.service.physio.cta": "Esplora i centri di fisioterapia",
+  "home.service.equipment.title": "🛏️ Vendita e noleggio di attrezzature mediche",
+  "home.service.equipment.description": "Elenco dei fornitori di dispositivi e forniture mediche in vendita o a noleggio.",
+  "home.service.equipment.cta": "Esplora le attrezzature mediche",
+  "home.ads.title": "Annunci approvati per specialità",
+  "home.ads.loading": "Caricamento degli annunci approvati per specialità…",
+  "home.ads.legacyTitle": "Annunci approvati per specialità",
+  "home.ads.loadingLegacy": "Caricamento delle offerte approvate…",
+  "home.ads.view": "Visualizza specialità",
+  "home.ads.empty": "Al momento non ci sono annunci approvati e attivi per questa specialità.",
+  "home.ads.approved": "Annuncio approvato",
+  "home.ads.call": "Chiama",
+  "home.ads.whatsapp": "WhatsApp",
+  "home.ads.website": "Sito web"
+});
   RAFIQ_I18N.register('it', dict);
 })();

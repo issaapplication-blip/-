@@ -474,5 +474,41 @@
     "hospitals.source.note": "Directory sources: Lebanese Ministry of Public Health. A listing does not imply a commercial partnership, advertising approval, or discount agreement with RAFIQ.",
   };
 
+  Object.assign(dict, {
+  "home.hero.eyebrow": "🇱🇧 An information and advertising platform for healthcare providers in Lebanon",
+  "home.hero.lead.suffix": "introduces families to hospitals, laboratories, radiology and imaging centers, physiotherapy centers, and medical equipment suppliers in Lebanon. Provider details and advertisements are reviewed and verified by RAFIQ administration before publication.",
+  "home.hero.region": "From Dinniyeh to all of Lebanon",
+  "home.hero.promise": "Clearer care, trusted information, and responsible healthcare partnerships.",
+  "home.hero.value.verified": "🛡️ Verified information",
+  "home.hero.value.partnership": "🤝 Healthcare partnership",
+  "home.hero.value.family": "❤️ Family care",
+  "home.photo.credit": "Background: Qamamin Valley in Dinniyeh District — photo by Aedallou,",
+  "home.photo.source": "Wikimedia Commons",
+  "home.photo.license": "licensed under",
+  "home.services.title": "RAFIQ services at a glance",
+  "home.services.intro": "The homepage is for information and guidance only. Do not submit membership requests or registration forms here; each specialty has its own page, and provider details are reviewed by the administration before approval and publication.",
+  "home.service.lab.title": "🧪 Medical laboratories",
+  "home.service.lab.description": "Directory of medical analysis and laboratory testing services based on each laboratory’s equipment.",
+  "home.service.lab.cta": "Explore laboratories",
+  "home.service.radiology.title": "🩻 Radiology and medical imaging",
+  "home.service.radiology.description": "Information about X-rays, ultrasound, CT scans, and MRI when offered by the center.",
+  "home.service.radiology.cta": "Explore radiology centers",
+  "home.service.physio.title": "🦿 Physiotherapy centers",
+  "home.service.physio.description": "Directory of physiotherapy, rehabilitation, and functional mobility services.",
+  "home.service.physio.cta": "Explore physiotherapy centers",
+  "home.service.equipment.title": "🛏️ Medical equipment sales and rentals",
+  "home.service.equipment.description": "Directory of providers offering medical devices and supplies for sale or rent.",
+  "home.service.equipment.cta": "Explore medical equipment",
+  "home.ads.title": "Approved advertisements by specialty",
+  "home.ads.loading": "Loading approved specialty advertisements…",
+  "home.ads.legacyTitle": "Approved specialty advertisements",
+  "home.ads.loadingLegacy": "Loading approved offers…",
+  "home.ads.view": "View specialty",
+  "home.ads.empty": "There are currently no approved, active advertisements in this specialty.",
+  "home.ads.approved": "Approved advertisement",
+  "home.ads.call": "Call",
+  "home.ads.whatsapp": "WhatsApp",
+  "home.ads.website": "Website"
+});
   RAFIQ_I18N.register('en', dict);
 })();

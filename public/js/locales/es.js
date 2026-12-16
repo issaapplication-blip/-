@@ -921,5 +921,41 @@
   "نسبة الخصم المقدمة من المركز ضمن اتفاق RAFIQ": "Descuento ofrecido por el centro en el acuerdo con RAFIQ"
 });
 
+  Object.assign(dict, {
+  "home.hero.eyebrow": "🇱🇧 Plataforma informativa y publicitaria para entidades sanitarias en Líbano",
+  "home.hero.lead.suffix": "presenta a las familias hospitales, laboratorios, centros de radiología e imagen, centros de fisioterapia y proveedores de equipos médicos en Líbano. La administración de RAFIQ revisa y verifica los datos de las entidades y los anuncios antes de publicarlos.",
+  "home.hero.region": "Desde Dinniyeh a todo Líbano",
+  "home.hero.promise": "Atención más clara, información fiable y alianzas sanitarias responsables.",
+  "home.hero.value.verified": "🛡️ Información verificada",
+  "home.hero.value.partnership": "🤝 Colaboración sanitaria",
+  "home.hero.value.family": "❤️ Atención a la familia",
+  "home.photo.credit": "Fondo: valle de Qamamin en el distrito de Dinniyeh — fotografía de Aedallou,",
+  "home.photo.source": "Wikimedia Commons",
+  "home.photo.license": "con licencia",
+  "home.services.title": "Servicios RAFIQ de un vistazo",
+  "home.services.intro": "La página principal tiene únicamente fines informativos y orientativos. No envíe solicitudes de afiliación ni formularios de registro desde aquí; cada especialidad tiene su propia página y la administración revisa los datos de las entidades antes de aprobar su publicación.",
+  "home.service.lab.title": "🧪 Laboratorios médicos",
+  "home.service.lab.description": "Directorio de análisis y pruebas de laboratorio según el equipamiento de cada laboratorio.",
+  "home.service.lab.cta": "Explorar laboratorios",
+  "home.service.radiology.title": "🩻 Radiología e imágenes médicas",
+  "home.service.radiology.description": "Información sobre radiografías, ecografías, tomografías y resonancias magnéticas cuando el centro las ofrece.",
+  "home.service.radiology.cta": "Explorar centros de radiología",
+  "home.service.physio.title": "🦿 Centros de fisioterapia",
+  "home.service.physio.description": "Directorio de fisioterapia, rehabilitación y servicios de movilidad funcional.",
+  "home.service.physio.cta": "Explorar centros de fisioterapia",
+  "home.service.equipment.title": "🛏️ Venta y alquiler de equipos médicos",
+  "home.service.equipment.description": "Directorio de proveedores de dispositivos y suministros médicos para venta o alquiler.",
+  "home.service.equipment.cta": "Explorar equipos médicos",
+  "home.ads.title": "Anuncios aprobados por especialidad",
+  "home.ads.loading": "Cargando anuncios aprobados por especialidad…",
+  "home.ads.legacyTitle": "Anuncios aprobados por especialidad",
+  "home.ads.loadingLegacy": "Cargando ofertas aprobadas…",
+  "home.ads.view": "Ver especialidad",
+  "home.ads.empty": "Actualmente no hay anuncios aprobados y vigentes para esta especialidad.",
+  "home.ads.approved": "Anuncio aprobado",
+  "home.ads.call": "Llamar",
+  "home.ads.whatsapp": "WhatsApp",
+  "home.ads.website": "Sitio web"
+});
   RAFIQ_I18N.register('es', dict);
 })();

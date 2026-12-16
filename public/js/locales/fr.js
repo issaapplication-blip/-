@@ -472,5 +472,41 @@
     "hospitals.source.note": "Sources du répertoire : ministère libanais de la Santé publique. Une inscription ne signifie pas un partenariat commercial, une approbation publicitaire ou un accord de réduction avec RAFIQ.",
   };
 
+  Object.assign(dict, {
+  "home.hero.eyebrow": "🇱🇧 Plateforme d’information et de publicité pour les prestataires de santé au Liban",
+  "home.hero.lead.suffix": "présente aux familles les hôpitaux, laboratoires, centres de radiologie et d’imagerie, centres de physiothérapie et fournisseurs d’équipements médicaux au Liban. L’administration de RAFIQ vérifie les informations des prestataires et les annonces avant leur publication.",
+  "home.hero.region": "De Dinniyeh à tout le Liban",
+  "home.hero.promise": "Des soins plus clairs, des informations fiables et des partenariats de santé responsables.",
+  "home.hero.value.verified": "🛡️ Informations vérifiées",
+  "home.hero.value.partnership": "🤝 Partenariat de santé",
+  "home.hero.value.family": "❤️ Soins à la famille",
+  "home.photo.credit": "Arrière-plan : vallée de Qamamin dans le district de Dinniyeh — photo d’Aedallou,",
+  "home.photo.source": "Wikimedia Commons",
+  "home.photo.license": "sous licence",
+  "home.services.title": "Les services RAFIQ en bref",
+  "home.services.intro": "La page d’accueil est uniquement informative et indicative. N’envoyez pas de demandes d’adhésion ni de formulaires d’inscription depuis cette page ; chaque spécialité possède sa propre page et les informations des prestataires sont vérifiées par l’administration avant publication.",
+  "home.service.lab.title": "🧪 Laboratoires médicaux",
+  "home.service.lab.description": "Répertoire des analyses médicales et examens de laboratoire selon l’équipement de chaque laboratoire.",
+  "home.service.lab.cta": "Découvrir les laboratoires",
+  "home.service.radiology.title": "🩻 Radiologie et imagerie médicale",
+  "home.service.radiology.description": "Informations sur les radiographies, échographies, scanners et IRM lorsqu’ils sont proposés par le centre.",
+  "home.service.radiology.cta": "Découvrir les centres de radiologie",
+  "home.service.physio.title": "🦿 Centres de physiothérapie",
+  "home.service.physio.description": "Répertoire des services de physiothérapie, de rééducation et de mobilité fonctionnelle.",
+  "home.service.physio.cta": "Découvrir les centres de physiothérapie",
+  "home.service.equipment.title": "🛏️ Vente et location d’équipements médicaux",
+  "home.service.equipment.description": "Répertoire des fournisseurs d’appareils et de fournitures médicales à vendre ou à louer.",
+  "home.service.equipment.cta": "Découvrir les équipements médicaux",
+  "home.ads.title": "Annonces approuvées par spécialité",
+  "home.ads.loading": "Chargement des annonces approuvées par spécialité…",
+  "home.ads.legacyTitle": "Annonces approuvées par spécialité",
+  "home.ads.loadingLegacy": "Chargement des offres approuvées…",
+  "home.ads.view": "Voir la spécialité",
+  "home.ads.empty": "Aucune annonce approuvée et active actuellement pour cette spécialité.",
+  "home.ads.approved": "Annonce approuvée",
+  "home.ads.call": "Appeler",
+  "home.ads.whatsapp": "WhatsApp",
+  "home.ads.website": "Site web"
+});
   RAFIQ_I18N.register('fr', dict);
 })();

@@ -5,11 +5,18 @@
   const ROOT_ID = "approvedDiscountOffers";
   const ADS_ROOT_ID = "approvedAdsByService";
   const SPECIALTIES = [
-    {key:"laboratory",title:"🧪 المختبرات الطبية",path:"/laboratories.html"},
-    {key:"radiology_center",title:"🩻 الأشعة والتصوير الطبي",path:"/radiology.html"},
-    {key:"physiotherapy",title:"🦿 العلاج الفيزيائي",path:"/physiotherapy.html"},
-    {key:"medical_equipment_center",title:"🛏️ بيع وتأجير المعدات الطبية",path:"/medical-equipment.html"}
+    {key:"laboratory",titleKey:"home.service.lab.title",title:"🧪 المختبرات الطبية",path:"/laboratories.html"},
+    {key:"radiology_center",titleKey:"home.service.radiology.title",title:"🩻 الأشعة والتصوير الطبي",path:"/radiology.html"},
+    {key:"physiotherapy",titleKey:"home.service.physio.title",title:"🦿 العلاج الفيزيائي",path:"/physiotherapy.html"},
+    {key:"medical_equipment_center",titleKey:"home.service.equipment.title",title:"🛏️ بيع وتأجير المعدات الطبية",path:"/medical-equipment.html"}
   ];
+  function localized(key,fallback) {
+    const i18n=window.RAFIQ_I18N;
+    if(i18n && i18n.current && i18n.current!=="ar" && typeof i18n.translate==="function") {
+      return i18n.translate(key,i18n.current) || fallback;
+    }
+    return fallback;
+  }
   const COPY = {
     ar: {loading:"جارٍ تحميل العروض المعتمدة…",empty:"لا توجد عروض معتمدة وسارية حالياً.",error:"تعذر تحميل العروض الآن. حاول لاحقاً.",discount:"الخصم المعتمد",service:"الخدمة",regions:"المناطق",branches:"الفروع",valid:"ساري حتى",coupon:"رمز الخصم",copy:"نسخ الرمز",copied:"تم نسخ الرمز",copyFail:"يمكنك تحديد الرمز ونسخه يدوياً."},
     en: {loading:"Loading approved offers…",empty:"There are no approved active offers at the moment.",error:"Offers could not be loaded. Please try again later.",discount:"Approved discount",service:"Service",regions:"Regions",branches:"Branches",valid:"Valid until",coupon:"Coupon code",copy:"Copy code",copied:"Code copied",copyFail:"Select and copy the code manually."},
@@ -77,7 +84,7 @@
   async function loadSpecialtyAds(db) {
     const root = document.getElementById(ADS_ROOT_ID);
     if (!root) return;
-    root.replaceChildren(text("p","small","جارٍ تحميل إعلانات الاختصاصات المعتمدة…"));
+    root.replaceChildren(text("p","small",localized("home.ads.loading","جارٍ تحميل إعلانات الاختصاصات المعتمدة…")));
     try {
       const {data,error} = await db.from("rafiq_partner_ads")
         .select("id,category,advertiser_name,title,description,image_url,contact_phone,contact_whatsapp,website_url,starts_at,ends_at,created_at")
@@ -90,25 +97,25 @@
       for (const specialty of SPECIALTIES) {
         const group = text("section","home-ad-service-group","");
         const head = text("div","home-ad-service-head","");
-        head.append(text("h3","",specialty.title));
-        const all = text("a","","عرض الاختصاص"); all.href = specialty.path; head.append(all);
+        head.append(text("h3","",localized(specialty.titleKey,specialty.title)));
+        const all = text("a","",localized("home.ads.view","عرض الاختصاص")); all.href = specialty.path; head.append(all);
         group.append(head);
         const grid = text("div","home-ad-grid","");
         const ads = rows.filter(ad=>ad.category===specialty.key);
-        if (!ads.length) grid.append(text("p","small","لا توجد إعلانات معتمدة وسارية حالياً ضمن هذا الاختصاص."));
+        if (!ads.length) grid.append(text("p","small",localized("home.ads.empty","لا توجد إعلانات معتمدة وسارية حالياً ضمن هذا الاختصاص.")));
         for (const ad of ads) {
           const card = text("article","home-approved-ad","");
           if (ad.image_url && (ad.image_url.startsWith("https://") || ad.image_url.startsWith("http://"))) {
             const img = document.createElement("img"); img.className="ad-image"; img.src=ad.image_url;
             img.alt=ad.title||"إعلان RAFIQ"; img.loading="lazy"; img.referrerPolicy="no-referrer"; img.onerror=()=>img.remove(); card.append(img);
           }
-          card.append(text("h4","",ad.title||"إعلان معتمد"));
+          card.append(text("h4","",ad.title||localized("home.ads.approved","إعلان معتمد")));
           if (ad.advertiser_name) card.append(text("p","ad-advertiser",ad.advertiser_name));
           if (ad.description) card.append(text("p","ad-description",ad.description));
           const actions=text("div","ad-actions","");
-          if (ad.contact_phone) {const a=text("a","","اتصال");a.href="tel:"+String(ad.contact_phone).replace(/[^0-9+]/g,"");actions.append(a);}
-          if (ad.contact_whatsapp) {const a=text("a","","واتساب");a.href="https://wa.me/"+String(ad.contact_whatsapp).replace(/[^0-9]/g,"");a.target="_blank";a.rel="noopener";actions.append(a);}
-          if (ad.website_url && (ad.website_url.startsWith("https://") || ad.website_url.startsWith("http://"))) {const a=text("a","","الموقع الإلكتروني");a.href=ad.website_url;a.target="_blank";a.rel="noopener";actions.append(a);}
+          if (ad.contact_phone) {const a=text("a","",localized("home.ads.call","اتصال"));a.href="tel:"+String(ad.contact_phone).replace(/[^0-9+]/g,"");actions.append(a);}
+          if (ad.contact_whatsapp) {const a=text("a","",localized("home.ads.whatsapp","واتساب"));a.href="https://wa.me/"+String(ad.contact_whatsapp).replace(/[^0-9]/g,"");a.target="_blank";a.rel="noopener";actions.append(a);}
+          if (ad.website_url && (ad.website_url.startsWith("https://") || ad.website_url.startsWith("http://"))) {const a=text("a","",localized("home.ads.website","الموقع الإلكتروني"));a.href=ad.website_url;a.target="_blank";a.rel="noopener";actions.append(a);}
           if (actions.childNodes.length) card.append(actions);
           grid.append(card);
         }
