@@ -52,6 +52,8 @@ test("built PWA manifests and service worker retain the root scope", async ({ re
   expect(swSource).toMatch(/var CACHE = ["']rafig-v\d{3}-\d{8}["']/);
   expect(swSource).toContain('"/steps-to-calories.html"');
   expect(swSource).toContain('"/js/steps-to-calories.js?v=1"');
+  expect(swSource).toContain('"/js/locales/es.js?v=77"');
+  expect(swSource).toContain('rafig-v126-20261216');
 });
 
 test("built Cloudflare headers keep no-referrer scoped to private pages", () => {
