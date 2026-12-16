@@ -800,7 +800,7 @@ test("Spanish is an additional language: all existing locales remain and Spanish
   const spanishKeys = new Set(keys(spanishLocale));
   for (const key of keys(arabicLocale)) expect(spanishKeys.has(key), `Missing Spanish translation: ${key}`).toBe(true);
   expect(build).toContain('test -f "$OUT_DIR/js/locales/es.js"');
-  expect(serviceWorker).toContain('"/js/locales/es.js?v=73"');
+  expect(serviceWorker).toContain('"/js/locales/es.js?v=74"');
 });
 
 test("public membership UI does not call a non-public Supabase count RPC", () => {
