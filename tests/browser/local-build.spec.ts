@@ -241,7 +241,12 @@ test("Spanish translates headings and document titles across the public route se
     { path: "/research-library.html", phrase: "Biblioteca médica y científica" },
     { path: "/nutrition.html", phrase: "Seguimiento nutricional y cálculo de calorías" },
     { path: "/faq.html", phrase: "Preguntas frecuentes sobre el directorio de RAFIQ" },
-    { path: "/guide.html", phrase: "¿Cómo se utiliza el directorio de RAFIQ?" }
+    { path: "/guide.html", phrase: "¿Cómo se utiliza el directorio de RAFIQ?" },
+    { path: "/search.html", phrase: "Buscar en el directorio médico de RAFIQ" },
+    { path: "/join-laboratory.html", phrase: "Solicitar la inclusión de un laboratorio médico" },
+    { path: "/join-radiology.html", phrase: "Solicitar la inclusión de un centro de radiología e imágenes médicas" },
+    { path: "/join-physiotherapy.html", phrase: "Solicitar la inclusión de un centro de fisioterapia" },
+    { path: "/join-medical-equipment.html", phrase: "Solicitar la inclusión de un proveedor de equipos médicos" }
   ];
   for (const item of cases) {
     const response = await page.goto(ORIGIN + item.path + "?lang=es", { waitUntil: "domcontentloaded" });
