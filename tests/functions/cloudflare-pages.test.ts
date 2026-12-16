@@ -21,6 +21,7 @@ const homepage = read("public/index.html");
 const aboutPage = read("public/about-rafiq.html");
 const globalI18n = read("public/i18n.js");
 const spanishLocale = read("public/js/locales/es.js");
+const arabicLocale = read("public/js/locales/ar.js");
 const serviceWorker = read("public/sw.js");
 const installApp = read("public/install-app.js");
 const installPwa = read("public/install-pwa.js");
@@ -783,12 +784,21 @@ test("explicit language query overrides stored language and accepts only support
   expect(globalI18n).toContain("if (isKnown(queryLang)) { write(queryLang); return queryLang; }");
 });
 
-test("Spanish is registered as the sixth language and its bundle is shipped and cached", () => {
+test("Spanish is an additional language: all existing locales remain and Spanish covers every Arabic source key", () => {
+  expect(globalI18n).toContain("code: 'ar', label: 'العربية'");
+  expect(globalI18n).toContain("code: 'en', label: 'English'");
+  expect(globalI18n).toContain("code: 'fr', label: 'Français'");
+  expect(globalI18n).toContain("code: 'it', label: 'Italiano'");
+  expect(globalI18n).toContain("code: 'de', label: 'Deutsch'");
   expect(globalI18n).toContain("code: 'es', label: 'Español'");
+  expect(globalI18n).toContain("var DEFAULT = 'ar';");
   expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '73'");
   expect(spanishLocale).toContain("RAFIQ_I18N.register('es', dict)");
   expect(spanishLocale).toContain("'lang.note': 'Elige un idioma");
   expect(spanishLocale).toContain("'nav.home': 'Inicio'");
+  const keys = (source: string) => Array.from(source.matchAll(/^\s*['"]([^'"]+)['"]\s*:/gm), match => match[1]);
+  const spanishKeys = new Set(keys(spanishLocale));
+  for (const key of keys(arabicLocale)) expect(spanishKeys.has(key), `Missing Spanish translation: ${key}`).toBe(true);
   expect(build).toContain('test -f "$OUT_DIR/js/locales/es.js"');
   expect(serviceWorker).toContain('"/js/locales/es.js?v=73"');
 });
