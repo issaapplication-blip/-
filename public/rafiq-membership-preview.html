@@ -11,10 +11,8 @@ main{width:min(1180px,100%);margin:auto;padding:16px}
 .notice{text-align:center;font-weight:900;color:#385d4d;margin:0 0 14px}
 .hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(560px,65vw,760px);display:grid;place-items:center;padding:clamp(14px,4vw,44px);border-radius:26px;background:linear-gradient(180deg,#078be0 0%,#8ed5f1 38%,#f4fbff 55%,#315f71 70%,#102f26 100%);box-shadow:0 16px 44px #173d3030}
 .hero:before{content:"";position:absolute;z-index:-1;inset:50% -10% -15%;background:linear-gradient(150deg,#b2c7aa,#426d4a 34%,#163e2d 70%);clip-path:polygon(0 25%,18% 0,35% 35%,54% 3%,72% 36%,88% 5%,100% 28%,100% 100%,0 100%)}
-.flag{position:absolute;top:5%;right:5%;width:clamp(115px,21vw,225px);aspect-ratio:1.55;border-radius:3px;overflow:hidden;box-shadow:0 8px 18px #0004;transform:rotate(-5deg)}
-.flag svg{width:100%;height:100%}
-.poster{width:min(900px,100%);padding:clamp(22px,4vw,44px);border:2px solid #d8c28d;border-radius:24px;background:#ffffffed;text-align:center;box-shadow:0 15px 38px #122c2540}
-.poster img{width:clamp(85px,12vw,130px);height:auto;object-fit:contain}
+.poster{position:relative;width:min(900px,100%);padding:clamp(112px,14vw,150px) clamp(22px,4vw,44px) clamp(22px,4vw,44px);border:2px solid #d8c28d;border-radius:24px;background:#ffffffed;text-align:center;box-shadow:0 15px 38px #122c2540}
+.poster img{position:absolute;top:16px;left:18px;width:clamp(76px,10vw,112px);height:auto;object-fit:contain}
 .poster h1{font-size:clamp(32px,6vw,66px);line-height:1.2;margin:12px 0;color:#080b09}
 .poster .goldline{font-size:clamp(20px,3vw,30px);font-weight:900;color:#956b30;margin:8px 0 18px}
 .poster p{max-width:720px;margin:8px auto;line-height:1.9;font-size:clamp(14px,1.9vw,18px)}
@@ -34,14 +32,13 @@ main{width:min(1180px,100%);margin:auto;padding:16px}
 .btn.alt{background:#fff;color:var(--g);border:1px solid var(--g)}
 .cv{margin:20px 0;padding:24px;border:2px solid #b88a22;border-radius:22px;background:#fff}
 .cv h2{text-align:center;color:#745719}
-@media(max-width:720px){main{padding:9px}.hero{min-height:590px;padding:12px;border-radius:19px}.flag{top:3%;right:3%;width:125px}.poster{padding:92px 16px 20px;border-radius:18px}.head{grid-template-columns:72px 1fr;gap:8px}.head img{width:72px}.card-preview{padding:18px 12px}.blank{max-width:240px}}
+@media(max-width:720px){main{padding:9px}.hero{min-height:590px;padding:12px;border-radius:19px}.flag{top:3%;right:3%;width:125px}.poster{padding:104px 16px 20px;border-radius:18px}.poster img{top:12px;left:12px;width:76px}.head{grid-template-columns:72px 1fr;gap:8px}.head img{width:72px}.card-preview{padding:18px 12px}.blank{max-width:240px}}
 @media(min-width:1100px){.hero{min-height:760px}}
 </style>
 </head>
 <body><main>
 <p class="notice">معاينة تجريبية قبل الاعتماد — لا تعديل على الإنتاج</p>
 <section class="hero" aria-label="الواجهة الأساسية">
-<div class="flag" aria-label="العلم اللبناني"><svg viewBox="0 0 310 200" role="img" aria-label="العلم اللبناني"><rect width="310" height="200" fill="#fff"/><rect width="310" height="54" fill="#ed1c24"/><rect y="146" width="310" height="54" fill="#ed1c24"/><path d="M155 40 L133 82 L143 82 L128 108 L144 104 L144 139 L166 139 L166 104 L182 108 L167 82 L177 82 Z" fill="#087f45" stroke="#075a34" stroke-width="2"/></svg></div>
 <div class="poster"><img src="/assets/rafig-logo.png?v=20261005-logo" alt="الشعار الرسمي الكامل RAFIQ"><p><strong>منصة معلوماتية وإعلانية للجهات الصحية في لبنان</strong></p><h1>RAFIQ | رفيق</h1><p class="goldline">نصل بالحب والأمان لرعاية العائلة</p><p>دليل RAFIQ للمراكز والخدمات الطبية في لبنان يعرّف العائلات بالمستشفيات والمختبرات ومراكز الأشعة والعلاج الفيزيائي وموردي المعدات الطبية.</p><p>تخضع بيانات الجهات والإعلانات للمراجعة والتدقيق وموافقة إدارة RAFIQ قبل النشر.</p></div>
 </section>
 <section class="membership" id="membership" aria-label="إعلان بطاقة عضوية رفيق">
