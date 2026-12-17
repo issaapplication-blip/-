@@ -36,10 +36,8 @@
 /* RAFIQ reference hero and family membership placement — preview branch only */
 .rafiq-reference-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(430px,62vw,700px);margin:22px auto;border:1px solid #d7c18a;border-radius:26px;padding:clamp(22px,4vw,48px);display:grid;place-items:center;text-align:center;background:linear-gradient(180deg,#078be0 0%,#8ed5f1 38%,#f4fbff 55%,#315f71 70%,#102f26 100%);box-shadow:0 14px 36px rgba(20,70,50,.15)}
 .rafiq-reference-hero:before{content:"";position:absolute;z-index:-1;inset:50% -10% -15%;background:linear-gradient(150deg,#b2c7aa,#426d4a 34%,#163e2d 70%);clip-path:polygon(0 25%,18% 0,35% 35%,54% 3%,72% 36%,88% 5%,100% 28%,100% 100%,0 100%)}
-.rafiq-reference-flag{position:absolute;top:5%;right:5%;width:clamp(115px,21vw,225px);aspect-ratio:1.55;border-radius:3px;overflow:hidden;box-shadow:0 8px 18px #0004;transform:rotate(-5deg);background:linear-gradient(to bottom,#ed1c24 0 27%,#fff 27% 73%,#ed1c24 73%)}
-.rafiq-reference-flag svg{width:100%;height:100%}
-.rafiq-reference-panel{width:min(880px,100%);padding:clamp(22px,4vw,44px);border:2px solid #d8c28d;border-radius:24px;background:#ffffffed;box-shadow:0 15px 38px #122c2540}
-.rafiq-reference-panel img{width:clamp(85px,12vw,130px);height:auto;object-fit:contain}
+.rafiq-reference-panel{position:relative;width:min(880px,100%);padding:clamp(112px,14vw,150px) clamp(22px,4vw,44px) clamp(22px,4vw,44px);border:2px solid #d8c28d;border-radius:24px;background:#ffffffed;box-shadow:0 15px 38px #122c2540}
+.rafiq-reference-panel img{position:absolute;top:16px;left:18px;width:clamp(76px,10vw,112px);height:auto;object-fit:contain}
 .rafiq-reference-panel h2{font-size:clamp(32px,6vw,66px);line-height:1.2;margin:12px 0;color:#080b09}
 .rafiq-reference-panel .goldline{font-size:clamp(20px,3vw,30px);font-weight:900;color:#956b30;margin:8px 0 18px}
 .rafiq-reference-panel p{max-width:720px;margin:8px auto;line-height:1.9;color:#17251f;font-size:clamp(14px,1.9vw,18px)}
@@ -53,7 +51,7 @@
 .rafiq-membership-ad .member-card-preview .qr-caption{font-size:12px;color:#4f5d52}
 .rafiq-membership-ad .member-ad-copy{max-width:850px;margin:12px auto;text-align:center;line-height:1.9}
 .rafiq-membership-ad .member-ad-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:15px}
-@media(max-width:720px){.rafiq-reference-hero{min-height:560px;padding:12px;border-radius:19px}.rafiq-reference-flag{top:3%;right:3%;width:125px}.rafiq-reference-panel{padding:92px 16px 20px;border-radius:18px}.rafiq-membership-ad .member-ad-head{grid-template-columns:72px 1fr;gap:8px}.rafiq-membership-ad .member-ad-head img{width:72px}.rafiq-membership-ad .member-card-preview{padding:18px 12px}.rafiq-membership-ad .member-card-preview .qr-placeholder{width:125px;height:125px}}
+@media(max-width:720px){.rafiq-reference-hero{min-height:560px;padding:12px;border-radius:19px}.rafiq-reference-panel{padding:104px 16px 20px;border-radius:18px}.rafiq-reference-panel img{top:12px;left:12px;width:76px}.rafiq-membership-ad .member-ad-head{grid-template-columns:72px 1fr;gap:8px}.rafiq-membership-ad .member-ad-head img{width:72px}.rafiq-membership-ad .member-card-preview{padding:18px 12px}.rafiq-membership-ad .member-card-preview .qr-placeholder{width:125px;height:125px}}
 @media(min-width:1100px){.rafiq-reference-hero{min-height:720px}}
 
 </style>
@@ -101,7 +99,6 @@
 </div>
 <p id="installHint" class="small install-hint" hidden></p>
 <section class="rafiq-reference-hero" aria-label="الواجهة التعريفية لمنصة رفيق">
-<div class="rafiq-reference-flag" aria-label="العلم اللبناني"><svg viewBox="0 0 310 200" role="img" aria-label="العلم اللبناني"><rect width="310" height="200" fill="#fff"/><rect width="310" height="54" fill="#ed1c24"/><rect y="146" width="310" height="54" fill="#ed1c24"/><path d="M155 40 L133 82 L143 82 L128 108 L144 104 L144 139 L166 139 L166 104 L182 108 L167 82 L177 82 Z" fill="#087f45" stroke="#075a34" stroke-width="2"/></svg></div>
 <div class="rafiq-reference-panel">
 <img src="/assets/rafig-logo.png?v=20261005-logo" alt="الشعار الرسمي الكامل RAFIQ">
 <h2>RAFIQ | رفيق</h2>
