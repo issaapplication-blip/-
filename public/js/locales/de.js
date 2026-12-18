@@ -472,5 +472,41 @@
     "hospitals.source.note": "Verzeichnisquellen: libanesisches Gesundheitsministerium. Ein Eintrag bedeutet keine geschäftliche Partnerschaft, Werbefreigabe oder Rabattvereinbarung mit RAFIQ.",
   };
 
+  Object.assign(dict, {
+  "home.hero.eyebrow": "🇱🇧 Informations- und Werbeplattform für Gesundheitsanbieter im Libanon",
+  "home.hero.lead.suffix": "stellt Familien Krankenhäuser, Labore, Radiologie- und Bildgebungszentren, Physiotherapiezentren und Anbieter medizinischer Geräte im Libanon vor. Die RAFIQ-Verwaltung prüft und verifiziert Anbieterinformationen und Anzeigen vor der Veröffentlichung.",
+  "home.hero.region": "Von Dinniyeh in den ganzen Libanon",
+  "home.hero.promise": "Klarere Versorgung, verlässliche Informationen und verantwortungsvolle Gesundheitspartnerschaften.",
+  "home.hero.value.verified": "🛡️ Geprüfte Informationen",
+  "home.hero.value.partnership": "🤝 Gesundheitspartnerschaft",
+  "home.hero.value.family": "❤️ Familienversorgung",
+  "home.photo.credit": "Hintergrund: Qamamin-Tal im Distrikt Dinniyeh — Foto von Aedallou,",
+  "home.photo.source": "Wikimedia Commons",
+  "home.photo.license": "lizenziert unter",
+  "home.services.title": "RAFIQ-Dienste im Überblick",
+  "home.services.intro": "Die Startseite dient ausschließlich der Information und Orientierung. Bitte senden Sie hier keine Beitrittsanträge oder Registrierungsformulare; jede Fachrichtung hat eine eigene Seite, und die Angaben der Anbieter werden vor der Freigabe und Veröffentlichung von der Verwaltung geprüft.",
+  "home.service.lab.title": "🧪 Medizinische Labore",
+  "home.service.lab.description": "Verzeichnis medizinischer Analysen und Labortests entsprechend der Ausstattung des jeweiligen Labors.",
+  "home.service.lab.cta": "Labore entdecken",
+  "home.service.radiology.title": "🩻 Radiologie und medizinische Bildgebung",
+  "home.service.radiology.description": "Informationen zu Röntgen, Ultraschall, CT und MRT, sofern das Zentrum diese anbietet.",
+  "home.service.radiology.cta": "Radiologiezentren entdecken",
+  "home.service.physio.title": "🦿 Physiotherapiezentren",
+  "home.service.physio.description": "Verzeichnis für Physiotherapie, Rehabilitation und funktionelle Mobilität.",
+  "home.service.physio.cta": "Physiotherapiezentren entdecken",
+  "home.service.equipment.title": "🛏️ Verkauf und Vermietung medizinischer Geräte",
+  "home.service.equipment.description": "Verzeichnis von Anbietern medizinischer Geräte und Hilfsmittel zum Kauf oder zur Miete.",
+  "home.service.equipment.cta": "Medizinische Geräte entdecken",
+  "home.ads.title": "Genehmigte Anzeigen nach Fachgebiet",
+  "home.ads.loading": "Genehmigte Anzeigen nach Fachgebiet werden geladen…",
+  "home.ads.legacyTitle": "Genehmigte Fachanzeigen",
+  "home.ads.loadingLegacy": "Genehmigte Angebote werden geladen…",
+  "home.ads.view": "Fachgebiet ansehen",
+  "home.ads.empty": "Für dieses Fachgebiet sind derzeit keine genehmigten und aktiven Anzeigen vorhanden.",
+  "home.ads.approved": "Genehmigte Anzeige",
+  "home.ads.call": "Anrufen",
+  "home.ads.whatsapp": "WhatsApp",
+  "home.ads.website": "Website"
+});
   RAFIQ_I18N.register('de', dict);
 })();
