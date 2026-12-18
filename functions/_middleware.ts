@@ -18,6 +18,7 @@ export const onRequest = async (context: {
 
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  headers.set("X-RAFIQ-Private-Page", "protected");
   headers.set("Pragma", "no-cache");
   headers.set("Expires", "0");
   headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
