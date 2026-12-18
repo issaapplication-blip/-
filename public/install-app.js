@@ -35,14 +35,26 @@
     document.body.appendChild(node);
     return node;
   }
+  var lastHintMessage = "";
+  function localizedHint(message) {
+    var i18n = window.RAFIQ_I18N;
+    if (i18n && i18n.current && i18n.current !== "ar" && typeof i18n.translate === "function") {
+      return i18n.translate(message, i18n.current) || message;
+    }
+    return message;
+  }
   function showHint(message) {
     if (installed()) return;
+    lastHintMessage = message;
     var node = hintNode();
-    node.textContent = message;
+    node.textContent = localizedHint(message);
     node.hidden = false;
     node.style.display = "block";
-    log("hint:", message);
+    log("hint:", node.textContent);
   }
+  document.addEventListener("rafiq:i18n", function () {
+    if (lastHintMessage && !installed()) showHint(lastHintMessage);
+  });
   function hideInstallUI() {
     installButtons().forEach(function (button) { button.hidden = true; });
     document.querySelectorAll("[data-rafiq-install-hint], #installHint").forEach(function (node) {
@@ -150,7 +162,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js?v=125", { scope: "/", updateViaCache: "none" })
+      navigator.serviceWorker.register("/sw.js?v=127", { scope: "/", updateViaCache: "none" })
         .then(function (registration) {
           log("service worker registered", registration.scope);
           if (registration && registration.update) registration.update().catch(function () {});

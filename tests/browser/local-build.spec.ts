@@ -52,6 +52,8 @@ test("built PWA manifests and service worker retain the root scope", async ({ re
   expect(swSource).toMatch(/var CACHE = ["']rafig-v\d{3}-\d{8}["']/);
   expect(swSource).toContain('"/steps-to-calories.html"');
   expect(swSource).toContain('"/js/steps-to-calories.js?v=1"');
+  expect(swSource).toContain('"/js/locales/es.js?v=78"');
+  expect(swSource).toContain('rafig-v127-20261216');
 });
 
 test("built Cloudflare headers keep no-referrer scoped to private pages", () => {
@@ -265,4 +267,37 @@ test("Spanish translates headings and document titles across the public route se
   await page.locator('.ra-lang-menu button[data-lang="ar"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+});
+
+
+test("Spanish translates full specialty-page introductions, dynamic directory states, and install hints", async ({ page }) => {
+  const cases = [
+    { path: "/laboratories.html", phrase: "Esta página ofrece un directorio informativo de laboratorios médicos" },
+    { path: "/radiology.html", phrase: "Esta página ofrece un directorio informativo de centros de radiología" },
+    { path: "/physiotherapy.html", phrase: "Esta página ofrece un directorio informativo de centros de fisioterapia" },
+    { path: "/medical-equipment.html", phrase: "Esta página ofrece un directorio informativo de proveedores" }
+  ];
+  for (const item of cases) {
+    await page.goto(ORIGIN + item.path + "?lang=es", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".lead")).toContainText(item.phrase);
+    const lead = await page.locator(".lead").innerText();
+    expect(lead).not.toMatch(/[\u0600-\u06FF]/);
+  }
+  await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
+  await expect.poll(() => page.evaluate(() => (window as any).RAFIQ_I18N?.current)).toBe("es");
+  const translations = await page.evaluate(() => {
+    const i18n = (window as any).RAFIQ_I18N;
+    return {
+      directory: i18n.translate("دليل الجهات والخدمات", "es"),
+      ads: i18n.translate("الإعلانات المعتمدة لهذا الاختصاص", "es"),
+      noPartners: i18n.translate("لا توجد جهات معتمدة منشورة حالياً ضمن هذه الفئة.", "es"),
+      install: i18n.translate("أصبح RAFIQ جاهزاً للتثبيت على هذا الجهاز. اضغط زر «تثبيت الصفحة» لفتح نافذة التثبيت المباشرة.", "es")
+    };
+  });
+  expect(translations.directory).toBe("Directorio de proveedores y servicios");
+  expect(translations.ads).toBe("Anuncios aprobados para esta especialidad");
+  expect(translations.noPartners).toContain("no hay proveedores aprobados");
+  expect(translations.install).toContain("RAFIQ está listo para instalarse");
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeinstallprompt", { cancelable: true })));
+  await expect(page.locator("#installHint")).toContainText("RAFIQ está listo para instalarse");
 });
