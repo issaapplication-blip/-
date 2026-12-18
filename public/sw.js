@@ -6,7 +6,7 @@ self.addEventListener("message", function (e) {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-var CACHE = "rafig-v127-20261216";
+var CACHE = "rafig-v128-20261218-family-card-home";
 var ASSETS = [
   "/",
   "/index.html",
@@ -70,6 +70,11 @@ var ASSETS = [
   "/js/rafiq-welcome.js",
   "/js/rafig-locations.js",
   "/assets/rafig-logo.png",
+  "/assets/1797537132635.jpg?v=20261218-family-card",
+  "/assets/1797542058625.jpg?v=20261218-mobile-cover",
+  "/assets/1797542040381.jpg?v=20261218-tablet-cover",
+  "/assets/1797542068539.jpg?v=20261218-desktop-cover",
+
   "/icon-192.png",
   "/icon-512.png",
   "/icon-maskable-512.png",
