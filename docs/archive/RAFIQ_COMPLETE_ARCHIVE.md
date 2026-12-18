@@ -102,3 +102,17 @@ This branch preserves the repository state by branching from the recorded `main`
 4. After a release is accepted, refresh the archive snapshot from the accepted release commit and update this index with the exact commit SHA/date.
 5. Commit the ZIP under `docs/archive/assets/` only through a verified binary-capable upload path; then update this document to record its exact Git blob/commit.
 6. Keep Supabase backups separate, encrypted, access-controlled, and restorable; never place service-role keys, passwords, access tokens, private member data, or raw production secrets in Git.
+
+
+## Five approved visual assets archived — 2026-12-18
+The archive contains exactly these five RAFIQ visual assets copied by Git blob SHA from the verified merged artwork/image branches. These are archive copies; this change does not alter production files, URLs, Cloudflare configuration, or the deployment branch.
+
+1. Mobile background: `1797596663414.jpg`
+2. Tablet background: `1797600625846.jpg`
+3. Desktop background: `1797600634568.jpg`
+4. Official approved logo: `rafig-logo.png`
+5. RAFIQ FAMILY PASS card artwork: `1797537132635.jpg`
+
+The FAMILY PASS image is an artwork/reference asset only. Any sample member details or QR graphic shown in the design must not be treated as a live membership credential.
+
+The earlier 35-image Library inventory is not the approved RAFIQ asset set and is not part of this five-file archive package. Existing PWA icons and functional application assets remain separate and must not be deleted.
