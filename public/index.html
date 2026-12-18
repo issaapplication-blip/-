@@ -1,274 +1,362 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1E4620">
-  <meta name="description" content="RAFIQ | رفيق — دليل المراكز الصحية المتعاقدة في لبنان والعروض والخصومات المعتمدة من الإدارة.">
-  <meta name="robots" content="index,follow,max-image-preview:large">
-  <link rel="canonical" href="https://rafiq-lebanon.pages.dev/">
-  <link rel="manifest" href="/manifest.json">
-  <link rel="icon" href="/assets/rafig-logo.png" type="image/png">
-  <title>RAFIQ | رفيق — المراكز المتعاقدة والعروض المعتمدة</title>
-  <style>
-    :root{--green:#1E4620;--gold:#F5D67B;--gold-deep:#C69214;--beige:#F5F1E6;--ink:#243328;--muted:#68766a;--line:#e3ddca;--white:#fff}
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:var(--beige);color:var(--ink);font:16px/1.8 Arial,Tahoma,sans-serif}
-    a{color:inherit}
-    .shell{width:min(1120px,100% - 28px);margin:auto}
-    .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
-    .brand{display:flex;align-items:center;gap:10px;color:var(--green);font-weight:900;text-decoration:none}
-    .brand img{width:52px;height:52px;object-fit:contain}
-    .top-links{display:flex;gap:9px;flex-wrap:wrap}
-    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:800;border:1px solid var(--green)}
-    .btn.secondary{background:#fff;color:var(--green);border-color:var(--line)}
-    .btn.gold{background:var(--gold);border-color:var(--gold-deep);color:#3f3210}
-    .hero{margin:12px 0 22px;padding:clamp(22px,5vw,48px);border-radius:24px;background:linear-gradient(135deg,#1E4620,#2f6334);color:#fff;text-align:center;box-shadow:0 12px 32px #1e46201c}
-    .hero h1{font-size:clamp(27px,5vw,42px);line-height:1.35;margin:0 0 8px}
-    .hero p{max-width:780px;margin:8px auto;color:#f7f2e5}
-    .section{margin:18px 0 24px;padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:22px;background:#fff;box-shadow:0 7px 24px #332b1510}
-    .section h2{text-align:center;color:var(--green);margin:0 0 6px;font-size:clamp(22px,3vw,30px)}
-    .sub{text-align:center;color:var(--muted);margin:0 auto 18px;max-width:820px}
-    .services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-    .service{padding:16px;border:1px solid var(--line);border-radius:16px;background:#fcfbf7;display:flex;flex-direction:column;gap:10px}
-    .service h3{color:var(--green);margin:0;font-size:17px}
-    .service p{margin:0;color:var(--muted);font-size:13px;flex:1}
-    .service .btn{width:100%;font-size:13px;padding-inline:9px}
-    .notice{padding:12px 14px;border-radius:13px;background:#fff9e9;border:1px solid #efdfad;color:#5c4b1e;font-size:13px;margin:12px 0}
-    .directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-    .partner{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff}
-    .partner h3{margin:0 0 5px;color:var(--green);font-size:19px}
-    .meta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
-    .pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;background:#edf4eb;color:var(--green);font-size:12px;font-weight:800}
-    .pill.gold{background:#fff5d7;color:#76570d}
-    .partner p{margin:6px 0;font-size:14px}
-    .partner a{color:var(--green);font-weight:700}
-    .offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
-    .offer{padding:12px;border-radius:12px;background:#fbf7e9;border:1px solid #eee0b8}
-    .offer strong{display:block;color:#654b0d}
-    .offer .discount{font-size:20px;font-weight:900;color:var(--green)}
-    .empty,.error{padding:18px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted);grid-column:1/-1}
-    .footer{text-align:center;padding:22px 0 30px;color:var(--muted);font-size:13px}
-    .footer strong{color:var(--green)}
-    .small{font-size:12px;color:var(--muted)}
-    @media(max-width:760px){.services{grid-template-columns:repeat(2,minmax(0,1fr))}.directory-grid{grid-template-columns:1fr}.offers{grid-template-columns:1fr}}
-    @media(max-width:460px){.shell{width:min(100% - 16px,1120px)}.topbar{align-items:flex-start}.brand img{width:42px;height:42px}.top-links{justify-content:flex-end}.top-links .btn{font-size:12px;padding:7px 10px;min-height:40px}.services{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.service{flex:0 0 78%;scroll-snap-align:start}}
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087f58">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="RAFIQ | رفيق — دليل الخدمات والمراكز الطبية في لبنان، والمكتبة الطبية والعلمية للبحث في الأبحاث المنشورة.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://rafiq-lebanon.pages.dev/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="RAFIQ | رفيق — نصل بالحب والأمان لرعاية العائلة">
+<meta property="og:description" content="اكتشف الأبحاث الطبية المنشورة عبر المكتبة الطبية والعلمية، إلى جانب دليل المراكز والخدمات الطبية من RAFIQ في لبنان.">
+<meta property="og:url" content="https://rafiq-lebanon.pages.dev/">
+<meta property="og:site_name" content="RAFIQ | رفيق">
+<meta property="og:locale" content="ar_LB">
+<meta property="og:image" content="https://rafiq-lebanon.pages.dev/assets/rafig-logo.png">
+<meta property="og:image:alt" content="الشعار الرسمي لمنصة RAFIQ | رفيق">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="RAFIQ | رفيق — نصل بالحب والأمان لرعاية العائلة">
+<meta name="twitter:description" content="اكتشف الأبحاث الطبية المنشورة عبر المكتبة الطبية والعلمية، إلى جانب دليل المراكز والخدمات الطبية من RAFIQ في لبنان.">
+<meta name="twitter:image" content="https://rafiq-lebanon.pages.dev/assets/rafig-logo.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/assets/rafig-logo.png?v=20261005-logo" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>RAFIQ | رفيق — دليل المراكز الطبية في لبنان</title>
+<style>
+:root{--green:#087f58;--green2:#0a9a6b;--ink:#17372d;--muted:#61736c;--gold:#b88a22;--bg:#f3f8f5;--line:#dbe9e2}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(180deg,#eef7f3 0,#f8fbf9 38%,#f3f8f5 100%);color:var(--ink);font-family:Arial,Tahoma,sans-serif;line-height:1.75;overflow-x:hidden}main{width:min(1180px,100%);margin:auto;padding:12px}
+.rafig-language-switcher{display:flex;align-items:center;gap:5px;padding:5px 7px;background:rgba(255,255,255,.98);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.10);direction:ltr}.rafig-language-switcher select{border:0;background:transparent;color:var(--green);font:700 13px Arial,Tahoma,sans-serif;outline:none;cursor:pointer;min-width:92px}.rafig-language-label{font-size:15px;line-height:1}.topbar{position:sticky;top:8px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:9px 12px;box-shadow:0 8px 28px rgba(20,70,50,.08);direction:ltr}.topbar .topbar-menu{order:1;flex:0 0 auto;margin-right:auto}.topbar .ra-lang{order:2;flex:0 0 auto;margin-left:auto;position:static;width:auto;padding:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:auto;direction:ltr;text-align:right}.topbar .ra-lang > *{pointer-events:auto}.topbar .ra-lang .ra-lang-menu{left:auto;right:0}.topbar .topbar-menu .menu-panel{left:0;right:auto}
+.topbar-menu{position:relative}.menu{position:relative}.menu summary{list-style:none;cursor:pointer;width:44px;height:40px;display:grid;place-items:center;border-radius:12px;background:#eef7f3;color:var(--green);font-size:23px;font-weight:900}.menu summary::-webkit-details-marker{display:none}.menu-panel{position:absolute;left:0;top:48px;width:min(290px,82vw);background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 18px 45px rgba(0,0,0,.13)}.menu-panel a{display:block;padding:11px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:800}.menu-panel a:hover{background:#eef7f3;color:var(--green)}
+.card{background:rgba(255,255,255,.96);border:1px solid rgba(219,233,226,.9);border-radius:24px;padding:24px;margin:15px 0;box-shadow:0 8px 30px rgba(20,70,50,.07)}.hero{text-align:center;padding:24px 18px 28px}.hero-logo{display:block;width:min(190px,42vw);height:auto;margin:0 auto 8px;border-radius:24px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.10))}.home-feature-figure{position:relative;width:min(980px,100%);margin:22px auto 20px;text-align:center;isolation:isolate}.home-feature-image{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;object-position:center;border-radius:22px;background:#fff;box-shadow:0 12px 34px rgba(20,70,50,.14)}.home-feature-figure figcaption{display:flex;flex-direction:column;gap:3px;padding:11px 14px 0;color:var(--muted);font-size:14px;line-height:1.6}.home-feature-figure figcaption strong{color:var(--green);font-size:17px}.tagline{font-size:clamp(19px,3vw,26px);font-weight:900;color:var(--green);margin:4px 0}.welcome{display:inline-block;margin:8px auto 14px;padding:10px 15px;border-radius:14px;background:#fff8e6;border:1px solid #ead59d;color:#745719;font-weight:800;max-width:850px}.lead{font-size:clamp(16px,2vw,19px);max-width:850px;margin:10px auto;color:#355148}.actions{position:relative;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:9px;padding-left:0}.actions .menu{position:absolute;left:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center}.actions .menu summary{display:grid;place-items:center}.actions .menu summary{width:44px;height:40px}.actions .menu-panel{left:0;right:auto}.actions .explore-link{order:0}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 17px;border:0;border-radius:13px;background:var(--green);color:#fff;text-decoration:none;font-weight:900;cursor:pointer;box-shadow:0 5px 14px rgba(8,127,88,.18)}.btn:hover{background:var(--green2)}.btn.alt{background:#edf6f2;color:var(--green);box-shadow:none}.btn.install{background:var(--gold);color:#fff}.btn.whatsapp{background:#178b52}.section-title{text-align:center;margin:0 0 5px;color:var(--green);font-size:clamp(22px,3vw,30px)}.section-sub{text-align:center;color:var(--muted);max-width:800px;margin:0 auto 18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.service{overflow:hidden;padding:0}.service img,.photo-card img{display:block;width:100%;height:250px;object-fit:cover}.service-body,.photo-body{padding:18px}.service h3,.photo-card h3{margin:0 0 5px;color:var(--green);font-size:20px}.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.photo-card{overflow:hidden;padding:0}.photo-card img{height:280px}.photo-credit{font-size:12px;color:var(--muted)}.welcome-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.welcome-box{padding:17px;border-radius:17px;background:#f7fbf9;border:1px solid var(--line)}.welcome-box h3{margin:0 0 6px;color:var(--green)}.soon{border:1px dashed #d9c486;background:#fffaf0}.soon-badge{display:inline-block;background:#c29a3e;color:#fff;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:900}.small{font-size:13px;color:var(--muted)}
+
+.partner-directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.partner-directory-card{padding:17px;border:1px solid var(--line);border-radius:17px;background:#fff}
+.partner-directory-card h3{margin:0 0 7px;color:var(--green);font-size:19px}
+.partner-directory-card p{margin:6px 0}
+.partner-directory-meta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.partner-directory-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#edf6f2;color:var(--green);font-size:12px;font-weight:800}
+.partner-directory-pill.gold{background:#fff8e6;color:#745719}
+.partner-directory-empty{padding:18px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted);grid-column:1/-1}
+@media(max-width:720px){.partner-directory-grid{grid-template-columns:1fr}}
+
+.clinical-feature{position:relative;isolation:isolate;overflow:hidden;border:2px solid #c9e8d9;background:radial-gradient(circle at 8% 12%,rgba(255,255,255,.96),transparent 35%),linear-gradient(125deg,#e5f7ee 0%,#f7fcf8 48%,#fff8e7 100%);box-shadow:0 14px 36px rgba(8,127,88,.13);padding:clamp(22px,4vw,38px)}.clinical-feature:after{content:"";position:absolute;z-index:-1;left:-48px;bottom:-88px;width:220px;height:220px;border:28px solid rgba(8,127,88,.07);border-radius:50%}.clinical-kicker{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#d8f1e4;color:#086747;font-size:13px;font-weight:900}.clinical-feature h2{margin:12px 0 8px;text-align:center;color:#075e43;font-size:clamp(25px,4vw,36px);line-height:1.35}.clinical-feature .section-sub{font-size:clamp(15px,2vw,18px);max-width:850px}.clinical-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:20px 0}.clinical-benefit{padding:14px 13px;border:1px solid rgba(8,127,88,.13);border-radius:16px;background:rgba(255,255,255,.82);text-align:center}.clinical-benefit strong{display:block;color:#087f58;font-size:16px;margin-bottom:4px}.clinical-benefit span{display:block;color:#526b60;font-size:13px;line-height:1.6}.clinical-feature .clinical-cta{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}.clinical-feature .clinical-cta .btn{min-width:min(260px,100%);font-size:16px;min-height:52px}.clinical-feature .clinical-note{max-width:850px;margin:13px auto 0;text-align:center;color:#65756d;font-size:12px;line-height:1.7}@media(max-width:720px){.clinical-benefits{grid-template-columns:1fr;gap:8px}.clinical-benefit{display:flex;align-items:center;gap:12px;text-align:right;padding:12px}.clinical-benefit strong{min-width:105px;margin:0}.clinical-feature .clinical-cta{display:grid}.clinical-feature .clinical-cta .btn{width:100%}}.install-hint{margin:8px auto 0}.footer{text-align:center}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:720px){main{padding:7px}.topbar{top:5px}.topbar .ra-lang .ra-lang-btn{min-height:42px;padding:8px 11px;font-size:13px}.card{border-radius:19px;padding:18px;margin:11px 0}.hero{padding:20px 12px 24px}.grid,.photo-grid,.welcome-grid{grid-template-columns:1fr}.actions .btn{width:auto}.hero-logo{width:min(165px,48vw)}.actions{padding-left:0}.actions .menu{left:0}.actions .menu-panel{left:0;right:auto}}
+@media(min-width:1100px){.hero-logo{width:205px}.service img{height:280px}}
+.service-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:720px){.service-category-grid{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;padding:0 0 10px;scrollbar-width:thin}.service-category-grid>.service{flex:0 0 min(78vw,270px);scroll-snap-align:start;margin:0}}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<meta name="apple-mobile-web-app-title" content="رفيق">
+
+<!-- RAFIQ_HOME_ONLY_APPLICATION_LINK_GUARD -->
+<style>
+/* الصفحة الرئيسية فقط: إخفاء روابط تقديم/انتساب الاختصاصات إن أضافها أي مكوّن لاحقاً. لا يُحمّل هذا النمط في صفحات الاختصاصات المستقلة. */
+a[href="/join-laboratory.html"],
+a[href="/join-radiology.html"],
+a[href="/join-physiotherapy.html"],
+a[href="/join-medical-equipment.html"]{display:none!important}
+</style>
+<style id="rafiq-family-card-home-css">
+
+/* RAFIQ home cover and family membership card */
+.rafiq-reference-hero{position:relative;overflow:visible;margin:18px auto 24px;padding:0;text-align:center;background:transparent;border:0;box-shadow:none}
+.rafiq-home-cover-picture{display:block;width:100%;height:auto;margin:0 auto;overflow:visible;background:transparent}
+.rafiq-home-cover-picture img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain;object-position:center;margin:0 auto;border:0;border-radius:0;filter:none;box-shadow:none}
+.rafiq-home-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:16px auto 0;padding:0 12px}
+.rafiq-home-actions .btn{min-width:160px}
+.rafiq-home-intro{max-width:900px;margin:18px auto 0;padding:18px 22px;text-align:center;background:#fff;border:1px solid #d8c28d;border-radius:18px;box-shadow:0 8px 24px rgba(20,70,50,.08)}
+.rafiq-home-intro h1{font-size:clamp(28px,5vw,48px);line-height:1.2;margin:0 0 8px;color:#087f58}
+.rafiq-home-intro .goldline{font-size:clamp(18px,3vw,26px);font-weight:900;color:#956b30;margin:8px 0 14px}
+.rafiq-home-intro p{max-width:760px;margin:8px auto;line-height:1.9;color:#17251f;font-size:clamp(14px,1.9vw,18px)}
+.member-card-reference{max-width:980px;margin:18px auto 20px;padding:10px;border:2px solid #d5b65e;border-radius:18px;background:#fff;box-shadow:0 10px 25px #5b481a20}
+.member-card-reference img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;object-position:center}
+.member-card-reference figcaption{padding:9px 8px 2px;text-align:center;color:#59675f;font-size:12px;line-height:1.7}
+.rafiq-membership-ad{border:3px solid #b88a22!important;background:linear-gradient(135deg,#fffdf4,#fff8e6)!important;overflow:hidden}
+.rafiq-membership-ad .member-ad-head{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:15px;direction:ltr}
+.rafiq-membership-ad .member-ad-head img{width:100px;height:auto;object-fit:contain}
+.rafiq-membership-ad .member-ad-head h2{direction:rtl;text-align:center;color:#075e43;margin:0;font-size:clamp(25px,4vw,36px)}
+.rafiq-membership-ad .member-ad-copy{max-width:850px;margin:12px auto;text-align:center;line-height:1.9}
+.rafiq-membership-ad .member-ad-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:15px}
+@media(max-width:720px){
+ .rafiq-home-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:12px;padding:0 8px}
+ .rafiq-home-actions .btn{width:100%;min-width:0}
+ .rafiq-home-intro{padding:15px 13px;border-radius:15px}
+ .rafiq-membership-ad .member-ad-head{grid-template-columns:72px 1fr;gap:8px}
+ .rafiq-membership-ad .member-ad-head img{width:72px}
+ .member-card-reference{padding:6px;border-radius:14px}
+ .member-card-reference img{max-height:none}
+}
+@media(min-width:1100px){.rafiq-home-actions{gap:14px;margin-top:20px}}
+
+</style>
 </head>
-<body>
-  <header class="shell topbar">
-    <a class="brand" href="/" aria-label="RAFIQ الصفحة الرئيسية">RAFIQ | رفيق</a>
-    <nav class="top-links" aria-label="روابط المؤسسات">
-      <a class="btn secondary" href="/partner-portal.html">بوابة المؤسسات المتعاقدة</a>
-    </nav>
-  </header>
+<body data-i18n-title="current.site.title">
+<main>
+<header class="topbar" aria-label="شريط RAFIQ الرئيسي">
+<details class="menu topbar-menu">
+<summary aria-label="القائمة">⋮</summary>
+<div class="menu-panel">
+<a href="/">الرئيسية</a>
+<a href="/about-rafiq.html">عن منصة رفيق</a>
+<a href="/services.html">الخدمات</a>
+<a href="/partner-portal.html">بوابة المؤسسات المتعاقدة</a>
+<a href="/hospitals.html">🏥 دليل المستشفيات</a>
+<a href="/pharmacies.html">💊 دليل الأدوية والصيدليات</a>
+<hr style="border:0;border-top:1px solid #e7eee9;margin:7px 0">
+<a href="/services.html">دليل المراكز والخدمات</a>
+<a href="/laboratories.html">المختبرات الطبية</a>
+<a href="/radiology.html">الأشعة والتصوير</a>
+<a href="/physiotherapy.html">مراكز العلاج الفيزيائي</a>
+<a href="/medical-equipment.html">المعدات الطبية</a>
+<a href="/regions.html">المناطق</a>
+<a href="/map.html">🗺️ خريطة لبنان التفاعلية</a>
+<a href="/caregivers.html">خدمة CV وCover Letter</a>
+<a href="/elderly-care.html">👵 رعاية كبار السن والعائلة</a>
+<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>
+<a href="/allergen-safety.html">🛡️ مساعد سلامة الغذاء والحساسية</a>
+<a href="/clinical-studies.html">الدراسات السريرية في لبنان</a>
+<a href="/walking-challenge.html">🚶 تحدّي المشي المجتمعي</a>
+<a href="/steps-to-calories.html">📊 حاسبة الخطوات والسعرات</a>
+<a href="/nutrition.html">🥗 التغذية الصحية وحساب السعرات</a>
+<a href="https://instant-wizard-strawberry.wordpress.com/" target="_blank" rel="noopener noreferrer">📰 أخبار ومقالات RAFIQ</a>
+<a href="/faq.html">الأسئلة الشائعة</a>
+</div>
+</details>
+</header>
 
-  <main class="shell">
-    <section class="hero">
-      <h1>نصل بالحب والأمان لرعاية العائلة</h1>
-      <p>دليل المراكز الصحية المتعاقدة مع RAFIQ في لبنان. تصفّح الجهات المعتمدة والعروض والخصومات السارية التي راجعتها إدارة رفيق وأقرتها للنشر.</p>
-    </section>
+<section class="rafiq-reference-hero" id="home" aria-label="الواجهة الرئيسية لمنصة رفيق">
+  <picture class="rafiq-home-cover-picture">
+    <source media="(max-width: 600px)" srcset="/assets/1797596663414.jpg?v=20261218-mobile-cover">
+    <source media="(max-width: 1024px)" srcset="/assets/1797600625846.jpg?v=20261218-tablet-cover">
+    <img class="hero-logo" src="/assets/1797600634568.jpg?v=20261218-desktop-cover" alt="واجهة منصة رفيق بالصورة الأصلية والشعار داخل المربع الأبيض" fetchpriority="high" decoding="async">
+  </picture>
+  <div class="rafiq-home-actions" aria-label="روابط وإجراءات RAFIQ">
+    <a class="btn whatsapp" href="https://wa.me/96181506299" target="_blank" rel="noopener">💬 واتساب RAFIQ</a>
+    <button class="btn install" id="rafig-install-app" data-rafiq-install type="button" aria-label="تثبيت تطبيق رفيق">📲 تثبيت تطبيق رفيق</button>
+    <a class="btn alt explore-link" href="/services.html">استكشف الخدمات</a>
+    <a class="btn alt" href="/about-rafiq.html">عن منصة رفيق</a>
+    <a class="btn alt" href="/map.html">🗺️ استكشف خريطة لبنان</a>
+  </div>
+  <div class="rafiq-home-intro">
+    <h1>رفيق | RAFIQ</h1>
+    <p class="goldline">نصل بالحب والأمان لرعاية العائلة</p>
+    <div class="welcome" id="dailyWelcome" aria-live="polite" data-i18n="home.welcome"></div>
+    <p class="lead"><strong>دليل RAFIQ للمراكز والخدمات الطبية في لبنان</strong> يعرّفك بالمستشفيات، والمختبرات، ومراكز الأشعة والتصوير، والعلاج الفيزيائي، وموردي المعدات الطبية. لكل فئة صفحة مستقلة؛ وتُضاف بيانات الجهات والإعلانات بعد التحقق وموافقة الإدارة.</p>
+    <p id="installHint" class="small install-hint" hidden></p>
+  </div>
+</section>
 
-    <section class="section" id="services" aria-labelledby="services-title">
-      <h2 id="services-title">خدمات RAFIQ للعائلة</h2>
-      <p class="sub">تعرّف إلى الفئات الطبية الأربع وافتح الصفحة التعريفية الخاصة بكل خدمة. تُنشر بيانات الجهات والعروض بعد التحقق وموافقة إدارة RAFIQ.</p>
-      <div class="services">
-        <article class="service">
-          <h3>🧪 المختبرات الطبية</h3>
-          <p>دليل تعريفي لخدمات التحاليل الطبية والفحوص المخبرية.</p>
-          <a class="btn secondary" href="/laboratories.html">استكشف المختبرات</a>
-        </article>
-        <article class="service">
-          <h3>🩻 مراكز الأشعة والتصوير الطبي</h3>
-          <p>معلومات عن خدمات الأشعة والتصوير الطبي والمراكز المعتمدة.</p>
-          <a class="btn secondary" href="/radiology.html">استكشف مراكز الأشعة</a>
-        </article>
-        <article class="service">
-          <h3>🦿 مراكز العلاج الفيزيائي</h3>
-          <p>دليل خدمات العلاج الفيزيائي والتأهيل الحركي.</p>
-          <a class="btn secondary" href="/physiotherapy.html">استكشف العلاج الفيزيائي</a>
-        </article>
-        <article class="service">
-          <h3>🦽 بيع وتأجير المعدات الطبية</h3>
-          <p>دليل المعدات والأجهزة الطبية وخدمات البيع والتأجير.</p>
-          <a class="btn secondary" href="/medical-equipment.html">استكشف المعدات الطبية</a>
-        </article>
-      </div>
-    </section>
+<section class="card clinical-feature" id="pharmacy-directory-feature" aria-labelledby="pharmacy-directory-title">
+  <div style="text-align:center"><span class="clinical-kicker">💊 خدمة معلوماتية جديدة قيد الإطلاق</span></div>
+  <h2 id="pharmacy-directory-title">دليل الأدوية والصيدليات في لبنان</h2>
+  <p class="section-sub">ابحث عن معلومات الأدوية واطّلع على بلاغات توافر الصيدليات التي تراجعها إدارة RAFIQ وتنشرها بعد التحقق. لا يمثل البلاغ حجزاً أو ضماناً للمخزون.</p>
+  <div class="clinical-cta"><a class="btn" href="/pharmacies.html">🔎 افتح دليل الأدوية والصيدليات</a></div>
+  <p class="clinical-note">المعلومات للتوعية والاطلاع فقط. لا يوصي RAFIQ بتغيير الدواء أو الجرعة، ويجب التأكد من التوافر مباشرة من الصيدلية.</p>
+</section>
 
-    <section class="section" id="medical-library" aria-labelledby="medical-library-title">
-      <h2 id="medical-library-title">📚 المكتبة الطبية والعلمية</h2>
-      <p class="sub">ابحث في الأبحاث الطبية المنشورة عبر المصادر العلمية، واطّلع على المراجع الأصلية لدعم المعرفة والبحث.</p>
-      <div style="text-align:center">
-        <a class="btn gold" href="/research-library.html">افتح المكتبة الطبية والعلمية</a>
-      </div>
-    </section>
+<section class="card clinical-feature" id="clinical-studies-feature" aria-labelledby="clinical-feature-title">
+  <div style="text-align:center"><span class="clinical-kicker">🔬 مساحة المعرفة والبحث الطبي في RAFIQ</span></div>
+  <h2 id="clinical-feature-title">الدراسات السريرية في لبنان</h2>
+  <p class="section-sub">بوابة معلوماتية تساعد الطلاب والباحثين والعائلات والمهتمين على اكتشاف الدراسات السريرية المسجلة التي لديها مواقع دراسة في لبنان، وفهم موضوع كل دراسة ومعلوماتها المنشورة.</p>
+  <div class="clinical-benefits">
+    <div class="clinical-benefit"><strong>🎓 للطلاب والباحثين</strong><span>مصدر منظم لاستكشاف الأبحاث والدراسات السريرية ودعم الاطلاع والتعلم.</span></div>
+    <div class="clinical-benefit"><strong>👨‍👩‍👧 للعائلات</strong><span>معلومات أولية تساعد على فهم الدراسات المنشورة والجهات البحثية المرتبطة بها.</span></div>
+    <div class="clinical-benefit"><strong>🌍 للمهتمين بالصحة</strong><span>نافذة لاكتشاف الأبحاث الطبية الجارية والمسجلة ذات الصلة بلبنان.</span></div>
+  </div>
+  <div class="clinical-cta">
+    <a class="btn" href="/clinical-studies.html">🔎 اكتشف الدراسات السريرية الآن</a>
+    <a class="btn alt" href="/clinical-studies.html">📚 افتح بوابة البحث والمعلومات</a>
+  </div>
+  <p class="clinical-note">المعلومات للتوعية والاطلاع وليست نصيحة طبية أو دعوة للمشاركة. لا يضمن RAFIQ توفر فرص مشاركة أو قبول أي شخص؛ تُراجع شروط الأهلية والتواصل مع فريق الدراسة أو الجهة البحثية مباشرة.</p>
+</section>
 
-    <section class="section" id="approved-centers" aria-labelledby="centers-title">
-      <h2 id="centers-title">المراكز المتعاقدة والمعتمدة</h2>
-      <p class="sub">لا يظهر في هذا الدليل إلا المركز الذي يحمل حالة تعاقد نشطة وحالة نشر معتمدة من إدارة RAFIQ.</p>
-      <div id="partnerDirectory" class="directory-grid" aria-live="polite"><p class="empty">جارٍ تحميل المراكز المعتمدة…</p></div>
-    </section>
+<section class="card clinical-feature" id="elderly-care-feature" aria-labelledby="elderly-care-title">
+  <div style="text-align:center"><span class="clinical-kicker">👵 رعاية كبار السن والعائلة</span></div>
+  <h2 id="elderly-care-title">دليل رعاية كبار السن والعائلة</h2>
+  <p class="section-sub">مساحة توعوية تساعد العائلات على فهم أنواع الرعاية المنزلية، وتقدير الاحتياجات، ومقارنة الخيارات، وطرح الأسئلة المهمة قبل الاتفاق مع أي مقدم خدمة.</p>
+  <div class="clinical-benefits">
+    <div class="clinical-benefit"><strong>🏠 أشكال الرعاية</strong><span>الزيارات، الرعاية المقيمة، التغطية الليلية، الرعاية المؤقتة والرفقة.</span></div>
+    <div class="clinical-benefit"><strong>🧭 إرشاد العائلات</strong><span>خطوات تنظيم الرعاية والتحضير للعودة إلى المنزل بعد المستشفى.</span></div>
+    <div class="clinical-benefit"><strong>📚 مصادر موثوقة</strong><span>الاستفادة من Match with Care ومراجع NHS وAge UK والجهات الرسمية.</span></div>
+  </div>
+  <div class="clinical-cta">
+    <a class="btn" href="/elderly-care.html">👵 افتح دليل رعاية كبار السن</a>
+    <a class="btn alt" href="https://matchwithcare.co.uk/" target="_blank" rel="noopener noreferrer">🌐 زيارة Match with Care</a>
+  </div>
+  <p class="clinical-note">ملاحظة: معلومات التكاليف والتمويل والإجراءات في المصادر البريطانية تخص المملكة المتحدة ولا تمثل القوانين أو الأسعار في لبنان. هذا القسم توعوي ولا يقدم طلبات رعاية أو حجزاً أو مطابقة لمقدمي الخدمة.</p>
+</section>
 
-    <section class="section" id="approved-offers" aria-labelledby="offers-title">
-      <h2 id="offers-title">الخصومات والعروض النشطة</h2>
-      <p class="sub">تُعرض الخصومات والعروض النشطة التي اعتمدتها إدارة RAFIQ فقط، وتُحدّث تلقائياً من بيانات المؤسسات المنشورة.</p>
-      <div id="approvedOffers" class="directory-grid" aria-live="polite"><p class="empty">جارٍ تحميل العروض المعتمدة…</p></div>
-    </section>
-  </main>
+<section class="card clinical-feature" id="walking-challenge-feature" aria-labelledby="walking-challenge-title">
+  <div style="text-align:center"><span class="clinical-kicker">🚶 الحركة والنشاط المجتمعي</span></div>
+  <h2 id="walking-challenge-title">تحدّي المشي المجتمعي</h2>
+  <p class="section-sub">نافذة تعريفية للتعرّف إلى تحديات الخطوات عبر Instingo، وتشجيع الحركة اليومية والعائلية. المشاركة والخدمات الحسابية تتم لدى المنصة الخارجية.</p>
+  <div class="clinical-cta">
+    <a class="btn" href="/walking-challenge.html">🚶 تعرّف إلى تحدّي المشي</a>
+    <a class="btn alt" href="/steps-to-calories.html">📊 حاسبة الخطوات والسعرات</a>
+    <a class="btn alt" href="https://instingo.de/" target="_blank" rel="noopener noreferrer">🌐 زيارة Instingo</a>
+  </div>
+  <p class="clinical-note">الربط الحالي رابط خارجي فقط. لا يرسل RAFIQ بيانات الخطوات أو بيانات الأجهزة أو المعلومات الصحية إلى Instingo. تحقق من الأسعار وشروط المشاركة على موقع المزوّد قبل التسجيل.</p>
+</section>
 
-  <footer class="shell footer">
-    <strong>RAFIQ | رفيق</strong> — نصل بالحب والأمان لرعاية العائلة
-    <div>© RAFIQ · جميع بيانات المراكز والعروض المنشورة خاضعة لاعتماد الإدارة.</div>
-  </footer>
+<section class="card">
+<h2 class="section-title">خدمات RAFIQ باختصار</h2>
+<p class="section-sub">الصفحة الرئيسية للتعريف والإرشاد فقط. لا تُرسل منها طلبات انضمام أو نماذج تسجيل؛ لكل اختصاص صفحته المستقلة، وتخضع بيانات الجهات لمراجعة الإدارة قبل اعتمادها ونشرها.</p>
+<div class="grid service-category-grid">
+<article class="card service"><div class="service-body"><h3>🧪 المختبرات الطبية</h3><p>دليل تعريفي لخدمات التحاليل الطبية والفحوص المخبرية، مثل تحاليل الدم والكيمياء والهرمونات والفيتامينات والفحوص المتخصصة بحسب تجهيزات كل مختبر.</p><ul><li>تعرّف إلى نطاق الفحوص والخدمات المتاحة.</li><li>راجع المنطقة والعنوان ووسائل التواصل وساعات العمل.</li><li>تأكد من متطلبات التحضير للفحص مباشرة مع المختبر والطبيب.</li></ul><p class="small">يعرض RAFIQ معلومات المختبرات التي خضعت لمراجعة الإدارة؛ ولا تُعد الصفحة بديلاً عن الاستشارة الطبية أو تفسير النتائج.</p><a class="btn alt" href="/laboratories.html">عرض تفاصيل المختبرات الطبية</a></div></article>
+<article class="card service"><div class="service-body"><h3>🩻 مراكز التصوير الطبي</h3><p>معلومات عن الأشعة السينية والتصوير بالموجات فوق الصوتية، والطبقي المحوري والرنين المغناطيسي عند توفرها لدى المركز.</p><ul><li>تحقق من نوع التصوير المتاح فعلياً.</li><li>راجع الموقع ووسائل التواصل ومواعيد استقبال المراجعين.</li><li>اسأل المركز عن التحضير والتكلفة والتغطية قبل الزيارة.</li></ul><p class="small">يساعد RAFIQ على التعريف بالمراكز وخدماتها بعد التحقق الإداري، ولا يقدم حجزاً أو إحالة طبية.</p><a class="btn alt" href="/radiology.html">عرض تفاصيل التصوير الطبي</a></div></article>
+<article class="card service"><div class="service-body"><h3>🦿 مراكز العلاج الفيزيائي</h3><p>دليل تعريفي لخدمات العلاج الفيزيائي والتأهيل الحركي، بما فيها التأهيل بعد الإصابات والعمليات وبرامج الحركة والتوازن.</p><ul><li>اطلع على مجالات العلاج والتأهيل التي يقدمها المركز.</li><li>تحقق من مؤهلات الاختصاصيين والخدمات المعتمدة.</li><li>استفسر عن الجلسات والتقييم وخيارات العلاج المنزلي إن توفرت.</li></ul><p class="small">تُعرض المعلومات التعريفية بعد مراجعتها؛ وتحديد الخطة العلاجية مسؤولية المعالج والفريق الطبي.</p><a class="btn alt" href="/physiotherapy.html">عرض تفاصيل العلاج الفيزيائي</a></div></article>
+<article class="card service"><div class="service-body"><h3>🦽 بيع وتأجير المعدات الطبية</h3><p>دليل الجهات التي توفر الأجهزة والمستلزمات الطبية للبيع أو التأجير، مثل الأسرّة والكراسي المتحركة وأجهزة القياس ومستلزمات الرعاية المنزلية.</p><ul><li>راجع فئات الأجهزة المتاحة للبيع أو التأجير.</li><li>تحقق من شروط التوصيل والصيانة والتأجير والتأمين.</li><li>أكد التوفر والسعر ومواصفات الجهاز مباشرة مع الجهة.</li></ul><p class="small">يعرض RAFIQ الجهات والخدمات بعد مراجعة الإدارة، ولا يضمن المخزون أو ملاءمة جهاز لحالة طبية.</p><a class="btn alt" href="/medical-equipment.html">عرض تفاصيل المعدات الطبية</a></div></article>
+</div>
+</section>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    /*
-     * RAFIQ PUBLIC / JOIN SEPARATION
-     * لا تحتوي هذه الصفحة على أي نموذج إدخال أو إرسال لطلبات الانتساب.
-     * حُذفت واجهات ونماذج الطلب من الصفحة العامة؛ روابط join-* الأربعة أعلاه
-     * تفتح صفحات التقديم المستقلة فقط، وتلك الصفحات ترسل إلى
-     * Supabase Edge Function: partner-application-intake.
-     *
-     * JOIN -> ADMIN:
-     * تستقبل الدالة الطلب وتسجله في rafiq_partner_applications مع category
-     * الذي تحدده صفحة الاختصاص؛ تعرض لوحة /admin الطلبات بحسب هذا التصنيف.
-     *
-     * PUBLIC <-> PARTNER PORTAL:
-     * بوابة المؤسسات والإدارة تستخدمان rafiq_partners وrafiq_partner_offers.
-     * لا يُعرض المركز إلا عند contract_status=active وpublication_status=published.
-     * لا يُعرض العرض إلا إذا كان نشطاً، ضمن مدته، ومثبت الاعتماد (approved_by).
-     * سياسات RLS في Supabase هي طبقة الحماية الأساسية؛ هذه الفلاتر ليست بديلاً عنها.
-     */
-    (function () {
-      'use strict';
-      const SUPABASE_URL = 'https://qmuxaehrahfsnabyjens.supabase.co';
-      const SUPABASE_KEY = 'sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
-      const CATEGORY = {
-        laboratory: 'مختبر طبي',
-        radiology_center: 'تصوير طبي / أشعة',
-        physiotherapy: 'علاج فيزيائي',
-        medical_equipment_center: 'معدات طبية'
-      };
-      const $ = id => document.getElementById(id);
-      const node = (tag, cls, value) => {
-        const el = document.createElement(tag);
-        if (cls) el.className = cls;
-        if (value !== undefined && value !== null) el.textContent = String(value);
-        return el;
-      };
-      const safeUrl = value => {
-        try {
-          const url = new URL(String(value || ''));
-          return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
-        } catch (_) { return ''; }
-      };
-      const mapUrl = address => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address);
-      const dateText = value => {
-        if (!value) return '';
-        const date = new Date(value);
-        return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('ar-LB', {year:'numeric',month:'short',day:'numeric'}).format(date);
-      };
-      function partnerCard(partner, offers) {
-        const card = node('article', 'partner');
-        card.append(node('h3', '', partner.name || 'مركز متعاقد مع RAFIQ'));
-        const meta = node('div', 'meta');
-        meta.append(node('span', 'pill', CATEGORY[partner.category] || partner.category || 'خدمة صحية'));
-        meta.append(node('span', 'pill gold', 'معتمد · عقد نشط'));
-        card.append(meta);
-        if (partner.region) card.append(node('p', '', 'المنطقة: ' + partner.region));
-        if (partner.address) {
-          const p = node('p', '');
-          p.append(document.createTextNode('العنوان: ' + partner.address + ' '));
-          const a = node('a', '', 'عرض الموقع');
-          a.href = mapUrl(partner.address);
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          p.append(a);
-          card.append(p);
-        }
-        const website = safeUrl(partner.website);
-        if (website) {
-          const p = node('p', '');
-          const a = node('a', '', 'الموقع الإلكتروني للمركز');
-          a.href = website; a.target = '_blank'; a.rel = 'noopener noreferrer';
-          p.append(a); card.append(p);
-        }
-        const partnerOffers = offers.filter(offer => offer.partner_id === partner.id);
-        if (partnerOffers.length) {
-          const wrap = node('div', 'offers');
-          partnerOffers.forEach(offer => wrap.append(offerCard(offer)));
-          card.append(wrap);
-        }
-        return card;
-      }
-      function offerCard(offer) {
-        const card = node('div', 'offer');
-        card.append(node('strong', '', offer.title || 'عرض معتمد'));
-        if (offer.service_label) card.append(node('p', '', offer.service_label));
-        const percent = Number(offer.customer_discount_percent ?? offer.agreed_discount_percent);
-        if (Number.isFinite(percent) && percent > 0) {
-          card.append(node('div', 'discount', 'خصم ' + percent.toLocaleString('ar-LB') + '%'));
-        } else if (offer.agreed_discount_percent != null) {
-          card.append(node('div', 'discount', 'خصم المركز ' + Number(offer.agreed_discount_percent).toLocaleString('ar-LB') + '%'));
-        }
-        if (offer.terms) card.append(node('p', '', offer.terms));
-        if (offer.ends_at) card.append(node('p', 'small', 'ساري حتى: ' + dateText(offer.ends_at)));
-        card.append(node('span', 'pill gold', 'معتمد من إدارة RAFIQ'));
-        return card;
-      }
-      async function load() {
-        const directory = $('partnerDirectory');
-        const offersRoot = $('approvedOffers');
-        try {
-          if (!window.supabase || typeof window.supabase.createClient !== 'function') throw new Error('supabase_unavailable');
-          const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-          const [partnersResult, offersResult] = await Promise.all([
-            db.from('rafiq_partners')
-              .select('id,category,name,region,address,website,contract_status,publication_status')
-              .eq('contract_status', 'active')
-              .eq('publication_status', 'published')
-              .order('name'),
-            db.from('rafiq_partner_offers')
-              .select('id,partner_id,title,service_label,terms,agreed_discount_percent,customer_discount_percent,starts_at,ends_at,is_active,approved_by')
-              .eq('is_active', true)
-              .not('approved_by', 'is', null)
-              .order('starts_at', {ascending:true})
-          ]);
-          if (partnersResult.error) throw partnersResult.error;
-          if (offersResult.error) throw offersResult.error;
-          const partners = partnersResult.data || [];
-          const offers = offersResult.data || [];
-          directory.replaceChildren();
-          offersRoot.replaceChildren();
-          if (!partners.length) directory.append(node('p', 'empty', 'لا توجد مراكز متعاقدة ومعتمدة للنشر حالياً.'));
-          partners.forEach(partner => directory.append(partnerCard(partner, offers)));
-          const activeOffers = offers.filter(offer => {
-            const now = Date.now();
-            return (!offer.starts_at || new Date(offer.starts_at).getTime() <= now) &&
-              (!offer.ends_at || new Date(offer.ends_at).getTime() >= now) &&
-              partners.some(partner => partner.id === offer.partner_id);
-          });
-          if (!activeOffers.length) offersRoot.append(node('p', 'empty', 'لا توجد خصومات أو عروض نشطة ومعتمدة حالياً.'));
-          activeOffers.forEach(offer => {
-            const partner = partners.find(item => item.id === offer.partner_id);
-            const card = node('article', 'partner');
-            card.append(node('h3', '', partner ? partner.name : 'مركز RAFIQ'));
-            card.append(offerCard(offer));
-            offersRoot.append(card);
-          });
-        } catch (error) {
-          directory.replaceChildren(node('p', 'error', 'تعذر تحميل دليل المراكز المعتمدة حالياً. يرجى المحاولة لاحقاً.'));
-          offersRoot.replaceChildren(node('p', 'error', 'تعذر تحميل العروض المعتمدة حالياً. يرجى المحاولة لاحقاً.'));
-          console.error('RAFIQ public directory load failed:', error);
-        }
-      }
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, {once:true});
-      else load();
-    })();
-  </script>
+<section class="card rafiq-membership-ad" id="rafiq-family-membership" aria-labelledby="rafiq-family-membership-title">
+  <div class="member-ad-head">
+    <img src="/assets/rafig-logo.png?v=20261005-logo" alt="شعار RAFIQ | رفيق" width="100" height="100">
+    <h2 id="rafiq-family-membership-title">عضوية رفيق العائلية السنوية</h2>
+  </div>
+  <figure class="member-card-reference">
+    <img src="/assets/1797537132635.jpg?v=20261218-family-card" alt="الصورة المرجعية لبطاقة RAFIQ FAMILY PASS بوجهيها" loading="lazy" decoding="async">
+    <figcaption>صورة تعريفية للبطاقة فقط. رقم العضوية والتواريخ ورمز QR الظاهرة داخل الصورة عناصر توضيحية، ولا تمثل عضوية نشطة أو رمزاً صالحاً للتحقق أو الاسترداد.</figcaption>
+  </figure>
+  <p class="member-ad-copy">تشمل بطاقة RAFIQ FAMILY PASS جميع أفراد الأسرة دون حدّ عددي، وتستمر المزايا حتى انتهاء الاشتراك السنوي، وفق الشروط المعتمدة لدى كل مركز شريك.</p>
+  <div class="member-ad-actions">
+    <a class="btn" href="/services.html">استعراض خدمات RAFIQ</a>
+    <a class="btn alt" href="/faq.html">تفاصيل العضوية</a>
+  </div>
+  <p class="small" style="text-align:center;margin:12px 0 0">عرض تعريفي فقط؛ لا توجد بيانات عضو أو QR فعلي في هذه الصفحة.</p>
+</section>
+
+
+<section class="card" id="cv-service" style="border:3px solid #b88a22;background:linear-gradient(135deg,#fffdf4,#fff8e6);padding:28px 20px">
+<h2 class="section-title" style="font-size:clamp(28px,4vw,40px);color:#745719">📄 خدمة إعداد الـCV من RAFIQ</h2>
+<p class="section-sub">إعداد ملف مهني واضح ومرتب للباحثين عن فرص العمل.</p>
+<div class="welcome-box" style="text-align:center">
+<h3>CV احترافي + Cover Letter</h3>
+<p><strong>CV: 25$</strong> · <strong>Cover Letter: 10$</strong> · <strong>الباقة: 35$</strong></p>
+<p>إضافة لغة أخرى متاحة حسب الخدمة المطلوبة.</p>
+
+</div>
+</section>
+
+<section class="card clinical-feature" id="research-library-feature" aria-labelledby="research-library-title">
+  <div style="text-align:center"><span class="clinical-kicker">📚 المعرفة الطبية والعلمية في RAFIQ</span></div>
+  <h2 id="research-library-title">المكتبة الطبية والعلمية</h2>
+  <p class="section-sub">ابحث في الأبحاث الطبية المنشورة من مصادر علمية موثوقة، واستكشف المراجع والملخصات وروابط النشر الأصلية بحسب اختصاص RAFIQ.</p>
+  <div class="clinical-benefits">
+    <div class="clinical-benefit"><strong>🧪 المختبرات الطبية</strong><span>أبحاث جودة الفحوصات وسلامة العينات والممارسات المخبرية.</span></div>
+    <div class="clinical-benefit"><strong>🩻 التصوير الطبي</strong><span>مراجع التصوير التشخيصي وسلامة المرضى والحماية الإشعاعية.</span></div>
+    <div class="clinical-benefit"><strong>🧑‍🦽 العلاج الفيزيائي</strong><span>أبحاث التأهيل والحركة والإرشادات السريرية المنشورة.</span></div>
+    <div class="clinical-benefit"><strong>🦽 المعدات الطبية</strong><span>أبحاث سلامة الأجهزة الطبية والاستخدام المنزلي والتقنيات المساعدة.</span></div>
+  </div>
+  <div class="clinical-cta">
+    <a class="btn" href="/research-library.html">🔎 افتح المكتبة الطبية وابحث الآن</a>
+    <a class="btn alt" href="/health-calculator.html">⚖️ الحاسبات الصحية</a>
+  </div>
+  <p class="clinical-note">المكتبة مصدر معلوماتي للبحث والاطلاع وليست بديلاً عن الطبيب أو نصيحة طبية. تُعرض بيانات الأبحاث مع الإحالة إلى مصادرها الأصلية، ولا تُعتمد التوصيات الطبية للنشر إلا بعد مراجعة مختصة.</p>
+</section>
+
+
+<section class="card clinical-feature" id="nutrition-feature" aria-labelledby="nutrition-feature-title">
+  <div style="text-align:center"><span class="clinical-kicker">🥗 العناية بالتغذية اليومية في RAFIQ</span></div>
+  <h2 id="nutrition-feature-title">التغذية الصحية وحساب السعرات</h2>
+  <p class="section-sub">سجّل وجباتك، وتابع السعرات والعناصر الغذائية اليومية، واحتفظ بسجل خاص بك على جهازك أو في حسابك الآمن.</p>
+  <div class="clinical-benefits">
+    <div class="clinical-benefit"><strong>🍽️ تسجيل الوجبات</strong><span>الفطور والغداء والعشاء والوجبات الخفيفة.</span></div>
+    <div class="clinical-benefit"><strong>📊 متابعة العناصر</strong><span>السعرات والبروتين والكربوهيدرات والدهون والألياف والسكريات.</span></div>
+    <div class="clinical-benefit"><strong>🔒 خصوصية البيانات</strong><span>السجلات السحابية متاحة لصاحب الحساب فقط، ويمكن الاستخدام المحلي دون تسجيل الدخول.</span></div>
+  </div>
+  <div class="clinical-cta"><a class="btn" href="/nutrition.html">🥗 افتح متابع التغذية</a></div>
+  <p class="clinical-note">أداة تنظيم ومتابعة معلوماتية وليست تشخيصاً أو خطة علاجية أو بديلاً عن اختصاصي التغذية.</p>
+</section>
+
+
+<section class="card" id="approved-partner-directory" aria-labelledby="approved-partner-directory-title">
+<h2 class="section-title" id="approved-partner-directory-title">المراكز المتعاقدة والمعتمدة</h2>
+<p class="section-sub">لا يظهر هنا إلا المركز الذي يحمل حالة تعاقد نشطة وحالة نشر معتمدة من إدارة RAFIQ.</p>
+<div id="rafiqApprovedPartnerDirectory" class="partner-directory-grid" aria-live="polite"><p class="partner-directory-empty">جارٍ تحميل المراكز المعتمدة…</p></div>
+</section>
+
+<section class="card" id="approved-announcements">
+<h2 class="section-title">العروض والخصومات المعتمدة</h2>
+<p class="section-sub">تظهر هنا عروض المراكز التي راجعتها إدارة RAFIQ واعتمدت قيمتها ورمزها ومدة صلاحيتها. لا تُعرض العروض المقترحة أو غير المعتمدة.</p>
+<div id="approvedDiscountOffers" class="grid"><p class="small">جارٍ تحميل العروض المعتمدة…</p></div>
+<div class="actions" style="justify-content:center"><a class="btn alt" href="https://wa.me/96181506299">التواصل مع إدارة RAFIQ</a><a class="btn" href="/services.html">تصفح دليل الخدمات</a></div>
+</section>
+
+
+<section class="card" style="text-align:center"><h2 class="section-title">📲 قنوات RAFIQ الرسمية</h2><p class="section-sub">للاستفسارات والتحديثات والتواصل المباشر.</p><div class="actions" style="justify-content:center"><a class="btn" href="https://t.me/RAFIQ_Care_Bot" target="_blank" rel="noopener">🤖 بوت Telegram</a><a class="btn alt" href="https://t.me/+a7CDblNyGkw1Yjg8" target="_blank" rel="noopener">📢 قناة Telegram</a><a class="btn alt" href="https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K" target="_blank" rel="noopener">📢 قناة WhatsApp</a><a class="btn alt" href="https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z" target="_blank" rel="noopener">👥 مجموعة WhatsApp الأولى</a><a class="btn alt" href="https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc" target="_blank" rel="noopener">👥 مجموعة WhatsApp الثانية</a><a class="btn alt" href="https://wa.me/96181506299" target="_blank" rel="noopener">💬 WhatsApp الإدارة</a></div></section>
+<section class="card footer">
+<p><strong>RAFIQ | رفيق</strong> — نصل بالحب والأمان لرعاية العائلة</p>
+<p class="small">المراسلات الرسمية: +961 81 506 299 · تفاصيل التحويلات المالية تُعطى من الإدارة عند الحاجة.</p>
+<p class="small">© RAFIQ | رفيق · issaapplication@gmail.com</p>
+</section>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"RAFIQ | رفيق","url":"https://rafiq-lebanon.pages.dev/","logo":"https://rafiq-lebanon.pages.dev/assets/rafig-logo.png","description":"دليل المراكز الطبية المعتمدة في لبنان، والمكتبة الطبية والعلمية للأبحاث المنشورة، مع خدمة CV وCover Letter."}
+</script>
+<script>
+(function(){
+  const el=document.getElementById("dailyWelcome");
+  if(el){
+    el.setAttribute("data-i18n","home.welcome");
+    document.dispatchEvent(new CustomEvent("rafiq:i18n:refresh"));
+  }
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/install-app.js?v=103" defer></script>
+<script src="/install-pwa.js?v=95" defer></script>
+</main>
+<script src="/i18n.js?v=8" defer></script><script src="/js/rafiq-approved-offers.js?v=1" defer></script><script src="/home-services-menu.js" defer></script>
+
+
+<script>
+/* حارس خاص بالصفحة الرئيسية لمنع إظهار روابط نماذج الاختصاصات داخلها فقط. */
+(function(){
+  const paths=new Set(['/join-laboratory.html','/join-radiology.html','/join-physiotherapy.html','/join-medical-equipment.html']);
+  document.querySelectorAll('a[href]').forEach(function(a){
+    try { const u=new URL(a.getAttribute('href'),location.origin); if(u.origin===location.origin && paths.has(u.pathname)) a.remove(); } catch(e){}
+  });
+})();
+</script>
+
+<script>
+/* RAFIQ public directory: read-only display of partners approved for publication. */
+(function(){
+'use strict';
+const root=document.getElementById('rafiqApprovedPartnerDirectory');if(!root)return;
+const SUPABASE_URL='https://qmuxaehrahfsnabyjens.supabase.co';
+const SUPABASE_KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
+const labels={laboratory:'مختبر طبي',radiology_center:'تصوير طبي / أشعة',physiotherapy:'علاج فيزيائي',medical_equipment_center:'معدات طبية'};
+const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=String(value);return n;};
+const safeUrl=value=>{try{const u=new URL(String(value||''));return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(_){return '';}};
+async function load(){
+try{
+if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('supabase_unavailable');
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const result=await db.from('rafiq_partners').select('id,category,name,region,address,website,contract_status,publication_status').eq('contract_status','active').eq('publication_status','published').order('name');
+if(result.error)throw result.error;
+const partners=result.data||[];root.replaceChildren();
+if(!partners.length){root.append(el('p','partner-directory-empty','لا توجد مراكز متعاقدة ومعتمدة للنشر حالياً.'));return;}
+partners.forEach(partner=>{
+const card=el('article','partner-directory-card');card.append(el('h3','',partner.name||'مركز متعاقد مع RAFIQ'));
+const meta=el('div','partner-directory-meta');meta.append(el('span','partner-directory-pill',labels[partner.category]||partner.category||'خدمة صحية'));meta.append(el('span','partner-directory-pill gold','معتمد · عقد نشط'));card.append(meta);
+if(partner.region)card.append(el('p','','المنطقة: '+partner.region));
+if(partner.address){const p=el('p','','العنوان: '+partner.address+' ');const a=el('a','','عرض الموقع');a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(partner.address);a.target='_blank';a.rel='noopener noreferrer';p.append(a);card.append(p);}
+const website=safeUrl(partner.website);if(website){const p=el('p','');const a=el('a','','الموقع الإلكتروني للمركز');a.href=website;a.target='_blank';a.rel='noopener noreferrer';p.append(a);card.append(p);}
+root.append(card);
+});
+}catch(error){root.replaceChildren(el('p','partner-directory-empty','تعذر تحميل دليل المراكز المعتمدة حالياً. يرجى المحاولة لاحقاً.'));console.error('RAFIQ partner directory load failed:',error);}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});else load();
+})();
+</script>
+
 </body>
 </html>
