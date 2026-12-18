@@ -89,7 +89,7 @@ test("Cloudflare build requires an HTTPS Pages origin and excludes the legacy au
   expect(build).toContain("Suspended Render URL remains");
   expect(build).toContain('test -f "$OUT_DIR/caregivers.html"');
   expect(build).not.toContain('test -f "$OUT_DIR/app.html"');
-  expect(build).toContain('include":["/api/*","/admin.html","/dashboard.html","/manager.html","/partner-management.html","/partner-portal.html","/agent.html"]');
+  expect(build).toContain('include":["/api/*","/admin.html*","/dashboard.html*","/manager.html*","/partner-management.html*","/partner-portal.html*","/agent.html*"]');
   expect(privateHeadersMiddleware).toContain("no-store, no-cache, must-revalidate, private");
   expect(privateHeadersMiddleware).toContain("X-Robots-Tag");
   expect(privateHeadersMiddleware).toContain("Referrer-Policy");
