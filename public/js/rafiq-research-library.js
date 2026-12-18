@@ -247,6 +247,32 @@ const COPY = {
     openAccess: "Open Access", source: "Originaleintrag", fullText: "Volltext / Open Access", noAbstract: "In den abgerufenen Metadaten war kein Abstract verfügbar.",
     privacyError: "Geben Sie keine identifizierenden persönlichen oder medizinischen Daten ein.",
   },
+  es: {
+    title: "Biblioteca médica y científica",
+    subtitle: "Busca estudios e investigaciones publicados en bases de datos científicas abiertas y consulta los registros originales.",
+    brandLine: "RAFIQ | Rafiq · Fuentes médicas y científicas",
+    queryLabel: "Tema de investigación o palabras clave",
+    placeholder: "Ejemplo: control de calidad de laboratorio",
+    specialtyLabel: "Especialidad",
+    categories: ["Todas las especialidades", "Laboratorios médicos", "Radiología e imágenes médicas", "Fisioterapia", "Equipos médicos"],
+    search: "Buscar en fuentes científicas",
+    loading: "Buscando en PubMed y OpenAlex…",
+    empty: "No se encontraron resultados. Prueba con palabras clave en inglés o un término médico más específico.",
+    error: "No se puede conectar con las fuentes científicas en este momento. Inténtalo más tarde.",
+    partial: "Se obtuvieron resultados de una sola fuente; la otra puede no estar disponible temporalmente.",
+    noticeTitle: "Límites de uso y privacidad",
+    notice: "Esta biblioteca es solo para buscar y consultar publicaciones. No ofrece diagnósticos, interpretación de análisis ni recomendaciones de tratamiento, y no aprueba centros ni precios. No introduzcas nombres de pacientes, números de teléfono ni información personal o sanitaria que permita identificar a alguien.",
+    privacy: "La consulta se envía a través de RAFIQ a PubMed y OpenAlex para recuperar registros. RAFIQ no almacena las consultas en su base de datos. No envíes datos de pacientes ni información identificativa.",
+    sources: "Fuentes: PubMed / U.S. National Library of Medicine y OpenAlex. La cobertura y las fechas de actualización pueden variar; consulta siempre el registro original.",
+    clinical: "Ir al registro de estudios clínicos en Líbano",
+    back: "Volver a los servicios de RAFIQ",
+    nutrition: "🥗 Nutrición y cálculo de calorías",
+    healthCalculator: "⚖️ Calculadoras de salud",
+    authors: "Autores", journal: "Revista", year: "Año de publicación", doi: "Identificador digital DOI", citations: "Citas",
+    openAccess: "Acceso abierto", source: "Registro original", fullText: "Texto completo / acceso abierto",
+    noAbstract: "No hay resumen disponible en los datos recuperados de la fuente.",
+    privacyError: "No envíes datos identificativos ni información de pacientes. Utiliza solo términos de búsqueda generales.",
+  },
 };
 
 function currentCopy() {
@@ -266,7 +292,21 @@ function applyLanguage() {
   if (select) Array.from(select.options).forEach((option, index) => {
     if (copy.categories[index]) option.textContent = copy.categories[index];
   });
+  const brandLine = document.querySelector('[data-research-i18n="brandLine"]');
+  if (brandLine && copy.brandLine) brandLine.textContent = copy.brandLine;
   document.title = copy.title + " | RAFIQ";
+
+  // The global translator may show a fallback banner before this page-local
+  // dictionary runs. Once every marked research-library string is translated,
+  // remove that stale banner; do not hide it while any local key is missing.
+  if (document.documentElement.lang === "es") {
+    const markers = Array.from(document.querySelectorAll("[data-research-i18n]"));
+    const complete = markers.length > 0 && markers.every((element) => {
+      const key = element.getAttribute("data-research-i18n");
+      return Boolean(copy[key]) && element.textContent.trim() === copy[key];
+    });
+    if (complete) document.querySelector(".ra-untranslated")?.remove();
+  }
 }
 
 function node(tag, value, className) {

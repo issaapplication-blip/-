@@ -253,6 +253,11 @@ test("Spanish translates headings and document titles across the public route se
     expect(response?.status(), item.path).toBe(200);
     await page.waitForFunction(() => document.documentElement.lang === "es" && document.documentElement.dir === "ltr");
     await expect(page.locator("main"), item.path).toContainText(item.phrase);
+    if (item.path === "/research-library.html") {
+      await expect(page.locator("main")).toContainText("Biblioteca médica y científica");
+      await expect(page.locator("main .ra-untranslated")).toHaveCount(0);
+      await expect(page.locator("main")).toContainText("Límites de uso y privacidad");
+    }
   }
   await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "es");
