@@ -71,9 +71,9 @@ var ASSETS = [
   "/js/rafig-locations.js",
   "/assets/rafig-logo.png",
   "/assets/1797537132635.jpg?v=20261218-family-card",
-  "/assets/1797542058625.jpg?v=20261218-mobile-cover",
-  "/assets/1797542040381.jpg?v=20261218-tablet-cover",
-  "/assets/1797542068539.jpg?v=20261218-desktop-cover",
+  "/assets/1797596663414.jpg?v=20261218-mobile-cover",
+  "/assets/1797600625846.jpg?v=20261218-tablet-cover",
+  "/assets/1797600634568.jpg?v=20261218-desktop-cover",
 
   "/icon-192.png",
   "/icon-512.png",
