@@ -234,7 +234,7 @@ test("production partner forms stay separate from informational specialty pages 
     const response = await page.goto(ORIGIN + item.path, { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toContainText(item.title);
-    await expect(page.locator('a[href*="/join-"]')).toHaveCount(0);
+    await expect(page.locator('a[href="' + item.form + '"]')).toBeVisible();
     await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
     await page.goto(ORIGIN + item.form, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
@@ -261,7 +261,7 @@ test("production partner forms stay separate from informational specialty pages 
   await expect(physio.locator("h1")).toContainText(/مراكز العلاج الفيزيائي/);
   await expect(physio.locator("#rafigPartnerApplication")).toHaveCount(0);
   await expect(physio.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
-  await expect(physio.locator('a[href="/join-physiotherapy"]')).toHaveCount(0);
+  await expect(physio.locator('a[href="/join-physiotherapy.html"]')).toBeVisible();
   await physio.close();
   await context.close();
 });

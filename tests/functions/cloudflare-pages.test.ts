@@ -8,6 +8,7 @@ const legacyTelegram = read("functions/api/telegram/webhook.ts");
 const cvAdmin = read("public/admin.html");
 const legacyDashboard = read("public/dashboard.html");
 const build = read("ops/build-cloudflare-pages.sh");
+const privateHeadersMiddleware = existsSync(resolve(import.meta.dir, "../../functions/_middleware.ts")) ? read("functions/_middleware.ts") : "";
 const admin = read("public/admin.js");
 const adminHtml = read("public/admin.html");
 const backend = read("src/index.ts");
@@ -88,7 +89,10 @@ test("Cloudflare build requires an HTTPS Pages origin and excludes the legacy au
   expect(build).toContain("Suspended Render URL remains");
   expect(build).toContain('test -f "$OUT_DIR/caregivers.html"');
   expect(build).not.toContain('test -f "$OUT_DIR/app.html"');
-  expect(build).toContain('include":["/api/*"]');
+  expect(build).toContain('include":["/api/*","/admin.html","/dashboard.html","/manager.html","/partner-management.html","/partner-portal.html","/agent.html"]');
+  expect(privateHeadersMiddleware).toContain("no-store, no-cache, must-revalidate, private");
+  expect(privateHeadersMiddleware).toContain("X-Robots-Tag");
+  expect(privateHeadersMiddleware).toContain("Referrer-Policy");
 });
 
 test("Cloudflare Pages build confines destructive output cleanup to dist and scopes cache headers by asset type", () => {
