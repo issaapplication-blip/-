@@ -62,7 +62,7 @@ for here, dirs, files in os.walk(root):
         if "rafiq-o6qd.onrender.com" in updated:
             raise SystemExit("Suspended Render URL remains in static asset: "+os.path.relpath(path,root))
 with open(os.path.join(root,"_routes.json"),"w",encoding="utf-8") as f:
-    f.write('{"version":1,"include":["/api/*","/admin.html*","/dashboard.html*","/manager.html*","/partner-management.html*","/partner-portal.html*","/agent.html*"],"exclude":[]}')
+    f.write('{"version":1,"include":["/*"],"exclude":[]}')
 with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
     headers = [
         "/*",

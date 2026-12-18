@@ -116,7 +116,6 @@ test("private pages carry no-store and noindex metadata", async ({ request }) =>
     expect(response.status(), path).toBe(200);
     const headers = response.headers();
     expect(headers["x-rafiq-private-page"] || "", path).toBe("protected");
-    expect(headers["x-rafiq-private-page"] || "", path).toBe("protected");
     expect(headers["cache-control"] || "", path).toMatch(/no-store/i);
     const html = await response.text();
     expect(html, path).toMatch(/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i);
