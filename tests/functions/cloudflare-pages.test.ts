@@ -426,6 +426,7 @@ test("interactive map exposes functional region filters and accessible Map/List 
 
 test("homepage feature image does not receive a logo overlay", () => {
   expect(homepage).not.toContain(".home-feature-figure:after");
+  expect(homepage).toContain('class="rafiq-home-cover-picture"');
   expect(homepage).toContain('class="hero-logo"');
 });
 
@@ -455,7 +456,7 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(workerCacheVersion).toBeTruthy();
   expect(installerVersion).toBe(workerCacheVersion);
   expect(homepage).toContain('href="https://rafiq-lebanon.pages.dev/"');
-  expect(homepage).toContain('/install-app.js?v=102');
+  expect(homepage).toContain('/install-app.js?v=103');
   expect(homepage).toContain('/install-pwa.js?v=95');
   expect(serviceWorker).toMatch(/var CACHE = "rafig-v\d{3}-\d{8}";/);
   expect(installApp).toMatch(/serviceWorker\.register\("\/sw\.js\?v=\d+"/);
@@ -853,5 +854,5 @@ test("Spanish locale translates legacy source copy across all public directory p
   for (const source of requiredSpanishCopy) expect(spanishLocale).toContain(JSON.stringify(source));
   expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '78'");
   expect(serviceWorker).toContain('"/js/locales/es.js?v=78"');
-  expect(serviceWorker).toContain('rafig-v127-20261216');
+  expect(serviceWorker).toContain('rafig-v128-20261218');
 });
