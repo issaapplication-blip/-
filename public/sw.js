@@ -6,7 +6,6 @@ self.addEventListener("message", function (e) {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-// Previous cache key retired after the v127 release: rafig-v127-20261216.
 var CACHE = "rafig-v128-20261218";
 var ASSETS = [
   "/",
