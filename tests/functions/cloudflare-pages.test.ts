@@ -854,5 +854,5 @@ test("Spanish locale translates legacy source copy across all public directory p
   for (const source of requiredSpanishCopy) expect(spanishLocale).toContain(JSON.stringify(source));
   expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '78'");
   expect(serviceWorker).toContain('"/js/locales/es.js?v=78"');
-  expect(serviceWorker).toContain('rafig-v127-20261216');
+  expect(serviceWorker).toContain('rafig-v128-20261218');
 });
