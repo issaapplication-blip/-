@@ -20,6 +20,9 @@ const sitemap = read("public/sitemap.xml");
 const mapPage = read("public/map.html");
 const homepage = read("public/index.html");
 const aboutPage = read("public/about-rafiq.html");
+const partnerPortal = read("public/partner-portal.html");
+const partnerManagement = read("public/partner-management.html");
+const barcodePage = read("public/barcode.html");
 const globalI18n = read("public/i18n.js");
 const spanishLocale = read("public/js/locales/es.js");
 const arabicLocale = read("public/js/locales/ar.js");
@@ -237,9 +240,10 @@ const directoryPages = [
 ];
 
 test("public directory and information pages load the refreshed five-language engine", () => {
-  const v8Pages = ["public/index.html","public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"];
+  const v8Pages = ["public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"];
   for (const path of v8Pages) expect(read(path)).toContain("/i18n.js?v=8");
-  for (const path of directoryPages.filter(path => path !== "public/regions.html" && !v8Pages.includes(path))) {
+  expect(read("public/index.html")).toContain("/i18n.js?v=9");
+  for (const path of directoryPages.filter(path => path !== "public/regions.html" && path !== "public/index.html" && !v8Pages.includes(path))) {
     expect(read(path)).toContain("/i18n.js?v=6");
   }
   expect(read("public/regions.html")).toContain("/i18n.js?v=7");
@@ -665,6 +669,34 @@ test("institutional profile from the RAFIQ presentation is published, discoverab
   expect(sitemap).toContain("https://rafiq-lebanon.pages.dev/about-rafiq.html");
 });
 
+test("homepage feature copy has complete six-language legacy translations", () => {
+  const required = [
+    "الدراسات السريرية في لبنان",
+    "دليل رعاية كبار السن والعائلة",
+    "تحدّي المشي المجتمعي",
+    "خدمات RAFIQ باختصار",
+    "دليل تعريفي لخدمات التحاليل الطبية والفحوص المخبرية، مثل تحاليل الدم والكيمياء والهرمونات والفيتامينات والفحوص المتخصصة بحسب تجهيزات كل مختبر.",
+    "عضوية رفيق العائلية السنوية",
+    "تشمل بطاقة RAFIQ FAMILY PASS جميع أفراد الأسرة دون حدّ عددي، وتستمر المزايا حتى انتهاء الاشتراك السنوي، وفق الشروط المعتمدة لدى كل مركز شريك.",
+    "المكتبة الطبية والعلمية",
+    "التغذية الصحية وحساب السعرات",
+    "المراكز المتعاقدة والمعتمدة",
+    "العروض والخصومات المعتمدة",
+    "لا توجد مراكز متعاقدة ومعتمدة للنشر حالياً.",
+    "لا توجد عروض معتمدة وسارية حالياً.",
+    "دليل الخدمات المنزلية",
+    "مقدم الرعاية المنزلية",
+    "العلاج الفيزيائي المنزلي"
+  ];
+  for (const source of required) {
+    const start = globalI18n.lastIndexOf(JSON.stringify(source) + ":");
+    expect(start, `Missing homepage translation source: ${source}`).toBeGreaterThanOrEqual(0);
+    const end = globalI18n.indexOf("}", start);
+    const entry = globalI18n.slice(start, end);
+    for (const language of ["en", "fr", "it", "de", "es"]) expect(entry).toContain(JSON.stringify(language) + ":");
+  }
+});
+
 test("allergen safety tools are linked from the homepage and included in the PWA", () => {
   expect(homepage).toContain('<a href="/allergen-safety.html">🛡️ مساعد سلامة الغذاء والحساسية</a>');
   expect(manifest.shortcuts.some((x: any) => x.url === "/allergen-safety.html")).toBe(true);
@@ -854,5 +886,38 @@ test("Spanish locale translates legacy source copy across all public directory p
   for (const source of requiredSpanishCopy) expect(spanishLocale).toContain(JSON.stringify(source));
   expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '78'");
   expect(serviceWorker).toContain('"/js/locales/es.js?v=78"');
-  expect(serviceWorker).toContain('rafig-v128-20261218');
+  expect(serviceWorker).toContain('rafig-v129-20261219');
+});
+
+test("all public and partner-facing pages load the shared language engine", () => {
+  for (const [name, page] of [
+    ["partner portal", partnerPortal],
+    ["partner management", partnerManagement],
+    ["barcode verification", barcodePage],
+    ["legacy dashboard", legacyDashboard],
+  ]) {
+    expect(page, name).toContain('/i18n.js?v=9');
+  }
+});
+
+test("homepage legacy Arabic copy has translations for every supported non-Arabic language", () => {
+  const requiredCopy = [
+    "بوابة المؤسسات المتعاقدة",
+    "🏥 دليل المستشفيات",
+    "💊 دليل الأدوية والصيدليات",
+    "🗺️ خريطة لبنان التفاعلية",
+    "يعرّفك بالمستشفيات، والمختبرات، ومراكز الأشعة والتصوير، والعلاج الفيزيائي، وموردي المعدات الطبية. لكل فئة صفحة مستقلة؛ وتُضاف بيانات الجهات والإعلانات بعد التحقق وموافقة الإدارة.",
+    "عضوية رفيق العائلية السنوية",
+    "تشمل بطاقة RAFIQ FAMILY PASS جميع أفراد الأسرة دون حدّ عددي، وتستمر المزايا حتى انتهاء الاشتراك السنوي، وفق الشروط المعتمدة لدى كل مركز شريك.",
+    "لا توجد مراكز متعاقدة ومعتمدة للنشر حالياً.",
+    "لا توجد عروض معتمدة وسارية حالياً.",
+    "سجّل الدخول بحساب المؤسسة المعتمد. لا يمكن لحساب مؤسسة الاطلاع على بيانات مؤسسة أخرى.",
+    "الكشوف اليومية — 16:00 بتوقيت لبنان",
+    "لا توجد إشعارات جديدة."
+  ];
+  for (const source of requiredCopy) expect(globalI18n).toContain(JSON.stringify(source));
+  for (const code of ["en", "fr", "it", "de", "es"]) {
+    expect(globalI18n).toContain('"'+code+'":');
+  }
+  expect(serviceWorker).toContain('rafig-v129-20261219');
 });
