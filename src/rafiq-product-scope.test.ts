@@ -154,6 +154,18 @@ describe("RAFIQ current product scope", () => {
   });
 
 
+  test("radiology application route explicitly selects its form and remains usable on mobile", async () => {
+    const page = await Bun.file(new URL("../public/join-radiology.html", import.meta.url)).text();
+    expect(page).toContain('data-category="radiology_center"');
+    expect(page).toContain('rafiq-partner-application.js?v=6');
+    expect(page).toContain('id="rafigPartnerApplication"');
+    expect(page).toContain("<noscript>");
+    expect(partnerApplicationForm).toContain("const categoryKey=script&&script.dataset?script.dataset.category:''");
+    expect(partnerApplicationForm).toContain("AbortController");
+    expect(partnerApplicationForm).toContain("grid-template-columns:minmax(0,1fr)");
+    expect(partnerApplicationForm).toContain("rafiq_submit_partner_application");
+  });
+
   test("admin issues center-bound one-time QR coupons and manages offers and contract files", () => {
     expect(adminHtml).toContain('id="qrManagementSection"');
     expect(adminHtml).toContain("db.rpc('rafiq_issue_partner_coupon'");
