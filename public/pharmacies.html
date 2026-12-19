@@ -87,8 +87,8 @@ const money=(value,currency)=>value===null||value===undefined?'':new Intl.Number
 function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined&&text!==null)node.textContent=String(text);return node;}
 function norm(value){return String(value??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('en');}
 function completeness(m){return ['brand_name','active_ingredient','strength','dosage_form','presentation','atc_code','registration_number','moph_code','manufacturer','country','registration_verified_at','source_checked_at','source_url','public_price_lbp','public_price_usd'].reduce((n,k)=>n+(m[k]!==null&&m[k]!==undefined&&m[k]!==''?1:0),0);}
-const identityFields=['name','brand_name','active_ingredient','strength','dosage_form','presentation','atc_code','route_of_administration','package_description'];
-const variantFields=['atc_code','registration_number','moph_code','manufacturer','country','public_price_lbp','public_price_usd','price_effective_date','registration_verified_at','registration_source','source_name','source_url','source_checked_at','pharmacist_margin','price_stratum'];
+const identityFields=['name','brand_name','active_ingredient','strength','dosage_form','presentation','atc_code'];
+const variantFields=['atc_code','route_of_administration','package_description','registration_number','moph_code','manufacturer','country','public_price_lbp','public_price_usd','price_effective_date','registration_verified_at','registration_source','source_name','source_url','source_checked_at','pharmacist_margin','price_stratum'];
 function identityKey(row){
  const values=identityFields.map(k=>norm(row[k]));
  // Incomplete identity is not sufficient evidence to merge two catalogue rows.
@@ -129,7 +129,7 @@ function render(rows,reports){
   card.append(el('p','meta',details.length?details.join(' · '):'تفاصيل المادة الفعالة غير متاحة في ملف الأسعار المستورد.'));
   const variants=m.registrationVariants&&m.registrationVariants.length?m.registrationVariants:[m];
   variants.forEach(v=>{
-   const registration=[v.registration_number?'رقم التسجيل: '+v.registration_number:null,v.moph_code?'رمز الوزارة: '+v.moph_code:null,v.manufacturer?'الشركة المصنّعة: '+v.manufacturer:null,v.country?'بلد المنشأ: '+v.country:null,v.public_price_lbp!==null&&v.public_price_lbp!==undefined?'السعر الرسمي: '+money(v.public_price_lbp,'ل.ل.'):null,v.public_price_usd!==null&&v.public_price_usd!==undefined?money(v.public_price_usd,'USD'):null,v.atc_code?'رمز ATC: '+v.atc_code:null,v.registration_verified_at?'مطابقة التسجيل: '+new Date(v.registration_verified_at).toLocaleDateString('ar-LB'):null].filter(Boolean);
+   const registration=[v.registration_number?'رقم التسجيل: '+v.registration_number:null,v.moph_code?'رمز الوزارة: '+v.moph_code:null,v.manufacturer?'الشركة المصنّعة: '+v.manufacturer:null,v.country?'بلد المنشأ: '+v.country:null,v.route_of_administration?'طريقة الاستعمال: '+v.route_of_administration:null,v.package_description?'وصف العبوة: '+v.package_description:null,v.public_price_lbp!==null&&v.public_price_lbp!==undefined?'السعر الرسمي: '+money(v.public_price_lbp,'ل.ل.'):null,v.public_price_usd!==null&&v.public_price_usd!==undefined?money(v.public_price_usd,'USD'):null,v.atc_code?'رمز ATC: '+v.atc_code:null,v.registration_verified_at?'مطابقة التسجيل: '+new Date(v.registration_verified_at).toLocaleDateString('ar-LB'):null].filter(Boolean);
    if(registration.length)card.append(el('p','meta',registration.join(' · ')));
   });
   if(m.sourceRecordCount>1)card.append(el('p','meta','تم توحيد بطاقة الدواء مع الاحتفاظ بكامل بيانات التسجيل المختلفة ('+variants.length+' سجل/سجلات). لم تُحذف أي سجلات رسمية.'));
