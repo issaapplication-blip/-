@@ -36,7 +36,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
 <input id="query" type="search" autocomplete="off" placeholder="اسم الدواء أو التركيز أو رقم التسجيل أو رمز الوزارة" aria-label="ابحث عن دواء">
 <button type="submit">بحث</button>
 </form>
-<p class="meta">تتضمن النتائج الأدوية المسوّقة في قائمة الوزارة المحدّثة بتاريخ 14/12/2026. سعر القائمة مبني على سعر الصرف الصادر بتاريخ 03/12/2026. الأدوية غير المسوّقة محفوظة في السجل الإداري ولا تظهر ضمن نتائج الأدوية المتداولة.</p>
+<p class="meta">تتضمن النتائج الأدوية المسوّقة في قائمة الأسعار الرسمية المحدّثة بتاريخ 14/12/2026. بيانات المادة الفعالة ورمز ATC والشكل الصيدلاني تُستكمل عند توفر مطابقة موثقة مع الدليل الوطني للأدوية المسجّلة (LNDI) لدى وزارة الصحة. سعر القائمة مبني على سعر الصرف الصادر بتاريخ 03/12/2026. الأدوية غير المسوّقة محفوظة في السجل الإداري ولا تظهر ضمن نتائج الأدوية المتداولة.</p>
 </section>
 <section class="card">
 <h2>نتائج البحث</h2>
@@ -162,7 +162,8 @@ async function search(q){
  render(rows,reports);
 }
 form.addEventListener('submit',e=>{e.preventDefault();search(input.value.trim());});
-loadWarehouses();\nsearch('');
+loadWarehouses();
+search('');
 })();
 </script>
 <script src="/i18n.js?v=8"></script>
