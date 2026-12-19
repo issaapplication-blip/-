@@ -4447,6 +4447,31 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+
+  Object.assign(extraTranslations, {
+  "مقدم الرعاية المنزلية": {
+    "en": "Home care provider",
+    "fr": "Prestataire de soins à domicile",
+    "it": "Operatore di assistenza domiciliare",
+    "de": "Häusliche Betreuungskraft",
+    "es": "Cuidador a domicilio"
+  },
+  "التمريض المنزلي": {
+    "en": "Home nursing care",
+    "fr": "Soins infirmiers à domicile",
+    "it": "Assistenza infermieristica domiciliare",
+    "de": "Häusliche Krankenpflege",
+    "es": "Atención de enfermería a domicilio"
+  },
+  "العلاج الفيزيائي المنزلي": {
+    "en": "Home physiotherapy",
+    "fr": "Physiothérapie à domicile",
+    "it": "Fisioterapia domiciliare",
+    "de": "Physiotherapie zu Hause",
+    "es": "Fisioterapia a domicilio"
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
