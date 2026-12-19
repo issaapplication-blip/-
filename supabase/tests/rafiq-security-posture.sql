@@ -116,6 +116,11 @@ BEGIN
     RAISE EXCEPTION 'Medication review policy is missing the active-admin guard';
   END IF;
 
+  IF has_column_privilege('anon','public.rafiq_medication_catalog','pharmacist_margin','SELECT')
+     OR has_column_privilege('authenticated','public.rafiq_medication_catalog','pharmacist_margin','SELECT') THEN
+    RAISE EXCEPTION 'Internal pharmacist margin is exposed to browser API roles';
+  END IF;
+
   SELECT qual INTO v_report_public_policy
   FROM pg_policies
   WHERE schemaname='public' AND tablename='rafiq_pharmacy_availability_reports'
