@@ -13,6 +13,9 @@ DECLARE
   v_anon_public_write_policies integer;
   v_guardless integer;
   v_private_buckets integer;
+  v_med_public_policy text;
+  v_med_admin_policy text;
+  v_report_public_policy text;
 BEGIN
   SELECT count(*), count(*) FILTER (WHERE c.relrowsecurity)
     INTO v_tables, v_rls
@@ -94,6 +97,34 @@ BEGIN
      OR has_table_privilege('anon','public.rafiq_partner_users','SELECT') THEN
     RAISE EXCEPTION 'Anonymous role has unexpected access to sensitive tables';
   END IF;
+
+  SELECT qual INTO v_med_public_policy
+  FROM pg_policies
+  WHERE schemaname='public' AND tablename='rafiq_medication_catalog'
+    AND policyname='Public can read verified marketed RAFIQ medication catalog';
+  IF v_med_public_policy IS NULL
+     OR v_med_public_policy NOT ILIKE '%registration_verified_at%'
+     OR v_med_public_policy NOT ILIKE '%registration_number%' THEN
+    RAISE EXCEPTION 'Public medication SELECT policy does not require verified registration evidence';
+  END IF;
+
+  SELECT qual INTO v_med_admin_policy
+  FROM pg_policies
+  WHERE schemaname='public' AND tablename='rafiq_medication_catalog'
+    AND policyname='Admins can review published marketed RAFIQ medication catalog';
+  IF v_med_admin_policy IS NULL OR v_med_admin_policy NOT ILIKE '%is_admin()%' THEN
+    RAISE EXCEPTION 'Medication review policy is missing the active-admin guard';
+  END IF;
+
+  SELECT qual INTO v_report_public_policy
+  FROM pg_policies
+  WHERE schemaname='public' AND tablename='rafiq_pharmacy_availability_reports'
+    AND policyname='Public can read approved current verified RAFIQ availability';
+  IF v_report_public_policy IS NULL
+     OR v_report_public_policy NOT ILIKE '%registration_verified_at%'
+     OR v_report_public_policy NOT ILIKE '%registration_number%' THEN
+    RAISE EXCEPTION 'Public availability reports are not restricted to verified medications';
+  END IF;
 END
 $assert$;
 
@@ -117,6 +148,15 @@ BEGIN
 
   SELECT count(*) INTO v_hospitals FROM public.hospitals;
   IF v_hospitals < 0 THEN RAISE EXCEPTION 'Invalid public directory count'; END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.rafiq_medication_catalog
+    WHERE publication_status='published'
+      AND market_status='marketed'
+      AND (registration_verified_at IS NULL OR nullif(btrim(registration_number),'') IS NULL)
+  ) THEN
+    RAISE EXCEPTION 'Anonymous API can read a medication without verified registration evidence';
+  END IF;
 END
 $anon$;
 ROLLBACK;
@@ -143,6 +183,15 @@ BEGIN
 
   IF auth.uid() <> '11111111-1111-4111-8111-111111111111'::uuid OR public.is_admin() THEN
     RAISE EXCEPTION 'Synthetic non-admin identity was not enforced';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.rafiq_medication_catalog
+    WHERE publication_status='published'
+      AND market_status='marketed'
+      AND (registration_verified_at IS NULL OR nullif(btrim(registration_number),'') IS NULL)
+  ) THEN
+    RAISE EXCEPTION 'Ordinary authenticated member can read a medication without verified registration evidence';
   END IF;
 
   IF (SELECT count(*) FROM public.application_intakes) <> 0
