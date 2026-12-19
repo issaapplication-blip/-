@@ -41,6 +41,7 @@ The assets were copied by their verified Git blob SHAs from the merged RAFIQ ima
 
 ## Medicines library archive
 - Verified medicines-library status and reconciliation record: `docs/archive/pharma/RAFIQ-LEBANESE-MEDICINES-LIBRARY-STATUS-2026-12-19.md`.
+- Public verified medicines snapshot (JSONL, 4,664 deduplicated cards / 4,814 registration variants): `docs/archive/pharma/RAFIQ-LEBANESE-MEDICINES-VERIFIED-CATALOG-2026-12-19.jsonl`.
 - The live catalog remains in the existing Supabase project; this archive branch stores the audit record only and is never deployed.
 - Do not copy the database catalog into a second production source or delete records to force a cosmetic deduplication. Preserve distinct official registrations and source provenance.
 
