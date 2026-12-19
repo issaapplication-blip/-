@@ -86,9 +86,28 @@ const columns='id,name,brand_name,active_ingredient,atc_code,strength,dosage_for
 const money=(value,currency)=>value===null||value===undefined?'':new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(Number(value))+' '+currency;
 function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined&&text!==null)node.textContent=String(text);return node;}
 function norm(value){return String(value??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('en');}
-function identityKey(m){return [m.name,m.active_ingredient,m.strength,m.dosage_form,m.presentation,m.atc_code].map(norm).join('|');}
 function completeness(m){return ['brand_name','active_ingredient','strength','dosage_form','presentation','atc_code','registration_number','moph_code','registration_verified_at','source_checked_at'].reduce((n,k)=>n+(m[k]?1:0),0);}
-function dedupeMedicationRows(rows){const grouped=new Map();for(const row of rows){const key=identityKey(row);const old=grouped.get(key);if(!old){grouped.set(key,{...row});continue;}const preferred=completeness(row)>completeness(old)?{...row,...old}:{...old};for(const [k,v] of Object.entries(row))if((preferred[k]===null||preferred[k]===undefined||preferred[k]==='')&&v!==null&&v!==undefined&&v!=='')preferred[k]=v;grouped.set(key,preferred);}return [...grouped.values()];}
+function dedupeMedicationRows(rows){
+ const groups=new Map(),dimensions=['active_ingredient','strength','dosage_form','presentation','atc_code'];
+ for(const row of rows){
+  const name=norm(row.name);
+  if(!name){const loose=groups.get('__unnamed__')||[];loose.push({...row});groups.set('__unnamed__',loose);continue;}
+  const list=groups.get(name)||[];
+  const matches=[];
+  for(let i=0;i<list.length;i++){
+   const current=list[i];
+   if(dimensions.every(k=>!norm(current[k])||!norm(row[k])||norm(current[k])===norm(row[k])))matches.push(i);
+  }
+  if(matches.length!==1){list.push({...row});groups.set(name,list);continue;}
+  const index=matches[0],previous=list[index];
+  const primary=completeness(row)>completeness(previous)?row:previous;
+  const secondary=primary===row?previous:row;
+  const merged={...secondary,...primary};
+  for(const [key,value] of Object.entries(secondary))if((merged[key]===null||merged[key]===undefined||merged[key]==='')&&value!==null&&value!==undefined&&value!=='')merged[key]=value;
+  list[index]=merged;groups.set(name,list);
+ }
+ return [...groups.values()].flat();
+}
 function render(rows,reports){
  root.replaceChildren();
  if(!rows.length){root.append(el('p','meta','لا توجد أدوية مسوّقة تطابق البحث في السجل المنشور حالياً.'));return;}
