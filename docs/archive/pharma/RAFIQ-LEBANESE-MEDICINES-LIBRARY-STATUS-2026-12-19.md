@@ -20,6 +20,9 @@ Source priority:
 - Catalog table: `public.rafiq_medication_catalog` — 10,928 rows.
 - Published + marketed: 5,776 rows.
 - Public-search eligible: 4,814 rows, requiring published status, marketed status, a non-null official registration-verification timestamp, and a non-empty registration number.
+- Archived public-catalog snapshot: `docs/archive/pharma/RAFIQ-LEBANESE-MEDICINES-VERIFIED-CATALOG-2026-12-19.jsonl` — 4,664 consolidated catalogue cards containing all 4,814 source registration variants; 4,269 cards have complete identity fields and 395 records with incomplete identity fields are preserved individually.
+- Snapshot validation: all 4,664 JSONL lines parse successfully; source-record counts sum to 4,814; no duplicate complete-identity keys remain in the snapshot.
+- Main MOPH price-list source: https://www.moph.gov.lb/storage/pharmaceutical/drugs-public-price-list/drugs-public-price-list-2026/drugs-public-price-list-3-12-2026/webmarketed20261203-14-12-2026.xls (price effective date 2026-12-03; list published 2026-12-14; source checks 2026-12-14 through 2026-12-19).
 - Official MOPH LNDI staging: 5,822 source records.
 - Exact LNDI matches: 4,399 source records resolving to 4,238 distinct catalog targets.
 - Unresolved LNDI records: 1,423 (578 multiple-candidate, 94 pending, 751 unmatched).
