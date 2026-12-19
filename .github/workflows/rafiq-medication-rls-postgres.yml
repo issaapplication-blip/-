@@ -1,0 +1,67 @@
+name: RAFIQ medication RLS PostgreSQL regression
+
+on:
+  pull_request:
+    branches:
+      - ui-rafiq-global-header-and-s
+    paths:
+      - 'supabase/migrations/20261219193000_tighten_rafiq_medication_public_visibility.sql'
+      - 'supabase/migrations/20261220100000_restrict_rafiq_medication_margin_column_access.sql'
+      - 'supabase/tests/rafiq-medication-column-grants-assertions.sql'
+      - 'supabase/tests/rafiq-medication-rls-fixture.sql'
+      - 'supabase/tests/rafiq-medication-rls-assertions.sql'
+      - '.github/workflows/rafiq-medication-rls-postgres.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: rafiq_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rafiq_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Wait for PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          for i in {1..30}; do
+            pg_isready -h 127.0.0.1 -p 5432 -U postgres -d rafiq_test && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: Create isolated RAFIQ RLS fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/tests/rafiq-medication-rls-fixture.sql
+      - name: Apply proposed migration to disposable database
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219193000_tighten_rafiq_medication_public_visibility.sql
+      - name: Apply least-privilege medication column grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261220100000_restrict_rafiq_medication_margin_column_access.sql
+      - name: Assert anon, member, and admin access behavior
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/tests/rafiq-medication-rls-assertions.sql
+      - name: Assert internal medication margin is not selectable
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/tests/rafiq-medication-column-grants-assertions.sql

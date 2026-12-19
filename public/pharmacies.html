@@ -82,13 +82,13 @@ const form=document.getElementById('searchForm');
 const input=document.getElementById('query');
 if(!window.supabase){root.textContent='تعذر تحميل خدمة البحث. حاول لاحقاً.';return;}
 const db=window.supabase.createClient(URL,KEY);
-const columns='id,name,brand_name,active_ingredient,atc_code,strength,dosage_form,registration_number,moph_code,presentation,public_price_lbp,public_price_usd,source_checked_at,registration_verified_at,manufacturer,country,price_effective_date,registration_source,source_name,source_url,route_of_administration,package_description,pharmacist_margin,price_stratum';
+const columns='id,name,brand_name,active_ingredient,atc_code,strength,dosage_form,registration_number,moph_code,presentation,public_price_lbp,public_price_usd,source_checked_at,registration_verified_at,manufacturer,country,price_effective_date,registration_source,source_name,source_url,route_of_administration,package_description,price_stratum';
 const money=(value,currency)=>value===null||value===undefined?'':new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(Number(value))+' '+currency;
 function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined&&text!==null)node.textContent=String(text);return node;}
 function norm(value){return String(value??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('en');}
 function completeness(m){return ['brand_name','active_ingredient','strength','dosage_form','presentation','atc_code','registration_number','moph_code','manufacturer','country','registration_verified_at','source_checked_at','source_url','public_price_lbp','public_price_usd'].reduce((n,k)=>n+(m[k]!==null&&m[k]!==undefined&&m[k]!==''?1:0),0);}
 const identityFields=['name','brand_name','active_ingredient','strength','dosage_form','presentation','atc_code'];
-const variantFields=['atc_code','route_of_administration','package_description','registration_number','moph_code','manufacturer','country','public_price_lbp','public_price_usd','price_effective_date','registration_verified_at','registration_source','source_name','source_url','source_checked_at','pharmacist_margin','price_stratum'];
+const variantFields=['atc_code','route_of_administration','package_description','registration_number','moph_code','manufacturer','country','public_price_lbp','public_price_usd','price_effective_date','registration_verified_at','registration_source','source_name','source_url','source_checked_at','price_stratum'];
 function identityKey(row){
  const values=identityFields.map(k=>norm(row[k]));
  // Incomplete identity is not sufficient evidence to merge two catalogue rows.
