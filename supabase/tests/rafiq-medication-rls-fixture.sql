@@ -1,35 +1,46 @@
 -- Disposable PostgreSQL fixture for RAFIQ medication RLS migration tests.
+-- The auth helpers and is_admin() body mirror the current production implementation.
 -- Runs only in an ephemeral GitHub Actions PostgreSQL service, never Supabase production.
 CREATE ROLE anon NOLOGIN;
 CREATE ROLE authenticated NOLOGIN;
+CREATE SCHEMA auth;
 CREATE SCHEMA private;
-CREATE TABLE private.admin_users (
-  user_id uuid PRIMARY KEY,
+
+CREATE TABLE public.profiles (
+  id uuid PRIMARY KEY,
   role text NOT NULL,
   status text NOT NULL
 );
-INSERT INTO private.admin_users VALUES
+INSERT INTO public.profiles VALUES
   ('33333333-3333-4333-8333-333333333333', 'admin', 'active');
+
+CREATE OR REPLACE FUNCTION auth.jwt()
+RETURNS jsonb LANGUAGE sql STABLE
+AS $$
+  SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), ''), '{}')::jsonb;
+$$;
+CREATE OR REPLACE FUNCTION auth.uid()
+RETURNS uuid LANGUAGE sql STABLE
+AS $$
+  SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid;
+$$;
 
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path = ''
-AS $$
-  SELECT EXISTS (
-    SELECT 1
-    FROM private.admin_users a
-    WHERE a.user_id = NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid
-      AND a.role = 'admin'
-      AND a.status = 'active'
-      AND COALESCE(current_setting('request.jwt.claims', true)::jsonb #> '{app_metadata,providers}', '[]'::jsonb) ? 'google'
-      AND EXISTS (
-        SELECT 1
-        FROM jsonb_array_elements(COALESCE(current_setting('request.jwt.claims', true)::jsonb -> 'amr', '[]'::jsonb)) amr
-        WHERE amr ->> 'method' = 'oauth'
-      )
-  );
-$$;
+SET search_path TO ''
+AS $function$
+  SELECT
+    coalesce((SELECT auth.jwt() -> 'app_metadata' -> 'providers'), '[]'::jsonb) ? 'google'
+    AND coalesce((SELECT auth.jwt() -> 'amr'), '[]'::jsonb) @> '[{"method":"oauth"}]'::jsonb
+    AND EXISTS (
+      SELECT 1
+      FROM public.profiles AS p
+      WHERE p.id = (SELECT auth.uid())
+        AND lower(coalesce(p.role, '')) = 'admin'
+        AND lower(coalesce(p.status, '')) = 'active'
+    );
+$function$;
 REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
 
