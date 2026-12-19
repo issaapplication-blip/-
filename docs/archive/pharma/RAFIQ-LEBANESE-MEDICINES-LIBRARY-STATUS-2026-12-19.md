@@ -33,6 +33,8 @@ Current read-only audit:
 - Zero fully identical rows when comparing all medicine fields other than the row ID and created/updated timestamps.
 - Among the 141 public repeated-identity groups, 139 have multiple registration numbers, all 141 have multiple MOPH codes, 99 have multiple manufacturers, 63 have multiple countries, and 5 have multiple price pairs.
 
+- Under the strict complete-identity rule used by the correction, 137 groups / 150 excess public rows can be consolidated safely; 4 repeated groups / 4 excess rows contain incomplete identity fields and remain separate pending manual source verification.
+
 **Important:** repeated identity is not proof of a duplicate database record. Several entries represent separate official registration codes, manufacturers, countries or price records. The catalog also has foreign-key relationships from LNDI staging and pharmacy-availability reports. Do not delete or merge physical rows without a reviewed field-level reconciliation, relationship migration, backup and explicit approval.
 
 The production search release currently suppresses repeated result cards. The next correction must preserve every distinct registration/MOPH/manufacturer/country/price variant within a consolidated medicine card, and must not merge incomplete or ambiguous identities merely because missing fields act as wildcards. This preserves official records while avoiding repeated medicine cards.
