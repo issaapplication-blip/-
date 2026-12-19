@@ -3,6 +3,7 @@
 -- Runs only in an ephemeral GitHub Actions PostgreSQL service, never Supabase production.
 CREATE ROLE anon NOLOGIN;
 CREATE ROLE authenticated NOLOGIN;
+CREATE ROLE service_role NOLOGIN;
 CREATE SCHEMA auth;
 CREATE SCHEMA private;
 
@@ -96,6 +97,7 @@ GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT ON public.rafiq_medication_catalog,
   public.rafiq_pharmacies,
   public.rafiq_pharmacy_availability_reports TO anon, authenticated;
+GRANT SELECT ON public.rafiq_medication_catalog TO service_role;
 
 CREATE POLICY "Public can read published marketed RAFIQ medication catalog"
 ON public.rafiq_medication_catalog FOR SELECT TO anon, authenticated
