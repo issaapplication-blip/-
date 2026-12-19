@@ -71,3 +71,10 @@ Searchable fields currently include name, brand, active ingredient, ATC code, st
 4. Complete mobile/desktop interaction tests for the live search, no-results/error states and variant display.
 5. Reconcile the 1,423 unresolved LNDI records only through exact, evidence-backed matches and retain a review queue for ambiguous cases.
 
+
+
+## Variant-preservation correction in progress
+- Pull request: https://github.com/issaapplication-blip/-/pull/302
+- Preview build for commit `29392dfbbc6454c0c0f6b22f6df888a6901ef090` succeeded at https://d509b92b.rafiq-lebanon.pages.dev/pharmacies.html.
+- The correction groups only complete, exact medicine identities; preserves all distinct official registration variants and linked availability reports; and keeps incomplete identities separate.
+- GitHub browser QA is still running. The PR is not merged, so the canonical production page has not yet received this correction. The live production release remains unchanged until checks pass and the protected branch accepts the PR.
