@@ -243,7 +243,7 @@ test("public directory and information pages load the refreshed five-language en
   const v8Pages = ["public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"];
   for (const path of v8Pages) expect(read(path)).toContain("/i18n.js?v=8");
   expect(read("public/index.html")).toContain("/i18n.js?v=9");
-  for (const path of directoryPages.filter(path => path !== "public/regions.html" && !v8Pages.includes(path))) {
+  for (const path of directoryPages.filter(path => path !== "public/regions.html" && path !== "public/index.html" && !v8Pages.includes(path))) {
     expect(read(path)).toContain("/i18n.js?v=6");
   }
   expect(read("public/regions.html")).toContain("/i18n.js?v=7");
