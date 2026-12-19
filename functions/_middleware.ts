@@ -1,17 +1,23 @@
 const PRIVATE_PAGE_PATHS = new Set([
   "/admin.html",
+  "/admin",
   "/dashboard.html",
+  "/dashboard",
   "/manager.html",
+  "/manager",
   "/partner-management.html",
+  "/partner-management",
   "/partner-portal.html",
+  "/partner-portal",
   "/agent.html",
+  "/agent",
 ]);
 
 export const onRequest = async (context: {
   request: Request;
   next: () => Promise<Response>;
 }): Promise<Response> => {
-  const pathname = new URL(context.request.url).pathname;
+  const pathname = new URL(context.request.url).pathname.replace(/\/+$/, "") || "/";
   const response = await context.next();
 
   if (!PRIVATE_PAGE_PATHS.has(pathname)) return response;

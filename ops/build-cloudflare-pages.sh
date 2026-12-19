@@ -94,6 +94,7 @@ with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
         "  Pragma: no-cache",
         "  Expires: 0",
         "  X-Robots-Tag: noindex, nofollow, noarchive",
+        "  X-RAFIQ-Private-Page: protected",
         "  Referrer-Policy: no-referrer",
         "",
         "/dashboard.html",
@@ -140,6 +141,19 @@ with open(os.path.join(root,"_headers"),"w",encoding="utf-8") as f:
         "/css/*",
         "  Cache-Control: public, max-age=86400, stale-while-revalidate=604800",
     ]
+    # Cloudflare Pages may normalize clean URLs before header matching.
+    # Protect both the explicit .html assets and their extensionless paths.
+    for private_page in ("admin", "dashboard", "manager", "partner-management", "partner-portal", "agent"):
+        headers.extend([
+            "",
+            f"/{private_page}",
+            "  Cache-Control: no-store, no-cache, must-revalidate, private",
+            "  Pragma: no-cache",
+            "  Expires: 0",
+            "  X-Robots-Tag: noindex, nofollow, noarchive",
+            "  X-RAFIQ-Private-Page: protected",
+            "  Referrer-Policy: no-referrer",
+        ])
     pages_branch = os.environ.get("CF_PAGES_BRANCH", "")
     if pages_branch and pages_branch != "ui-rafiq-global-header-and-s":
         headers.insert(headers.index("  Referrer-Policy: no-referrer") + 1, "  X-Robots-Tag: noindex, nofollow, noarchive")
