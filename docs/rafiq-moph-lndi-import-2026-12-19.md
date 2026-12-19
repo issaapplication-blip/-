@@ -71,7 +71,7 @@ Updates were limited to missing catalog fields supported by consistent source ma
 
 ## Deployment state
 
-This change is prepared on a feature branch and is not a Cloudflare Pages deployment. The canonical URL remains:
+This change is prepared on a feature branch. Cloudflare Pages automatically generated three successful preview deployments from the feature-branch pushes through its Git integration; no production deployment was created from this branch. The latest production deployment remains on the configured production branch and its pre-change commit. No manual production deployment was triggered. The canonical URL remains:
 
 https://rafiq-lebanon.pages.dev/
 
