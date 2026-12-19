@@ -7,7 +7,7 @@
 <meta name="description" content="دليل معلوماتي للأدوية المسجلة والمسوقة في لبنان وفق بيانات وزارة الصحة العامة.">
 <link rel="canonical" href="https://rafiq-lebanon.pages.dev/pharmacies.html">
 <link rel="icon" href="/assets/rafig-logo.png" type="image/png">
-<title>دليل الأدوية المسجلة والمسوقة في لبنان | RAFIQ</title>
+<title>دليل الأدوية المسجلة رسمياً والمسوقة في لبنان | RAFIQ</title>
 <style>
 :root{--green:#087f58;--ink:#17372d;--muted:#61736c;--line:#dbe9e2}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#eef7f3,#f8fbf9);color:var(--ink);font-family:Arial,Tahoma,sans-serif;line-height:1.75}
@@ -28,7 +28,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
 <header class="top"><a class="brand" href="/">RAFIQ | رفيق</a><a href="/">العودة إلى الرئيسية</a></header>
 <section class="card intro">
 <h1>💊 دليل الأدوية والصيدليات في لبنان</h1>
-<p>قاعدة بحث دوائية موحّدة للمنتسبين إلى RAFIQ والأطباء والصيادلة. ابحث بالاسم التجاري أو المادة الفعالة أو التركيز أو الشكل الصيدلاني أو رمز ATC أو رقم التسجيل ورمز الوزارة، مع عرض السجلات المنشورة والمسوقة فقط.</p>
+<p>قاعدة بحث دوائية موحّدة للمنتسبين إلى RAFIQ والأطباء والصيادلة. ابحث بالاسم التجاري أو المادة الفعالة أو التركيز أو الشكل الصيدلاني أو رمز ATC أو رقم التسجيل ورمز الوزارة، مع عرض الأدوية المنشورة والمسوقة التي تمت مطابقة رقم تسجيلها مع مصدر رسمي فقط.</p>
 </section>
 <section class="card">
 <h2>البحث عن دواء</h2>
@@ -165,12 +165,12 @@ async function search(q){
  root.textContent='جارٍ البحث في السجل الوطني للأدوية…';
  let rows=[];
  if(!q){
-  const {data,error}=await db.from('rafiq_medication_catalog').select(columns).eq('publication_status','published').eq('market_status','marketed').order('name').limit(60);
+  const {data,error}=await db.from('rafiq_medication_catalog').select(columns).eq('publication_status','published').eq('market_status','marketed').not('registration_verified_at','is',null).not('registration_number','is',null).neq('registration_number','').order('name').limit(60);
   if(error){root.textContent='تعذر تحميل قائمة الأدوية حالياً.';return;}
   rows=dedupeMedicationRows(data||[]).slice(0,30);
  }else{
   const fields=['name','brand_name','active_ingredient','atc_code','strength','registration_number','moph_code'];
-  const results=await Promise.all(fields.map(field=>db.from('rafiq_medication_catalog').select(columns).eq('publication_status','published').eq('market_status','marketed').ilike(field,'%'+q+'%').limit(40)));
+  const results=await Promise.all(fields.map(field=>db.from('rafiq_medication_catalog').select(columns).eq('publication_status','published').eq('market_status','marketed').not('registration_verified_at','is',null).not('registration_number','is',null).neq('registration_number','').ilike(field,'%'+q+'%').limit(40)));
   const failed=results.find(x=>x.error);
   if(failed){root.textContent='تعذر تنفيذ البحث حالياً. حاول مجدداً.';return;}
   const unique=new Map();
