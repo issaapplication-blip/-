@@ -4369,6 +4369,73 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+
+  Object.assign(extraTranslations, {
+  "واجهة منصة رفيق بالصورة الأصلية والشعار داخل المربع الأبيض": {
+    "en": "RAFIQ platform interface with the original image and logo inside the white frame",
+    "fr": "Interface de la plateforme RAFIQ avec l’image originale et le logo dans le cadre blanc",
+    "it": "Interfaccia della piattaforma RAFIQ con l’immagine originale e il logo nel riquadro bianco",
+    "de": "RAFIQ-Plattformoberfläche mit Originalbild und Logo im weißen Rahmen",
+    "es": "Interfaz de la plataforma RAFIQ con la imagen original y el logotipo dentro del recuadro blanco"
+  },
+  "الصورة المرجعية لبطاقة RAFIQ FAMILY PASS بوجهيها": {
+    "en": "Reference image of both sides of the RAFIQ FAMILY PASS card",
+    "fr": "Image de référence des deux faces de la carte RAFIQ FAMILY PASS",
+    "it": "Immagine di riferimento dei due lati della carta RAFIQ FAMILY PASS",
+    "de": "Referenzbild der Vorder- und Rückseite der RAFIQ FAMILY PASS-Karte",
+    "es": "Imagen de referencia de ambas caras de la tarjeta RAFIQ FAMILY PASS"
+  },
+  "شعار RAFIQ | رفيق": {
+    "en": "RAFIQ | Rafiq logo",
+    "fr": "Logo RAFIQ | Rafiq",
+    "it": "Logo RAFIQ | Rafiq",
+    "de": "RAFIQ | Rafiq-Logo",
+    "es": "Logotipo de RAFIQ | Rafiq"
+  },
+  "رعاية الأزواج والعائلة": {
+    "en": "Older adults and family care",
+    "fr": "Accompagnement des personnes âgées et des familles",
+    "it": "Assistenza agli anziani e alle famiglie",
+    "de": "Betreuung älterer Menschen und Familien",
+    "es": "Atención a personas mayores y familias"
+  },
+  "💊 خدمة معلوماتية جديدة غير مسبوقة": {
+    "en": "💊 A new, unique information service",
+    "fr": "💊 Un nouveau service d’information inédit",
+    "it": "💊 Un nuovo servizio informativo senza precedenti",
+    "de": "💊 Ein neuartiger Informationsdienst",
+    "es": "💊 Un nuevo servicio informativo sin precedentes"
+  },
+  "🔎 تسجيل الدخول دليل الأدوية والصيدليات": {
+    "en": "🔎 Open the medicine and pharmacy directory",
+    "fr": "🔎 Ouvrir l’annuaire des médicaments et pharmacies",
+    "it": "🔎 Apri l’elenco di farmaci e farmacie",
+    "de": "🔎 Arzneimittel- und Apothekenverzeichnis öffnen",
+    "es": "🔎 Abrir el directorio de medicamentos y farmacias"
+  },
+  "هذه المعلومات لأغراض تعليمية فقط. لا توصي RAFIQ بتغيير الأدوية أو جرعاتها. يُرجى التأكد من توفر الدواء مباشرةً من الصيدلية.": {
+    "en": "This information is for educational purposes only. RAFIQ does not recommend changing medicines or doses. Confirm medicine availability directly with the pharmacy.",
+    "fr": "Ces informations sont fournies à des fins éducatives uniquement. RAFIQ ne recommande aucune modification des médicaments ou des doses. Vérifiez directement la disponibilité auprès de la pharmacie.",
+    "it": "Queste informazioni hanno solo finalità educative. RAFIQ non consiglia di modificare farmaci o dosaggi. Verifica la disponibilità direttamente con la farmacia.",
+    "de": "Diese Informationen dienen ausschließlich Bildungszwecken. RAFIQ empfiehlt keine Änderungen an Medikamenten oder Dosierungen. Bitte bestätigen Sie die Verfügbarkeit direkt bei der Apotheke.",
+    "es": "Esta información tiene fines exclusivamente educativos. RAFIQ no recomienda cambiar medicamentos ni dosis. Confirme la disponibilidad directamente con la farmacia."
+  },
+  "🥗 الاهتمام بالتغذية اليومية في رفيق": {
+    "en": "🥗 Daily nutrition at RAFIQ",
+    "fr": "🥗 Nutrition quotidienne chez RAFIQ",
+    "it": "🥗 Alimentazione quotidiana in RAFIQ",
+    "de": "🥗 Tägliche Ernährung bei RAFIQ",
+    "es": "🥗 Nutrición diaria en RAFIQ"
+  },
+  "لا توجد عروض معتمدة وسارية حالياً.": {
+    "en": "There are currently no approved and active offers.",
+    "fr": "Aucune offre approuvée et en cours n’est actuellement disponible.",
+    "it": "Al momento non ci sono offerte approvate e attive.",
+    "de": "Derzeit gibt es keine genehmigten und gültigen Angebote.",
+    "es": "Actualmente no hay ofertas aprobadas y vigentes."
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
