@@ -4436,6 +4436,17 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+
+  Object.assign(extraTranslations, {
+  "— نصل بالحب والأمان لرعاية العائلة": {
+    "en": "— Connecting families through care and safety",
+    "fr": "— Relier les familles grâce aux soins et à la sécurité",
+    "it": "— Unire le famiglie attraverso la cura e la sicurezza",
+    "de": "— Wir verbinden Familien durch Fürsorge und Sicherheit",
+    "es": "— Conectamos a las familias mediante atención y seguridad"
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
