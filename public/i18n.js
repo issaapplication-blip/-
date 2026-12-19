@@ -1151,6 +1151,487 @@ const RAFIQ_I18N = (function () {
 });
 
 
+  // Partner portal translations for all supported non-Arabic locales.
+  Object.assign(extraTranslations, {
+  "بوابة المؤسسة المعتمدة | RAFIQ": {
+    "en": "Approved institution portal | RAFIQ",
+    "fr": "Portail de l’établissement agréé | RAFIQ",
+    "it": "Portale dell’ente approvato | RAFIQ",
+    "de": "Portal der zugelassenen Einrichtung | RAFIQ",
+    "es": "Portal de la institución aprobada | RAFIQ"
+  },
+  "بوابة المؤسسة المتعاقدة": {
+    "en": "Contracted institution portal",
+    "fr": "Portail de l’établissement partenaire",
+    "it": "Portale dell’ente convenzionato",
+    "de": "Portal der Vertragseinrichtung",
+    "es": "Portal de la institución asociada"
+  },
+  "سجّل الدخول بحساب المؤسسة المعتمد. لا يمكن لحساب مؤسسة الاطلاع على بيانات مؤسسة أخرى.": {
+    "en": "Sign in with your approved institution account. An institution account cannot view another institution’s data.",
+    "fr": "Connectez-vous avec le compte agréé de votre établissement. Un établissement ne peut pas consulter les données d’un autre.",
+    "it": "Accedi con l’account approvato della tua struttura. Un ente non può visualizzare i dati di un altro ente.",
+    "de": "Melden Sie sich mit dem freigegebenen Einrichtungskonto an. Eine Einrichtung kann nicht auf Daten einer anderen Einrichtung zugreifen.",
+    "es": "Inicia sesión con la cuenta aprobada de tu institución. Una institución no puede consultar los datos de otra."
+  },
+  "البريد الإلكتروني": {
+    "en": "Email address",
+    "fr": "Adresse e-mail",
+    "it": "Indirizzo e-mail",
+    "de": "E-Mail-Adresse",
+    "es": "Correo electrónico"
+  },
+  "كلمة المرور": {
+    "en": "Password",
+    "fr": "Mot de passe",
+    "it": "Password",
+    "de": "Passwort",
+    "es": "Contraseña"
+  },
+  "دخول": {
+    "en": "Sign in",
+    "fr": "Connexion",
+    "it": "Accedi",
+    "de": "Anmelden",
+    "es": "Iniciar sesión"
+  },
+  "دخول مدير RAFIQ والإشراف عبر Google": {
+    "en": "RAFIQ manager sign-in and supervision via Google",
+    "fr": "Connexion et supervision du responsable RAFIQ via Google",
+    "it": "Accesso e supervisione del responsabile RAFIQ tramite Google",
+    "de": "RAFIQ-Manageranmeldung und Aufsicht über Google",
+    "es": "Acceso y supervisión del administrador de RAFIQ mediante Google"
+  },
+  "⬇️ تثبيت بوابة المدير": {
+    "en": "⬇️ Install manager portal",
+    "fr": "⬇️ Installer le portail du responsable",
+    "it": "⬇️ Installa il portale del responsabile",
+    "de": "⬇️ Managerportal installieren",
+    "es": "⬇️ Instalar el portal del administrador"
+  },
+  "منصة RAFIQ": {
+    "en": "RAFIQ platform",
+    "fr": "Plateforme RAFIQ",
+    "it": "Piattaforma RAFIQ",
+    "de": "RAFIQ-Plattform",
+    "es": "Plataforma RAFIQ"
+  },
+  "إنشاء حساب الموظف": {
+    "en": "Create employee account",
+    "fr": "Créer un compte employé",
+    "it": "Crea account dipendente",
+    "de": "Mitarbeiterkonto erstellen",
+    "es": "Crear cuenta de empleado"
+  },
+  "أدخل البريد الإلكتروني الذي قدمته إدارة المؤسسة وكلمة مرور تختارها. إنشاء الحساب لا يمنح صلاحية الدخول تلقائياً؛ يجب أن تربط إدارة RAFIQ الحساب بالمؤسسة بعد التحقق من الطلب.": {
+    "en": "Enter the email address provided by your institution’s management and choose a password. Creating an account does not grant access automatically; RAFIQ management must link it to the institution after reviewing the request.",
+    "fr": "Saisissez l’adresse e-mail fournie par la direction de votre établissement et choisissez un mot de passe. La création du compte n’accorde pas automatiquement l’accès ; l’administration RAFIQ doit associer le compte à l’établissement après examen de la demande.",
+    "it": "Inserisci l’indirizzo e-mail fornito dalla direzione della struttura e scegli una password. La creazione dell’account non concede automaticamente l’accesso: l’amministrazione RAFIQ deve collegarlo alla struttura dopo aver verificato la richiesta.",
+    "de": "Geben Sie die von der Einrichtungsleitung mitgeteilte E-Mail-Adresse ein und wählen Sie ein Passwort. Die Kontoerstellung gewährt nicht automatisch Zugriff; die RAFIQ-Verwaltung muss das Konto nach Prüfung der Anfrage mit der Einrichtung verknüpfen.",
+    "es": "Introduce el correo electrónico facilitado por la dirección de tu institución y elige una contraseña. Crear la cuenta no concede acceso automáticamente; la administración de RAFIQ debe vincularla a la institución después de revisar la solicitud."
+  },
+  "إنشاء كلمة مرور (8 أحرف على الأقل)": {
+    "en": "Create a password (at least 8 characters)",
+    "fr": "Créer un mot de passe (8 caractères minimum)",
+    "it": "Crea una password (almeno 8 caratteri)",
+    "de": "Passwort erstellen (mindestens 8 Zeichen)",
+    "es": "Crear contraseña (mínimo 8 caracteres)"
+  },
+  "إشراف مدير RAFIQ على المراكز": {
+    "en": "RAFIQ manager centre oversight",
+    "fr": "Supervision des centres par le responsable RAFIQ",
+    "it": "Supervisione dei centri da parte del responsabile RAFIQ",
+    "de": "Aufsicht des RAFIQ-Managers über Zentren",
+    "es": "Supervisión de centros por el administrador de RAFIQ"
+  },
+  "وضع إشرافي للمدير المعتمد عبر Google. عرض شامل للاتفاقات والإحالات والتسويات؛ لا يسمح بتعديل بيانات المراكز أو تنفيذ معاملات نيابة عنها.": {
+    "en": "Supervisory access for the Google-authorized manager. View agreements, referrals and settlements; this mode does not allow centre data to be edited or transactions to be performed on their behalf.",
+    "fr": "Accès de supervision réservé au responsable autorisé via Google. Consultez les accords, orientations et règlements ; ce mode ne permet ni de modifier les données des centres ni d’effectuer des transactions en leur nom.",
+    "it": "Accesso di supervisione per il responsabile autorizzato tramite Google. Consente di visualizzare accordi, referral e liquidazioni, ma non di modificare i dati dei centri o eseguire operazioni per loro conto.",
+    "de": "Aufsichtszugriff für den über Google autorisierten Manager. Vereinbarungen, Überweisungen und Abrechnungen können eingesehen, aber keine Zentrumsdaten geändert oder Transaktionen im Namen der Zentren ausgeführt werden.",
+    "es": "Acceso de supervisión para el administrador autorizado mediante Google. Permite consultar acuerdos, derivaciones y liquidaciones, pero no modificar datos de centros ni realizar operaciones en su nombre."
+  },
+  "العودة إلى لوحة المدير": {
+    "en": "Return to manager dashboard",
+    "fr": "Retour au tableau de bord du responsable",
+    "it": "Torna alla dashboard del responsabile",
+    "de": "Zurück zum Manager-Dashboard",
+    "es": "Volver al panel del administrador"
+  },
+  "تحديث البيانات": {
+    "en": "Refresh data",
+    "fr": "Actualiser les données",
+    "it": "Aggiorna i dati",
+    "de": "Daten aktualisieren",
+    "es": "Actualizar datos"
+  },
+  "خروج المدير": {
+    "en": "Manager sign out",
+    "fr": "Déconnexion du responsable",
+    "it": "Esci dall’account responsabile",
+    "de": "Manager abmelden",
+    "es": "Cerrar sesión del administrador"
+  },
+  "المركز": {
+    "en": "Centre",
+    "fr": "Centre",
+    "it": "Centro",
+    "de": "Zentrum",
+    "es": "Centro"
+  },
+  "الاختصاص والمنطقة": {
+    "en": "Specialty and region",
+    "fr": "Spécialité et région",
+    "it": "Specialità e regione",
+    "de": "Fachgebiet und Region",
+    "es": "Especialidad y región"
+  },
+  "حالة التعاقد": {
+    "en": "Contract status",
+    "fr": "Statut du contrat",
+    "it": "Stato del contratto",
+    "de": "Vertragsstatus",
+    "es": "Estado del contrato"
+  },
+  "العروض النشطة": {
+    "en": "Active offers",
+    "fr": "Offres actives",
+    "it": "Offerte attive",
+    "de": "Aktive Angebote",
+    "es": "Ofertas activas"
+  },
+  "الإحالات": {
+    "en": "Referrals",
+    "fr": "Orientations",
+    "it": "Referral",
+    "de": "Überweisungen",
+    "es": "Derivaciones"
+  },
+  "المعاملات": {
+    "en": "Transactions",
+    "fr": "Transactions",
+    "it": "Transazioni",
+    "de": "Transaktionen",
+    "es": "Transacciones"
+  },
+  "إجمالي حصة RAFIQ": {
+    "en": "Total RAFIQ share",
+    "fr": "Part totale de RAFIQ",
+    "it": "Quota totale RAFIQ",
+    "de": "Gesamtanteil von RAFIQ",
+    "es": "Participación total de RAFIQ"
+  },
+  "بوابة المؤسسة": {
+    "en": "Institution portal",
+    "fr": "Portail de l’établissement",
+    "it": "Portale dell’ente",
+    "de": "Einrichtungsportal",
+    "es": "Portal de la institución"
+  },
+  "تحديث": {
+    "en": "Refresh",
+    "fr": "Actualiser",
+    "it": "Aggiorna",
+    "de": "Aktualisieren",
+    "es": "Actualizar"
+  },
+  "خروج": {
+    "en": "Sign out",
+    "fr": "Déconnexion",
+    "it": "Esci",
+    "de": "Abmelden",
+    "es": "Cerrar sesión"
+  },
+  "استخدم كاميرا الهاتف لمسح رمز QR الذي أصدرته إدارة RAFIQ. تأكد من ظهور اسم مؤسستك قبل تأكيد المعاملة.": {
+    "en": "Use your phone camera to scan the QR code issued by RAFIQ management. Confirm that your institution’s name appears before completing the transaction.",
+    "fr": "Utilisez l’appareil photo de votre téléphone pour scanner le QR code émis par l’administration RAFIQ. Vérifiez que le nom de votre établissement apparaît avant de confirmer la transaction.",
+    "it": "Usa la fotocamera del telefono per scansionare il codice QR emesso dall’amministrazione RAFIQ. Verifica che compaia il nome della tua struttura prima di confermare la transazione.",
+    "de": "Scannen Sie mit der Handykamera den von der RAFIQ-Verwaltung ausgestellten QR-Code. Prüfen Sie vor Abschluss der Transaktion, ob der Name Ihrer Einrichtung angezeigt wird.",
+    "es": "Usa la cámara del teléfono para escanear el código QR emitido por la administración de RAFIQ. Comprueba que aparezca el nombre de tu institución antes de confirmar la transacción."
+  },
+  "قراءة QR الخاص بإحالة العميل": {
+    "en": "Scan the customer referral QR",
+    "fr": "Scanner le QR de référence du client",
+    "it": "Scansiona il QR di referral del cliente",
+    "de": "Kunden-Überweisungs-QR scannen",
+    "es": "Leer el QR de derivación del cliente"
+  },
+  "امسح الرمز الذي أصدرته إدارة RAFIQ. ستظهر بيانات الخدمة والخصم المعتمد للقراءة فقط؛ لا يستطيع المركز تغييرها.": {
+    "en": "Scan the code issued by RAFIQ management. The service and approved discount details will appear in read-only mode; the centre cannot change them.",
+    "fr": "Scannez le code émis par l’administration RAFIQ. Les détails du service et de la réduction approuvée s’affichent en lecture seule ; le centre ne peut pas les modifier.",
+    "it": "Scansiona il codice emesso dall’amministrazione RAFIQ. I dettagli del servizio e dello sconto approvato saranno mostrati in sola lettura; il centro non può modificarli.",
+    "de": "Scannen Sie den von der RAFIQ-Verwaltung ausgestellten Code. Die Angaben zu Leistung und genehmigtem Rabatt werden schreibgeschützt angezeigt; das Zentrum kann sie nicht ändern.",
+    "es": "Escanea el código emitido por la administración de RAFIQ. Los datos del servicio y del descuento aprobado aparecerán en modo de solo lectura; el centro no puede modificarlos."
+  },
+  "📷 تشغيل كاميرا QR": {
+    "en": "📷 Start QR camera",
+    "fr": "📷 Activer la caméra QR",
+    "it": "📷 Avvia fotocamera QR",
+    "de": "📷 QR-Kamera starten",
+    "es": "📷 Activar cámara QR"
+  },
+  "إيقاف الكاميرا": {
+    "en": "Stop camera",
+    "fr": "Arrêter la caméra",
+    "it": "Ferma la fotocamera",
+    "de": "Kamera stoppen",
+    "es": "Detener cámara"
+  },
+  "يمكن أيضاً فتح رابط QR أو إدخال الرمز يدوياً.": {
+    "en": "You can also open a QR link or enter the code manually.",
+    "fr": "Vous pouvez également ouvrir un lien QR ou saisir le code manuellement.",
+    "it": "Puoi anche aprire un link QR o inserire il codice manualmente.",
+    "de": "Sie können auch einen QR-Link öffnen oder den Code manuell eingeben.",
+    "es": "También puedes abrir un enlace QR o introducir el código manualmente."
+  },
+  "رمز الإحالة": {
+    "en": "Referral code",
+    "fr": "Code de référence",
+    "it": "Codice referral",
+    "de": "Überweisungscode",
+    "es": "Código de derivación"
+  },
+  "عرض تفاصيل الإحالة": {
+    "en": "View referral details",
+    "fr": "Afficher les détails de la référence",
+    "it": "Visualizza i dettagli del referral",
+    "de": "Überweisungsdetails anzeigen",
+    "es": "Ver detalles de la derivación"
+  },
+  "قيمة الخدمة الفعلية قبل الخصم": {
+    "en": "Actual service value before discount",
+    "fr": "Valeur réelle du service avant réduction",
+    "it": "Valore effettivo del servizio prima dello sconto",
+    "de": "Tatsächlicher Leistungswert vor Rabatt",
+    "es": "Valor real del servicio antes del descuento"
+  },
+  "يحسب النظام خصم المريض وحصة RAFIQ تلقائياً حسب الاتفاق المعتمد. لا يمكن تعديل نسب الخصم من هذه الصفحة.": {
+    "en": "The system calculates the patient discount and RAFIQ share automatically according to the approved agreement. Discount rates cannot be changed on this page.",
+    "fr": "Le système calcule automatiquement la réduction du patient et la part de RAFIQ selon l’accord approuvé. Les taux de réduction ne peuvent pas être modifiés sur cette page.",
+    "it": "Il sistema calcola automaticamente lo sconto del paziente e la quota RAFIQ in base all’accordo approvato. Le percentuali di sconto non possono essere modificate da questa pagina.",
+    "de": "Das System berechnet den Patientenrabatt und den RAFIQ-Anteil automatisch gemäß der genehmigten Vereinbarung. Rabattsätze können auf dieser Seite nicht geändert werden.",
+    "es": "El sistema calcula automáticamente el descuento del paciente y la participación de RAFIQ según el acuerdo aprobado. Los porcentajes de descuento no se pueden modificar en esta página."
+  },
+  "تأكيد إتمام المعاملة": {
+    "en": "Confirm transaction completion",
+    "fr": "Confirmer la réalisation de la transaction",
+    "it": "Conferma il completamento della transazione",
+    "de": "Transaktionsabschluss bestätigen",
+    "es": "Confirmar la finalización de la transacción"
+  },
+  "الاتفاقات والأسعار المعتمدة": {
+    "en": "Approved agreements and prices",
+    "fr": "Accords et tarifs approuvés",
+    "it": "Accordi e prezzi approvati",
+    "de": "Genehmigte Vereinbarungen und Preise",
+    "es": "Acuerdos y precios aprobados"
+  },
+  "العرض": {
+    "en": "Offer",
+    "fr": "Offre",
+    "it": "Offerta",
+    "de": "Angebot",
+    "es": "Oferta"
+  },
+  "الخصم الإجمالي المتفق عليه من المركز": {
+    "en": "Total discount agreed with the centre",
+    "fr": "Réduction totale convenue avec le centre",
+    "it": "Sconto totale concordato con il centro",
+    "de": "Mit dem Zentrum vereinbarter Gesamtrabatt",
+    "es": "Descuento total acordado con el centro"
+  },
+  "خصم المريض عبر RAFIQ": {
+    "en": "Patient discount through RAFIQ",
+    "fr": "Réduction du patient via RAFIQ",
+    "it": "Sconto per il paziente tramite RAFIQ",
+    "de": "Patientenrabatt über RAFIQ",
+    "es": "Descuento del paciente a través de RAFIQ"
+  },
+  "حصة RAFIQ من الاتفاق": {
+    "en": "RAFIQ share under the agreement",
+    "fr": "Part de RAFIQ selon l’accord",
+    "it": "Quota RAFIQ prevista dall’accordo",
+    "de": "RAFIQ-Anteil gemäß Vereinbarung",
+    "es": "Participación de RAFIQ según el acuerdo"
+  },
+  "قائمة الأسعار": {
+    "en": "Price list",
+    "fr": "Liste des prix",
+    "it": "Listino prezzi",
+    "de": "Preisliste",
+    "es": "Lista de precios"
+  },
+  "ملخص الإحالات والأكواد": {
+    "en": "Referral and code summary",
+    "fr": "Résumé des références et des codes",
+    "it": "Riepilogo referral e codici",
+    "de": "Übersicht über Überweisungen und Codes",
+    "es": "Resumen de derivaciones y códigos"
+  },
+  "مرجع الحالة": {
+    "en": "Case reference",
+    "fr": "Référence du dossier",
+    "it": "Riferimento pratica",
+    "de": "Fallreferenz",
+    "es": "Referencia del caso"
+  },
+  "حالة الإحالة": {
+    "en": "Referral status",
+    "fr": "Statut de la référence",
+    "it": "Stato del referral",
+    "de": "Überweisungsstatus",
+    "es": "Estado de la derivación"
+  },
+  "حالة الكود": {
+    "en": "Code status",
+    "fr": "Statut du code",
+    "it": "Stato del codice",
+    "de": "Code-Status",
+    "es": "Estado del código"
+  },
+  "تاريخ الإصدار": {
+    "en": "Issue date",
+    "fr": "Date d’émission",
+    "it": "Data di emissione",
+    "de": "Ausstellungsdatum",
+    "es": "Fecha de emisión"
+  },
+  "المعاملات المكتملة": {
+    "en": "Completed transactions",
+    "fr": "Transactions terminées",
+    "it": "Transazioni completate",
+    "de": "Abgeschlossene Transaktionen",
+    "es": "Transacciones completadas"
+  },
+  "التاريخ": {
+    "en": "Date",
+    "fr": "Date",
+    "it": "Data",
+    "de": "Datum",
+    "es": "Fecha"
+  },
+  "قيمة الخدمة": {
+    "en": "Service value",
+    "fr": "Valeur du service",
+    "it": "Valore del servizio",
+    "de": "Leistungswert",
+    "es": "Valor del servicio"
+  },
+  "خصم العميل": {
+    "en": "Customer discount",
+    "fr": "Réduction du client",
+    "it": "Sconto cliente",
+    "de": "Kundenrabatt",
+    "es": "Descuento del cliente"
+  },
+  "المستحق لـ RAFIQ": {
+    "en": "Due to RAFIQ",
+    "fr": "Montant dû à RAFIQ",
+    "it": "Dovuto a RAFIQ",
+    "de": "An RAFIQ fällig",
+    "es": "Importe pendiente para RAFIQ"
+  },
+  "صافي المركز بعد التسوية": {
+    "en": "Centre net after settlement",
+    "fr": "Net du centre après règlement",
+    "it": "Netto del centro dopo il saldo",
+    "de": "Nettobetrag des Zentrums nach Abrechnung",
+    "es": "Neto del centro tras la liquidación"
+  },
+  "إشعارات RAFIQ": {
+    "en": "RAFIQ notifications",
+    "fr": "Notifications RAFIQ",
+    "it": "Notifiche RAFIQ",
+    "de": "RAFIQ-Benachrichtigungen",
+    "es": "Notificaciones de RAFIQ"
+  },
+  "لا توجد إشعارات جديدة.": {
+    "en": "There are no new notifications.",
+    "fr": "Aucune nouvelle notification.",
+    "it": "Non ci sono nuove notifiche.",
+    "de": "Es gibt keine neuen Benachrichtigungen.",
+    "es": "No hay notificaciones nuevas."
+  },
+  "الكشوف اليومية — 16:00 بتوقيت لبنان": {
+    "en": "Daily statements — 16:00 Lebanon time",
+    "fr": "Relevés quotidiens — 16 h, heure du Liban",
+    "it": "Rendiconti giornalieri — 16:00 ora del Libano",
+    "de": "Tagesabrechnungen — 16:00 Uhr libanesischer Zeit",
+    "es": "Extractos diarios — 16:00, hora del Líbano"
+  },
+  "تعرض هذه الكشوف العمليات من إقفال الساعة 16:00 في اليوم السابق حتى إقفال الساعة 16:00 في التاريخ الموضح. إذا كان عقد مؤسستكم أسبوعياً فلن تظهر كشوف يومية مستحقة.": {
+    "en": "These statements cover transactions from the 16:00 closing on the previous day through the 16:00 closing on the displayed date. If your institution has a weekly contract, no daily statement will be shown as due.",
+    "fr": "Ces relevés couvrent les opérations entre la clôture de 16 h la veille et celle de 16 h à la date indiquée. Si votre établissement dispose d’un contrat hebdomadaire, aucun relevé quotidien dû ne sera affiché.",
+    "it": "Questi rendiconti includono le operazioni dalla chiusura delle 16:00 del giorno precedente fino alla chiusura delle 16:00 della data indicata. Se la struttura ha un contratto settimanale, non verrà mostrato alcun rendiconto giornaliero dovuto.",
+    "de": "Diese Abrechnungen umfassen Transaktionen vom Tagesabschluss um 16:00 Uhr des Vortags bis zum Abschluss um 16:00 Uhr am angezeigten Datum. Bei einem Wochenvertrag wird keine fällige Tagesabrechnung angezeigt.",
+    "es": "Estos extractos incluyen las operaciones desde el cierre de las 16:00 del día anterior hasta el cierre de las 16:00 de la fecha indicada. Si tu institución tiene un contrato semanal, no aparecerá ningún extracto diario pendiente."
+  },
+  "تاريخ الإقفال": {
+    "en": "Closing date",
+    "fr": "Date de clôture",
+    "it": "Data di chiusura",
+    "de": "Abschlussdatum",
+    "es": "Fecha de cierre"
+  },
+  "عدد العمليات": {
+    "en": "Number of transactions",
+    "fr": "Nombre de transactions",
+    "it": "Numero di transazioni",
+    "de": "Anzahl der Transaktionen",
+    "es": "Número de operaciones"
+  },
+  "عمولة RAFIQ المستحقة": {
+    "en": "RAFIQ commission due",
+    "fr": "Commission RAFIQ due",
+    "it": "Commissione RAFIQ dovuta",
+    "de": "Fällige RAFIQ-Provision",
+    "es": "Comisión de RAFIQ pendiente"
+  },
+  "الحالة": {
+    "en": "Status",
+    "fr": "Statut",
+    "it": "Stato",
+    "de": "Status",
+    "es": "Estado"
+  },
+  "التسويات الأسبوعية": {
+    "en": "Weekly settlements",
+    "fr": "Règlements hebdomadaires",
+    "it": "Liquidazioni settimanali",
+    "de": "Wöchentliche Abrechnungen",
+    "es": "Liquidaciones semanales"
+  },
+  "تعرض هذه الصفحة المبالغ المستحقة على المؤسسة وفق الاتفاق. التحويل الفعلي يتم عبر وسيلة الدفع المتفق عليها، وتؤكد الإدارة استلامه.": {
+    "en": "This page shows the amounts owed by the institution under the agreement. The actual transfer is made using the agreed payment method, and management confirms receipt.",
+    "fr": "Cette page affiche les montants dus par l’établissement selon l’accord. Le transfert réel est effectué via le moyen de paiement convenu et sa réception est confirmée par l’administration.",
+    "it": "Questa pagina mostra gli importi dovuti dalla struttura secondo l’accordo. Il trasferimento effettivo avviene tramite il metodo concordato e la direzione ne conferma la ricezione.",
+    "de": "Diese Seite zeigt die gemäß Vereinbarung von der Einrichtung geschuldeten Beträge. Die tatsächliche Überweisung erfolgt über die vereinbarte Zahlungsmethode; der Eingang wird von der Verwaltung bestätigt.",
+    "es": "Esta página muestra los importes que debe la institución según el acuerdo. La transferencia se realiza mediante el método de pago acordado y la administración confirma su recepción."
+  },
+  "الفترة": {
+    "en": "Period",
+    "fr": "Période",
+    "it": "Periodo",
+    "de": "Zeitraum",
+    "es": "Periodo"
+  },
+  "موعد التسوية": {
+    "en": "Settlement date",
+    "fr": "Date de règlement",
+    "it": "Data di liquidazione",
+    "de": "Abrechnungstermin",
+    "es": "Fecha de liquidación"
+  },
+  "المبلغ": {
+    "en": "Amount",
+    "fr": "Montant",
+    "it": "Importo",
+    "de": "Betrag",
+    "es": "Importe"
+  }
+});
+
+
   /* Exact-match translations for remaining legacy homepage, four application shells and partner portal UI. */
   Object.assign(extraTranslations, {
   "رعاية كبار السن والعائلة": {
