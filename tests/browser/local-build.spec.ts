@@ -300,3 +300,40 @@ test("Spanish translates full specialty-page introductions, dynamic directory st
   await page.evaluate(() => window.dispatchEvent(new Event("beforeinstallprompt", { cancelable: true })));
   await expect(page.locator("#installHint")).toContainText("RAFIQ está listo para instalarse");
 });
+
+
+test("pharmacy search groups the same medicine card while preserving distinct official registration variants", async ({ page }) => {
+  const records = [
+    { id: "med-1", name: "TESTMED", brand_name: "TESTMED", active_ingredient: "Ingredient X", strength: "10mg", dosage_form: "tablet", presentation: "30 tablets", atc_code: "A01AA01", registration_number: "REG-111", moph_code: "MOPH-111", manufacturer: "Company A", country: "Lebanon", public_price_lbp: 1000, public_price_usd: 1, price_effective_date: "2026-12-03", registration_verified_at: "2026-12-19T10:00:00Z" },
+    { id: "med-2", name: "TESTMED", brand_name: "TESTMED", active_ingredient: "Ingredient X", strength: "10mg", dosage_form: "tablet", presentation: "30 tablets", atc_code: "A01AA01", registration_number: "REG-222", moph_code: "MOPH-222", manufacturer: "Company B", country: "France", public_price_lbp: 1000, public_price_usd: 1, price_effective_date: "2026-12-03", registration_verified_at: "2026-12-19T11:00:00Z" },
+    { id: "med-3", name: "TESTMED", brand_name: "TESTMED", active_ingredient: "Ingredient X", strength: "20mg", dosage_form: "tablet", presentation: "30 tablets", atc_code: "A01AA01", registration_number: "REG-333", moph_code: "MOPH-333", manufacturer: "Company C", country: "Lebanon", public_price_lbp: 1500, public_price_usd: 1.5, price_effective_date: "2026-12-03", registration_verified_at: "2026-12-19T12:00:00Z" },
+    { id: "med-4", name: "TESTMED", brand_name: "TESTMED", active_ingredient: null, strength: "10mg", dosage_form: "tablet", presentation: "30 tablets", atc_code: "A01AA01", registration_number: "REG-444", moph_code: "MOPH-444", manufacturer: "Company D", country: "Lebanon", public_price_lbp: 1000, public_price_usd: 1, price_effective_date: "2026-12-03", registration_verified_at: "2026-12-19T13:00:00Z" }
+  ];
+  await page.addInitScript((seed) => {
+    const makeQuery = (table: string) => {
+      const result = { data: table === "rafiq_medication_catalog" ? seed : [], error: null };
+      const query: any = {
+        select() { return this; }, eq() { return this; }, not() { return this; },
+        neq() { return this; }, order() { return this; }, limit() { return Promise.resolve(result); },
+        ilike() { return this; }, gte() { return this; }, in() { return this; }, gt() { return this; }
+      };
+      return query;
+    };
+    (window as any).supabase = { createClient: () => ({ from: (table: string) => makeQuery(table) }) };
+  }, records);
+  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", route => route.abort());
+  const response = await page.goto(ORIGIN + "/pharmacies.html", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await page.waitForFunction(() => document.querySelectorAll("#results .result").length === 3);
+  await expect(page.locator("#results .result h3")).toHaveCount(3);
+  const text = await page.locator("#results").innerText();
+  expect(text).toContain("REG-111");
+  expect(text).toContain("REG-222");
+  expect(text).toContain("MOPH-111");
+  expect(text).toContain("MOPH-222");
+  expect(text).toContain("Company A");
+  expect(text).toContain("Company B");
+  expect(text).toContain("REG-333");
+  expect(text).toContain("REG-444");
+  expect(text).toContain("تم توحيد بطاقة الدواء");
+});
