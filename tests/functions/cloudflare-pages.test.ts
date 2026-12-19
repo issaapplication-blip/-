@@ -683,7 +683,10 @@ test("homepage feature copy has complete six-language legacy translations", () =
     "المراكز المتعاقدة والمعتمدة",
     "العروض والخصومات المعتمدة",
     "لا توجد مراكز متعاقدة ومعتمدة للنشر حالياً.",
-    "لا توجد عروض معتمدة وسارية حالياً."
+    "لا توجد عروض معتمدة وسارية حالياً.",
+    "دليل الخدمات المنزلية",
+    "مقدم الرعاية المنزلية",
+    "العلاج الفيزيائي المنزلي"
   ];
   for (const source of required) {
     const start = globalI18n.indexOf(JSON.stringify(source) + ":");
