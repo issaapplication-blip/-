@@ -689,7 +689,7 @@ test("homepage feature copy has complete six-language legacy translations", () =
     "العلاج الفيزيائي المنزلي"
   ];
   for (const source of required) {
-    const start = globalI18n.indexOf(JSON.stringify(source) + ":");
+    const start = globalI18n.lastIndexOf(JSON.stringify(source) + ":");
     expect(start, `Missing homepage translation source: ${source}`).toBeGreaterThanOrEqual(0);
     const end = globalI18n.indexOf("}", start);
     const entry = globalI18n.slice(start, end);
