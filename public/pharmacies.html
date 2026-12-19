@@ -7,7 +7,7 @@
 <meta name="description" content="دليل معلوماتي للأدوية المسجلة والمسوقة في لبنان وفق بيانات وزارة الصحة العامة.">
 <link rel="canonical" href="https://rafiq-lebanon.pages.dev/pharmacies.html">
 <link rel="icon" href="/assets/rafig-logo.png" type="image/png">
-<title>دليل الأدوية والصيدليات | RAFIQ</title>
+<title>دليل الأدوية المسجلة رسمياً والمسوقة في لبنان | RAFIQ</title>
 <style>
 :root{--green:#087f58;--ink:#17372d;--muted:#61736c;--line:#dbe9e2}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#eef7f3,#f8fbf9);color:var(--ink);font-family:Arial,Tahoma,sans-serif;line-height:1.75}
@@ -16,7 +16,7 @@ a{color:var(--green)}.brand{font-weight:900;text-decoration:none}.card{margin:14
 h1,h2{color:var(--green);margin-top:0}.intro{text-align:center}.intro p{max-width:760px;margin:8px auto;color:var(--muted)}
 .search{display:grid;grid-template-columns:1fr auto;gap:9px}.search input{min-width:0;padding:13px;border:1px solid #b9d5c8;border-radius:12px;font:inherit}.search button,.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--green);color:#fff;font:700 14px Arial,Tahoma,sans-serif;text-decoration:none;cursor:pointer}
 .meta{font-size:13px;color:var(--muted)}.notice{padding:13px;border-radius:12px;background:#fff8e6;border:1px solid #ead59d;color:#745719}
-.results{display:grid;gap:12px}.result{padding:15px;border:1px solid var(--line);border-radius:14px;background:#fbfdfc}.result h3{margin:0;color:var(--green);font-size:18px}
+.audience-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.audience-links button{border:1px solid #cfe3d8;border-radius:999px;padding:8px 13px;background:#f1f8f4;color:#086747;font:700 13px Arial,Tahoma,sans-serif;cursor:pointer}.audience-links button:focus-visible,.search input:focus-visible{outline:3px solid #b9dcca;outline-offset:2px}.results{display:grid;gap:12px}.result{padding:15px;border:1px solid var(--line);border-radius:14px;background:#fbfdfc}.result h3{margin:0;color:var(--green);font-size:18px}
 .pill{display:inline-block;margin:7px 0;padding:3px 10px;border-radius:999px;background:#eaf4ef;color:#086747;font-size:12px;font-weight:800}
 .availability{margin-top:10px;padding:10px;border-radius:10px;background:#f0f7f3;border:1px solid var(--line)}.availability p{margin:2px 0}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
@@ -28,14 +28,15 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
 <header class="top"><a class="brand" href="/">RAFIQ | رفيق</a><a href="/">العودة إلى الرئيسية</a></header>
 <section class="card intro">
 <h1>💊 دليل الأدوية والصيدليات في لبنان</h1>
-<p>ابحث في قائمة الأدوية المسوّقة المنشورة من وزارة الصحة العامة اللبنانية، واطّلع على بيانات التسجيل والسعر الرسمي وبلاغات التوافر التي اعتمدتها إدارة RAFIQ.</p>
+<p>قاعدة بحث دوائية موحّدة للمنتسبين إلى RAFIQ والأطباء والصيادلة. ابحث بالاسم التجاري أو المادة الفعالة أو التركيز أو الشكل الصيدلاني أو رمز ATC أو رقم التسجيل ورمز الوزارة، مع عرض الأدوية المنشورة والمسوقة التي تمت مطابقة رقم تسجيلها مع مصدر رسمي فقط.</p>
 </section>
 <section class="card">
 <h2>البحث عن دواء</h2>
 <form class="search" id="searchForm">
-<input id="query" type="search" autocomplete="off" placeholder="اسم الدواء أو التركيز أو رقم التسجيل أو رمز الوزارة" aria-label="ابحث عن دواء">
+<input id="query" type="search" maxlength="100" autocomplete="off" placeholder="اكتب اسم الدواء أو المادة الفعالة أو التركيز أو ATC أو رقم التسجيل" aria-label="ابحث عن دواء">
 <button type="submit">بحث</button>
 </form>
+<div class="audience-links" aria-label="طرق الوصول السريع إلى البحث"><button type="button" data-placeholder="اسم الدواء التجاري أو الاسم العلمي">👨‍👩‍👧‍👦 بحث المنتسبين</button><button type="button" data-placeholder="المادة الفعالة أو رمز ATC أو التركيز">🩺 بحث الأطباء</button><button type="button" data-placeholder="الاسم التجاري أو رقم التسجيل أو رمز الوزارة">💊 بحث الصيادلة</button></div>
 <p class="meta">تتضمن النتائج الأدوية المسوّقة في قائمة الوزارة المحدّثة بتاريخ 14/12/2026. سعر القائمة مبني على سعر الصرف الصادر بتاريخ 03/12/2026. الأدوية غير المسوّقة محفوظة في السجل الإداري ولا تظهر ضمن نتائج الأدوية المتداولة.</p>
 </section>
 <section class="card">
@@ -81,9 +82,32 @@ const form=document.getElementById('searchForm');
 const input=document.getElementById('query');
 if(!window.supabase){root.textContent='تعذر تحميل خدمة البحث. حاول لاحقاً.';return;}
 const db=window.supabase.createClient(URL,KEY);
-const columns='id,name,brand_name,active_ingredient,atc_code,strength,dosage_form,registration_number,moph_code,presentation,public_price_lbp,public_price_usd,source_checked_at';
+const columns='id,name,brand_name,active_ingredient,atc_code,strength,dosage_form,registration_number,moph_code,presentation,public_price_lbp,public_price_usd,source_checked_at,registration_verified_at';
 const money=(value,currency)=>value===null||value===undefined?'':new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(Number(value))+' '+currency;
 function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined&&text!==null)node.textContent=String(text);return node;}
+function norm(value){return String(value??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('en');}
+function completeness(m){return ['brand_name','active_ingredient','strength','dosage_form','presentation','atc_code','registration_number','moph_code','registration_verified_at','source_checked_at'].reduce((n,k)=>n+(m[k]?1:0),0);}
+function dedupeMedicationRows(rows){
+ const groups=new Map(),dimensions=['active_ingredient','strength','dosage_form','presentation','atc_code'];
+ for(const row of rows){
+  const name=norm(row.name);
+  if(!name){const loose=groups.get('__unnamed__')||[];loose.push({...row});groups.set('__unnamed__',loose);continue;}
+  const list=groups.get(name)||[];
+  const matches=[];
+  for(let i=0;i<list.length;i++){
+   const current=list[i];
+   if(dimensions.every(k=>!norm(current[k])||!norm(row[k])||norm(current[k])===norm(row[k])))matches.push(i);
+  }
+  if(matches.length!==1){list.push({...row});groups.set(name,list);continue;}
+  const index=matches[0],previous=list[index];
+  const primary=completeness(row)>completeness(previous)?row:previous;
+  const secondary=primary===row?previous:row;
+  const merged={...secondary,...primary};
+  for(const [key,value] of Object.entries(secondary))if((merged[key]===null||merged[key]===undefined||merged[key]==='')&&value!==null&&value!==undefined&&value!=='')merged[key]=value;
+  list[index]=merged;groups.set(name,list);
+ }
+ return [...groups.values()].flat();
+}
 function render(rows,reports){
  root.replaceChildren();
  if(!rows.length){root.append(el('p','meta','لا توجد أدوية مسوّقة تطابق البحث في السجل المنشور حالياً.'));return;}
@@ -96,6 +120,7 @@ function render(rows,reports){
   card.append(el('p','meta',details.length?details.join(' · '):'تفاصيل المادة الفعالة غير متاحة في ملف الأسعار المستورد.'));
   const reg=[m.registration_number?'رقم التسجيل: '+m.registration_number:null,m.moph_code?'رمز الوزارة: '+m.moph_code:null,m.atc_code?'رمز ATC: '+m.atc_code:null].filter(Boolean);
   if(reg.length)card.append(el('p','meta',reg.join(' · ')));
+  if(m.registration_verified_at)card.append(el('p','meta','تمت مطابقة بيانات التسجيل مع مصدر رسمي: '+new Date(m.registration_verified_at).toLocaleDateString('ar-LB')));
   const prices=[m.public_price_lbp!==null?'السعر الرسمي: '+money(m.public_price_lbp,'ل.ل.'):null,m.public_price_usd!==null?money(m.public_price_usd,'USD'):null].filter(Boolean);
   if(prices.length)card.append(el('p','meta',prices.join(' · ')));
   card.append(el('span','pill','مدرج في قائمة الأدوية المسوّقة لدى وزارة الصحة'));
@@ -136,20 +161,21 @@ async function loadWarehouses(){
  });
 }
 async function search(q){
+ q=String(q||'').trim().slice(0,100).replace(/[%_\\]/g,'');
  root.textContent='جارٍ البحث في السجل الوطني للأدوية…';
  let rows=[];
  if(!q){
-  const {data,error}=await db.from('rafiq_medication_catalog').select(columns).eq('publication_status','published').eq('market_status','marketed').order('name').limit(30);
+  const {data,error}=await db.from('rafiq_medication_catalog').select(columns).eq('publication_status','published').eq('market_status','marketed').not('registration_verified_at','is',null).not('registration_number','is',null).neq('registration_number','').order('name').limit(60);
   if(error){root.textContent='تعذر تحميل قائمة الأدوية حالياً.';return;}
-  rows=data||[];
+  rows=dedupeMedicationRows(data||[]).slice(0,30);
  }else{
   const fields=['name','brand_name','active_ingredient','atc_code','strength','registration_number','moph_code'];
-  const results=await Promise.all(fields.map(field=>db.from('rafiq_medication_catalog').select(columns).eq('publication_status','published').eq('market_status','marketed').ilike(field,'%'+q+'%').limit(40)));
+  const results=await Promise.all(fields.map(field=>db.from('rafiq_medication_catalog').select(columns).eq('publication_status','published').eq('market_status','marketed').not('registration_verified_at','is',null).not('registration_number','is',null).neq('registration_number','').ilike(field,'%'+q+'%').limit(40)));
   const failed=results.find(x=>x.error);
   if(failed){root.textContent='تعذر تنفيذ البحث حالياً. حاول مجدداً.';return;}
   const unique=new Map();
   results.forEach(x=>(x.data||[]).forEach(row=>unique.set(row.id,row)));
-  rows=[...unique.values()].slice(0,60);
+  rows=dedupeMedicationRows([...unique.values()]).sort((a,b)=>{const qn=norm(q),an=norm(a.name),bn=norm(b.name);const ar=an===qn?0:an.startsWith(qn)?1:2;const br=bn===qn?0:bn.startsWith(qn)?1:2;return ar-br||an.localeCompare(bn,'en');}).slice(0,60);
  }
  let reports=[];
  if(rows.length){
@@ -161,8 +187,10 @@ async function search(q){
  }
  render(rows,reports);
 }
-form.addEventListener('submit',e=>{e.preventDefault();search(input.value.trim());});
-loadWarehouses();\nsearch('');
+document.querySelectorAll('[data-placeholder]').forEach(button=>button.addEventListener('click',()=>{input.placeholder=button.dataset.placeholder;input.focus();}));
+form.addEventListener('submit',e=>{e.preventDefault();search(input.value);});
+loadWarehouses();
+search('');
 })();
 </script>
 <script src="/i18n.js?v=8"></script>
