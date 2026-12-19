@@ -6,6 +6,8 @@ on:
       - ui-rafiq-global-header-and-s
     paths:
       - 'supabase/migrations/20261219193000_tighten_rafiq_medication_public_visibility.sql'
+      - 'supabase/migrations/20261220100000_restrict_rafiq_medication_margin_column_access.sql'
+      - 'supabase/tests/rafiq-medication-column-grants-assertions.sql'
       - 'supabase/tests/rafiq-medication-rls-fixture.sql'
       - 'supabase/tests/rafiq-medication-rls-assertions.sql'
       - '.github/workflows/rafiq-medication-rls-postgres.yml'
