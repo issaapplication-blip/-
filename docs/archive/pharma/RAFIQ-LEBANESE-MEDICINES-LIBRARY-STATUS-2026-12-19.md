@@ -80,6 +80,7 @@ Searchable fields currently include name, brand, active ingredient, ATC code, st
 
 ## Variant-preservation correction in progress
 - Pull request: https://github.com/issaapplication-blip/-/pull/302
-- Preview build for commit `29392dfbbc6454c0c0f6b22f6df888a6901ef090` succeeded at https://d509b92b.rafiq-lebanon.pages.dev/pharmacies.html.
+- Latest preview build for commit `f6d03842cc4c250d7d404e77992a3d4190a42e7e` succeeded at https://5ac05dc1.rafiq-lebanon.pages.dev/pharmacies.html.
+- GitHub browser QA workflow run #355 completed successfully, including the isolated static build and Playwright browser checks.
 - The correction groups only complete, exact medicine identities; preserves all distinct official registration variants and linked availability reports; and keeps incomplete identities separate.
-- GitHub browser QA is still running. The PR is not merged, so the canonical production page has not yet received this correction. The live production release remains unchanged until checks pass and the protected branch accepts the PR.
+- PR #302 remains open and has no submitted review approval. It has not been merged; the canonical production page remains unchanged until the protected production branch accepts the reviewed PR.
