@@ -866,6 +866,291 @@ const RAFIQ_I18N = (function () {
   };
 
 
+  // Translation coverage for the restored homepage and live directory content.
+  Object.assign(extraTranslations, {
+  "بوابة المؤسسات المتعاقدة": {
+    "en": "Contracted institutions portal",
+    "fr": "Portail des établissements partenaires sous contrat",
+    "it": "Portale degli enti convenzionati",
+    "de": "Portal für vertraglich gebundene Einrichtungen",
+    "es": "Portal de instituciones asociadas"
+  },
+  "🏥 دليل المستشفيات": {
+    "en": "🏥 Hospital directory",
+    "fr": "🏥 Annuaire des hôpitaux",
+    "it": "🏥 Elenco degli ospedali",
+    "de": "🏥 Krankenhausverzeichnis",
+    "es": "🏥 Directorio de hospitales"
+  },
+  "💊 دليل الأدوية والصيدليات": {
+    "en": "💊 Medicines and pharmacies directory",
+    "fr": "💊 Annuaire des médicaments et pharmacies",
+    "it": "💊 Elenco di farmaci e farmacie",
+    "de": "💊 Verzeichnis für Medikamente und Apotheken",
+    "es": "💊 Directorio de medicamentos y farmacias"
+  },
+  "🗺️ خريطة لبنان التفاعلية": {
+    "en": "🗺️ Interactive map of Lebanon",
+    "fr": "🗺️ Carte interactive du Liban",
+    "it": "🗺️ Mappa interattiva del Libano",
+    "de": "🗺️ Interaktive Karte des Libanon",
+    "es": "🗺️ Mapa interactivo del Líbano"
+  },
+  "👵 رعاية كبار السن والعائلة": {
+    "en": "👵 Elderly and family care",
+    "fr": "👵 Accompagnement des personnes âgées et des familles",
+    "it": "👵 Assistenza agli anziani e alle famiglie",
+    "de": "👵 Senioren- und Familienpflege",
+    "es": "👵 Atención a personas mayores y familias"
+  },
+  "📚 المكتبة الطبية والعلمية": {
+    "en": "📚 Medical and scientific library",
+    "fr": "📚 Bibliothèque médicale et scientifique",
+    "it": "📚 Biblioteca medica e scientifica",
+    "de": "📚 Medizinische und wissenschaftliche Bibliothek",
+    "es": "📚 Biblioteca médica y científica"
+  },
+  "🛡️ مساعد سلامة الغذاء والحساسية": {
+    "en": "🛡️ Food safety and allergy assistant",
+    "fr": "🛡️ Assistant en sécurité alimentaire et allergies",
+    "it": "🛡️ Assistente per la sicurezza alimentare e le allergie",
+    "de": "🛡️ Assistent für Lebensmittelsicherheit und Allergien",
+    "es": "🛡️ Asistente de seguridad alimentaria y alergias"
+  },
+  "🥗 التغذية الصحية وحساب السعرات": {
+    "en": "🥗 Healthy nutrition and calorie tracking",
+    "fr": "🥗 Nutrition saine et suivi des calories",
+    "it": "🥗 Alimentazione sana e conteggio delle calorie",
+    "de": "🥗 Gesunde Ernährung und Kalorienberechnung",
+    "es": "🥗 Nutrición saludable y cálculo de calorías"
+  },
+  "📰 أخبار ومقالات RAFIQ": {
+    "en": "📰 RAFIQ news and articles",
+    "fr": "📰 Actualités et articles de RAFIQ",
+    "it": "📰 Notizie e articoli RAFIQ",
+    "de": "📰 RAFIQ-Nachrichten und Artikel",
+    "es": "📰 Noticias y artículos de RAFIQ"
+  },
+  "📲 تثبيت تطبيق رفيق": {
+    "en": "📲 Install the RAFIQ app",
+    "fr": "📲 Installer l’application RAFIQ",
+    "it": "📲 Installa l’app RAFIQ",
+    "de": "📲 RAFIQ-App installieren",
+    "es": "📲 Instalar la aplicación RAFIQ"
+  },
+  "🗺️ استكشف خريطة لبنان": {
+    "en": "🗺️ Explore the map of Lebanon",
+    "fr": "🗺️ Explorer la carte du Liban",
+    "it": "🗺️ Esplora la mappa del Libano",
+    "de": "🗺️ Karte des Libanon erkunden",
+    "es": "🗺️ Explorar el mapa del Líbano"
+  },
+  "يعرّفك بالمستشفيات، والمختبرات، ومراكز الأشعة والتصوير، والعلاج الفيزيائي، وموردي المعدات الطبية. لكل فئة صفحة مستقلة؛ وتُضاف بيانات الجهات والإعلانات بعد التحقق وموافقة الإدارة.": {
+    "en": "Discover hospitals, laboratories, radiology and imaging centres, physiotherapy centres, and medical-equipment suppliers. Each category has its own page; provider details and advertisements are added only after verification and administrative approval.",
+    "fr": "Découvrez les hôpitaux, laboratoires, centres de radiologie et d’imagerie, centres de physiothérapie et fournisseurs d’équipements médicaux. Chaque catégorie dispose de sa propre page ; les informations des prestataires et les annonces ne sont ajoutées qu’après vérification et approbation de l’administration.",
+    "it": "Scopri ospedali, laboratori, centri di radiologia e diagnostica per immagini, centri di fisioterapia e fornitori di apparecchiature mediche. Ogni categoria ha una pagina dedicata; i dati degli enti e gli annunci vengono aggiunti solo dopo verifica e approvazione amministrativa.",
+    "de": "Entdecken Sie Krankenhäuser, Labore, Radiologie- und Bildgebungszentren, Physiotherapiezentren sowie Anbieter medizinischer Geräte. Jede Kategorie hat eine eigene Seite; Angaben zu Anbietern und Anzeigen werden erst nach Prüfung und Freigabe durch die Verwaltung veröffentlicht.",
+    "es": "Conoce hospitales, laboratorios, centros de radiología e imagen médica, centros de fisioterapia y proveedores de equipos médicos. Cada categoría tiene su propia página; los datos de las entidades y los anuncios se incorporan únicamente tras su verificación y aprobación administrativa."
+  },
+  "💊 خدمة معلوماتية جديدة قيد الإطلاق": {
+    "en": "💊 New information service launching soon",
+    "fr": "💊 Nouveau service d’information bientôt disponible",
+    "it": "💊 Nuovo servizio informativo in arrivo",
+    "de": "💊 Neuer Informationsdienst startet in Kürze",
+    "es": "💊 Nuevo servicio informativo próximamente"
+  },
+  "🔎 افتح دليل الأدوية والصيدليات": {
+    "en": "🔎 Open the medicines and pharmacies directory",
+    "fr": "🔎 Ouvrir l’annuaire des médicaments et pharmacies",
+    "it": "🔎 Apri l’elenco di farmaci e farmacie",
+    "de": "🔎 Verzeichnis für Medikamente und Apotheken öffnen",
+    "es": "🔎 Abrir el directorio de medicamentos y farmacias"
+  },
+  "🔬 مساحة المعرفة والبحث الطبي في RAFIQ": {
+    "en": "🔬 RAFIQ medical knowledge and research",
+    "fr": "🔬 Espace de connaissances et de recherche médicale RAFIQ",
+    "it": "🔬 Spazio RAFIQ per la conoscenza e la ricerca medica",
+    "de": "🔬 RAFIQ-Bereich für medizinisches Wissen und Forschung",
+    "es": "🔬 Espacio de conocimiento e investigación médica de RAFIQ"
+  },
+  "🚶 الحركة والنشاط المجتمعي": {
+    "en": "🚶 Movement and community activity",
+    "fr": "🚶 Activité physique et activité communautaire",
+    "it": "🚶 Movimento e attività comunitaria",
+    "de": "🚶 Bewegung und gemeinschaftliche Aktivität",
+    "es": "🚶 Movimiento y actividad comunitaria"
+  },
+  "عضوية رفيق العائلية السنوية": {
+    "en": "RAFIQ annual family membership",
+    "fr": "Adhésion familiale annuelle RAFIQ",
+    "it": "Adesione familiare annuale RAFIQ",
+    "de": "RAFIQ-Jahresmitgliedschaft für Familien",
+    "es": "Membresía familiar anual RAFIQ"
+  },
+  "صورة تعريفية للبطاقة فقط. رقم العضوية والتواريخ ورمز QR الظاهرة داخل الصورة عناصر توضيحية، ولا تمثل عضوية نشطة أو رمزاً صالحاً للتحقق أو الاسترداد.": {
+    "en": "Illustrative card image only. The membership number, dates, and QR code shown are examples; they do not represent an active membership or a valid verification or redemption code.",
+    "fr": "Image illustrative de la carte uniquement. Le numéro d’adhésion, les dates et le code QR affichés sont fictifs ; ils ne représentent ni une adhésion active ni un code valide de vérification ou d’utilisation.",
+    "it": "Immagine della tessera a solo scopo illustrativo. Il numero di iscrizione, le date e il codice QR mostrati sono esempi e non rappresentano un’adesione attiva né un codice valido per verifica o riscatto.",
+    "de": "Nur eine illustrative Kartenabbildung. Mitgliedsnummer, Daten und QR-Code sind Beispiele und stellen weder eine aktive Mitgliedschaft noch einen gültigen Prüf- oder Einlösecode dar.",
+    "es": "Imagen ilustrativa de la tarjeta. El número de miembro, las fechas y el código QR son ejemplos; no representan una membresía activa ni un código válido de verificación o canje."
+  },
+  "تشمل بطاقة RAFIQ FAMILY PASS جميع أفراد الأسرة دون حدّ عددي، وتستمر المزايا حتى انتهاء الاشتراك السنوي، وفق الشروط المعتمدة لدى كل مركز شريك.": {
+    "en": "RAFIQ FAMILY PASS covers all family members with no numerical limit. Benefits continue until the annual subscription expires, subject to the terms approved by each partner centre.",
+    "fr": "La carte RAFIQ FAMILY PASS couvre tous les membres de la famille sans limite de nombre. Les avantages restent valables jusqu’à l’expiration de l’abonnement annuel, selon les conditions approuvées par chaque centre partenaire.",
+    "it": "La RAFIQ FAMILY PASS include tutti i membri della famiglia senza limiti numerici. I vantaggi restano validi fino alla scadenza dell’abbonamento annuale, secondo le condizioni approvate da ciascun centro partner.",
+    "de": "Der RAFIQ FAMILY PASS gilt für alle Familienmitglieder ohne zahlenmäßige Begrenzung. Die Vorteile gelten bis zum Ablauf des Jahresabonnements gemäß den von jedem Partnerzentrum genehmigten Bedingungen.",
+    "es": "RAFIQ FAMILY PASS incluye a todos los miembros de la familia sin límite numérico. Los beneficios se mantienen hasta el vencimiento de la suscripción anual, conforme a las condiciones aprobadas por cada centro asociado."
+  },
+  "استعراض خدمات RAFIQ": {
+    "en": "Explore RAFIQ services",
+    "fr": "Découvrir les services RAFIQ",
+    "it": "Esplora i servizi RAFIQ",
+    "de": "RAFIQ-Dienste ansehen",
+    "es": "Explorar los servicios de RAFIQ"
+  },
+  "تفاصيل العضوية": {
+    "en": "Membership details",
+    "fr": "Détails de l’adhésion",
+    "it": "Dettagli dell’adesione",
+    "de": "Mitgliedschaftsdetails",
+    "es": "Detalles de la membresía"
+  },
+  "عرض تعريفي فقط؛ لا توجد بيانات عضو أو QR فعلي في هذه الصفحة.": {
+    "en": "Informational display only; this page contains no member record or active QR code.",
+    "fr": "Présentation informative uniquement ; cette page ne contient aucune fiche de membre ni code QR actif.",
+    "it": "Solo a scopo informativo; questa pagina non contiene dati di un membro né un codice QR attivo.",
+    "de": "Nur zur Information; diese Seite enthält weder Mitgliederdaten noch einen aktiven QR-Code.",
+    "es": "Solo con fines informativos; esta página no contiene datos de miembros ni un código QR activo."
+  },
+  "📚 المعرفة الطبية والعلمية في RAFIQ": {
+    "en": "📚 Medical and scientific knowledge at RAFIQ",
+    "fr": "📚 Connaissances médicales et scientifiques chez RAFIQ",
+    "it": "📚 Conoscenza medica e scientifica in RAFIQ",
+    "de": "📚 Medizinisches und wissenschaftliches Wissen bei RAFIQ",
+    "es": "📚 Conocimiento médico y científico en RAFIQ"
+  },
+  "🩻 التصوير الطبي": {
+    "en": "🩻 Medical imaging",
+    "fr": "🩻 Imagerie médicale",
+    "it": "🩻 Diagnostica per immagini",
+    "de": "🩻 Medizinische Bildgebung",
+    "es": "🩻 Diagnóstico por imagen"
+  },
+  "🥗 العناية بالتغذية اليومية في RAFIQ": {
+    "en": "🥗 Daily nutrition support at RAFIQ",
+    "fr": "🥗 Accompagnement nutritionnel quotidien chez RAFIQ",
+    "it": "🥗 Supporto nutrizionale quotidiano in RAFIQ",
+    "de": "🥗 Tägliche Ernährungsbegleitung bei RAFIQ",
+    "es": "🥗 Atención a la nutrición diaria en RAFIQ"
+  },
+  "المراكز المتعاقدة والمعتمدة": {
+    "en": "Contracted and approved centres",
+    "fr": "Centres sous contrat et agréés",
+    "it": "Centri convenzionati e approvati",
+    "de": "Vertraglich gebundene und freigegebene Zentren",
+    "es": "Centros asociados y aprobados"
+  },
+  "لا يظهر هنا إلا المركز الذي يحمل حالة تعاقد نشطة وحالة نشر معتمدة من إدارة RAFIQ.": {
+    "en": "Only centres with an active contract and publication approval from RAFIQ administration appear here.",
+    "fr": "Seuls les centres ayant un contrat actif et une autorisation de publication de l’administration RAFIQ apparaissent ici.",
+    "it": "Qui compaiono solo i centri con un contratto attivo e l’approvazione alla pubblicazione da parte dell’amministrazione RAFIQ.",
+    "de": "Hier erscheinen nur Zentren mit aktivem Vertrag und Veröffentlichungsfreigabe durch die RAFIQ-Verwaltung.",
+    "es": "Aquí solo aparecen los centros con contrato activo y autorización de publicación de la administración de RAFIQ."
+  },
+  "جارٍ تحميل المراكز المعتمدة…": {
+    "en": "Loading approved centres…",
+    "fr": "Chargement des centres agréés…",
+    "it": "Caricamento dei centri approvati…",
+    "de": "Freigegebene Zentren werden geladen…",
+    "es": "Cargando los centros aprobados…"
+  },
+  "جارٍ تحميل العروض المعتمدة…": {
+    "en": "Loading approved offers…",
+    "fr": "Chargement des offres approuvées…",
+    "it": "Caricamento delle offerte approvate…",
+    "de": "Freigegebene Angebote werden geladen…",
+    "es": "Cargando las ofertas aprobadas…"
+  },
+  "لا توجد مراكز متعاقدة ومعتمدة للنشر حالياً.": {
+    "en": "There are currently no contracted centres approved for publication.",
+    "fr": "Aucun centre sous contrat n’est actuellement approuvé pour publication.",
+    "it": "Al momento non ci sono centri convenzionati approvati per la pubblicazione.",
+    "de": "Derzeit gibt es keine vertraglich gebundenen Zentren mit Veröffentlichungsfreigabe.",
+    "es": "Actualmente no hay centros asociados aprobados para su publicación."
+  },
+  "لا توجد عروض معتمدة وسارية حالياً.": {
+    "en": "There are currently no approved active offers.",
+    "fr": "Aucune offre approuvée et en cours n’est disponible actuellement.",
+    "it": "Al momento non ci sono offerte approvate e attive.",
+    "de": "Derzeit sind keine freigegebenen und gültigen Angebote verfügbar.",
+    "es": "Actualmente no hay ofertas aprobadas y vigentes."
+  },
+  "معتمد · عقد نشط": {
+    "en": "Approved · Active contract",
+    "fr": "Agréé · Contrat actif",
+    "it": "Approvato · Contratto attivo",
+    "de": "Freigegeben · Aktiver Vertrag",
+    "es": "Aprobado · Contrato activo"
+  },
+  "مختبر طبي": {
+    "en": "Medical laboratory",
+    "fr": "Laboratoire médical",
+    "it": "Laboratorio medico",
+    "de": "Medizinisches Labor",
+    "es": "Laboratorio médico"
+  },
+  "تصوير طبي / أشعة": {
+    "en": "Medical imaging / radiology",
+    "fr": "Imagerie médicale / radiologie",
+    "it": "Diagnostica per immagini / radiologia",
+    "de": "Medizinische Bildgebung / Radiologie",
+    "es": "Diagnóstico por imagen / radiología"
+  },
+  "علاج فيزيائي": {
+    "en": "Physiotherapy",
+    "fr": "Kinésithérapie",
+    "it": "Fisioterapia",
+    "de": "Physiotherapie",
+    "es": "Fisioterapia"
+  },
+  "معدات طبية": {
+    "en": "Medical equipment",
+    "fr": "Équipements médicaux",
+    "it": "Apparecchiature mediche",
+    "de": "Medizinische Geräte",
+    "es": "Equipos médicos"
+  },
+  "المنطقة: ": {
+    "en": "Region: ",
+    "fr": "Région : ",
+    "it": "Regione: ",
+    "de": "Region: ",
+    "es": "Región: "
+  },
+  "العنوان: ": {
+    "en": "Address: ",
+    "fr": "Adresse : ",
+    "it": "Indirizzo: ",
+    "de": "Adresse: ",
+    "es": "Dirección: "
+  },
+  "عرض الموقع": {
+    "en": "View location",
+    "fr": "Voir l’emplacement",
+    "it": "Visualizza posizione",
+    "de": "Standort anzeigen",
+    "es": "Ver ubicación"
+  },
+  "الموقع الإلكتروني للمركز": {
+    "en": "Centre website",
+    "fr": "Site web du centre",
+    "it": "Sito web del centro",
+    "de": "Website des Zentrums",
+    "es": "Sitio web del centro"
+  }
+});
+
+
   /* Exact-match translations for remaining legacy homepage, four application shells and partner portal UI. */
   Object.assign(extraTranslations, {
   "رعاية كبار السن والعائلة": {
