@@ -46,10 +46,34 @@ GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
 
 CREATE TABLE public.rafiq_medication_catalog (
   id integer PRIMARY KEY,
+  name text NOT NULL,
+  brand_name text,
+  active_ingredient text,
+  strength text,
+  dosage_form text,
+  registration_number text,
+  source_name text,
+  source_url text,
+  source_checked_at timestamptz,
   publication_status text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  moph_code text,
+  presentation text,
+  agent text,
+  manufacturer text,
+  country text,
+  public_price_lbp numeric,
+  public_price_usd numeric,
+  pharmacist_margin numeric,
+  price_stratum text,
+  price_effective_date date,
   market_status text NOT NULL,
-  registration_verified_at timestamptz,
-  registration_number text
+  atc_code text,
+  route_of_administration text,
+  package_description text,
+  registration_source text,
+  registration_verified_at timestamptz
 );
 CREATE TABLE public.rafiq_pharmacies (
   id integer PRIMARY KEY,
@@ -94,10 +118,12 @@ USING (
   )
 );
 
-INSERT INTO public.rafiq_medication_catalog VALUES
-  (1, 'published', 'marketed', now(), 'LB-REG-001'),
-  (2, 'published', 'marketed', NULL, 'LB-REG-002'),
-  (3, 'published', 'marketed', now(), '   ');
+INSERT INTO public.rafiq_medication_catalog
+  (id, name, publication_status, market_status, registration_verified_at, registration_number, pharmacist_margin)
+VALUES
+  (1, 'Verified Medicine', 'published', 'marketed', now(), 'LB-REG-001', 20.00),
+  (2, 'Unverified Medicine', 'published', 'marketed', NULL, 'LB-REG-002', 15.00),
+  (3, 'Blank Registration Medicine', 'published', 'marketed', now(), '   ', 10.00);
 INSERT INTO public.rafiq_pharmacies VALUES
   (10, 'verified', 'published');
 INSERT INTO public.rafiq_pharmacy_availability_reports VALUES
