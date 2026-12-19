@@ -39,6 +39,11 @@ All five original image blobs are stored in `docs/archive/assets/`:
 
 The assets were copied by their verified Git blob SHAs from the merged RAFIQ image branches. The original production asset paths and deployed homepage references were not changed.
 
+## Medicines library archive
+- Verified medicines-library status and reconciliation record: `docs/archive/pharma/RAFIQ-LEBANESE-MEDICINES-LIBRARY-STATUS-2026-12-19.md`.
+- The live catalog remains in the existing Supabase project; this archive branch stores the audit record only and is never deployed.
+- Do not copy the database catalog into a second production source or delete records to force a cosmetic deduplication. Preserve distinct official registrations and source provenance.
+
 ## Storage cleanup boundary
 Only obsolete RAFIQ visual duplicates and historical design references may be removed from the ChatGPT Library after the five approved assets are safely archived. Do not delete unrelated Library files, source code, PWA icons required by the app, Supabase data, or production assets. Keep non-image project documents and code.
 
