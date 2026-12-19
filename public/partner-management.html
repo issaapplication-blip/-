@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#087f58">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#087f58"><link rel="icon" href="/assets/rafig-logo.png?v=20261004" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>إدارة المؤسسات والخصومات | RAFIQ</title>
 <style>
 :root{--g:#087f58;--ink:#17372d;--muted:#66756f;--line:#dce8e2;--bg:#f3f8f5;--gold:#b88a22;--red:#a52b2b}
@@ -21,12 +21,13 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 .scroll{overflow:auto}#message{margin:10px 0}.success{color:#176b49}.error{color:#a52b2b}
 #qrCanvas{max-width:100%;height:auto}.qrbox{display:grid;justify-items:center;gap:8px;padding:14px;border:1px dashed var(--line);border-radius:14px;margin-top:12px}
 @media(max-width:560px){main{padding:8px}.card{padding:13px}}
+.partner-brand{display:flex;justify-content:center;align-items:center;padding:10px 0 2px}.partner-brand img{display:block;width:min(116px,34vw);height:auto;object-fit:contain}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/rafiq-admin-mfa.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 </head>
-<body><main>
+<body data-rafiq-internal><main><header class="topbar" aria-label="شريط RAFIQ الرئيسي"></header><div class="partner-brand"><img src="/assets/rafig-logo.png?v=20261004" alt="RAFIQ | رفيق — الشعار الرسمي" width="512" height="512"></div>
 <section class="card" id="login">
 <h1>لوحة إدارة المؤسسات والخصومات</h1><p class="muted">دخول مخصص لحساب المدير النشط فقط.</p>
 <p class="notice">الدخول عبر حساب Google المصرّح به فقط. فعّل التحقق بخطوتين في إعدادات Google؛ لا تستطيع RAFIQ التحقق من حالته عبر OAuth.</p>
@@ -273,4 +274,5 @@ $('makeSettlements').onclick=async()=>{
 window.addEventListener("rafiq-admin-mfa-verified",()=>setTimeout(guard,0));
 db.auth.onAuthStateChange(()=>setTimeout(guard,0));guard();
 </script>
+<script src="/i18n.js?v=9" defer></script>
 </body></html>
