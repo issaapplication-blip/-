@@ -82,31 +82,40 @@ const form=document.getElementById('searchForm');
 const input=document.getElementById('query');
 if(!window.supabase){root.textContent='تعذر تحميل خدمة البحث. حاول لاحقاً.';return;}
 const db=window.supabase.createClient(URL,KEY);
-const columns='id,name,brand_name,active_ingredient,atc_code,strength,dosage_form,registration_number,moph_code,presentation,public_price_lbp,public_price_usd,source_checked_at,registration_verified_at';
+const columns='id,name,brand_name,active_ingredient,atc_code,strength,dosage_form,registration_number,moph_code,presentation,public_price_lbp,public_price_usd,source_checked_at,registration_verified_at,manufacturer,country,price_effective_date,registration_source,source_name,source_url,route_of_administration,package_description,pharmacist_margin,price_stratum';
 const money=(value,currency)=>value===null||value===undefined?'':new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(Number(value))+' '+currency;
 function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined&&text!==null)node.textContent=String(text);return node;}
 function norm(value){return String(value??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('en');}
-function completeness(m){return ['brand_name','active_ingredient','strength','dosage_form','presentation','atc_code','registration_number','moph_code','registration_verified_at','source_checked_at'].reduce((n,k)=>n+(m[k]?1:0),0);}
+function completeness(m){return ['brand_name','active_ingredient','strength','dosage_form','presentation','atc_code','registration_number','moph_code','manufacturer','country','registration_verified_at','source_checked_at','source_url','public_price_lbp','public_price_usd'].reduce((n,k)=>n+(m[k]!==null&&m[k]!==undefined&&m[k]!==''?1:0),0);}
+const identityFields=['name','brand_name','active_ingredient','strength','dosage_form','presentation','atc_code'];
+const variantFields=['registration_number','moph_code','manufacturer','country','public_price_lbp','public_price_usd','price_effective_date','registration_verified_at','registration_source','source_name','source_url','source_checked_at','pharmacist_margin','price_stratum'];
+function identityKey(row){
+ const values=identityFields.map(k=>norm(row[k]));
+ // Incomplete identity is not sufficient evidence to merge two catalogue rows.
+ if(values.some(v=>!v))return 'unresolved:'+String(row.id);
+ return values.join('|');
+}
 function dedupeMedicationRows(rows){
- const groups=new Map(),dimensions=['active_ingredient','strength','dosage_form','presentation','atc_code'];
- for(const row of rows){
-  const name=norm(row.name);
-  if(!name){const loose=groups.get('__unnamed__')||[];loose.push({...row});groups.set('__unnamed__',loose);continue;}
-  const list=groups.get(name)||[];
-  const matches=[];
-  for(let i=0;i<list.length;i++){
-   const current=list[i];
-   if(dimensions.every(k=>!norm(current[k])||!norm(row[k])||norm(current[k])===norm(row[k])))matches.push(i);
+ const groups=new Map();
+ for(const row of rows){const key=identityKey(row),list=groups.get(key)||[];list.push(row);groups.set(key,list);}
+ return [...groups.values()].map(group=>{
+  const ordered=[...group].sort((a,b)=>completeness(b)-completeness(a)||String(a.id).localeCompare(String(b.id)));
+  const primary=ordered[0],merged={...primary};
+  for(const key of [...identityFields,'route_of_administration','package_description']){
+   const values=[...new Set(group.map(row=>row[key]).filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''))];
+   if((merged[key]===null||merged[key]===undefined||merged[key]==='')&&values.length===1)merged[key]=values[0];
   }
-  if(matches.length!==1){list.push({...row});groups.set(name,list);continue;}
-  const index=matches[0],previous=list[index];
-  const primary=completeness(row)>completeness(previous)?row:previous;
-  const secondary=primary===row?previous:row;
-  const merged={...secondary,...primary};
-  for(const [key,value] of Object.entries(secondary))if((merged[key]===null||merged[key]===undefined||merged[key]==='')&&value!==null&&value!==undefined&&value!=='')merged[key]=value;
-  list[index]=merged;groups.set(name,list);
- }
- return [...groups.values()].flat();
+  const variants=new Map();
+  for(const row of group){
+   const variant=Object.fromEntries(variantFields.map(key=>[key,row[key]??null]));
+   const signature=JSON.stringify(variant);
+   if(!variants.has(signature))variants.set(signature,variant);
+  }
+  merged.registrationVariants=[...variants.values()];
+  merged.sourceIds=group.map(row=>row.id);
+  merged.sourceRecordCount=group.length;
+  return merged;
+ });
 }
 function render(rows,reports){
  root.replaceChildren();
@@ -118,13 +127,15 @@ function render(rows,reports){
   if(m.brand_name&&m.brand_name!==m.name)card.append(el('p','meta','الاسم التجاري: '+m.brand_name));
   const details=[m.active_ingredient,m.strength,m.dosage_form,m.presentation].filter(Boolean);
   card.append(el('p','meta',details.length?details.join(' · '):'تفاصيل المادة الفعالة غير متاحة في ملف الأسعار المستورد.'));
-  const reg=[m.registration_number?'رقم التسجيل: '+m.registration_number:null,m.moph_code?'رمز الوزارة: '+m.moph_code:null,m.atc_code?'رمز ATC: '+m.atc_code:null].filter(Boolean);
-  if(reg.length)card.append(el('p','meta',reg.join(' · ')));
-  if(m.registration_verified_at)card.append(el('p','meta','تمت مطابقة بيانات التسجيل مع مصدر رسمي: '+new Date(m.registration_verified_at).toLocaleDateString('ar-LB')));
-  const prices=[m.public_price_lbp!==null?'السعر الرسمي: '+money(m.public_price_lbp,'ل.ل.'):null,m.public_price_usd!==null?money(m.public_price_usd,'USD'):null].filter(Boolean);
-  if(prices.length)card.append(el('p','meta',prices.join(' · ')));
+  const variants=m.registrationVariants&&m.registrationVariants.length?m.registrationVariants:[m];
+  variants.forEach(v=>{
+   const registration=[v.registration_number?'رقم التسجيل: '+v.registration_number:null,v.moph_code?'رمز الوزارة: '+v.moph_code:null,v.manufacturer?'الشركة المصنّعة: '+v.manufacturer:null,v.country?'بلد المنشأ: '+v.country:null,v.public_price_lbp!==null&&v.public_price_lbp!==undefined?'السعر الرسمي: '+money(v.public_price_lbp,'ل.ل.'):null,v.public_price_usd!==null&&v.public_price_usd!==undefined?money(v.public_price_usd,'USD'):null,v.atc_code?'رمز ATC: '+v.atc_code:null,v.registration_verified_at?'مطابقة التسجيل: '+new Date(v.registration_verified_at).toLocaleDateString('ar-LB'):null].filter(Boolean);
+   if(registration.length)card.append(el('p','meta',registration.join(' · ')));
+  });
+  if(m.sourceRecordCount>1)card.append(el('p','meta','تم توحيد بطاقة الدواء مع الاحتفاظ بكامل بيانات التسجيل المختلفة ('+variants.length+' سجل/سجلات). لم تُحذف أي سجلات رسمية.'));
   card.append(el('span','pill','مدرج في قائمة الأدوية المسوّقة لدى وزارة الصحة'));
-  const current=(reports||[]).filter(r=>r.medication_id===m.id);
+  const sourceIds=new Set(m.sourceIds||[m.id]);
+  const current=(reports||[]).filter(r=>sourceIds.has(r.medication_id));
   if(current.length){
    const box=el('div','availability');
    box.append(el('strong','','بلاغات التوافر المعتمدة'));
@@ -181,7 +192,7 @@ async function search(q){
  if(rows.length){
   const {data}=await db.from('rafiq_pharmacy_availability_reports')
    .select('id,medication_id,status,report_channel,reported_at,valid_until,pharmacy:rafiq_pharmacies!inner(name,governorate,district,locality,address,public_phone)')
-   .in('medication_id',rows.map(x=>x.id)).eq('approval_status','approved')
+   .in('medication_id',rows.flatMap(x=>x.sourceIds||[x.id])).eq('approval_status','approved')
    .gt('valid_until',new Date().toISOString()).order('reported_at',{ascending:false}).limit(200);
   reports=data||[];
  }
