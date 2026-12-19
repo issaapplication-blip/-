@@ -20,6 +20,9 @@ const sitemap = read("public/sitemap.xml");
 const mapPage = read("public/map.html");
 const homepage = read("public/index.html");
 const aboutPage = read("public/about-rafiq.html");
+const partnerPortal = read("public/partner-portal.html");
+const partnerManagement = read("public/partner-management.html");
+const barcodePage = read("public/barcode.html");
 const globalI18n = read("public/i18n.js");
 const spanishLocale = read("public/js/locales/es.js");
 const arabicLocale = read("public/js/locales/ar.js");
@@ -854,5 +857,35 @@ test("Spanish locale translates legacy source copy across all public directory p
   for (const source of requiredSpanishCopy) expect(spanishLocale).toContain(JSON.stringify(source));
   expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '78'");
   expect(serviceWorker).toContain('"/js/locales/es.js?v=78"');
-  expect(serviceWorker).toContain('rafig-v128-20261218');
+  expect(serviceWorker).toContain('rafig-v129-20261219');
+});
+
+test("all public and partner-facing pages load the shared language engine", () => {
+  for (const [name, page] of [
+    ["partner portal", partnerPortal],
+    ["partner management", partnerManagement],
+    ["barcode verification", barcodePage],
+    ["legacy dashboard", legacyDashboard],
+  ]) {
+    expect(page, name).toContain('/i18n.js?v=9');
+  }
+});
+
+test("homepage legacy Arabic copy has translations for every supported non-Arabic language", () => {
+  const requiredCopy = [
+    "بوابة المؤسسات المتعاقدة",
+    "🏥 دليل المستشفيات",
+    "💊 دليل الأدوية والصيدليات",
+    "🗺️ خريطة لبنان التفاعلية",
+    "يعرّفك بالمستشفيات، والمختبرات، ومراكز الأشعة والتصوير، والعلاج الفيزيائي، وموردي المعدات الطبية. لكل فئة صفحة مستقلة؛ وتُضاف بيانات الجهات والإعلانات بعد التحقق وموافقة الإدارة.",
+    "عضوية رفيق العائلية السنوية",
+    "تشمل بطاقة RAFIQ FAMILY PASS جميع أفراد الأسرة دون حدّ عددي، وتستمر المزايا حتى انتهاء الاشتراك السنوي، وفق الشروط المعتمدة لدى كل مركز شريك.",
+    "لا توجد مراكز متعاقدة ومعتمدة للنشر حالياً.",
+    "لا توجد عروض معتمدة وسارية حالياً."
+  ];
+  for (const source of requiredCopy) expect(globalI18n).toContain(JSON.stringify(source));
+  for (const code of ["en", "fr", "it", "de", "es"]) {
+    expect(globalI18n).toContain('"'+code+'":');
+  }
+  expect(serviceWorker).toContain('rafig-v129-20261219');
 });
