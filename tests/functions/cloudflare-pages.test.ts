@@ -240,8 +240,9 @@ const directoryPages = [
 ];
 
 test("public directory and information pages load the refreshed five-language engine", () => {
-  const v8Pages = ["public/index.html","public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"];
+  const v8Pages = ["public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"];
   for (const path of v8Pages) expect(read(path)).toContain("/i18n.js?v=8");
+  expect(read("public/index.html")).toContain("/i18n.js?v=9");
   for (const path of directoryPages.filter(path => path !== "public/regions.html" && !v8Pages.includes(path))) {
     expect(read(path)).toContain("/i18n.js?v=6");
   }
@@ -666,6 +667,31 @@ test("institutional profile from the RAFIQ presentation is published, discoverab
   expect(aboutPage).toContain('href="/partner-portal.html?mode=supervisor"');
   expect(serviceWorker).toContain('"/about-rafiq.html"');
   expect(sitemap).toContain("https://rafiq-lebanon.pages.dev/about-rafiq.html");
+});
+
+test("homepage feature copy has complete six-language legacy translations", () => {
+  const required = [
+    "الدراسات السريرية في لبنان",
+    "دليل رعاية كبار السن والعائلة",
+    "تحدّي المشي المجتمعي",
+    "خدمات RAFIQ باختصار",
+    "دليل تعريفي لخدمات التحاليل الطبية والفحوص المخبرية، مثل تحاليل الدم والكيمياء والهرمونات والفيتامينات والفحوص المتخصصة بحسب تجهيزات كل مختبر.",
+    "عضوية رفيق العائلية السنوية",
+    "تشمل بطاقة RAFIQ FAMILY PASS جميع أفراد الأسرة دون حدّ عددي، وتستمر المزايا حتى انتهاء الاشتراك السنوي، وفق الشروط المعتمدة لدى كل مركز شريك.",
+    "المكتبة الطبية والعلمية",
+    "التغذية الصحية وحساب السعرات",
+    "المراكز المتعاقدة والمعتمدة",
+    "العروض والخصومات المعتمدة",
+    "لا توجد مراكز متعاقدة ومعتمدة للنشر حالياً.",
+    "لا توجد عروض معتمدة وسارية حالياً."
+  ];
+  for (const source of required) {
+    const start = globalI18n.indexOf(JSON.stringify(source) + ":");
+    expect(start, `Missing homepage translation source: ${source}`).toBeGreaterThanOrEqual(0);
+    const end = globalI18n.indexOf("}", start);
+    const entry = globalI18n.slice(start, end);
+    for (const language of ["en", "fr", "it", "de", "es"]) expect(entry).toContain(JSON.stringify(language) + ":");
+  }
 });
 
 test("allergen safety tools are linked from the homepage and included in the PWA", () => {
