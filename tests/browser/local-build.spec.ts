@@ -109,6 +109,13 @@ test("homepage is informational and routes users to all four unchanged specialty
 });
 
 test("partner intake forms stay separate from informational specialty pages and provide local Arabic writing help", async ({ browser }) => {
+  const home = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
+  const homeResponse = await home.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  expect(homeResponse?.status()).toBe(200);
+  for (const route of ["/join-laboratory.html", "/join-radiology.html", "/join-physiotherapy.html", "/join-medical-equipment.html"]) {
+    await expect(home.locator('a[href="' + route + '"]')).toHaveCount(0);
+  }
+  await home.close();
   const cases = [
     { path: "/laboratories.html", form: "/join-laboratory.html", title: /المختبرات الطبية/ },
     { path: "/radiology.html", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
@@ -119,7 +126,7 @@ test("partner intake forms stay separate from informational specialty pages and 
     const response = await page.goto(ORIGIN + item.path, { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toContainText(item.title);
-    await expect(page.locator('a[href="' + item.form + '"]')).toBeVisible();
+    await expect(page.locator('a[href="' + item.form + '"]')).toHaveCount(0);
     await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
     await page.goto(ORIGIN + item.form, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
@@ -144,7 +151,7 @@ test("partner intake forms stay separate from informational specialty pages and 
   const response = await physiotherapy.goto(ORIGIN + "/physiotherapy.html", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
   await expect(physiotherapy.locator("#rafigPartnerApplication")).toHaveCount(0);
-  await expect(physiotherapy.locator('a[href="/join-physiotherapy.html"]')).toBeVisible();
+  await expect(physiotherapy.locator('a[href="/join-physiotherapy.html"]')).toHaveCount(0);
   await expect(physiotherapy.getByRole("heading", { name: /مراكز العلاج الفيزيائي/ })).toBeVisible();
   await physiotherapy.close();
 });
