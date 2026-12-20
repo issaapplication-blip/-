@@ -86,6 +86,13 @@ test("public guide assistant runs on Cloudflare without paid AI, database access
 });
 
 
+test("Cloudflare Pages excludes the retired legacy admin client and keeps the Google OAuth gate", () => {
+  expect(build).toContain('rm -f "$OUT_DIR/admin.js"');
+  expect(build).toContain('test ! -e "$OUT_DIR/admin.js"');
+  expect(adminHtml).toContain('/js/rafiq-admin-mfa.js?v=2');
+  expect(adminHtml).not.toContain('<script src="/admin.js"');
+});
+
 test("Cloudflare build requires an HTTPS Pages origin and excludes the legacy auto-reply poller", () => {
   expect(build).toContain("RAFIQ_PUBLIC_BASE_URL");
   expect(build).toContain('rm -f "$OUT_DIR/auto-reply.mjs"');
