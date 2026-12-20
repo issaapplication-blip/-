@@ -11,6 +11,17 @@ BEGIN
     RAISE EXCEPTION 'Anonymous table-wide SELECT remains on a restricted directory table';
   END IF;
 
+  IF has_table_privilege('anon','public.rafiq_partners','INSERT')
+     OR has_table_privilege('anon','public.rafiq_partners','UPDATE')
+     OR has_table_privilege('anon','public.rafiq_partners','DELETE')
+     OR has_table_privilege('anon','public.rafiq_partner_ads','INSERT')
+     OR has_table_privilege('anon','public.rafiq_partner_offers','UPDATE')
+     OR has_table_privilege('anon','public.rafiq_pharmacies','DELETE')
+     OR has_table_privilege('anon','public.rafiq_pharmacy_availability_reports','INSERT')
+     OR has_table_privilege('anon','public.rafiq_gsdp_warehouses','UPDATE') THEN
+    RAISE EXCEPTION 'Anonymous write privilege remains on a public directory table';
+  END IF;
+
   IF NOT has_column_privilege('anon','public.rafiq_partners','name','SELECT')
      OR has_column_privilege('anon','public.rafiq_partners','billing_email','SELECT')
      OR has_column_privilege('anon','public.rafiq_partners','billing_contact_name','SELECT')
