@@ -2,14 +2,8 @@
 -- Keep row-level publication/verification policies intact; authenticated partner/admin access is unchanged.
 BEGIN;
 
--- Supabase's supabase_admin defaults in public previously granted anon broad access
--- to newly created tables, functions, and sequences. Require explicit grants instead.
-ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
-  REVOKE ALL ON TABLES FROM anon, PUBLIC;
-ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
-  REVOKE ALL ON FUNCTIONS FROM anon, PUBLIC;
-ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
-  REVOKE ALL ON SEQUENCES FROM anon, PUBLIC;
+-- The project SQL role cannot alter Supabase-managed default ACLs for supabase_admin.
+-- New exposed objects must be created through reviewed migrations with explicit grants.
 
 -- Partner records: public directory fields and policy predicates only.
 REVOKE ALL PRIVILEGES ON TABLE public.rafiq_partners FROM anon, PUBLIC;
