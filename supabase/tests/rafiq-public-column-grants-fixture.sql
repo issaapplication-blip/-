@@ -1,0 +1,197 @@
+-- Disposable PostgreSQL fixture for public-directory column privilege regression.
+-- This database is isolated in GitHub Actions; no production records are used.
+DO $roles$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='supabase_admin') THEN CREATE ROLE supabase_admin NOLOGIN; END IF;
+END
+$roles$;
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role, supabase_admin;
+GRANT CREATE ON SCHEMA public TO supabase_admin;
+
+-- Reproduce the unsafe Supabase-managed default ACL that this migration must remove.
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON SEQUENCES TO anon;
+
+CREATE TABLE public.rafiq_partners (
+  id uuid PRIMARY KEY, category text NOT NULL, name text NOT NULL,
+  description text, region text, address text, public_phone text,
+  public_whatsapp text, website text, services text[] NOT NULL DEFAULT '{}',
+  logo_url text, contract_status text NOT NULL, publication_status text NOT NULL,
+  billing_contact_name text, billing_email text, billing_whatsapp text,
+  settlement_frequency text NOT NULL DEFAULT 'monthly',
+  settlement_close_time time NOT NULL DEFAULT '16:00',
+  settlement_timezone text NOT NULL DEFAULT 'Asia/Beirut',
+  created_by uuid, created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(), slug text
+);
+
+CREATE TABLE public.rafiq_partner_ads (
+  id uuid PRIMARY KEY, partner_id uuid, category text NOT NULL,
+  advertiser_name text NOT NULL, title text NOT NULL, description text,
+  image_url text, contact_phone text, contact_whatsapp text, website_url text,
+  starts_at timestamptz, ends_at timestamptz, status text NOT NULL,
+  created_by uuid, approved_by uuid, approved_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE public.rafiq_partner_offers (
+  id uuid PRIMARY KEY, partner_id uuid NOT NULL, title text NOT NULL,
+  service_label text NOT NULL, agreed_discount_percent numeric NOT NULL,
+  customer_discount_percent numeric NOT NULL, platform_fee_percent numeric NOT NULL,
+  currency text NOT NULL, terms text, price_details text,
+  starts_at timestamptz, ends_at timestamptz, is_active boolean NOT NULL DEFAULT false,
+  approved_by uuid, approved_at timestamptz, created_by uuid,
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE public.rafiq_pharmacies (
+  id uuid PRIMARY KEY, name text NOT NULL, governorate text NOT NULL,
+  district text, locality text, address text, public_phone text, website text,
+  verification_status text NOT NULL, publication_status text NOT NULL,
+  source_name text, source_url text, verified_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+  source_checked_at timestamptz, directory_fingerprint text
+);
+
+CREATE TABLE public.rafiq_medication_catalog (
+  id uuid PRIMARY KEY, publication_status text NOT NULL, market_status text NOT NULL,
+  registration_verified_at timestamptz, registration_number text
+);
+
+CREATE TABLE public.rafiq_pharmacy_availability_reports (
+  id uuid PRIMARY KEY, pharmacy_id uuid NOT NULL, medication_id uuid NOT NULL,
+  status text NOT NULL, report_channel text NOT NULL, approval_status text NOT NULL,
+  reported_by uuid, verified_by uuid, source_note text,
+  reported_at timestamptz NOT NULL DEFAULT now(), valid_until timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE public.rafiq_gsdp_warehouses (
+  id uuid PRIMARY KEY, company_name text NOT NULL, facility_address text NOT NULL,
+  certification_date date, certification_expires_on date NOT NULL,
+  source_name text, source_url text, source_checked_at timestamptz,
+  publication_status text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+GRANT ALL ON TABLE public.rafiq_partners, public.rafiq_partner_ads,
+  public.rafiq_partner_offers, public.rafiq_pharmacies,
+  public.rafiq_pharmacy_availability_reports, public.rafiq_gsdp_warehouses
+  TO anon, authenticated;
+GRANT ALL ON TABLE public.rafiq_medication_catalog TO authenticated;
+GRANT SELECT (id, publication_status, market_status, registration_verified_at, registration_number)
+  ON TABLE public.rafiq_medication_catalog TO anon;
+
+ALTER TABLE public.rafiq_partners ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.rafiq_partner_ads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.rafiq_partner_offers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.rafiq_pharmacies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.rafiq_medication_catalog ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.rafiq_pharmacy_availability_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.rafiq_gsdp_warehouses ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY partners_public_read ON public.rafiq_partners FOR SELECT TO anon
+  USING (contract_status='active' AND publication_status='published');
+CREATE POLICY ads_public_read ON public.rafiq_partner_ads FOR SELECT TO anon
+  USING (status='approved' AND (starts_at IS NULL OR starts_at<=now())
+    AND (ends_at IS NULL OR ends_at>=now())
+    AND (partner_id IS NULL OR EXISTS (
+      SELECT 1 FROM public.rafiq_partners p
+      WHERE p.id=partner_id AND p.category=category
+        AND p.contract_status='active' AND p.publication_status='published'
+    )));
+CREATE POLICY offers_public_read ON public.rafiq_partner_offers FOR SELECT TO anon
+  USING (is_active AND (starts_at IS NULL OR starts_at<=now())
+    AND (ends_at IS NULL OR ends_at>=now())
+    AND EXISTS (
+      SELECT 1 FROM public.rafiq_partners p
+      WHERE p.id=partner_id AND p.contract_status='active' AND p.publication_status='published'
+    ));
+CREATE POLICY pharmacies_public_read ON public.rafiq_pharmacies FOR SELECT TO anon
+  USING (verification_status='verified' AND publication_status='published');
+CREATE POLICY medications_public_read ON public.rafiq_medication_catalog FOR SELECT TO anon
+  USING (publication_status='published' AND market_status='marketed'
+    AND registration_verified_at IS NOT NULL AND nullif(btrim(registration_number),'') IS NOT NULL);
+CREATE POLICY availability_public_read ON public.rafiq_pharmacy_availability_reports FOR SELECT TO anon
+  USING (approval_status='approved' AND valid_until>now()
+    AND EXISTS (
+      SELECT 1 FROM public.rafiq_pharmacies p
+      WHERE p.id=pharmacy_id AND p.verification_status='verified' AND p.publication_status='published'
+    )
+    AND EXISTS (
+      SELECT 1 FROM public.rafiq_medication_catalog m
+      WHERE m.id=medication_id AND m.publication_status='published'
+        AND m.market_status='marketed' AND m.registration_verified_at IS NOT NULL
+        AND nullif(btrim(m.registration_number),'') IS NOT NULL
+    ));
+CREATE POLICY warehouses_public_read ON public.rafiq_gsdp_warehouses FOR SELECT TO anon
+  USING (publication_status='published' AND certification_expires_on>=CURRENT_DATE);
+
+INSERT INTO public.rafiq_partners (
+  id,category,name,description,region,address,public_phone,public_whatsapp,website,services,
+  contract_status,publication_status,billing_contact_name,billing_email,billing_whatsapp,
+  settlement_frequency,settlement_close_time,settlement_timezone,created_by,slug
+) VALUES
+  ('20000000-0000-4000-8000-000000000001','laboratory','Published Test Partner','Public description','North','Public address','111','222','https://example.test',ARRAY['Lab'],
+   'active','published','Private Billing Contact','billing@example.invalid','333','weekly','15:00','Asia/Beirut','10000000-0000-4000-8000-000000000001','published-test'),
+  ('20000000-0000-4000-8000-000000000002','laboratory','Draft Test Partner','Private draft','North','Private address',null,null,null,ARRAY[]::text[],
+   'pending','draft','Draft Contact','draft@example.invalid','444','monthly','16:00','Asia/Beirut','10000000-0000-4000-8000-000000000002','draft-test');
+
+INSERT INTO public.rafiq_partner_ads (
+  id,partner_id,category,advertiser_name,title,description,image_url,contact_phone,
+  contact_whatsapp,website_url,starts_at,ends_at,status,created_by,approved_by,approved_at
+) VALUES
+  ('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','laboratory','Public Advertiser','Public Ad','Public ad text',null,'111','222',null,now()-interval '1 day',now()+interval '1 day','approved','10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',now());
+
+INSERT INTO public.rafiq_partner_offers (
+  id,partner_id,title,service_label,agreed_discount_percent,customer_discount_percent,
+  platform_fee_percent,currency,terms,price_details,starts_at,ends_at,is_active,
+  approved_by,approved_at,created_by
+) VALUES
+  ('40000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001',
+   'Public Offer','Lab service',25,10,17.5,'USD','Public terms','Public price details',
+   now()-interval '1 day',now()+interval '1 day',true,
+   '10000000-0000-4000-8000-000000000001',now(),'10000000-0000-4000-8000-000000000001');
+
+INSERT INTO public.rafiq_pharmacies (
+  id,name,governorate,district,locality,address,public_phone,website,
+  verification_status,publication_status,source_name,source_url,verified_at,source_checked_at,directory_fingerprint
+) VALUES
+  ('50000000-0000-4000-8000-000000000001','Published Pharmacy','North','District','Town','Public address','123','https://pharmacy.example',
+   'verified','published','Private source label','https://source.example',now(),now(),'private-fingerprint');
+
+INSERT INTO public.rafiq_medication_catalog (
+  id,publication_status,market_status,registration_verified_at,registration_number
+) VALUES
+  ('60000000-0000-4000-8000-000000000001','published','marketed',now(),'MOH-TEST-001');
+
+INSERT INTO public.rafiq_pharmacy_availability_reports (
+  id,pharmacy_id,medication_id,status,report_channel,approval_status,
+  reported_by,verified_by,source_note,reported_at,valid_until
+) VALUES
+  ('70000000-0000-4000-8000-000000000001',
+   '50000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000001',
+   'available','phone','approved','10000000-0000-4000-8000-000000000001',
+   '10000000-0000-4000-8000-000000000001','Private verifier note',now(),now()+interval '1 day');
+
+INSERT INTO public.rafiq_gsdp_warehouses (
+  id,company_name,facility_address,certification_date,certification_expires_on,
+  source_name,source_url,source_checked_at,publication_status
+) VALUES
+  ('80000000-0000-4000-8000-000000000001','Published Warehouse','Public facility address',
+   CURRENT_DATE-10,CURRENT_DATE+30,'Official source','https://source.example',now(),'published');
+
+CREATE FUNCTION public.calculate_platform_commission(numeric,numeric,numeric)
+RETURNS jsonb LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT '{}'::jsonb $$;
+CREATE FUNCTION public.rafig_discount_touch_updated_at()
+RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
+CREATE FUNCTION public.rafiq_validate_partner_ad()
+RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
+GRANT EXECUTE ON FUNCTION public.calculate_platform_commission(numeric,numeric,numeric) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rafig_discount_touch_updated_at() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rafiq_validate_partner_ad() TO anon, authenticated;
