@@ -1,0 +1,155 @@
+-- Run after the public-directory privilege fixture and proposed migration.
+-- Verifies that public page queries still work while internal columns are blocked.
+DO $privileges$
+BEGIN
+  IF has_table_privilege('anon','public.rafiq_partners','SELECT')
+     OR has_table_privilege('anon','public.rafiq_partner_ads','SELECT')
+     OR has_table_privilege('anon','public.rafiq_partner_offers','SELECT')
+     OR has_table_privilege('anon','public.rafiq_pharmacies','SELECT')
+     OR has_table_privilege('anon','public.rafiq_pharmacy_availability_reports','SELECT')
+     OR has_table_privilege('anon','public.rafiq_gsdp_warehouses','SELECT') THEN
+    RAISE EXCEPTION 'Anonymous table-wide SELECT remains on a restricted directory table';
+  END IF;
+
+  IF has_table_privilege('anon','public.rafiq_partners','INSERT')
+     OR has_table_privilege('anon','public.rafiq_partners','UPDATE')
+     OR has_table_privilege('anon','public.rafiq_partners','DELETE')
+     OR has_table_privilege('anon','public.rafiq_partner_ads','INSERT')
+     OR has_table_privilege('anon','public.rafiq_partner_offers','UPDATE')
+     OR has_table_privilege('anon','public.rafiq_pharmacies','DELETE')
+     OR has_table_privilege('anon','public.rafiq_pharmacy_availability_reports','INSERT')
+     OR has_table_privilege('anon','public.rafiq_gsdp_warehouses','UPDATE') THEN
+    RAISE EXCEPTION 'Anonymous write privilege remains on a public directory table';
+  END IF;
+
+  IF NOT has_column_privilege('anon','public.rafiq_partners','name','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partners','billing_email','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partners','billing_contact_name','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partners','settlement_frequency','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partners','settlement_close_time','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partners','settlement_timezone','SELECT') THEN
+    RAISE EXCEPTION 'Partner public/private column privilege boundary is incorrect';
+  END IF;
+
+  IF NOT has_column_privilege('anon','public.rafiq_partner_ads','title','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partner_ads','created_by','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partner_ads','approved_by','SELECT') THEN
+    RAISE EXCEPTION 'Partner advertisement public/private column privilege boundary is incorrect';
+  END IF;
+
+  IF NOT has_column_privilege('anon','public.rafiq_partner_offers','customer_discount_percent','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partner_offers','platform_fee_percent','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partner_offers','approved_by','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partner_offers','created_by','SELECT') THEN
+    RAISE EXCEPTION 'Partner offer public/private column privilege boundary is incorrect';
+  END IF;
+
+  IF NOT has_column_privilege('anon','public.rafiq_pharmacies','name','SELECT')
+     OR has_column_privilege('anon','public.rafiq_pharmacies','directory_fingerprint','SELECT')
+     OR has_column_privilege('anon','public.rafiq_pharmacies','source_url','SELECT')
+     OR has_column_privilege('anon','public.rafiq_pharmacies','source_checked_at','SELECT') THEN
+    RAISE EXCEPTION 'Pharmacy directory public/private column privilege boundary is incorrect';
+  END IF;
+
+  IF NOT has_column_privilege('anon','public.rafiq_pharmacy_availability_reports','status','SELECT')
+     OR has_column_privilege('anon','public.rafiq_pharmacy_availability_reports','reported_by','SELECT')
+     OR has_column_privilege('anon','public.rafiq_pharmacy_availability_reports','verified_by','SELECT')
+     OR has_column_privilege('anon','public.rafiq_pharmacy_availability_reports','source_note','SELECT') THEN
+    RAISE EXCEPTION 'Pharmacy availability public/private column privilege boundary is incorrect';
+  END IF;
+
+  IF NOT has_column_privilege('anon','public.rafiq_gsdp_warehouses','company_name','SELECT')
+     OR has_column_privilege('anon','public.rafiq_gsdp_warehouses','source_url','SELECT')
+     OR has_column_privilege('anon','public.rafiq_gsdp_warehouses','source_checked_at','SELECT') THEN
+    RAISE EXCEPTION 'GSDP directory public/private column privilege boundary is incorrect';
+  END IF;
+
+  IF NOT has_column_privilege('authenticated','public.rafiq_partners','billing_email','SELECT')
+     OR NOT has_column_privilege('authenticated','public.rafiq_partner_offers','platform_fee_percent','SELECT') THEN
+    RAISE EXCEPTION 'Authenticated partner/admin privileges were unexpectedly reduced';
+  END IF;
+
+  IF has_function_privilege('anon','public.calculate_platform_commission(numeric,numeric,numeric)','EXECUTE')
+     OR has_function_privilege('anon','public.rafig_discount_touch_updated_at()','EXECUTE')
+     OR has_function_privilege('anon','public.rafiq_validate_partner_ad()','EXECUTE') THEN
+    RAISE EXCEPTION 'Anonymous execution remains on non-public calculation/trigger helpers';
+  END IF;
+
+END
+$privileges$;
+
+BEGIN;
+SET LOCAL ROLE anon;
+DO $public_queries$
+DECLARE
+  v_count integer;
+BEGIN
+  SELECT count(id) INTO v_count
+  FROM public.rafiq_partners
+  WHERE category='laboratory' AND contract_status='active' AND publication_status='published';
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Public partner directory query failed or exposed unpublished rows: %',v_count; END IF;
+
+  SELECT count(id) INTO v_count
+  FROM public.rafiq_partner_ads
+  WHERE category='laboratory' AND status='approved'
+    AND (starts_at IS NULL OR starts_at<=now()) AND (ends_at IS NULL OR ends_at>=now())
+;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Public approved advertisement query failed: %',v_count; END IF;
+
+  SELECT count(partner_id) INTO v_count
+  FROM public.rafiq_partner_offers
+  WHERE partner_id='20000000-0000-4000-8000-000000000001' AND is_active;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Public active offer query failed: %',v_count; END IF;
+
+  SELECT count(r.id) INTO v_count
+  FROM public.rafiq_pharmacy_availability_reports r
+  JOIN public.rafiq_pharmacies p ON p.id=r.pharmacy_id
+  WHERE r.approval_status='approved' AND r.valid_until>now()
+    AND p.verification_status='verified' AND p.publication_status='published';
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Public verified availability query failed: %',v_count; END IF;
+
+  SELECT count(company_name) INTO v_count
+  FROM public.rafiq_gsdp_warehouses
+  WHERE publication_status='published' AND certification_expires_on>=CURRENT_DATE
+;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Public GSDP directory query failed: %',v_count; END IF;
+
+  BEGIN
+    EXECUTE 'SELECT * FROM public.rafiq_partners';
+    RAISE EXCEPTION 'anon unexpectedly selected every partner column';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    EXECUTE 'SELECT billing_email FROM public.rafiq_partners';
+    RAISE EXCEPTION 'anon unexpectedly read partner billing email';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    EXECUTE 'SELECT platform_fee_percent FROM public.rafiq_partner_offers';
+    RAISE EXCEPTION 'anon unexpectedly read platform fee';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    EXECUTE 'SELECT created_by FROM public.rafiq_partner_ads';
+    RAISE EXCEPTION 'anon unexpectedly read advertisement creator ID';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    EXECUTE 'SELECT directory_fingerprint FROM public.rafiq_pharmacies';
+    RAISE EXCEPTION 'anon unexpectedly read pharmacy directory fingerprint';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    EXECUTE 'SELECT reported_by FROM public.rafiq_pharmacy_availability_reports';
+    RAISE EXCEPTION 'anon unexpectedly read availability reporter ID';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    EXECUTE 'SELECT source_url FROM public.rafiq_gsdp_warehouses';
+    RAISE EXCEPTION 'anon unexpectedly read internal GSDP source metadata';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END
+$public_queries$;
+ROLLBACK;
+

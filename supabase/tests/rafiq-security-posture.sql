@@ -9,6 +9,7 @@ DECLARE
   v_definers integer;
   v_missing_path integer;
   v_anon_execute integer;
+  v_anon_public_functions integer;
   v_public_execute integer;
   v_anon_public_write_policies integer;
   v_guardless integer;
@@ -96,6 +97,38 @@ BEGIN
      OR has_table_privilege('anon','public.audit_logs','SELECT')
      OR has_table_privilege('anon','public.rafiq_partner_users','SELECT') THEN
     RAISE EXCEPTION 'Anonymous role has unexpected access to sensitive tables';
+  END IF;
+
+  IF has_table_privilege('anon','public.rafiq_partners','SELECT')
+     OR has_table_privilege('anon','public.rafiq_partner_ads','SELECT')
+     OR has_table_privilege('anon','public.rafiq_partner_offers','SELECT')
+     OR has_table_privilege('anon','public.rafiq_pharmacies','SELECT')
+     OR has_table_privilege('anon','public.rafiq_pharmacy_availability_reports','SELECT')
+     OR has_table_privilege('anon','public.rafiq_gsdp_warehouses','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partners','billing_email','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partners','settlement_frequency','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partner_offers','platform_fee_percent','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partner_ads','created_by','SELECT')
+     OR has_column_privilege('anon','public.rafiq_pharmacies','directory_fingerprint','SELECT')
+     OR has_column_privilege('anon','public.rafiq_pharmacy_availability_reports','reported_by','SELECT')
+     OR has_column_privilege('anon','public.rafiq_pharmacy_availability_reports','source_note','SELECT')
+     OR has_column_privilege('anon','public.rafiq_gsdp_warehouses','source_url','SELECT') THEN
+    RAISE EXCEPTION 'Anonymous role can read private columns from a public directory table';
+  END IF;
+
+  IF NOT has_column_privilege('anon','public.rafiq_partners','name','SELECT')
+     OR NOT has_column_privilege('anon','public.rafiq_partner_offers','customer_discount_percent','SELECT')
+     OR NOT has_column_privilege('anon','public.rafiq_pharmacies','name','SELECT')
+     OR NOT has_column_privilege('anon','public.rafiq_pharmacy_availability_reports','status','SELECT')
+     OR NOT has_column_privilege('anon','public.rafiq_gsdp_warehouses','company_name','SELECT') THEN
+    RAISE EXCEPTION 'Anonymous role lost a required public directory column';
+  END IF;
+
+  SELECT count(*) INTO v_anon_public_functions
+  FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+  WHERE n.nspname='public' AND has_function_privilege('anon',p.oid,'EXECUTE');
+  IF v_anon_public_functions <> 0 THEN
+    RAISE EXCEPTION 'Unexpected public-schema RPCs executable by anon: %',v_anon_public_functions;
   END IF;
 
   SELECT qual INTO v_med_public_policy
