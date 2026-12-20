@@ -177,6 +177,22 @@ jobs:
           fi
           grep -q 'X-Frame-Options: DENY' dist/_headers
           grep -q "frame-ancestors 'none'" dist/_headers
+          python3 - <<'PY'
+          from pathlib import Path
+          headers = Path("dist/_headers").read_text(encoding="utf-8")
+          routes = ["/admin.html", "/dashboard.html", "/manager.html", "/partner-management.html", "/partner-portal.html", "/agent.html"]
+          for route in routes:
+              start = headers.index(route + "\n")
+              end = headers.find("\n\n", start)
+              block = headers[start:] if end < 0 else headers[start:end]
+              for required in (
+                  "Cache-Control: no-store, no-cache, must-revalidate, private",
+                  "X-Robots-Tag: noindex, nofollow, noarchive",
+                  "Referrer-Policy: no-referrer",
+              ):
+                  assert required in block, f"{route} is missing {required}"
+          print("Private dashboard response headers verified.")
+          PY
           test ! -e dist/auto-reply.mjs
           if grep -RniE 'onrender\.com|rafiq-o6qd' dist/; then
             echo "❌ Render reference found in BUILT assets (dist/). Stop for manual review."
