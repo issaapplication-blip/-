@@ -492,7 +492,7 @@ test("public upload verifies file signatures, bounds multipart bodies and serial
 test("Cloudflare Pages build preserves private response headers for all protected dashboards", () => {
   const privateRoutes = ["/admin.html", "/dashboard.html", "/manager.html", "/partner-management.html", "/partner-portal.html", "/agent.html"];
   for (const route of privateRoutes) {
-    const routeBlock = build.slice(build.indexOf(route + "\\n"), build.indexOf(route + "\\n") + 420);
+    const routeBlock = build.slice(build.indexOf(route + "\n"), build.indexOf(route + "\n") + 420);
     expect(routeBlock, route).toContain("Cache-Control: no-store, no-cache, must-revalidate, private");
     expect(routeBlock, route).toContain("X-Robots-Tag: noindex, nofollow, noarchive");
     expect(routeBlock, route).toContain("Referrer-Policy: no-referrer");
