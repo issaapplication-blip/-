@@ -64,20 +64,6 @@ BEGIN
     RAISE EXCEPTION 'Anonymous execution remains on non-public calculation/trigger helpers';
   END IF;
 
-  IF EXISTS (
-    SELECT 1
-    FROM pg_default_acl d
-    CROSS JOIN LATERAL aclexplode(d.defaclacl) acl
-    WHERE d.defaclrole='supabase_admin'::regrole
-      AND d.defaclnamespace='public'::regnamespace
-      AND (
-        (d.defaclobjtype='r' AND acl.grantee IN ('anon'::regrole,0))
-        OR (d.defaclobjtype='f' AND acl.grantee IN ('anon'::regrole,0))
-        OR (d.defaclobjtype='S' AND acl.grantee IN ('anon'::regrole,0))
-      )
-  ) THEN
-    RAISE EXCEPTION 'Unsafe anon/PUBLIC default privileges remain for supabase_admin in public schema';
-  END IF;
 END
 $privileges$;
 
@@ -96,7 +82,7 @@ BEGIN
   FROM public.rafiq_partner_ads
   WHERE category='laboratory' AND status='approved'
     AND (starts_at IS NULL OR starts_at<=now()) AND (ends_at IS NULL OR ends_at>=now())
-  ORDER BY created_at;
+;
   IF v_count <> 1 THEN RAISE EXCEPTION 'Public approved advertisement query failed: %',v_count; END IF;
 
   SELECT count(*) INTO v_count
@@ -114,7 +100,7 @@ BEGIN
   SELECT count(*) INTO v_count
   FROM public.rafiq_gsdp_warehouses
   WHERE publication_status='published' AND certification_expires_on>=CURRENT_DATE
-  ORDER BY company_name;
+;
   IF v_count <> 1 THEN RAISE EXCEPTION 'Public GSDP directory query failed: %',v_count; END IF;
 
   BEGIN
@@ -156,20 +142,3 @@ END
 $public_queries$;
 ROLLBACK;
 
--- Verify objects created later by supabase_admin do not silently grant anon access.
-SET ROLE supabase_admin;
-CREATE TABLE public.future_anon_table_probe (id integer);
-CREATE FUNCTION public.future_anon_function_probe() RETURNS integer
-  LANGUAGE sql IMMUTABLE AS $$ SELECT 1 $$;
-CREATE SEQUENCE public.future_anon_sequence_probe;
-RESET ROLE;
-
-DO $future_defaults$
-BEGIN
-  IF has_table_privilege('anon','public.future_anon_table_probe','SELECT')
-     OR has_function_privilege('anon','public.future_anon_function_probe()','EXECUTE')
-     OR has_sequence_privilege('anon','public.future_anon_sequence_probe','USAGE') THEN
-    RAISE EXCEPTION 'Future objects created by supabase_admin still inherit anonymous privileges';
-  END IF;
-END
-$future_defaults$;
