@@ -12,11 +12,6 @@ $roles$;
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role, supabase_admin;
 GRANT CREATE ON SCHEMA public TO supabase_admin;
 
--- Reproduce the unsafe Supabase-managed default ACL that this migration must remove.
-ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON TABLES TO anon;
-ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon;
-ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public GRANT ALL ON SEQUENCES TO anon;
-
 CREATE TABLE public.rafiq_partners (
   id uuid PRIMARY KEY, category text NOT NULL, name text NOT NULL,
   description text, region text, address text, public_phone text,
@@ -102,7 +97,7 @@ CREATE POLICY ads_public_read ON public.rafiq_partner_ads FOR SELECT TO anon
     AND (ends_at IS NULL OR ends_at>=now())
     AND (partner_id IS NULL OR EXISTS (
       SELECT 1 FROM public.rafiq_partners p
-      WHERE p.id=partner_id AND p.category=category
+      WHERE p.id=partner_id AND p.category=rafiq_partner_ads.category
         AND p.contract_status='active' AND p.publication_status='published'
     )));
 CREATE POLICY offers_public_read ON public.rafiq_partner_offers FOR SELECT TO anon
