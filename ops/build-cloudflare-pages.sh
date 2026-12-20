@@ -35,6 +35,8 @@ python3 ops/build-search-index.py public "$OUT_DIR/search-index.json"
 rm -f "$OUT_DIR/auto-reply.mjs"
 # Do not ship the retired public partner-registration client.
 rm -f "$OUT_DIR/js/rafiq-partner-join.js"
+# Do not publish the retired password-based admin client; admin.html uses the Google OAuth gate.
+rm -f "$OUT_DIR/admin.js"
 
 python3 - "$SITE_URL" "$OUT_DIR" <<'PY'
 import os, re, sys
@@ -271,5 +273,6 @@ test -f "$OUT_DIR/js/rafiq-nutrition-tracker.js"
 test -f "$OUT_DIR/js/rafiq-clinical-studies.js"
 test -f "$OUT_DIR/js/rafiq-admin-reports.js"
 test ! -e "$OUT_DIR/auto-reply.mjs"
+test ! -e "$OUT_DIR/admin.js"
 test -f "$OUT_DIR/_routes.json"
 test -f "$OUT_DIR/_headers"
