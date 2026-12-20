@@ -1,5 +1,5 @@
 -- Run after the public-directory privilege fixture and proposed migration.
--- Verifies that public page queries still work while internal columns and future defaults are blocked.
+-- Verifies that public page queries still work while internal columns are blocked.
 DO $privileges$
 BEGIN
   IF has_table_privilege('anon','public.rafiq_partners','SELECT')
@@ -73,31 +73,31 @@ DO $public_queries$
 DECLARE
   v_count integer;
 BEGIN
-  SELECT count(*) INTO v_count
+  SELECT count(id) INTO v_count
   FROM public.rafiq_partners
   WHERE category='laboratory' AND contract_status='active' AND publication_status='published';
   IF v_count <> 1 THEN RAISE EXCEPTION 'Public partner directory query failed or exposed unpublished rows: %',v_count; END IF;
 
-  SELECT count(*) INTO v_count
+  SELECT count(id) INTO v_count
   FROM public.rafiq_partner_ads
   WHERE category='laboratory' AND status='approved'
     AND (starts_at IS NULL OR starts_at<=now()) AND (ends_at IS NULL OR ends_at>=now())
 ;
   IF v_count <> 1 THEN RAISE EXCEPTION 'Public approved advertisement query failed: %',v_count; END IF;
 
-  SELECT count(*) INTO v_count
+  SELECT count(partner_id) INTO v_count
   FROM public.rafiq_partner_offers
   WHERE partner_id='20000000-0000-4000-8000-000000000001' AND is_active;
   IF v_count <> 1 THEN RAISE EXCEPTION 'Public active offer query failed: %',v_count; END IF;
 
-  SELECT count(*) INTO v_count
+  SELECT count(r.id) INTO v_count
   FROM public.rafiq_pharmacy_availability_reports r
   JOIN public.rafiq_pharmacies p ON p.id=r.pharmacy_id
   WHERE r.approval_status='approved' AND r.valid_until>now()
     AND p.verification_status='verified' AND p.publication_status='published';
   IF v_count <> 1 THEN RAISE EXCEPTION 'Public verified availability query failed: %',v_count; END IF;
 
-  SELECT count(*) INTO v_count
+  SELECT count(company_name) INTO v_count
   FROM public.rafiq_gsdp_warehouses
   WHERE publication_status='published' AND certification_expires_on>=CURRENT_DATE
 ;
