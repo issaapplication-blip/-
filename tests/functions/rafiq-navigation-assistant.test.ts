@@ -65,7 +65,7 @@ test("partner intake forms stay separate from informational specialty pages", ()
     expect(directory).not.toContain("rafiq-partner-application.js");
   }
   const physiotherapy = read("public/physiotherapy.html");
-  expect(physiotherapy).toContain('href="/join-physiotherapy.html"');
+  expect(physiotherapy).not.toContain('href="/join-physiotherapy.html"');
   expect(physiotherapy).not.toContain('id="rafigPartnerApplication"');
   expect(partnerApplicationForm).toContain("/functions/v1/partner-application-intake");
   expect(partnerApplicationForm).not.toContain("rafiq_submit_partner_application");
@@ -94,7 +94,7 @@ test("new partner registration and admin review scripts are syntactically valid"
   expect(() => new Function(inlineAdminScript)).not.toThrow();
 });
 
-test("public specialty pages remain informational and link to their matching intake forms", () => {
+test("public homepage and specialty pages do not expose partner intake links", () => {
   const routes = [
     ["laboratories.html", "/join-laboratory.html"],
     ["radiology.html", "/join-radiology.html"],
@@ -103,7 +103,7 @@ test("public specialty pages remain informational and link to their matching int
   const redirects = read("public/_redirects");
   for (const [pageName, cleanRoute] of routes) {
     const page = read("public/" + pageName);
-    expect(page).toContain('href="' + cleanRoute + '"' );
+    expect(page).not.toContain('href="' + cleanRoute + '"' );
     expect(page).not.toContain('id="rafigPartnerApplication"');
     expect(page).not.toContain("rafiq-partner-application.js");
     expect(page).toContain('/install-app.js?v=103');
