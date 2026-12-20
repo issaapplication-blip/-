@@ -1,0 +1,58 @@
+name: RAFIQ public directory column-grants regression
+
+on:
+  pull_request:
+    branches:
+      - ui-rafiq-global-header-and-s
+    paths:
+      - 'supabase/migrations/20261220112000_restrict_public_directory_column_access.sql'
+      - 'supabase/tests/rafiq-public-column-grants-fixture.sql'
+      - 'supabase/tests/rafiq-public-column-grants-assertions.sql'
+      - '.github/workflows/rafiq-public-column-grants-postgres.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  public-column-grants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: rafiq_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rafiq_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Wait for PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          for i in {1..30}; do
+            pg_isready -h 127.0.0.1 -p 5432 -U postgres -d rafiq_test && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: Create isolated public-directory fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/tests/rafiq-public-column-grants-fixture.sql
+      - name: Apply least-privilege public-column migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261220112000_restrict_public_directory_column_access.sql
+      - name: Assert public queries work and internal columns are blocked
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/tests/rafiq-public-column-grants-assertions.sql
