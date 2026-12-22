@@ -469,7 +469,24 @@
     "hospitals.cv": "CV e lettera di presentazione",
     "hospitals.public": "🏛️ Ospedale pubblico",
     "hospitals.private": "🏥 Ospedale privato",
-    "hospitals.source.note": "Fonti dell’elenco: Ministero della Salute Pubblica libanese. La presenza nell’elenco non implica una partnership commerciale, un’approvazione pubblicitaria o un accordo di sconto con RAFIQ.",
+    "hospitals.source.note": "Fonti dell’elenco: Ministero della Salute Pubblica libanese. La presenza nell’elenco non implica una partnership commerciale, un’approvazione pubblicitaria o un accordo di sconto con RAFIQ.",,
+    "home.search.open": "Cerca in RAFIQ",
+    "home.search.title": "Cerca un servizio o un’informazione",
+    "home.search.placeholder": "Inserisci un servizio o un argomento",
+    "home.search.empty": "Nessun risultato corrispondente. Prova un altro termine.",
+    "home.services.all": "Tutti i servizi RAFIQ",
+    "home.bottom.language": "Lingue",
+    "home.bottom.home": "Home",
+    "home.bottom.share": "Condividi",
+    "home.bottom.services": "Servizi",
+    "home.mission.title": "Un’unica piattaforma per facilitare l’accesso a servizi e informazioni",
+    "home.mission.lead": "Vogliamo aiutare il maggior numero possibile di persone, famiglie e iscritti a RAFIQ raccogliendo servizi e informazioni utili in un unico luogo, per facilitare la scoperta delle opzioni disponibili e il contatto diretto con gli enti interessati.",
+    "home.mission.scope": "RAFIQ è una piattaforma libanese informativa e pubblicitaria che collega i visitatori agli elenchi di ospedali, laboratori, centri di radiologia e diagnostica per immagini, centri di fisioterapia e fornitori di attrezzature mediche, oltre alla RAFIQ FAMILY PASS, al servizio CV e lettera di presentazione, a una biblioteca medica e a strumenti informativi.",
+    "home.family.title": "Iscrizione familiare annuale RAFIQ",
+    "home.family.copy": "La RAFIQ FAMILY PASS è un’iscrizione familiare annuale pensata per facilitare l’accesso ai vantaggi offerti dai partner della rete RAFIQ. Comprende tutti i membri della famiglia senza limite numerico. Ogni vantaggio resta soggetto alle condizioni approvate del centro partner.",
+    "home.cv.title": "Preparazione professionale di CV e lettera di presentazione",
+    "home.cv.lead": "RAFIQ ti aiuta a presentare in modo professionale la tua esperienza e le tue competenze, con documenti in arabo e inglese nei formati PDF e Word.",
+    "home.cv.cta": "📄 Dettagli del servizio e richiesta CV"
   };
 
   RAFIQ_I18N.register('it', dict);
