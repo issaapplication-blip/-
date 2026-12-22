@@ -469,7 +469,24 @@
     "hospitals.cv": "Lebenslauf und Anschreiben",
     "hospitals.public": "🏛️ Öffentliches Krankenhaus",
     "hospitals.private": "🏥 Privates Krankenhaus",
-    "hospitals.source.note": "Verzeichnisquellen: libanesisches Gesundheitsministerium. Ein Eintrag bedeutet keine geschäftliche Partnerschaft, Werbefreigabe oder Rabattvereinbarung mit RAFIQ.",
+    "hospitals.source.note": "Verzeichnisquellen: libanesisches Gesundheitsministerium. Ein Eintrag bedeutet keine geschäftliche Partnerschaft, Werbefreigabe oder Rabattvereinbarung mit RAFIQ.",,
+    "home.search.open": "RAFIQ durchsuchen",
+    "home.search.title": "Nach einem Dienst oder Informationen suchen",
+    "home.search.placeholder": "Dienst oder Thema eingeben",
+    "home.search.empty": "Keine passenden Ergebnisse. Versuchen Sie einen anderen Begriff.",
+    "home.services.all": "Alle RAFIQ-Dienste",
+    "home.bottom.language": "Sprache",
+    "home.bottom.home": "Startseite",
+    "home.bottom.share": "Teilen",
+    "home.bottom.services": "Dienste",
+    "home.mission.title": "Eine Plattform für einen leichteren Zugang zu Diensten und Informationen",
+    "home.mission.lead": "Wir möchten möglichst vielen Einzelpersonen, Familien und RAFIQ-Mitgliedern helfen, indem wir nützliche Dienste und Informationen an einem Ort bündeln und so das Auffinden verfügbarer Möglichkeiten und die direkte Kontaktaufnahme mit den zuständigen Anbietern erleichtern.",
+    "home.mission.scope": "RAFIQ ist eine libanesische Informations- und Werbeplattform mit Verzeichnissen von Krankenhäusern, Laboren, Bildgebungs- und Radiologiezentren, Physiotherapiezentren und Anbietern medizinischer Geräte sowie der RAFIQ FAMILY PASS, dem CV- und Anschreiben-Service, einer medizinischen Bibliothek und Informationswerkzeugen.",
+    "home.family.title": "Jährliche RAFIQ-Familienmitgliedschaft",
+    "home.family.copy": "Der RAFIQ FAMILY PASS ist eine jährliche Familienmitgliedschaft, die den Zugang zu Vorteilen der Partner im RAFIQ-Netzwerk erleichtern soll. Sie umfasst alle Familienmitglieder ohne zahlenmäßige Begrenzung. Die Nutzung jedes Vorteils unterliegt den genehmigten Bedingungen des jeweiligen Partnerzentrums.",
+    "home.cv.title": "Professionelle Erstellung von Lebenslauf und Anschreiben",
+    "home.cv.lead": "RAFIQ hilft Ihnen, Ihre Erfahrung und Fähigkeiten professionell darzustellen. Die Dokumente werden auf Arabisch und Englisch sowie als PDF und Word erstellt.",
+    "home.cv.cta": "📄 Servicedetails und CV-Anfrage"
   };
 
   RAFIQ_I18N.register('de', dict);
