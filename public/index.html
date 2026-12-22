@@ -353,6 +353,30 @@
       if(error && error.name!=='AbortError' && status) status.textContent='تعذرت المشاركة من هذا المتصفح.';
     }
   });
+  function positionNavigationAssistant(){
+    const host=document.getElementById('rafig-nav-assistant');
+    if(!host || !host.shadowRoot) return false;
+    host.style.pointerEvents='none';
+    const compact=window.matchMedia('(max-width:760px)').matches;
+    const fab=host.shadowRoot.querySelector('.fab');
+    const panel=host.shadowRoot.querySelector('.panel');
+    if(fab){
+      fab.style.pointerEvents='auto';
+      fab.style.bottom=compact?'calc(88px + env(safe-area-inset-bottom))':'104px';
+    }
+    if(panel){
+      panel.style.pointerEvents='auto';
+      panel.style.bottom=compact?'calc(152px + env(safe-area-inset-bottom))':'168px';
+    }
+    return true;
+  }
+  if(!positionNavigationAssistant() && typeof MutationObserver==='function'){
+    const observer=new MutationObserver(function(){
+      if(positionNavigationAssistant()) observer.disconnect();
+    });
+    observer.observe(document.body,{childList:true});
+  }
+  window.addEventListener('resize',positionNavigationAssistant,{passive:true});
 })();
 </script>
 <script src="/i18n.js?v=9" defer></script><script src="/js/rafiq-approved-offers.js?v=1" defer></script><script src="/home-services-menu.js" defer></script>
