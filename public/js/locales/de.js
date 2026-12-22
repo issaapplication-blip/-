@@ -469,7 +469,7 @@
     "hospitals.cv": "Lebenslauf und Anschreiben",
     "hospitals.public": "🏛️ Öffentliches Krankenhaus",
     "hospitals.private": "🏥 Privates Krankenhaus",
-    "hospitals.source.note": "Verzeichnisquellen: libanesisches Gesundheitsministerium. Ein Eintrag bedeutet keine geschäftliche Partnerschaft, Werbefreigabe oder Rabattvereinbarung mit RAFIQ.",,
+    "hospitals.source.note": "Verzeichnisquellen: libanesisches Gesundheitsministerium. Ein Eintrag bedeutet keine geschäftliche Partnerschaft, Werbefreigabe oder Rabattvereinbarung mit RAFIQ.",
     "home.search.open": "RAFIQ durchsuchen",
     "home.search.title": "Nach einem Dienst oder Informationen suchen",
     "home.search.placeholder": "Dienst oder Thema eingeben",
