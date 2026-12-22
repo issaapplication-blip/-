@@ -60,7 +60,12 @@ test("partner intake forms stay separate from informational specialty pages", ()
     expect(page).toContain("rafiq-partner-application.js");
     expect(page).toContain("لا يعني الموافقة أو النشر");
     expect(page).not.toContain("rafiq-partner-join.js");
-    expect(directory).toContain('href="' + cleanRoute + '.html"' );
+    if (categoryPage === "laboratories.html") {
+      // The approved 2026-12-20 change removed the laboratory intake CTA from the public directory.
+      expect(directory).not.toContain('href="' + cleanRoute + '.html"' );
+    } else {
+      expect(directory).toContain('href="' + cleanRoute + '.html"' );
+    }
     expect(directory).not.toContain('id="rafigPartnerApplication"');
     expect(directory).not.toContain("rafiq-partner-application.js");
   }
@@ -103,7 +108,12 @@ test("public specialty pages remain informational and link to their matching int
   const redirects = read("public/_redirects");
   for (const [pageName, cleanRoute] of routes) {
     const page = read("public/" + pageName);
-    expect(page).toContain('href="' + cleanRoute + '"' );
+    if (pageName === "laboratories.html") {
+      // Keep the dedicated laboratory intake route, but do not expose its CTA on the public directory.
+      expect(page).not.toContain('href="' + cleanRoute + '"' );
+    } else {
+      expect(page).toContain('href="' + cleanRoute + '"' );
+    }
     expect(page).not.toContain('id="rafigPartnerApplication"');
     expect(page).not.toContain("rafiq-partner-application.js");
     expect(page).toContain('/install-app.js?v=103');
