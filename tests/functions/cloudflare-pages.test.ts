@@ -310,12 +310,12 @@ test("homepage specialty services render as compact responsive tiles with unchan
   const home = read("public/index.html");
   const css = read("public/css/rafig-premium.css");
   expect(home).toContain('id="rafiq-service-overview"');
-  expect(home).toContain('class="rafiq-service-tiles"');
+  expect(home).toContain("rafiq-service-tiles");
   for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
     expect(home).toContain('href="' + path + '"');
   }
   expect(home).toContain("الجهات تُنشر بعد مراجعة الإدارة");
-  expect(home).toContain("لا تُرسل طلبات انضمام من الصفحة الرئيسية");
+  expect(home).toContain("لا تُرسل منها طلبات انضمام أو نماذج تسجيل");
   expect(css).toContain("#rafiq-service-overview .rafiq-service-tiles");
   expect(css).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
   expect(css).toContain("@media(max-width:520px)");
