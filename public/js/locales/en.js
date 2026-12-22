@@ -471,7 +471,7 @@
     "hospitals.cv": "CV & Cover Letter",
     "hospitals.public": "🏛️ Public hospital",
     "hospitals.private": "🏥 Private hospital",
-    "hospitals.source.note": "Directory sources: Lebanese Ministry of Public Health. A listing does not imply a commercial partnership, advertising approval, or discount agreement with RAFIQ.",,
+    "hospitals.source.note": "Directory sources: Lebanese Ministry of Public Health. A listing does not imply a commercial partnership, advertising approval, or discount agreement with RAFIQ.",
     "home.search.open": "Search RAFIQ",
     "home.search.title": "Search for a service or information",
     "home.search.placeholder": "Enter a service or topic",
