@@ -151,22 +151,43 @@ body{padding-bottom:96px}
 @media(prefers-reduced-motion:reduce){.rafiq-share-status{transition:none}}
 </style>
 <style id="rafiq-home-final-adjustments">
-/* Final homepage layout: shorter cover, compact welcome panel, visible 2x2 core services. */
+/* Corrected homepage sizing: preserve cover width; reduce vertical dimension only.
+   Welcome panel remains content-sized so every daily message fits without a fixed height. */
+#home .rafiq-home-cover-picture,
 #home .rafiq-home-cover-picture img{
-  height:clamp(180px,47vw,560px)!important;
-  max-height:560px!important;
+  width:100%!important;
+}
+#home .rafiq-home-cover-picture img{
+  height:clamp(280px,82vw,620px)!important;
+  max-height:620px!important;
   object-fit:contain!important;
+  object-position:center top!important;
 }
 .rafiq-home-intro{
-  width:min(450px,calc(100% - 24px))!important;
-  max-width:450px!important;
+  display:flow-root!important;
+  width:fit-content!important;
+  max-width:min(900px,calc(100% - 18px))!important;
+  height:auto!important;
+  min-height:0!important;
   margin:10px auto 0!important;
-  padding:9px 12px!important;
+  padding:clamp(10px,2vw,16px) clamp(12px,3vw,22px)!important;
   border-radius:14px!important;
 }
 .rafiq-home-intro h1{font-size:clamp(22px,3.5vw,34px)!important;margin:0 0 4px!important}
 .rafiq-home-intro .goldline{font-size:clamp(15px,2.3vw,20px)!important;margin:4px 0 6px!important}
-.rafiq-home-intro .welcome{margin:4px auto 6px!important;padding:6px 9px!important;font-size:12px!important;line-height:1.5}
+.rafiq-home-intro .welcome{
+  display:block!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  margin:4px auto 6px!important;
+  padding:7px 11px!important;
+  font-size:13px!important;
+  line-height:1.6!important;
+}
 .rafiq-home-intro p{font-size:clamp(12px,1.4vw,15px)!important;line-height:1.6!important;margin:5px auto!important}
 .rafiq-service-overview{display:block!important}
 #rafiq-service-overview .rafiq-service-tiles{
@@ -187,15 +208,19 @@ body{padding-bottom:96px}
   justify-content:center!important;
   gap:7px!important;
   text-align:center!important;
+  border:2px solid #111!important;
+  color:#000!important;
   border-radius:17px!important;
 }
 #rafiq-service-overview .rafiq-service-icon{width:42px!important;height:42px!important;flex:0 0 42px!important;font-size:24px!important}
-#rafiq-service-overview .rafiq-service-copy{justify-items:center!important;gap:4px!important}
-#rafiq-service-overview .rafiq-service-copy strong{font-size:clamp(12px,1.6vw,16px)!important}
-#rafiq-service-overview .rafiq-service-copy small{font-size:clamp(10px,1.1vw,12px)!important;line-height:1.45!important}
+#rafiq-service-overview .rafiq-service-copy{justify-items:center!important;gap:4px!important;color:#000!important}
+#rafiq-service-overview .rafiq-service-copy strong,
+#rafiq-service-overview .rafiq-service-copy small{color:#000!important}
+#rafiq-service-overview .rafiq-service-copy strong{font-size:clamp(12px,1.6vw,16px)!important;font-weight:900!important}
+#rafiq-service-overview .rafiq-service-copy small{font-size:clamp(10px,1.1vw,12px)!important;line-height:1.45!important;font-weight:700!important}
 #rafiq-service-overview .rafiq-service-arrow{display:none!important}
 @media(max-width:520px){
-  .rafiq-home-intro{width:min(450px,calc(100% - 18px))!important;padding:8px 10px!important}
+  .rafiq-home-intro{max-width:calc(100% - 18px)!important;padding:9px 11px!important}
   #rafiq-service-overview .rafiq-service-tiles{gap:8px!important}
   #rafiq-service-overview .rafiq-service-tile{padding:8px!important}
   #rafiq-service-overview .rafiq-service-icon{width:34px!important;height:34px!important;flex-basis:34px!important;font-size:20px!important}
