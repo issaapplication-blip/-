@@ -186,6 +186,7 @@ const RAFIQ_I18N = (function () {
     "📄 ابدأ خدمة CV وCover Letter": {"en":"📄 Start the CV and Cover Letter service","fr":"📄 Accéder au service CV et lettre de motivation","it":"📄 Avvia il servizio CV e lettera di presentazione","de":"📄 CV- und Anschreiben-Service starten","es":"📄 Iniciar el servicio de CV y carta de presentación"},
     "⌕": {"en":"⌕","fr":"⌕","it":"⌕","de":"⌕","es":"⌕"},
     "بحث": {"en":"Search","fr":"Recherche","it":"Cerca","de":"Suche","es":"Buscar"},
+    "الإعدادات": {"en":"Settings","fr":"Paramètres","it":"Impostazioni","de":"Einstellungen","es":"Configuración"},
     "الرئيسية": {"en":"Home","fr":"Accueil","it":"Home","de":"Startseite","es":"Inicio"},
     "اللغات": {"en":"Languages","fr":"Langues","it":"Lingue","de":"Sprachen","es":"Idiomas"},
     "مشاركة": {"en":"Share","fr":"Partager","it":"Condividi","de":"Teilen","es":"Compartir"},

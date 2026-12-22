@@ -414,6 +414,7 @@ test("homepage language control translates the new introduction and bottom navig
   await page.locator(".ra-lang-menu button[data-lang='en']").click();
   await expect(page.locator("#rafiq-about-home-title")).toHaveText("What is RAFIQ?");
   await expect(page.locator(".rafiq-bottom-nav small").filter({ hasText: "Home" })).toBeVisible();
+  await expect(page.locator(".rafiq-settings-menu > summary small")).toHaveText("Settings");
   await page.close();
 });
 
