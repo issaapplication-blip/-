@@ -8,6 +8,7 @@ Restructure only the homepage to explain RAFIQ's purpose and value before the di
 ## Scope
 - Update `public/index.html` and the homepage-scoped styles in `public/css/rafig-premium.css`.
 - Add browser coverage in `tests/browser/local-build.spec.ts`.
+- Add English, French, Italian, German, and Spanish translations for the new homepage copy and quick-navigation labels in `public/i18n.js`.
 - Preserve all existing public routes, specialty directory pages, CV workflow, approved directory data display, language engine, PWA behavior, and current Supabase project/configuration.
 - Remove homepage-only partner application links and the now-unneeded hide/remove guards; do not alter application links on their dedicated specialty pages.
 

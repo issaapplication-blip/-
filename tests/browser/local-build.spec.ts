@@ -397,3 +397,17 @@ test("homepage presents RAFIQ purpose, CV service, search and bottom navigation 
   await page.close();
 });
 
+
+
+test("homepage language control translates the new introduction and bottom navigation", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector(".ra-lang-btn");
+  await page.locator("#rafiq-bottom-language").click();
+  await expect(page.locator(".ra-lang-menu")).toBeVisible();
+  await page.locator(".ra-lang-menu button[data-lang='en']").click();
+  await expect(page.locator("#rafiq-about-home-title")).toHaveText("What is RAFIQ?");
+  await expect(page.locator(".rafiq-bottom-nav small").filter({ hasText: "Home" })).toBeVisible();
+  await page.close();
+});
+

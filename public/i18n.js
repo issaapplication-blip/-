@@ -171,6 +171,141 @@ const RAFIQ_I18N = (function () {
      directory model. Keys are matched against the original Arabic text so
      older pages remain compatible without changing their content structure. */
   var extraTranslations = {
+    {
+      "منصة معلوماتية وخدمات مساندة في لبنان": {
+        "en": "An information platform and support services in Lebanon",
+        "fr": "Une plateforme d’information et des services d’accompagnement au Liban",
+        "it": "Una piattaforma informativa e servizi di supporto in Libano",
+        "de": "Eine Informationsplattform und unterstützende Dienste im Libanon",
+        "es": "Una plataforma informativa y servicios de apoyo en el Líbano"
+      },
+      "ما هي منصة RAFIQ؟": {
+        "en": "What is RAFIQ?",
+        "fr": "Qu’est-ce que RAFIQ ?",
+        "it": "Che cos’è RAFIQ?",
+        "de": "Was ist RAFIQ?",
+        "es": "¿Qué es RAFIQ?"
+      },
+      "RAFIQ منصة تساعد الأفراد والعائلات والمنتسبين إليها على الوصول إلى معلومات منظمة عن المراكز والخدمات الطبية في لبنان، والتعرّف إلى الأدوات والخدمات المتاحة عبر مكان واحد. كما تتيح للمؤسسات عرض معلوماتها بعد مراجعة الإدارة واعتمادها.": {
+        "en": "RAFIQ helps individuals, families, and members find organized information about medical centres and services in Lebanon, along with useful tools and services in one place. Institutions may present their information after administrative review and approval.",
+        "fr": "RAFIQ aide les personnes, les familles et ses membres à trouver des informations organisées sur les centres et services médicaux au Liban, ainsi que des outils et services utiles au même endroit. Les établissements peuvent présenter leurs informations après examen et approbation de l’administration.",
+        "it": "RAFIQ aiuta persone, famiglie e iscritti a trovare informazioni organizzate sui centri e servizi medici in Libano, insieme a strumenti e servizi utili in un unico luogo. Le istituzioni possono presentare le proprie informazioni dopo la verifica e l’approvazione dell’amministrazione.",
+        "de": "RAFIQ hilft Einzelpersonen, Familien und Mitgliedern, strukturierte Informationen über medizinische Zentren und Dienste im Libanon sowie nützliche Angebote an einem Ort zu finden. Einrichtungen können ihre Informationen nach Prüfung und Freigabe durch die Verwaltung präsentieren.",
+        "es": "RAFIQ ayuda a personas, familias y miembros a encontrar información organizada sobre centros y servicios médicos en el Líbano, junto con herramientas y servicios útiles en un solo lugar. Las instituciones pueden presentar su información tras la revisión y aprobación de la administración."
+      },
+      "تسهيل الوصول": {
+        "en": "Easier access",
+        "fr": "Accès facilité",
+        "it": "Accesso facilitato",
+        "de": "Einfacherer Zugang",
+        "es": "Acceso más fácil"
+      },
+      "تنظيم الوصول إلى الأدلة والخدمات حسب الاختصاص والمنطقة، مع روابط واضحة للجهات وصفحاتها.": {
+        "en": "Find directories and services by specialty and region, with clear links to organizations and their pages.",
+        "fr": "Accédez aux annuaires et services par spécialité et région, avec des liens clairs vers les organismes et leurs pages.",
+        "it": "Consulta elenchi e servizi per specialità e area geografica, con collegamenti chiari agli enti e alle rispettive pagine.",
+        "de": "Finden Sie Verzeichnisse und Dienste nach Fachgebiet und Region, mit klaren Links zu Einrichtungen und ihren Seiten.",
+        "es": "Accede a directorios y servicios por especialidad y región, con enlaces claros a las entidades y sus páginas."
+      },
+      "دعم المنتسبين والعائلات": {
+        "en": "Support for members and families",
+        "fr": "Soutien aux membres et aux familles",
+        "it": "Supporto per iscritti e famiglie",
+        "de": "Unterstützung für Mitglieder und Familien",
+        "es": "Apoyo a miembros y familias"
+      },
+      "جمع المعلومات والأدوات المساندة التي تساعد الزائر على الاستفادة من الخدمات المتاحة واتخاذ خطواته التالية بوضوح.": {
+        "en": "Bring together information and practical tools that help visitors use available services and understand their next steps.",
+        "fr": "Rassembler des informations et des outils pratiques pour aider les visiteurs à utiliser les services disponibles et à connaître les prochaines étapes.",
+        "it": "Riunire informazioni e strumenti pratici per aiutare i visitatori a utilizzare i servizi disponibili e a capire i passaggi successivi.",
+        "de": "Informationen und praktische Hilfsmittel bündeln, damit Besucher verfügbare Dienste nutzen und ihre nächsten Schritte verstehen können.",
+        "es": "Reunir información y herramientas prácticas para ayudar a los visitantes a utilizar los servicios disponibles y comprender los siguientes pasos."
+      },
+      "معلومات خاضعة للمراجعة": {
+        "en": "Reviewed information",
+        "fr": "Informations vérifiées",
+        "it": "Informazioni verificate",
+        "de": "Geprüfte Informationen",
+        "es": "Información revisada"
+      },
+      "تُنشر بيانات المؤسسات والعروض بعد مراجعة الإدارة واعتمادها، مع توضيح أن التوفر والتفاصيل تؤكد مباشرة من الجهة.": {
+        "en": "Institution details and offers are published after administrative review and approval. Availability and specific details must be confirmed directly with the provider.",
+        "fr": "Les informations sur les établissements et les offres sont publiées après examen et approbation de l’administration. La disponibilité et les détails doivent être confirmés directement auprès du prestataire.",
+        "it": "I dati degli enti e le offerte vengono pubblicati dopo la verifica e l’approvazione dell’amministrazione. Disponibilità e dettagli devono essere confermati direttamente con il fornitore.",
+        "de": "Angaben zu Einrichtungen und Angebote werden erst nach Prüfung und Freigabe durch die Verwaltung veröffentlicht. Verfügbarkeit und Einzelheiten sind direkt beim Anbieter zu bestätigen.",
+        "es": "Los datos de las instituciones y las ofertas se publican tras la revisión y aprobación de la administración. La disponibilidad y los detalles deben confirmarse directamente con el proveedor."
+      },
+      "اقرأ عن رؤية RAFIQ وأهدافها": {
+        "en": "Read about RAFIQ's vision and goals",
+        "fr": "Découvrir la vision et les objectifs de RAFIQ",
+        "it": "Scopri la visione e gli obiettivi di RAFIQ",
+        "de": "Erfahren Sie mehr über RAFIQs Vision und Ziele",
+        "es": "Conoce la visión y los objetivos de RAFIQ"
+      },
+      "استعرض جميع الخدمات": {
+        "en": "Explore all services",
+        "fr": "Découvrir tous les services",
+        "it": "Esplora tutti i servizi",
+        "de": "Alle Dienste ansehen",
+        "es": "Explorar todos los servicios"
+      },
+      "إعداد CV وCover Letter بالعربية والإنجليزية، مع تفاصيل الخدمة وشروطها في الصفحة المخصصة.": {
+        "en": "CV and cover-letter preparation in Arabic and English. Service details and terms are available on the dedicated page.",
+        "fr": "Préparation de CV et de lettres de motivation en arabe et en anglais. Les détails et conditions figurent sur la page dédiée.",
+        "it": "Preparazione di CV e lettere di presentazione in arabo e inglese. Dettagli e condizioni sono disponibili nella pagina dedicata.",
+        "de": "Erstellung von Lebensläufen und Anschreiben auf Arabisch und Englisch. Einzelheiten und Bedingungen finden Sie auf der entsprechenden Seite.",
+        "es": "Preparación de CV y cartas de presentación en árabe e inglés. Los detalles y las condiciones están en la página específica."
+      },
+      "📄 ابدأ خدمة CV وCover Letter": {
+        "en": "📄 Start the CV and Cover Letter service",
+        "fr": "📄 Accéder au service CV et lettre de motivation",
+        "it": "📄 Avvia il servizio CV e lettera di presentazione",
+        "de": "📄 CV- und Anschreiben-Service starten",
+        "es": "📄 Iniciar el servicio de CV y carta de presentación"
+      },
+      "⌕": {
+        "en": "⌕",
+        "fr": "⌕",
+        "it": "⌕",
+        "de": "⌕",
+        "es": "⌕"
+      },
+      "بحث": {
+        "en": "Search",
+        "fr": "Recherche",
+        "it": "Cerca",
+        "de": "Suche",
+        "es": "Buscar"
+      },
+      "الرئيسية": {
+        "en": "Home",
+        "fr": "Accueil",
+        "it": "Home",
+        "de": "Startseite",
+        "es": "Inicio"
+      },
+      "اللغات": {
+        "en": "Languages",
+        "fr": "Langues",
+        "it": "Lingue",
+        "de": "Sprachen",
+        "es": "Idiomas"
+      },
+      "مشاركة": {
+        "en": "Share",
+        "fr": "Partager",
+        "it": "Condividi",
+        "de": "Teilen",
+        "es": "Compartir"
+      },
+      "الخدمات": {
+        "en": "Services",
+        "fr": "Services",
+        "it": "Servizi",
+        "de": "Dienste",
+        "es": "Servicios"
+      }
+    },
     'دليل المراكز والخدمات الطبية المعتمدة': {
       en:'Directory of approved medical centres and services',
       fr:'Annuaire des centres et services médicaux agréés',
