@@ -338,7 +338,8 @@
   const language=document.getElementById('rafiq-bottom-language');
   const share=document.getElementById('rafiq-bottom-share');
   const status=document.getElementById('rafiq-bottom-status');
-  if(language) language.addEventListener('click',function(){
+  if(language) language.addEventListener('click',function(event){
+    event.stopPropagation();
     const switcher=document.querySelector('.ra-lang-btn');
     if(switcher) switcher.click();
     else if(status) status.textContent='خيارات اللغات غير جاهزة بعد؛ استخدم زر اللغة في الشريط العلوي.';

@@ -17,7 +17,6 @@ Restructure only the homepage to explain RAFIQ's purpose and value before the di
 - RAFIQ family card and CV/Cover Letter card follow the introduction and link to their existing pages.
 - Search is visible in the top bar.
 - Bottom navigation exposes Home, Languages, Share, and Services; language/share controls invoke existing browser/platform behavior.
-- The floating navigation assistant is repositioned above the bottom bar and does not intercept its controls.
 - No partner application URLs appear in homepage markup.
 - Mobile and desktop layouts avoid horizontal overflow and keep content clear of the fixed navigation.
 
