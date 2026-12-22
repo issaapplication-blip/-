@@ -469,7 +469,7 @@
     "hospitals.cv": "CV et lettre de motivation",
     "hospitals.public": "🏛️ Hôpital public",
     "hospitals.private": "🏥 Hôpital privé",
-    "hospitals.source.note": "Sources du répertoire : ministère libanais de la Santé publique. Une inscription ne signifie pas un partenariat commercial, une approbation publicitaire ou un accord de réduction avec RAFIQ.",,
+    "hospitals.source.note": "Sources du répertoire : ministère libanais de la Santé publique. Une inscription ne signifie pas un partenariat commercial, une approbation publicitaire ou un accord de réduction avec RAFIQ.",
     "home.search.open": "Rechercher sur RAFIQ",
     "home.search.title": "Rechercher un service ou une information",
     "home.search.placeholder": "Saisissez un service ou un sujet",
