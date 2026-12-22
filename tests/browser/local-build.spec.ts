@@ -110,7 +110,7 @@ test("homepage is informational and routes users to all four unchanged specialty
 
 test("partner intake forms stay separate from informational specialty pages and provide local Arabic writing help", async ({ browser }) => {
   const cases = [
-    { path: "/laboratories.html", form: "/join-laboratory.html", title: /المختبرات الطبية/ },
+    { path: "/laboratories.html", form: "/join-laboratory.html", title: /المختبرات الطبية/, hasIntakeLink: false },
     { path: "/radiology.html", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
     { path: "/medical-equipment.html", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
   ];
@@ -119,7 +119,11 @@ test("partner intake forms stay separate from informational specialty pages and 
     const response = await page.goto(ORIGIN + item.path, { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toContainText(item.title);
-    await expect(page.locator('a[href="' + item.form + '"]')).toBeVisible();
+    if (item.hasIntakeLink === false) {
+      await expect(page.locator('a[href="' + item.form + '"]')).toHaveCount(0);
+    } else {
+      await expect(page.locator('a[href="' + item.form + '"]')).toBeVisible();
+    }
     await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
     await page.goto(ORIGIN + item.form, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
@@ -336,4 +340,38 @@ test("pharmacy search groups the same medicine card while preserving distinct of
   expect(text).toContain("REG-333");
   expect(text).toContain("REG-444");
   expect(text).toContain("تم توحيد بطاقة الدواء");
+});
+
+
+test("premium design system loads on all nine templates at mobile, tablet and desktop widths", async ({ browser }) => {
+  const routes = [
+    "/",
+    "/laboratories.html",
+    "/radiology.html",
+    "/physiotherapy.html",
+    "/medical-equipment.html",
+    "/partner-portal.html",
+    "/admin.html",
+    "/manager.html",
+    "/research-library.html"
+  ];
+  const widths = [390, 768, 1440];
+  const context = await browser.newContext({ locale: "ar-LB" });
+  const page = await context.newPage();
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of routes) {
+      const response = await page.goto(ORIGIN + route, { waitUntil: "domcontentloaded" });
+      expect(response?.status(), route + " at " + width + "px").toBe(200);
+      await expect(page.locator('link[rel="stylesheet"][href*="rafig-premium.css"]'), route).toHaveCount(1);
+      await page.waitForFunction(() => Array.from(document.styleSheets).some(sheet => sheet.href?.includes("rafig-premium.css")));
+      expect(await page.locator("html").getAttribute("dir"), route).toBe("rtl");
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth
+      }));
+      expect(dimensions.document, route + " horizontal overflow at " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 2);
+    }
+  }
+  await context.close();
 });
