@@ -136,13 +136,8 @@ describe("RAFIQ current product scope", () => {
       expect(applicationPage).toContain('data-category="' + category + '"' );
       expect(applicationPage).toContain("rafiq-partner-application.js");
       expect(applicationPage).toContain("لا يعني الموافقة أو النشر");
-      if (servicePath === "laboratories.html") {
-        // Laboratory intake remains available from its dedicated route, but is intentionally
-        // not promoted from the public directory. Radiology and equipment retain service-page CTAs.
-        expect(servicePage).not.toContain('href="' + cleanRoute + '.html"' );
-      } else {
-        expect(servicePage).toContain('href="' + cleanRoute + '.html"' );
-      }
+      // All specialty application links belong only to their dedicated intake pages.
+      expect(servicePage).not.toContain('href="' + cleanRoute + '.html"' );
       expect(servicePage).not.toContain('id="rafigPartnerApplication"');
       expect(servicePage).not.toContain("rafiq-partner-application.js");
       expect(redirects).toContain("/" + joinPath + " " + cleanRoute + " 301");
@@ -151,7 +146,7 @@ describe("RAFIQ current product scope", () => {
       expect(servicePage).toContain("/install-app.js?v=103");
     }
     const physiotherapy = await Bun.file(new URL("../public/physiotherapy.html", import.meta.url)).text();
-    expect(physiotherapy).toContain('href="/join-physiotherapy.html"');
+    expect(physiotherapy).not.toContain('href="/join-physiotherapy.html"');
     expect(physiotherapy).not.toContain('id="rafigPartnerApplication"');
     const installController = await Bun.file(new URL("../public/install-app.js", import.meta.url)).text();
     const cacheVersion = serviceWorker.match(/var CACHE = "rafig-v(\d+)-\d{8}";/)?.[1];
