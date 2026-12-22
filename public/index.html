@@ -96,6 +96,9 @@ a[href="/join-medical-equipment.html"]{display:none!important}
 
 </style>
 <style id="rafiq-home-navigation-style">
+/* Homepage stays focused: secondary directory and knowledge cards live in the Services menu. */
+.rafiq-service-overview{display:none!important}#pharmacy-directory-feature,#clinical-studies-feature,#elderly-care-feature,#walking-challenge-feature,#research-library-feature,#nutrition-feature,#approved-partner-directory,#approved-announcements{display:none!important}
+
 /* Requested homepage layout: no top bar; logo cover fills the upper edge. */
 .topbar{display:contents!important}
 .topbar>.topbar-menu{display:none!important}
@@ -136,7 +139,7 @@ body{padding-bottom:96px}
 .rafiq-search-results{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px;max-height:55vh;overflow:auto}
 .rafiq-search-results a,.rafiq-services-list a{display:block;padding:11px 13px;border:1px solid #e1ece6;border-radius:12px;background:#f8fcf9;color:#174936;text-decoration:none;font-weight:800}
 .rafiq-search-results a:hover,.rafiq-services-list a:hover{background:#eaf5ef;border-color:#bcdacb}
-.rafiq-services-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:65vh;overflow:auto}
+.rafiq-services-list{display:grid;grid-template-columns:1fr;gap:12px;max-height:65vh;overflow:auto}.rafiq-services-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rafiq-services-group h3{grid-column:1/-1;margin:4px 0;color:#087f58;font-size:15px;border-bottom:1px solid #e1ece6;padding-bottom:5px}
 .rafiq-bottom-nav{position:fixed;z-index:10010;left:50%;bottom:0;transform:translateX(-50%);width:min(760px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px));border:1px solid #d6e5dc;border-bottom:0;border-radius:18px 18px 0 0;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);box-shadow:0 -8px 30px rgba(20,70,50,.12)}
 .rafiq-bottom-nav a,.rafiq-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:54px;padding:5px 3px;border:0;border-radius:12px;background:transparent;color:#315548;text-decoration:none;font:700 12px Arial,Tahoma,sans-serif;cursor:pointer}
 .rafiq-bottom-nav a[aria-current=page],.rafiq-bottom-nav button:active{background:#eaf5ef;color:#087f58}
@@ -393,18 +396,36 @@ body{padding-bottom:96px}
 <dialog class="rafiq-services-dialog" id="rafiq-services-dialog" aria-labelledby="rafiq-services-title">
 <div class="rafiq-dialog-head"><h2 id="rafiq-services-title" data-i18n="home.services.all">جميع خدمات RAFIQ</h2><button type="button" class="rafiq-dialog-close" data-close-dialog="rafiq-services-dialog" aria-label="إغلاق">×</button></div>
 <div class="rafiq-services-list">
-<a href="/services.html">🗂️ دليل الخدمات الطبية</a><a href="/laboratories.html">🧪 المختبرات الطبية</a>
-<a href="/radiology.html">🩻 الأشعة والتصوير الطبي</a><a href="/physiotherapy.html">🦿 العلاج الفيزيائي</a>
-<a href="/medical-equipment.html">🦽 بيع وتأجير المعدات الطبية</a><a href="/hospitals.html">🏥 دليل المستشفيات</a>
-<a href="/pharmacies.html">💊 دليل الأدوية والصيدليات</a><a href="/caregivers.html#cv-service">📄 خدمة CV وCover Letter</a>
-<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a><a href="/clinical-studies.html">🔬 الدراسات السريرية</a>
-<a href="/map.html">🗺️ خريطة لبنان</a><a href="/regions.html">📍 المناطق اللبنانية</a>
-<a href="/elderly-care.html">👵 دليل رعاية كبار السن والعائلة</a><a href="/allergen-safety.html">🛡️ سلامة الغذاء والحساسية</a>
-<a href="/nutrition.html">🥗 التغذية الصحية</a><a href="/health-calculator.html">⚖️ الحاسبات الصحية</a>
-<a href="/steps-to-calories.html">📊 حاسبة الخطوات والسعرات</a><a href="/walking-challenge.html">🚶 تحدّي المشي المجتمعي</a>
-<a href="/faq.html">❔ الأسئلة الشائعة</a><a href="https://t.me/RAFIQ_Care_Bot" target="_blank" rel="noopener">🤖 بوت RAFIQ على Telegram</a>
+<div class="rafiq-services-group"><h3>🏥 الخدمات الطبية الأساسية</h3>
+<a href="/hospitals.html">🏥 دليل المستشفيات</a>
+<a href="/laboratories.html">🧪 المختبرات الطبية</a>
+<a href="/radiology.html">🩻 الأشعة والتصوير الطبي</a>
+<a href="/physiotherapy.html">🦿 مراكز العلاج الفيزيائي</a>
+<a href="/medical-equipment.html">🦽 بيع وتأجير المعدات الطبية</a>
+<a href="/pharmacies.html">💊 دليل الأدوية والصيدليات</a>
+</div>
+<div class="rafiq-services-group"><h3>👨‍👩‍👧‍👦 خدمات الأسرة والأفراد</h3>
+<a href="#rafiq-family-membership" data-service-scroll>💳 بطاقة RAFIQ FAMILY PASS ومزاياها</a>
+<a href="/caregivers.html#cv-service">📄 خدمة CV وCover Letter</a>
+<a href="/elderly-care.html">👵 دليل رعاية كبار السن والعائلة</a>
+<a href="/faq.html">❔ الأسئلة الشائعة والشروط</a>
+</div>
+<div class="rafiq-services-group"><h3>📚 المعرفة والأدوات التوعوية</h3>
+<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>
+<a href="/clinical-studies.html">🔬 الدراسات السريرية في لبنان</a>
+<a href="/allergen-safety.html">🛡️ سلامة الغذاء والحساسية</a>
+<a href="/nutrition.html">🥗 التغذية الصحية</a>
+<a href="/health-calculator.html">⚖️ الحاسبات الصحية</a>
+<a href="/steps-to-calories.html">📊 حاسبة الخطوات والسعرات</a>
+<a href="/walking-challenge.html">🚶 تحدّي المشي المجتمعي</a>
+</div>
+<div class="rafiq-services-group"><h3>📍 الاستكشاف والتواصل</h3>
+<a href="/map.html">🗺️ خريطة لبنان</a>
+<a href="/regions.html">📍 المناطق اللبنانية</a>
+<a href="https://t.me/RAFIQ_Care_Bot" target="_blank" rel="noopener">🤖 بوت RAFIQ على Telegram</a>
 <a href="https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K" target="_blank" rel="noopener">📢 قناة RAFIQ على WhatsApp</a>
-</div></dialog>
+</div>
+</div>/dialog>
 <nav class="rafiq-bottom-nav" aria-label="التنقل السريع في RAFIQ">
 <button type="button" data-bottom-action="language"><span aria-hidden="true">🌐</span><span data-i18n="home.bottom.language">اللغات</span></button>
 <a href="/" aria-current="page"><span aria-hidden="true">⌂</span><span data-i18n="home.bottom.home">الرئيسية</span></a>
