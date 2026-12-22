@@ -60,17 +60,13 @@ test("partner intake forms stay separate from informational specialty pages", ()
     expect(page).toContain("rafiq-partner-application.js");
     expect(page).toContain("لا يعني الموافقة أو النشر");
     expect(page).not.toContain("rafiq-partner-join.js");
-    if (categoryPage === "laboratories.html") {
-      // The approved 2026-12-20 change removed the laboratory intake CTA from the public directory.
-      expect(directory).not.toContain('href="' + cleanRoute + '.html"' );
-    } else {
-      expect(directory).toContain('href="' + cleanRoute + '.html"' );
-    }
+    // Application CTAs are confined to the dedicated intake URLs, never the public specialty pages.
+    expect(directory).not.toContain('href="' + cleanRoute + '.html"' );
     expect(directory).not.toContain('id="rafigPartnerApplication"');
     expect(directory).not.toContain("rafiq-partner-application.js");
   }
   const physiotherapy = read("public/physiotherapy.html");
-  expect(physiotherapy).toContain('href="/join-physiotherapy.html"');
+  expect(physiotherapy).not.toContain('href="/join-physiotherapy.html"');
   expect(physiotherapy).not.toContain('id="rafigPartnerApplication"');
   expect(partnerApplicationForm).toContain("/functions/v1/partner-application-intake");
   expect(partnerApplicationForm).not.toContain("rafiq_submit_partner_application");
@@ -99,7 +95,7 @@ test("new partner registration and admin review scripts are syntactically valid"
   expect(() => new Function(inlineAdminScript)).not.toThrow();
 });
 
-test("public specialty pages remain informational and link to their matching intake forms", () => {
+test("public specialty pages remain informational and keep application CTAs on dedicated intake URLs", () => {
   const routes = [
     ["laboratories.html", "/join-laboratory.html"],
     ["radiology.html", "/join-radiology.html"],
@@ -108,12 +104,7 @@ test("public specialty pages remain informational and link to their matching int
   const redirects = read("public/_redirects");
   for (const [pageName, cleanRoute] of routes) {
     const page = read("public/" + pageName);
-    if (pageName === "laboratories.html") {
-      // Keep the dedicated laboratory intake route, but do not expose its CTA on the public directory.
-      expect(page).not.toContain('href="' + cleanRoute + '"' );
-    } else {
-      expect(page).toContain('href="' + cleanRoute + '"' );
-    }
+    expect(page).not.toContain('href="' + cleanRoute + '"' );
     expect(page).not.toContain('id="rafigPartnerApplication"');
     expect(page).not.toContain("rafiq-partner-application.js");
     expect(page).toContain('/install-app.js?v=103');
@@ -122,7 +113,7 @@ test("public specialty pages remain informational and link to their matching int
     expect(redirects).toContain(cleanRoute);
   }
   const physiotherapy = read("public/physiotherapy.html");
-  expect(physiotherapy).toContain('href="/join-physiotherapy.html"');
+  expect(physiotherapy).not.toContain('href="/join-physiotherapy.html"');
   expect(physiotherapy).not.toContain('id="rafigPartnerApplication"');
   expect(homepage).not.toContain("<form");
   expect(homepage).not.toContain('id="rafigPartnerApplication"');
