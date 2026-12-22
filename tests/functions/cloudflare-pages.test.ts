@@ -306,18 +306,21 @@ test("shared language engine creates the RAFIQ topbar with left menu and right l
 });
 
 
-test("public medical service categories use one horizontal row and render centre-specific offers safely", () => {
+test("homepage specialty services render as compact responsive tiles with unchanged destinations", () => {
   const home = read("public/index.html");
-  expect(home).toContain('class="grid service-category-grid"');
-  expect(home).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
-  expect(home).toContain("flex-wrap:nowrap;overflow-x:auto");
-  expect(home).not.toContain('<h3>🏥 دليل المستشفيات</h3>');
-  const directory = read("public/js/rafiq-partner-directory.js");
-  expect(() => new Function(directory)).not.toThrow();
-  expect(directory).toContain("قائمة الأسعار المقدمة من المختبر");
-  expect(directory).toContain("customer_discount_percent");
-  expect(directory).toContain("كل المناطق");
-  expect(directory).toContain("للاستفادة من الخدمة، تواصل مع الإدارة");
+  const css = read("public/css/rafig-premium.css");
+  expect(home).toContain('id="rafiq-service-overview"');
+  expect(home).toContain('class="rafiq-service-tiles"');
+  for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
+    expect(home).toContain('href="' + path + '"');
+  }
+  expect(home).toContain("الجهات تُنشر بعد مراجعة الإدارة");
+  expect(home).toContain("لا تُرسل طلبات انضمام من الصفحة الرئيسية");
+  expect(css).toContain("#rafiq-service-overview .rafiq-service-tiles");
+  expect(css).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
+  expect(css).toContain("@media(max-width:520px)");
+  expect(home).not.toContain('class="grid service-category-grid"');
+  expect(home).not.toContain("rafigPartnerApplicationForm");
 });
 
 test("manager.html is a static private admin entry and never falls back to public home", () => {
