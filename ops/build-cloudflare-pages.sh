@@ -304,7 +304,7 @@ for name in targets:
     if tag not in html:
         if "</head>" not in html:
             raise SystemExit("Missing head close for premium stylesheet injection: "+name)
-        html=html.replace("</head>",tag+"\\n</head>",1)
+        html=html.replace("</head>",tag+chr(10)+"</head>",1)
     with open(path,"w",encoding="utf-8",newline="") as f:
         f.write(html)
     if html.count(tag)!=1:
