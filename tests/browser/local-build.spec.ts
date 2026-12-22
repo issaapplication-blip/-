@@ -90,7 +90,7 @@ test("Spanish locale bundle loads, switches the document to LTR, and translates 
   await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "es" && document.documentElement.dir === "ltr");
   await expect(page.locator(".ra-lang-btn")).toContainText("Español");
-  await expect(page.locator('.topbar-menu a[href="/"]')).toHaveText("Inicio");
+  await expect(page.locator('.rafiq-settings-menu a[href="/"]')).toHaveText("Inicio");
   await page.locator(".ra-lang-btn").click();
   await expect(page.locator('.ra-lang-menu button[data-lang="es"]')).toBeVisible();
   await page.locator('.ra-lang-menu button[data-lang="es"]').click();
@@ -155,7 +155,7 @@ test("partner intake forms stay separate from informational specialty pages and 
 });
 
 
-test("Match with Care guide is featured without collecting care requests, and walking remains in the three-dot menu", async ({ browser }) => {
+test("Match with Care guide is featured without collecting care requests, and walking remains in the bottom settings menu", async ({ browser }) => {
   const context = await browser.newContext({ locale: "ar-LB", viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const care = await page.goto(ORIGIN + "/elderly-care.html", { waitUntil: "domcontentloaded" });
@@ -168,7 +168,7 @@ test("Match with Care guide is featured without collecting care requests, and wa
 
   await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#elderly-care-feature a[href='/elderly-care.html']")).toBeVisible();
-  const menu = page.locator(".topbar-menu");
+  const menu = page.locator(".rafiq-settings-menu");
   await menu.locator("summary").click();
   await expect(menu.locator('a[href="/elderly-care.html"]')).toBeVisible();
   await expect(menu.locator('a[href="/walking-challenge.html"]')).toBeVisible();
@@ -211,9 +211,9 @@ test("steps-to-calories page calculates estimates, records locally, and stays re
   await context.close();
 });
 
-test("steps calculator is linked from the homepage and shared three-dot menu", async ({ page }) => {
+test("steps calculator is linked from the homepage and bottom settings menu", async ({ page }) => {
   await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
-  const menu = page.locator(".topbar-menu");
+  const menu = page.locator(".rafiq-settings-menu");
   await menu.locator("summary").click();
   await expect(menu.locator('a[href="/steps-to-calories.html"]')).toBeVisible();
 });
@@ -391,6 +391,10 @@ test("homepage presents RAFIQ purpose, CV service, search and bottom navigation 
   await expect(page.locator("#rafiq-bottom-language")).toBeVisible();
   await expect(page.locator("#rafiq-bottom-share")).toBeVisible();
   await expect(page.locator(".rafiq-bottom-nav a[href='/services.html']")).toBeVisible();
+  await expect(page.locator(".topbar .topbar-menu")).toHaveCount(0);
+  await expect(page.locator(".rafiq-bottom-nav .rafiq-settings-menu")).toBeVisible();
+  await expect(page.locator(".rafiq-bottom-nav .rafiq-settings-menu > summary")).toContainText("الإعدادات");
+
   for (const path of ["/join-laboratory.html", "/join-radiology.html", "/join-physiotherapy.html", "/join-medical-equipment.html"]) {
     await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
   }

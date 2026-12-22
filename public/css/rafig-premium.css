@@ -148,7 +148,7 @@ body:has(.rafiq-reference-hero) .hero-logo{max-width:min(170px,38vw);filter:drop
 body:has(.rafiq-reference-hero) .rafiq-home-actions{display:flex;flex-wrap:wrap;gap:12px}
 body:has(.rafiq-reference-hero) .rafiq-home-actions .btn{min-width:150px}
 body:has(.rafiq-reference-hero) .service-category-grid{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-block:26px
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-block:26px
 }
 body:has(.rafiq-reference-hero) .service-category-grid .service{
   overflow:hidden;border-radius:22px!important;transition:transform .22s ease,box-shadow .22s ease
@@ -311,11 +311,11 @@ body:has(#rafiq-service-overview) #rafiq-service-overview{
 /* RAFIQ homepage: purpose-first introduction and persistent utility navigation */
 body:has(.rafiq-bottom-nav) main{padding-bottom:112px!important}
 .topbar .topbar-search{
-  order:2;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  order:1;margin-right:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
   min-height:42px;padding:7px 15px;border:1px solid #cfe3da;border-radius:999px;
   background:#edf6f2;color:#075b46;text-decoration:none;font-weight:900
 }
-.topbar .ra-lang{order:3}
+.topbar .ra-lang{order:2}
 .rafiq-home-purpose{padding:clamp(20px,3.5vw,34px)!important;background:linear-gradient(145deg,#fff,#f3f8f4)!important}
 .rafiq-home-purpose>.clinical-kicker{display:flex;width:max-content;max-width:100%;margin:0 auto 9px}
 .rafiq-purpose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
@@ -330,12 +330,12 @@ body:has(.rafiq-bottom-nav) main{padding-bottom:112px!important}
   border-top:1px solid rgba(205,222,212,.95);background:rgba(255,255,255,.97);
   box-shadow:0 -8px 28px rgba(14,54,40,.10);backdrop-filter:blur(16px);direction:rtl
 }
-.rafiq-bottom-nav a,.rafiq-bottom-nav button{
+.rafiq-bottom-nav a,.rafiq-bottom-nav button,.rafiq-bottom-nav .rafiq-settings-menu>summary{
   display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   border:0;border-radius:13px;background:transparent;color:#36564a;text-decoration:none;font:inherit;cursor:pointer
 }
-.rafiq-bottom-nav a:hover,.rafiq-bottom-nav button:hover{background:#edf6f1;color:#075b46}
-.rafiq-bottom-nav a>span,.rafiq-bottom-nav button>span{font-size:21px;line-height:1.1;font-weight:900}
+.rafiq-bottom-nav a:hover,.rafiq-bottom-nav button:hover,.rafiq-bottom-nav .rafiq-settings-menu>summary:hover{background:#edf6f1;color:#075b46}
+.rafiq-bottom-nav a>span,.rafiq-bottom-nav button>span,.rafiq-bottom-nav .rafiq-settings-menu>summary>span{font-size:21px;line-height:1.1;font-weight:900}
 .rafiq-bottom-nav small{font-size:11px;font-weight:850;white-space:nowrap}
 .rafiq-bottom-status{position:absolute;bottom:calc(100% + 6px);left:10px;max-width:min(90vw,420px);padding:6px 10px;border-radius:10px;background:#17372f;color:#fff;font-size:12px}
 .rafiq-bottom-status:empty{display:none}
@@ -349,4 +349,18 @@ body:has(.rafiq-bottom-nav) main{padding-bottom:112px!important}
 @media(min-width:761px){
   .rafiq-bottom-nav{left:50%;right:auto;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));border:1px solid rgba(205,222,212,.95);border-radius:18px}
   body:has(.rafiq-bottom-nav) main{padding-bottom:100px!important}
+}
+
+/* Settings menu is part of the bottom navigation; search replaces the former top menu. */
+.rafiq-bottom-nav .rafiq-settings-menu{position:relative;min-width:0}
+.rafiq-bottom-nav .rafiq-settings-menu>summary{
+  display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  list-style:none;border:0;border-radius:13px;background:transparent;color:#36564a;font:inherit;cursor:pointer
+}
+.rafiq-bottom-nav .rafiq-settings-menu>summary::-webkit-details-marker{display:none}
+.rafiq-bottom-nav .rafiq-settings-menu>summary small{font-size:11px;font-weight:850;white-space:nowrap}
+.rafiq-bottom-nav .rafiq-settings-menu[open]>summary{background:#edf6f1;color:#075b46}
+.rafiq-bottom-nav .rafiq-settings-menu .menu-panel{
+  top:auto;bottom:calc(100% + 10px);right:0;left:auto;width:min(320px,90vw);
+  max-height:min(68vh,520px);overflow-y:auto;overscroll-behavior:contain
 }
