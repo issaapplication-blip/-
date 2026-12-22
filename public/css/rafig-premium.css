@@ -90,3 +90,165 @@ body:has(#researchSearchForm) #researchResults>.result-card{margin:0}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* RAFIQ premium redesign — component-level visual hierarchy */
+:root{
+  --ra-primary:#075b46;--ra-primary-strong:#064735;--ra-ink:#17372f;
+  --ra-muted:#667a71;--ra-paper:#f7f7f1;--ra-surface:#fff;
+  --ra-gold:#bd9a5c;--ra-line:#dbe7df;--ra-radius:24px;
+  --ra-shadow:0 16px 44px rgba(14,54,40,.10);
+}
+*{box-sizing:border-box}
+body{background:#f6f7f2;color:var(--ra-ink);font-family:"Noto Sans Arabic",Tahoma,Arial,sans-serif;line-height:1.85}
+h1,h2,h3,h4{font-weight:850;letter-spacing:-.035em}
+h1{font-size:clamp(1.85rem,4.4vw,3.35rem)}
+h2{font-size:clamp(1.35rem,3vw,2.1rem)}
+p{line-height:1.95}
+button,a,input,select,textarea{font:inherit}
+a,button{ -webkit-tap-highlight-color:transparent }
+button,.btn{cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+button:hover,.btn:hover{transform:translateY(-2px)}
+:focus-visible{outline:3px solid rgba(189,154,92,.65)!important;outline-offset:3px!important}
+.card,.item,.service-center,.result-card,.photo-card,.service,.stat,.admin-metric,.detail,.doc,.modal-panel,.report-card,.report-metric{
+  border:1px solid var(--ra-line)!important;border-radius:22px!important;
+  background:var(--ra-surface)!important;box-shadow:var(--ra-shadow)!important
+}
+.topbar,.admin-nav{
+  position:sticky;top:8px;z-index:50;border:1px solid rgba(215,229,219,.9)!important;
+  border-radius:20px!important;background:rgba(255,255,255,.94)!important;
+  box-shadow:0 10px 34px rgba(14,54,40,.09)!important;backdrop-filter:blur(18px)
+}
+.topbar{padding:10px 14px!important}
+.menu-panel{border:1px solid var(--ra-line)!important;border-radius:18px!important;box-shadow:var(--ra-shadow)!important}
+.btn,button.btn,.actions button,.actions a.btn{
+  min-height:49px!important;border-radius:15px!important;padding:12px 20px!important;
+  font-weight:850!important;box-shadow:0 8px 20px rgba(7,91,70,.15)!important
+}
+.btn.alt{background:#edf4ef!important;color:var(--ra-primary)!important;border:1px solid #d8e7dd!important;box-shadow:none!important}
+.btn.gold{background:#9b783d!important}
+input,select,textarea{min-height:49px!important;border:1px solid #cbdcd2!important;border-radius:14px!important;padding:12px 14px!important;background:#fff!important}
+label{font-weight:800}
+table{border:1px solid var(--ra-line)!important;border-radius:16px!important;overflow:hidden}
+th{background:#edf4ef!important;color:var(--ra-primary)!important}
+th,td{padding:13px 15px!important}
+footer{background:transparent}
+
+/* Homepage: strong editorial hero, service navigation and feature hierarchy */
+body:has(.rafiq-reference-hero) .rafiq-reference-hero{
+  position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(189,154,92,.38)!important;
+  border-radius:30px!important;box-shadow:0 24px 60px rgba(15,58,43,.16)!important;
+  background:linear-gradient(135deg,#073f33 0%,#0a6a50 62%,#b4935d 145%)!important;color:#fff!important
+}
+body:has(.rafiq-reference-hero) .rafiq-reference-hero h1,
+body:has(.rafiq-reference-hero) .rafiq-reference-hero h2,
+body:has(.rafiq-reference-hero) .rafiq-reference-hero p{color:inherit}
+body:has(.rafiq-reference-hero) .rafiq-home-cover-picture{border-radius:24px!important;overflow:hidden}
+body:has(.rafiq-reference-hero) .rafiq-home-cover-picture img{width:100%;height:clamp(210px,34vw,430px);object-fit:cover}
+body:has(.rafiq-reference-hero) .hero-logo{max-width:min(170px,38vw);filter:drop-shadow(0 8px 18px rgba(0,0,0,.16))}
+body:has(.rafiq-reference-hero) .rafiq-home-actions{display:flex;flex-wrap:wrap;gap:12px}
+body:has(.rafiq-reference-hero) .rafiq-home-actions .btn{min-width:150px}
+body:has(.rafiq-reference-hero) .service-category-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-block:26px
+}
+body:has(.rafiq-reference-hero) .service-category-grid .service{
+  overflow:hidden;border-radius:22px!important;transition:transform .22s ease,box-shadow .22s ease
+}
+body:has(.rafiq-reference-hero) .service-category-grid .service:hover{transform:translateY(-5px);box-shadow:0 20px 42px rgba(14,54,40,.14)!important}
+body:has(.rafiq-reference-hero) .service-category-grid .service img{width:100%;aspect-ratio:16/10;object-fit:cover}
+body:has(.rafiq-reference-hero) .service-body{padding:18px}
+body:has(.rafiq-reference-hero) .clinical-feature,body:has(.rafiq-reference-hero) .home-knowledge-grid>*{
+  border:1px solid var(--ra-line)!important;border-radius:24px!important;background:#fff!important;
+  box-shadow:0 12px 32px rgba(14,54,40,.08)!important;padding:clamp(18px,3vw,30px)
+}
+body:has(.rafiq-reference-hero) .section-title{margin-block:30px 10px}
+
+/* Four specialty directory pages */
+body:has(#directory) main{max-width:1180px;padding:clamp(14px,3vw,34px)}
+body:has(#directory) .hero{
+  position:relative;overflow:hidden;border-radius:28px!important;padding:clamp(24px,5vw,54px)!important;
+  background:linear-gradient(135deg,#073f33,#0a6b50 72%,#b4935d)!important;color:#fff!important;
+  box-shadow:0 22px 52px rgba(14,54,40,.16)!important
+}
+body:has(#directory) .hero h1,body:has(#directory) .hero h2,
+body:has(#directory) .hero p,body:has(#directory) .hero .eyebrow{color:#fff!important}
+body:has(#directory) .hero .eyebrow{display:inline-flex;padding:6px 12px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.1)}
+body:has(#directory) .hero .actions{gap:12px;margin-top:20px}
+body:has(#directory) .hero .btn{background:#fff!important;color:#075b46!important;box-shadow:none!important}
+body:has(#directory) .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+body:has(#directory) .grid .item{padding:24px!important;min-height:100%;transition:transform .2s ease,box-shadow .2s ease}
+body:has(#directory) .grid .item:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(14,54,40,.12)!important}
+body:has(#directory) .note{padding:18px!important;background:#f0f5f0!important;border:1px solid var(--ra-line)!important}
+
+/* Partner portal: secure workspace and readable sign-in / operational cards */
+body:has(#portal),body:has(#supervisorPortal){background:linear-gradient(180deg,#edf4ef,#f8f8f3)!important}
+body:has(#portal) main,body:has(#supervisorPortal) main{max-width:1160px!important;padding:clamp(14px,3vw,30px)!important}
+body:has(#login) #login,body:has(#supervisorMfaGate) #supervisorMfaGate{
+  max-width:560px;margin:clamp(28px,7vh,76px) auto!important;padding:clamp(22px,4vw,36px)!important;
+  border:1px solid var(--ra-line)!important;border-radius:26px!important;background:#fff!important;
+  box-shadow:0 22px 58px rgba(14,54,40,.12)!important
+}
+body:has(#portal) .card,body:has(#supervisorPortal) .card{padding:clamp(17px,2.5vw,26px)!important}
+body:has(#portal) .stat,body:has(#supervisorPortal) .stat{padding:18px!important;border-radius:18px!important;background:#f5f8f4!important}
+body:has(#portal) .stat b,body:has(#supervisorPortal) .stat b{font-size:clamp(22px,3vw,30px);color:var(--ra-primary)}
+body:has(#portal) .scroll,body:has(#supervisorPortal) .scroll{border:1px solid var(--ra-line);border-radius:16px;background:#fff}
+
+/* Administration: command-center hierarchy without changing data controls */
+body:has(#adminBrandIntro) main{max-width:1480px!important;padding:clamp(12px,2.5vw,30px)!important}
+body:has(#adminBrandIntro) #adminBrandIntro{
+  padding:clamp(18px,3vw,30px)!important;border:1px solid rgba(189,154,92,.3)!important;
+  border-radius:26px!important;background:linear-gradient(135deg,#073f33,#0b644c)!important;color:#fff!important;
+  box-shadow:0 20px 48px rgba(14,54,40,.18)!important
+}
+body:has(#adminBrandIntro) #adminBrandIntro h1,
+body:has(#adminBrandIntro) #adminBrandIntro h2,
+body:has(#adminBrandIntro) #adminBrandIntro p{color:#fff!important}
+body:has(#adminBrandIntro) .admin-nav{padding:10px!important;gap:8px!important}
+body:has(#adminBrandIntro) .admin-nav a{border-radius:12px!important;padding:10px 13px!important;font-weight:800}
+body:has(#adminBrandIntro) .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+body:has(#adminBrandIntro) .stat{padding:18px!important;text-align:right!important;background:linear-gradient(145deg,#fff,#f6faf6)!important}
+body:has(#adminBrandIntro) .stat b{font-size:clamp(22px,2.6vw,32px)!important}
+body:has(#adminBrandIntro) .admin-section{border:1px solid var(--ra-line)!important;border-radius:22px!important;background:#fff!important;padding:clamp(16px,2.5vw,26px)!important;margin-block:18px!important;box-shadow:var(--ra-shadow)!important}
+body:has(#adminBrandIntro) .service-page-head{padding:18px!important;border-radius:17px!important;background:#f0f5f0!important}
+body:has(#adminBrandIntro) .service-subpanel{border:1px solid var(--ra-line)!important;border-radius:17px!important;padding:16px!important;background:#fbfcfa!important}
+body:has(#adminBrandIntro) .report-metric{padding:18px!important}
+body:has(#adminBrandIntro) .table-wrap{border:1px solid var(--ra-line)!important;border-radius:16px!important}
+
+/* Research library: focused search masthead and readable result cards */
+body:has(#researchSearchForm) main{max-width:1120px!important;padding:clamp(14px,3vw,32px)!important}
+body:has(#researchSearchForm) .topbar{padding:10px 14px!important}
+body:has(#researchSearchForm) main>h1{margin-top:30px!important}
+body:has(#researchSearchForm) #researchSearchForm{
+  padding:clamp(20px,4vw,34px)!important;border:1px solid rgba(189,154,92,.32)!important;
+  border-radius:26px!important;background:linear-gradient(145deg,#fff,#eff5ef)!important;
+  box-shadow:var(--ra-shadow)!important
+}
+body:has(#researchSearchForm) #researchResults{gap:16px!important}
+body:has(#researchSearchForm) #researchResults>.result-card{padding:22px!important;min-height:100%}
+
+/* Tablet and phone composition */
+@media(max-width:760px){
+  body{font-size:15px}
+  main{padding:12px!important}
+  .topbar{top:4px;margin-inline:4px}
+  body:has(.rafiq-reference-hero) .service-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  body:has(.rafiq-reference-hero) .service-category-grid .service{border-radius:17px!important}
+  body:has(#directory) .hero{padding:25px 18px!important;border-radius:22px!important}
+  body:has(#directory) .grid{grid-template-columns:1fr;gap:12px}
+  body:has(#directory) .grid .item{padding:18px!important}
+  body:has(#adminBrandIntro) .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  body:has(#adminBrandIntro) .stat{padding:12px!important}
+  body:has(#adminBrandIntro) .admin-nav{position:relative;top:auto;overflow-x:auto;white-space:nowrap}
+  body:has(#adminBrandIntro) table{min-width:680px}
+  body:has(#researchSearchForm) #researchResults{grid-template-columns:1fr!important}
+  body:has(#researchSearchForm) #researchSearchForm{padding:18px!important}
+  body:has(#portal) .grid,body:has(#supervisorPortal) .grid{grid-template-columns:1fr!important}
+  body:has(#login) #login{margin:22px auto!important}
+  .actions{gap:9px}
+  .actions .btn,.actions button.btn{width:100%;min-height:50px}
+}
+@media(min-width:761px) and (max-width:1080px){
+  body:has(.rafiq-reference-hero) .service-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:has(#directory) .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:has(#adminBrandIntro) .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

@@ -18,7 +18,7 @@ const targets = [
 test("premium design system is injected into the nine RAFIQ template pages", () => {
   const build = read("ops/build-cloudflare-pages.sh");
   const css = read("public/css/rafig-premium.css");
-  expect(build).toContain('href="/css/rafig-premium.css?v=1"');
+  expect(build).toContain('href="/css/rafig-premium.css?v=2"');
   expect(build).toContain("RAFIQ premium stylesheet applied to all 9 target pages.");
   expect(css).toContain("--ra-primary:#075b46");
   expect(css).toContain("@media(max-width:760px)");
@@ -50,4 +50,17 @@ test("presentation rollout preserves live scripts, forms, routes and protected a
   expect(redirects).toContain("/join-radiology");
   expect(redirects).toContain("/join-physiotherapy");
   expect(redirects).toContain("/join-medical-equipment");
+});
+test("premium design system defines page-specific layouts for all RAFIQ templates", () => {
+  const css = read("public/css/rafig-premium.css");
+  for (const selector of [
+    ".rafiq-reference-hero",
+    ".service-category-grid",
+    "body:has(#directory)",
+    "body:has(#portal)",
+    "body:has(#adminBrandIntro)",
+    "body:has(#researchSearchForm)",
+    "@media(max-width:760px)"
+  ]) expect(css).toContain(selector);
+  expect(css.length).toBeGreaterThan(12000);
 });
