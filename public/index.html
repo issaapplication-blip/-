@@ -161,21 +161,21 @@ body{padding-bottom:96px}
 }
 /* Keep the white welcome panel limited to the daily welcome message itself. */
 .rafiq-home-intro{
-  display:block!important;width:fit-content!important;
-  max-width:calc(100% - 18px)!important;height:auto!important;min-height:0!important;
-  margin:8px auto 0!important;padding:5px 7px!important;
-  border-radius:12px!important;box-sizing:border-box!important;
+  display:block!important;position:relative!important;clear:both!important;
+  width:fit-content!important;max-width:calc(100% - 24px)!important;
+  height:auto!important;min-height:0!important;box-sizing:border-box!important;
+  margin:12px auto 0!important;padding:9px 15px!important;
+  background:#fff!important;border:1px solid #d8c28d!important;
+  border-radius:14px!important;box-shadow:0 5px 16px rgba(20,70,50,.09)!important;
 }
-.rafiq-home-intro h1,
-.rafiq-home-intro .goldline,
-.rafiq-home-intro .lead,
-.rafiq-home-intro .install-hint{display:none!important}
 .rafiq-home-intro .welcome{
   display:block!important;width:fit-content!important;max-width:100%!important;
   height:auto!important;min-height:0!important;box-sizing:border-box!important;
   white-space:normal!important;overflow-wrap:anywhere!important;
-  margin:0 auto!important;padding:6px 10px!important;
-  font-size:13px!important;line-height:1.5!important;
+  margin:0 auto!important;padding:2px 4px!important;
+  color:#075e43!important;font-family:Arial,Tahoma,sans-serif!important;
+  font-size:clamp(19px,3.2vw,24px)!important;font-weight:900!important;
+  line-height:1.65!important;letter-spacing:0!important;text-align:center!important;
 }
 .rafiq-home-intro p{font-size:clamp(12px,1.4vw,15px)!important;line-height:1.6!important;margin:5px auto!important}
 .rafiq-service-overview{display:block!important}
@@ -260,19 +260,15 @@ body{padding-bottom:96px}
     <source media="(max-width: 1024px)" srcset="/assets/1797600625846.jpg?v=20261218-tablet-cover">
     <img class="hero-logo" src="/assets/1797600634568.jpg?v=20261218-desktop-cover" alt="واجهة منصة رفيق بالصورة الأصلية والشعار داخل المربع الأبيض" fetchpriority="high" decoding="async">
   </picture>
+  <div class="rafiq-home-intro" aria-label="رسالة ترحيب RAFIQ">
+    <div class="welcome" id="dailyWelcome" aria-live="polite">مع رفيق، يصبح الوصول إلى المعلومة أسهل</div>
+  </div>
   <div class="rafiq-home-actions" aria-label="روابط وإجراءات RAFIQ">
     <a class="btn whatsapp" href="https://wa.me/96181506299" target="_blank" rel="noopener">💬 واتساب RAFIQ</a>
     <button class="btn install" id="rafig-install-app" data-rafiq-install type="button" aria-label="تثبيت تطبيق رفيق">📲 تثبيت تطبيق رفيق</button>
     <a class="btn alt explore-link" href="/services.html">استكشف الخدمات</a>
     <a class="btn alt" href="/about-rafiq.html">عن منصة رفيق</a>
     <a class="btn alt" href="/map.html">🗺️ استكشف خريطة لبنان</a>
-  </div>
-  <div class="rafiq-home-intro">
-    <h1>رفيق | RAFIQ</h1>
-    <p class="goldline">نصل بالحب والأمان لرعاية العائلة</p>
-    <div class="welcome" id="dailyWelcome" aria-live="polite"></div>
-    <p class="lead"><strong>RAFIQ | رفيق</strong> منصة لبنانية تهدف إلى تسهيل وصول أكبر عدد ممكن من الأفراد والعائلات والمنتسبين إلى المعلومات والخدمات المتاحة عبر دليل منظم، وبطاقة RAFIQ FAMILY PASS، وخدمة إعداد CV وCover Letter، والمكتبة الطبية والأدوات التوعوية.</p>
-    <p id="installHint" class="small install-hint" hidden></p>
   </div>
 </section>
 
@@ -501,60 +497,12 @@ body{padding-bottom:96px}
   const el=document.getElementById("dailyWelcome");
   if(!el)return;
   const messages={
-    ar:[
-      "أهلًا بكم في رفيق 🌿 نصل إليكم بالمعلومة والخدمة بثقة وأمان.",
-      "رفيق معكم؛ لأن راحة العائلة تبدأ من معلومة واضحة.",
-      "كل يوم فرصة لخطوة أكثر تنظيمًا نحو رعاية أفضل.",
-      "أهلًا بكم في رفيق، حيث تلتقي المعرفة بالخدمة.",
-      "نقرّب المسافة بين العائلة والخدمات التي تبحث عنها.",
-      "مع رفيق، يصبح الوصول إلى المعلومة أسهل.",
-      "رعاية العائلة تبدأ بالاهتمام، وتستمر بالثقة."
-    ],
-    en:[
-      "Welcome to RAFIQ 🌿 Clear information brings families closer to the services they need.",
-      "RAFIQ is with your family, one informed step at a time.",
-      "Every day is a new opportunity to find clearer care information.",
-      "Welcome to RAFIQ, where useful knowledge meets accessible services.",
-      "We help shorten the distance between families and services.",
-      "With RAFIQ, finding reliable information is simpler.",
-      "Family care begins with attention and grows through trust."
-    ],
-    fr:[
-      "Bienvenue chez RAFIQ 🌿 Des informations claires rapprochent les familles des services utiles.",
-      "RAFIQ accompagne votre famille, un pas informé à la fois.",
-      "Chaque jour est une nouvelle occasion de mieux s’orienter.",
-      "Bienvenue chez RAFIQ, où l’information rencontre les services.",
-      "Nous rapprochons les familles des services qu’elles recherchent.",
-      "Avec RAFIQ, trouver une information utile devient plus simple.",
-      "Le soin de la famille commence par l’attention et la confiance."
-    ],
-    it:[
-      "Benvenuti in RAFIQ 🌿 Informazioni chiare avvicinano le famiglie ai servizi utili.",
-      "RAFIQ è accanto alla vostra famiglia, un passo consapevole alla volta.",
-      "Ogni giorno offre una nuova opportunità per orientarsi meglio.",
-      "Benvenuti in RAFIQ, dove conoscenza e servizi si incontrano.",
-      "Avviciniamo le famiglie ai servizi che stanno cercando.",
-      "Con RAFIQ, trovare informazioni utili è più semplice.",
-      "La cura della famiglia inizia con attenzione e fiducia."
-    ],
-    de:[
-      "Willkommen bei RAFIQ 🌿 Klare Informationen bringen Familien näher zu passenden Angeboten.",
-      "RAFIQ begleitet Ihre Familie – Schritt für Schritt und gut informiert.",
-      "Jeder Tag bietet eine neue Möglichkeit, sich besser zu orientieren.",
-      "Willkommen bei RAFIQ, wo Wissen und Dienstleistungen zusammenfinden.",
-      "Wir bringen Familien näher an die gesuchten Angebote.",
-      "Mit RAFIQ finden Sie hilfreiche Informationen einfacher.",
-      "Fürsorge beginnt mit Aufmerksamkeit und wächst durch Vertrauen."
-    ],
-    es:[
-      "Bienvenidos a RAFIQ 🌿 La información clara acerca a las familias a los servicios que necesitan.",
-      "RAFIQ acompaña a su familia, un paso informado a la vez.",
-      "Cada día es una nueva oportunidad para orientarse mejor.",
-      "Bienvenidos a RAFIQ, donde el conocimiento se une a los servicios.",
-      "Acercamos a las familias a los servicios que están buscando.",
-      "Con RAFIQ, encontrar información útil es más sencillo.",
-      "El cuidado familiar comienza con atención y crece con confianza."
-    ]
+    ar:["مع رفيق، يصبح الوصول إلى المعلومة أسهل"],
+    en:["With RAFIQ, finding information is easier."],
+    fr:["Avec RAFIQ, accéder à l’information devient plus facile."],
+    it:["Con RAFIQ, accedere alle informazioni è più facile."],
+    de:["Mit RAFIQ wird der Zugang zu Informationen einfacher."],
+    es:["Con RAFIQ, acceder a la información es más fácil."]
   };
   function render(){
     const lang=(window.RAFIQ_I18N&&window.RAFIQ_I18N.current)||document.documentElement.lang||"ar";
