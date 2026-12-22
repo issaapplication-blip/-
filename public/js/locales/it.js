@@ -469,7 +469,7 @@
     "hospitals.cv": "CV e lettera di presentazione",
     "hospitals.public": "🏛️ Ospedale pubblico",
     "hospitals.private": "🏥 Ospedale privato",
-    "hospitals.source.note": "Fonti dell’elenco: Ministero della Salute Pubblica libanese. La presenza nell’elenco non implica una partnership commerciale, un’approvazione pubblicitaria o un accordo di sconto con RAFIQ.",,
+    "hospitals.source.note": "Fonti dell’elenco: Ministero della Salute Pubblica libanese. La presenza nell’elenco non implica una partnership commerciale, un’approvazione pubblicitaria o un accordo di sconto con RAFIQ.",
     "home.search.open": "Cerca in RAFIQ",
     "home.search.title": "Cerca un servizio o un’informazione",
     "home.search.placeholder": "Inserisci un servizio o un argomento",
