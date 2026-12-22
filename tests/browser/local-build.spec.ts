@@ -91,8 +91,10 @@ test("Spanish locale bundle loads, switches the document to LTR, and translates 
   await page.waitForFunction(() => document.documentElement.lang === "es" && document.documentElement.dir === "ltr");
   await expect(page.locator(".ra-lang-btn")).toContainText("Español");
   await expect(page.locator('[data-bottom-action="services"]')).toBeVisible();
+  await expect(page.locator('#rafiq-service-overview')).toBeVisible();
+  await expect(page.locator('#rafiq-service-overview a[href="/radiology.html"]')).toBeVisible();
   await page.locator('[data-bottom-action="services"]').click();
-  await expect(page.locator('#rafiq-services-dialog a[href="/radiology.html"]')).toBeVisible();
+  await expect(page.locator('#rafiq-services-dialog a[href="/radiology.html"]')).toHaveCount(0);
   await page.locator('[data-bottom-action="language"]').click();
   await expect(page.locator('.ra-lang-menu button[data-lang="es"]')).toBeVisible();
   await page.locator('.ra-lang-menu button[data-lang="es"]').click();
@@ -104,10 +106,14 @@ test("homepage is informational and routes users to all four unchanged specialty
   await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
   await expect(page.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
-  await expect(page.locator("#rafiq-service-overview")).toBeHidden();
+  await expect(page.locator("#rafiq-service-overview")).toBeVisible();
+  await expect(page.locator("#dailyWelcome")).not.toBeEmpty();
+  for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
+    await expect(page.locator('#rafiq-service-overview a[href="' + path + '"]')).toBeVisible();
+  }
   await page.locator('[data-bottom-action="services"]').click();
   for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
-    await expect(page.locator('#rafiq-services-dialog a[href="' + path + '"]')).toBeVisible();
+    await expect(page.locator('#rafiq-services-dialog a[href="' + path + '"]')).toHaveCount(0);
   }
 });
 
