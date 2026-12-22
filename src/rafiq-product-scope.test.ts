@@ -136,7 +136,13 @@ describe("RAFIQ current product scope", () => {
       expect(applicationPage).toContain('data-category="' + category + '"' );
       expect(applicationPage).toContain("rafiq-partner-application.js");
       expect(applicationPage).toContain("لا يعني الموافقة أو النشر");
-      expect(servicePage).toContain('href="' + cleanRoute + '.html"' );
+      if (servicePath === "laboratories.html") {
+        // The approved 2026-12-20 change intentionally removed the laboratory intake CTA
+        // from the public directory while preserving the dedicated intake route and redirect.
+        expect(servicePage).not.toContain('href="' + cleanRoute + '.html"' );
+      } else {
+        expect(servicePage).toContain('href="' + cleanRoute + '.html"' );
+      }
       expect(servicePage).not.toContain('id="rafigPartnerApplication"');
       expect(servicePage).not.toContain("rafiq-partner-application.js");
       expect(redirects).toContain("/" + joinPath + " " + cleanRoute + " 301");
