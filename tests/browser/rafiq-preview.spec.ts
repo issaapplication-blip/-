@@ -71,6 +71,7 @@ test('homepage presents RAFIQ mission, family pass and CV service', async ({ pag
 });
 
 test('homepage search and bottom service navigation expose existing RAFIQ routes', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('rafiq.lang', 'ar'));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('#rafiq-search-open').click();
   await expect(page.locator('#rafiq-search-dialog')).toBeVisible();
@@ -91,4 +92,10 @@ test('homepage share button shares the canonical RAFIQ URL', async ({ page }) =>
   });
   await page.locator('[data-bottom-action="share"]').click();
   await expect.poll(() => page.evaluate(() => (window as any).__rafiqShared?.url)).toBe('https://rafiq-lebanon.pages.dev/');
+});
+test('bottom language control opens the existing six-language selector', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-bottom-action="language"]').click();
+  await expect(page.locator('.topbar .ra-lang-menu')).toBeVisible();
+  await expect(page.locator('.topbar .ra-lang-menu button[data-lang="ar"]')).toBeVisible();
 });
