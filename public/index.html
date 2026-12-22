@@ -100,7 +100,7 @@ a[href="/join-medical-equipment.html"]{display:none!important}
 .topbar{display:contents!important}
 .topbar>.topbar-menu{display:none!important}
 .topbar>.ra-lang{position:fixed!important;left:auto!important;right:12px!important;bottom:82px!important;z-index:10030!important;width:0!important;height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;pointer-events:none!important}
-.topbar>.ra-lang .ra-lang-btn{display:none!important}
+.topbar>.ra-lang .ra-lang-btn{display:inline-flex!important;visibility:hidden!important;position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;pointer-events:none!important}
 .topbar>.ra-lang .ra-lang-menu{position:fixed!important;left:auto!important;right:12px!important;top:auto!important;bottom:82px!important;z-index:10031!important;pointer-events:auto!important}
 #home.rafiq-reference-hero{position:relative;width:calc(100% + 24px);margin:-12px -12px 24px;padding:0;overflow:visible}
 #home .rafiq-home-cover-picture{width:100%;margin:0}
@@ -457,9 +457,9 @@ body{padding-bottom:96px}
   searchInput?.addEventListener('input',renderSearch);
   searchInput?.addEventListener('keydown',function(e){if(e.key==='Enter'){var first=searchResults?.querySelector('a');if(first)first.click();}});
   function showShare(message){if(!shareStatus)return;shareStatus.textContent=message;shareStatus.classList.add('is-visible');setTimeout(function(){shareStatus.classList.remove('is-visible');},2800);}
-  document.querySelectorAll('[data-bottom-action]').forEach(function(button){button.addEventListener('click',async function(){
+  document.querySelectorAll('[data-bottom-action]').forEach(function(button){button.addEventListener('click',async function(event){
     var action=button.getAttribute('data-bottom-action');
-    if(action==='language'){document.querySelector('.ra-lang-btn')?.click();}
+    if(action==='language'){event.stopPropagation();var languageButton=document.querySelector('.ra-lang-btn');if(languageButton)languageButton.click();}
     else if(action==='services'){openDialog(servicesDialog);}
     else if(action==='share'){var url='https://rafiq-lebanon.pages.dev/';try{if(navigator.share){await navigator.share({title:'RAFIQ | رفيق',text:'نصل بالحب والأمان لرعاية العائلة — اكتشف خدمات RAFIQ.',url:url});}else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);showShare('تم نسخ رابط RAFIQ للمشاركة.');}else{window.prompt('انسخ رابط منصة RAFIQ:',url);}}catch(error){if(error&&error.name!=='AbortError')showShare('تعذرت المشاركة التلقائية. يمكنك نسخ رابط المنصة من شريط العنوان.');}}
   });});
