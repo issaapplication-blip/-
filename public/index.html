@@ -97,7 +97,7 @@ a[href="/join-medical-equipment.html"]{display:none!important}
 </style>
 <style id="rafiq-home-navigation-style">
 /* Homepage stays focused: secondary directory and knowledge cards live in the Services menu. */
-.rafiq-service-overview{display:none!important}#pharmacy-directory-feature,#clinical-studies-feature,#elderly-care-feature,#walking-challenge-feature,#research-library-feature,#nutrition-feature,#approved-partner-directory,#approved-announcements{display:none!important}
+#pharmacy-directory-feature,#clinical-studies-feature,#elderly-care-feature,#walking-challenge-feature,#research-library-feature,#nutrition-feature,#approved-partner-directory,#approved-announcements{display:none!important}
 
 /* Requested homepage layout: no top bar; logo cover fills the upper edge. */
 .topbar{display:contents!important}
@@ -149,6 +149,57 @@ body{padding-bottom:96px}
 @media(max-width:720px){body{padding-bottom:90px}.rafiq-cv-prices{grid-template-columns:repeat(2,minmax(0,1fr))}.rafiq-services-list{grid-template-columns:1fr}.rafiq-search-dialog,.rafiq-services-dialog{padding:14px;border-radius:18px}.rafiq-bottom-nav{border-radius:16px 16px 0 0}}
 @media(min-width:721px){.rafiq-bottom-nav{bottom:12px;border:1px solid #d6e5dc;border-radius:18px;padding-bottom:7px}.rafiq-share-status{bottom:82px}}
 @media(prefers-reduced-motion:reduce){.rafiq-share-status{transition:none}}
+</style>
+<style id="rafiq-home-final-adjustments">
+/* Final homepage layout: shorter cover, compact welcome panel, visible 2x2 core services. */
+#home .rafiq-home-cover-picture img{
+  height:clamp(180px,47vw,560px)!important;
+  max-height:560px!important;
+  object-fit:contain!important;
+}
+.rafiq-home-intro{
+  width:min(450px,calc(100% - 24px))!important;
+  max-width:450px!important;
+  margin:10px auto 0!important;
+  padding:9px 12px!important;
+  border-radius:14px!important;
+}
+.rafiq-home-intro h1{font-size:clamp(22px,3.5vw,34px)!important;margin:0 0 4px!important}
+.rafiq-home-intro .goldline{font-size:clamp(15px,2.3vw,20px)!important;margin:4px 0 6px!important}
+.rafiq-home-intro .welcome{margin:4px auto 6px!important;padding:6px 9px!important;font-size:12px!important;line-height:1.5}
+.rafiq-home-intro p{font-size:clamp(12px,1.4vw,15px)!important;line-height:1.6!important;margin:5px auto!important}
+.rafiq-service-overview{display:block!important}
+#rafiq-service-overview .rafiq-service-tiles{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;
+  overflow:visible!important;
+  margin:14px auto 0!important;
+}
+#rafiq-service-overview .rafiq-service-tile{
+  aspect-ratio:1/1!important;
+  min-height:0!important;
+  height:auto!important;
+  padding:clamp(8px,2vw,18px)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  text-align:center!important;
+  border-radius:17px!important;
+}
+#rafiq-service-overview .rafiq-service-icon{width:42px!important;height:42px!important;flex:0 0 42px!important;font-size:24px!important}
+#rafiq-service-overview .rafiq-service-copy{justify-items:center!important;gap:4px!important}
+#rafiq-service-overview .rafiq-service-copy strong{font-size:clamp(12px,1.6vw,16px)!important}
+#rafiq-service-overview .rafiq-service-copy small{font-size:clamp(10px,1.1vw,12px)!important;line-height:1.45!important}
+#rafiq-service-overview .rafiq-service-arrow{display:none!important}
+@media(max-width:520px){
+  .rafiq-home-intro{width:min(450px,calc(100% - 18px))!important;padding:8px 10px!important}
+  #rafiq-service-overview .rafiq-service-tiles{gap:8px!important}
+  #rafiq-service-overview .rafiq-service-tile{padding:8px!important}
+  #rafiq-service-overview .rafiq-service-icon{width:34px!important;height:34px!important;flex-basis:34px!important;font-size:20px!important}
+}
 </style>
 </head>
 <body data-i18n-title="current.site.title">
@@ -205,7 +256,7 @@ body{padding-bottom:96px}
   <div class="rafiq-home-intro">
     <h1>رفيق | RAFIQ</h1>
     <p class="goldline">نصل بالحب والأمان لرعاية العائلة</p>
-    <div class="welcome" id="dailyWelcome" aria-live="polite" data-i18n="home.welcome"></div>
+    <div class="welcome" id="dailyWelcome" aria-live="polite"></div>
     <p class="lead"><strong>RAFIQ | رفيق</strong> منصة لبنانية تهدف إلى تسهيل وصول أكبر عدد ممكن من الأفراد والعائلات والمنتسبين إلى المعلومات والخدمات المتاحة عبر دليل منظم، وبطاقة RAFIQ FAMILY PASS، وخدمة إعداد CV وCover Letter، والمكتبة الطبية والأدوات التوعوية.</p>
     <p id="installHint" class="small install-hint" hidden></p>
   </div>
@@ -398,10 +449,6 @@ body{padding-bottom:96px}
 <div class="rafiq-services-list">
 <div class="rafiq-services-group"><h3>🏥 الخدمات الطبية الأساسية</h3>
 <a href="/hospitals.html">🏥 دليل المستشفيات</a>
-<a href="/laboratories.html">🧪 المختبرات الطبية</a>
-<a href="/radiology.html">🩻 الأشعة والتصوير الطبي</a>
-<a href="/physiotherapy.html">🦿 مراكز العلاج الفيزيائي</a>
-<a href="/medical-equipment.html">🦽 بيع وتأجير المعدات الطبية</a>
 <a href="/pharmacies.html">💊 دليل الأدوية والصيدليات</a>
 </div>
 <div class="rafiq-services-group"><h3>👨‍👩‍👧‍👦 خدمات الأسرة والأفراد</h3>
@@ -438,10 +485,72 @@ body{padding-bottom:96px}
 <script>
 (function(){
   const el=document.getElementById("dailyWelcome");
-  if(el){
-    el.setAttribute("data-i18n","home.welcome");
-    document.dispatchEvent(new CustomEvent("rafiq:i18n:refresh"));
+  if(!el)return;
+  const messages={
+    ar:[
+      "أهلًا بكم في رفيق 🌿 نصل إليكم بالمعلومة والخدمة بثقة وأمان.",
+      "رفيق معكم؛ لأن راحة العائلة تبدأ من معلومة واضحة.",
+      "كل يوم فرصة لخطوة أكثر تنظيمًا نحو رعاية أفضل.",
+      "أهلًا بكم في رفيق، حيث تلتقي المعرفة بالخدمة.",
+      "نقرّب المسافة بين العائلة والخدمات التي تبحث عنها.",
+      "مع رفيق، يصبح الوصول إلى المعلومة أسهل.",
+      "رعاية العائلة تبدأ بالاهتمام، وتستمر بالثقة."
+    ],
+    en:[
+      "Welcome to RAFIQ 🌿 Clear information brings families closer to the services they need.",
+      "RAFIQ is with your family, one informed step at a time.",
+      "Every day is a new opportunity to find clearer care information.",
+      "Welcome to RAFIQ, where useful knowledge meets accessible services.",
+      "We help shorten the distance between families and services.",
+      "With RAFIQ, finding reliable information is simpler.",
+      "Family care begins with attention and grows through trust."
+    ],
+    fr:[
+      "Bienvenue chez RAFIQ 🌿 Des informations claires rapprochent les familles des services utiles.",
+      "RAFIQ accompagne votre famille, un pas informé à la fois.",
+      "Chaque jour est une nouvelle occasion de mieux s’orienter.",
+      "Bienvenue chez RAFIQ, où l’information rencontre les services.",
+      "Nous rapprochons les familles des services qu’elles recherchent.",
+      "Avec RAFIQ, trouver une information utile devient plus simple.",
+      "Le soin de la famille commence par l’attention et la confiance."
+    ],
+    it:[
+      "Benvenuti in RAFIQ 🌿 Informazioni chiare avvicinano le famiglie ai servizi utili.",
+      "RAFIQ è accanto alla vostra famiglia, un passo consapevole alla volta.",
+      "Ogni giorno offre una nuova opportunità per orientarsi meglio.",
+      "Benvenuti in RAFIQ, dove conoscenza e servizi si incontrano.",
+      "Avviciniamo le famiglie ai servizi che stanno cercando.",
+      "Con RAFIQ, trovare informazioni utili è più semplice.",
+      "La cura della famiglia inizia con attenzione e fiducia."
+    ],
+    de:[
+      "Willkommen bei RAFIQ 🌿 Klare Informationen bringen Familien näher zu passenden Angeboten.",
+      "RAFIQ begleitet Ihre Familie – Schritt für Schritt und gut informiert.",
+      "Jeder Tag bietet eine neue Möglichkeit, sich besser zu orientieren.",
+      "Willkommen bei RAFIQ, wo Wissen und Dienstleistungen zusammenfinden.",
+      "Wir bringen Familien näher an die gesuchten Angebote.",
+      "Mit RAFIQ finden Sie hilfreiche Informationen einfacher.",
+      "Fürsorge beginnt mit Aufmerksamkeit und wächst durch Vertrauen."
+    ],
+    es:[
+      "Bienvenidos a RAFIQ 🌿 La información clara acerca a las familias a los servicios que necesitan.",
+      "RAFIQ acompaña a su familia, un paso informado a la vez.",
+      "Cada día es una nueva oportunidad para orientarse mejor.",
+      "Bienvenidos a RAFIQ, donde el conocimiento se une a los servicios.",
+      "Acercamos a las familias a los servicios que están buscando.",
+      "Con RAFIQ, encontrar información útil es más sencillo.",
+      "El cuidado familiar comienza con atención y crece con confianza."
+    ]
+  };
+  function render(){
+    const lang=(window.RAFIQ_I18N&&window.RAFIQ_I18N.current)||document.documentElement.lang||"ar";
+    const list=messages[lang]||messages.ar;
+    const day=Math.floor(Date.now()/86400000);
+    el.textContent=list[((day%list.length)+list.length)%list.length];
   }
+  render();
+  document.addEventListener("rafiq:i18n",render);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)render();});
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
