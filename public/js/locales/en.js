@@ -471,7 +471,24 @@
     "hospitals.cv": "CV & Cover Letter",
     "hospitals.public": "🏛️ Public hospital",
     "hospitals.private": "🏥 Private hospital",
-    "hospitals.source.note": "Directory sources: Lebanese Ministry of Public Health. A listing does not imply a commercial partnership, advertising approval, or discount agreement with RAFIQ.",
+    "hospitals.source.note": "Directory sources: Lebanese Ministry of Public Health. A listing does not imply a commercial partnership, advertising approval, or discount agreement with RAFIQ.",,
+    "home.search.open": "Search RAFIQ",
+    "home.search.title": "Search for a service or information",
+    "home.search.placeholder": "Enter a service or topic",
+    "home.search.empty": "No matching results. Try another term.",
+    "home.services.all": "All RAFIQ services",
+    "home.bottom.language": "Language",
+    "home.bottom.home": "Home",
+    "home.bottom.share": "Share",
+    "home.bottom.services": "Services",
+    "home.mission.title": "One platform for easier access to services and information",
+    "home.mission.lead": "We aim to help as many individuals, families and RAFIQ members as possible by bringing useful services and information together, making it easier to discover available options and contact the relevant providers directly.",
+    "home.mission.scope": "RAFIQ is a Lebanese information and advertising platform connecting visitors with directories of hospitals, laboratories, imaging and radiology centres, physiotherapy centres and medical-equipment providers, as well as the RAFIQ FAMILY PASS, CV and cover-letter preparation, a medical library and educational tools.",
+    "home.family.title": "RAFIQ Annual Family Membership",
+    "home.family.copy": "The RAFIQ FAMILY PASS is an annual family membership designed to make it easier to access benefits offered by partner providers in the RAFIQ network. It covers all family members with no numerical limit. Use of each benefit remains subject to the participating centre’s approved terms.",
+    "home.cv.title": "Professional CV and Cover Letter Preparation",
+    "home.cv.lead": "RAFIQ helps present your experience and skills professionally, with documents prepared in Arabic and English and delivered in PDF and Word formats.",
+    "home.cv.cta": "📄 Service details and CV request"
   };
 
   RAFIQ_I18N.register('en', dict);
