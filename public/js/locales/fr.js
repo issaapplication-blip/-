@@ -470,6 +470,23 @@
     "hospitals.public": "🏛️ Hôpital public",
     "hospitals.private": "🏥 Hôpital privé",
     "hospitals.source.note": "Sources du répertoire : ministère libanais de la Santé publique. Une inscription ne signifie pas un partenariat commercial, une approbation publicitaire ou un accord de réduction avec RAFIQ.",
+    "home.search.open": "Rechercher sur RAFIQ",
+    "home.search.title": "Rechercher un service ou une information",
+    "home.search.placeholder": "Saisissez un service ou un sujet",
+    "home.search.empty": "Aucun résultat correspondant. Essayez un autre terme.",
+    "home.services.all": "Tous les services RAFIQ",
+    "home.bottom.language": "Langues",
+    "home.bottom.home": "Accueil",
+    "home.bottom.share": "Partager",
+    "home.bottom.services": "Services",
+    "home.mission.title": "Une plateforme pour faciliter l’accès aux services et aux informations",
+    "home.mission.lead": "Nous souhaitons aider le plus grand nombre possible de personnes, de familles et de membres de RAFIQ en réunissant des services et des informations utiles au même endroit, afin de faciliter la découverte des options disponibles et le contact direct avec les organismes concernés.",
+    "home.mission.scope": "RAFIQ est une plateforme libanaise d’information et de publicité qui donne accès aux répertoires des hôpitaux, laboratoires, centres d’imagerie et de radiologie, centres de physiothérapie et fournisseurs d’équipements médicaux, ainsi qu’à la carte RAFIQ FAMILY PASS, au service de CV et lettre de motivation, à une bibliothèque médicale et à des outils éducatifs.",
+    "home.family.title": "Adhésion familiale annuelle RAFIQ",
+    "home.family.copy": "La carte RAFIQ FAMILY PASS est une adhésion familiale annuelle conçue pour faciliter l’accès aux avantages proposés par les partenaires du réseau RAFIQ. Elle couvre tous les membres de la famille sans limite numérique. Chaque avantage reste soumis aux conditions approuvées du centre partenaire.",
+    "home.cv.title": "Préparation professionnelle de CV et lettre de motivation",
+    "home.cv.lead": "RAFIQ vous aide à présenter votre expérience et vos compétences de manière professionnelle, avec des documents en arabe et en anglais aux formats PDF et Word.",
+    "home.cv.cta": "📄 Détails du service et demande de CV"
   };
 
   RAFIQ_I18N.register('fr', dict);

@@ -59,3 +59,43 @@ test('admin install control responds without requiring an admin login', async ({
   await button.click();
   await expect(page.locator('#installHint')).toBeVisible();
 });
+
+test('homepage presents RAFIQ mission, family pass and CV service', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#rafiq-platform-purpose')).toBeVisible();
+  await expect(page.locator('#rafiq-family-membership')).toBeVisible();
+  await expect(page.locator('#rafiq-family-membership img[alt*="FAMILY PASS"]')).toBeVisible();
+  await expect(page.locator('#cv-service a[href="/caregivers.html#cv-service"]')).toBeVisible();
+  await expect(page.locator('#cv-service')).toContainText('$25');
+  await expect(page.locator('#cv-service')).toContainText('$35');
+});
+
+test('homepage search and bottom service navigation expose existing RAFIQ routes', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('rafiq.lang', 'ar'));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#rafiq-search-open').click();
+  await expect(page.locator('#rafiq-search-dialog')).toBeVisible();
+  await page.locator('#rafiq-search-input').fill('المختبرات');
+  await expect(page.locator('#rafiq-search-results a[href="/laboratories.html"]').first()).toBeVisible();
+  await page.locator('[data-close-dialog="rafiq-search-dialog"]').click();
+  await page.locator('[data-bottom-action="services"]').click();
+  await expect(page.locator('#rafiq-services-dialog')).toBeVisible();
+  for (const route of ['/laboratories.html', '/radiology.html', '/physiotherapy.html', '/medical-equipment.html', '/caregivers.html#cv-service', '/research-library.html']) {
+    await expect(page.locator('#rafiq-services-dialog a[href="' + route + '"]')).toHaveCount(1);
+  }
+});
+
+test('homepage share button shares the canonical RAFIQ URL', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (data: ShareData) => { (window as any).__rafiqShared = data; } });
+  });
+  await page.locator('[data-bottom-action="share"]').click();
+  await expect.poll(() => page.evaluate(() => (window as any).__rafiqShared?.url)).toBe('https://rafiq-lebanon.pages.dev/');
+});
+test('bottom language control opens the existing six-language selector', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-bottom-action="language"]').click();
+  await expect(page.locator('.topbar .ra-lang-menu')).toBeVisible();
+  await expect(page.locator('.topbar .ra-lang-menu button[data-lang="ar"]')).toBeVisible();
+});

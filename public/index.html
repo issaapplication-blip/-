@@ -7,13 +7,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="RAFIQ | رفيق — دليل الخدمات والمراكز الطبية في لبنان، والمكتبة الطبية والعلمية للبحث في الأبحاث المنشورة.">
+<meta name="description" content="RAFIQ | رفيق — منصة معلوماتية وإعلانية لتسهيل الوصول إلى الخدمات الطبية المعتمدة، وبطاقة الأسرة، وخدمة CV وCover Letter، والمكتبة الطبية.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://rafiq-lebanon.pages.dev/">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="RAFIQ | رفيق — نصل بالحب والأمان لرعاية العائلة">
-<meta property="og:description" content="اكتشف الأبحاث الطبية المنشورة عبر المكتبة الطبية والعلمية، إلى جانب دليل المراكز والخدمات الطبية من RAFIQ في لبنان.">
+<meta property="og:description" content="اكتشف دليل الخدمات الطبية، ومزايا بطاقة RAFIQ FAMILY PASS، وخدمة إعداد CV وCover Letter، والمكتبة الطبية والأدوات التوعوية.">
 <meta property="og:url" content="https://rafiq-lebanon.pages.dev/">
 <meta property="og:site_name" content="RAFIQ | رفيق">
 <meta property="og:locale" content="ar_LB">
@@ -26,7 +26,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/assets/rafig-logo.png?v=20261005-logo" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>RAFIQ | رفيق — دليل المراكز الطبية في لبنان</title>
+<title>RAFIQ | رفيق — منصة الخدمات والمعلومات في لبنان</title>
 <style>
 :root{--green:#087f58;--green2:#0a9a6b;--ink:#17372d;--muted:#61736c;--gold:#b88a22;--bg:#f3f8f5;--line:#dbe9e2}
 *{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(180deg,#eef7f3 0,#f8fbf9 38%,#f3f8f5 100%);color:var(--ink);font-family:Arial,Tahoma,sans-serif;line-height:1.75;overflow-x:hidden}main{width:min(1180px,100%);margin:auto;padding:12px}
@@ -95,6 +95,61 @@ a[href="/join-medical-equipment.html"]{display:none!important}
 @media(min-width:1100px){.rafiq-home-actions{gap:14px;margin-top:20px}}
 
 </style>
+<style id="rafiq-home-navigation-style">
+/* Homepage stays focused: secondary directory and knowledge cards live in the Services menu. */
+.rafiq-service-overview{display:none!important}#pharmacy-directory-feature,#clinical-studies-feature,#elderly-care-feature,#walking-challenge-feature,#research-library-feature,#nutrition-feature,#approved-partner-directory,#approved-announcements{display:none!important}
+
+/* Requested homepage layout: no top bar; logo cover fills the upper edge. */
+.topbar{display:contents!important}
+.topbar>.topbar-menu{display:none!important}
+.topbar>.ra-lang{position:fixed!important;left:auto!important;right:12px!important;bottom:82px!important;z-index:10030!important;width:0!important;height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;pointer-events:none!important}
+.topbar>.ra-lang .ra-lang-btn{display:inline-flex!important;visibility:hidden!important;position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;pointer-events:none!important}
+.topbar>.ra-lang .ra-lang-menu{position:fixed!important;left:auto!important;right:12px!important;top:auto!important;bottom:82px!important;z-index:10031!important;pointer-events:auto!important}
+#home.rafiq-reference-hero{position:relative;width:calc(100% + 24px);margin:-12px -12px 24px;padding:0;overflow:visible}
+#home .rafiq-home-cover-picture{width:100%;margin:0}
+#home .rafiq-home-cover-picture img{display:block;width:100%;max-width:none;height:auto;max-height:none;object-fit:contain;object-position:center;margin:0;border-radius:0}
+.rafiq-hero-controls{position:absolute;z-index:30;top:12px;left:12px;right:12px;display:flex;align-items:flex-start;justify-content:flex-start;gap:10px;direction:ltr;pointer-events:none}
+.rafiq-floating-control{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 14px;border:1px solid rgba(207,227,218,.95);border-radius:13px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(10,50,35,.15);color:#087f58;text-decoration:none;font:800 14px Arial,Tahoma,sans-serif;cursor:pointer;pointer-events:auto}
+.rafiq-floating-control span:first-child{font-size:22px;line-height:1}
+.rafiq-bottom-nav [data-bottom-action="language"]{direction:rtl}
+@media(max-width:720px){
+ body{padding-bottom:90px}
+ #home.rafiq-reference-hero{width:calc(100% + 14px);margin:-7px -7px 18px}
+ .rafiq-hero-controls{top:9px;left:9px;right:9px}
+ .rafiq-floating-control{min-height:42px;padding:8px 11px;font-size:13px}
+}
+body{padding-bottom:96px}
+#rafiq-search-open{order:2!important;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 13px;border:1px solid #cfe3da;border-radius:12px;background:#f3faf6;color:#087f58;font:700 14px Arial,Tahoma,sans-serif;cursor:pointer}
+#rafiq-search-open span:first-child{font-size:23px;line-height:1}
+.topbar>.ra-lang{order:3!important}
+.rafiq-mission-card{border:1px solid #cfe5d8;background:linear-gradient(135deg,#fff 0%,#f0faf4 62%,#fff9e9 100%);text-align:center}
+.rafiq-mission-lead{max-width:900px;margin:14px auto;color:#244b3d;font-size:clamp(17px,2.2vw,21px);font-weight:700;line-height:1.9}
+.rafiq-cv-feature{border:2px solid #d6bd77;background:linear-gradient(135deg,#fffdf6,#fff8e7)}
+.rafiq-cv-prices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0}
+.rafiq-cv-prices>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:14px 8px;border:1px solid #e8d9ad;border-radius:14px;background:#fff}
+.rafiq-cv-prices span{font-size:13px;font-weight:800;text-align:center}
+.rafiq-cv-prices strong{font-size:23px;color:#745719}
+.rafiq-cv-prices small{font-size:12px;color:#66736b}
+.rafiq-search-dialog,.rafiq-services-dialog{width:min(620px,calc(100% - 24px));max-height:min(82vh,760px);margin:auto;border:1px solid #d7e6dd;border-radius:20px;padding:18px;background:#fff;color:#17372d;box-shadow:0 24px 70px rgba(0,0,0,.24)}
+.rafiq-search-dialog::backdrop,.rafiq-services-dialog::backdrop{background:rgba(12,35,27,.48);backdrop-filter:blur(3px)}
+.rafiq-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.rafiq-dialog-head h2{margin:0;color:#087f58;font-size:21px}
+.rafiq-dialog-close{width:40px;height:40px;border:0;border-radius:12px;background:#edf6f2;color:#087f58;font-size:27px;cursor:pointer}
+#rafiq-search-input{width:100%;min-height:50px;border:1px solid #cbded3;border-radius:13px;padding:10px 13px;font:inherit;font-size:16px;outline-color:#087f58}
+.rafiq-search-results{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px;max-height:55vh;overflow:auto}
+.rafiq-search-results a,.rafiq-services-list a{display:block;padding:11px 13px;border:1px solid #e1ece6;border-radius:12px;background:#f8fcf9;color:#174936;text-decoration:none;font-weight:800}
+.rafiq-search-results a:hover,.rafiq-services-list a:hover{background:#eaf5ef;border-color:#bcdacb}
+.rafiq-services-list{display:grid;grid-template-columns:1fr;gap:12px;max-height:65vh;overflow:auto}.rafiq-services-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rafiq-services-group h3{grid-column:1/-1;margin:4px 0;color:#087f58;font-size:15px;border-bottom:1px solid #e1ece6;padding-bottom:5px}
+.rafiq-bottom-nav{position:fixed;z-index:10010;left:50%;bottom:0;transform:translateX(-50%);width:min(760px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px));border:1px solid #d6e5dc;border-bottom:0;border-radius:18px 18px 0 0;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);box-shadow:0 -8px 30px rgba(20,70,50,.12)}
+.rafiq-bottom-nav a,.rafiq-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:54px;padding:5px 3px;border:0;border-radius:12px;background:transparent;color:#315548;text-decoration:none;font:700 12px Arial,Tahoma,sans-serif;cursor:pointer}
+.rafiq-bottom-nav a[aria-current=page],.rafiq-bottom-nav button:active{background:#eaf5ef;color:#087f58}
+.rafiq-bottom-nav span:first-child{font-size:21px;line-height:1.2}
+.rafiq-share-status{position:fixed;z-index:10011;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:90vw;padding:8px 13px;border-radius:12px;background:#17372d;color:#fff;font-size:13px;text-align:center;box-shadow:0 6px 20px #0002;opacity:0;pointer-events:none;transition:opacity .2s}
+.rafiq-share-status.is-visible{opacity:1}
+@media(max-width:720px){body{padding-bottom:90px}.rafiq-cv-prices{grid-template-columns:repeat(2,minmax(0,1fr))}.rafiq-services-list{grid-template-columns:1fr}.rafiq-search-dialog,.rafiq-services-dialog{padding:14px;border-radius:18px}.rafiq-bottom-nav{border-radius:16px 16px 0 0}}
+@media(min-width:721px){.rafiq-bottom-nav{bottom:12px;border:1px solid #d6e5dc;border-radius:18px;padding-bottom:7px}.rafiq-share-status{bottom:82px}}
+@media(prefers-reduced-motion:reduce){.rafiq-share-status{transition:none}}
+</style>
 </head>
 <body data-i18n-title="current.site.title">
 <main>
@@ -128,9 +183,13 @@ a[href="/join-medical-equipment.html"]{display:none!important}
 <a href="/faq.html">الأسئلة الشائعة</a>
 </div>
 </details>
+
 </header>
 
 <section class="rafiq-reference-hero" id="home" aria-label="الواجهة الرئيسية لمنصة رفيق">
+  <div class="rafiq-hero-controls" aria-label="أدوات الوصول السريع">
+    <button class="rafiq-floating-control rafiq-floating-search" id="rafiq-search-open" type="button" aria-label="البحث في خدمات RAFIQ"><span aria-hidden="true">⌕</span><span data-i18n="home.search.open">ابحث في RAFIQ</span></button>
+  </div>
   <picture class="rafiq-home-cover-picture">
     <source media="(max-width: 600px)" srcset="/assets/1797596663414.jpg?v=20261218-mobile-cover">
     <source media="(max-width: 1024px)" srcset="/assets/1797600625846.jpg?v=20261218-tablet-cover">
@@ -147,9 +206,79 @@ a[href="/join-medical-equipment.html"]{display:none!important}
     <h1>رفيق | RAFIQ</h1>
     <p class="goldline">نصل بالحب والأمان لرعاية العائلة</p>
     <div class="welcome" id="dailyWelcome" aria-live="polite" data-i18n="home.welcome"></div>
-    <p class="lead"><strong>دليل RAFIQ للمراكز والخدمات الطبية في لبنان</strong> يعرّفك بالمستشفيات، والمختبرات، ومراكز الأشعة والتصوير، والعلاج الفيزيائي، وموردي المعدات الطبية. لكل فئة صفحة مستقلة؛ وتُضاف بيانات الجهات والإعلانات بعد التحقق وموافقة الإدارة.</p>
+    <p class="lead"><strong>RAFIQ | رفيق</strong> منصة لبنانية تهدف إلى تسهيل وصول أكبر عدد ممكن من الأفراد والعائلات والمنتسبين إلى المعلومات والخدمات المتاحة عبر دليل منظم، وبطاقة RAFIQ FAMILY PASS، وخدمة إعداد CV وCover Letter، والمكتبة الطبية والأدوات التوعوية.</p>
     <p id="installHint" class="small install-hint" hidden></p>
   </div>
+</section>
+
+<section class="card rafiq-mission-card" id="rafiq-platform-purpose" aria-labelledby="rafiq-mission-title">
+<span class="clinical-kicker">🌿 RAFIQ | رفيق — رسالتنا</span>
+<h2 class="section-title" id="rafiq-mission-title" data-i18n="home.mission.title">منصة واحدة لتسهيل الوصول إلى الخدمات والمعلومات</h2>
+<p class="rafiq-mission-lead" data-i18n="home.mission.lead">نسعى إلى مساعدة أكبر عدد ممكن من الأفراد والعائلات والمنتسبين إلى RAFIQ، عبر جمع الخدمات والمعلومات المفيدة في مكان واحد، وتسهيل اكتشاف الخيارات المتاحة والتواصل المباشر مع الجهات المعنية.</p>
+<p class="section-sub" data-i18n="home.mission.scope">RAFIQ منصة لبنانية معلوماتية وإعلانية تربط الزائر بدليل المستشفيات والمختبرات ومراكز الأشعة والتصوير والعلاج الفيزيائي وموردي المعدات الطبية، إلى جانب بطاقة RAFIQ FAMILY PASS وخدمة إعداد السيرة الذاتية وخطاب التقديم والمكتبة الطبية والأدوات التوعوية.</p>
+<div class="clinical-benefits">
+<div class="clinical-benefit"><strong>🔎 الوصول للمعلومة</strong><span>تنظيم الخدمات والأدلة والمناطق في صفحات واضحة يسهل البحث فيها.</span></div>
+<div class="clinical-benefit"><strong>🤝 دعم العائلات والمنتسبين</strong><span>تسهيل الوصول إلى الجهات والمزايا والخدمات المتاحة وفق شروط كل جهة.</span></div>
+<div class="clinical-benefit"><strong>📚 المعرفة والفرص</strong><span>إتاحة مكتبة طبية وأدوات توعوية وخدمة مستقلة لإعداد CV وCover Letter.</span></div>
+</div>
+<p class="clinical-note">تُعرض بيانات الجهات والإعلانات والعروض بعد مراجعة إدارة RAFIQ. المنصة دليل معلوماتي وليست جهة حجز أو مقدّم خدمة طبية، ويجب تأكيد التوفر والتكلفة والتفاصيل مباشرة مع الجهة.</p>
+<div class="clinical-cta"><a class="btn" href="/services.html">استكشف دليل الخدمات</a><a class="btn alt" href="/about-rafiq.html">تعرف إلى أهداف RAFIQ</a></div>
+</section>
+
+<section class="card rafiq-service-overview" id="rafiq-service-overview" aria-labelledby="rafiq-service-overview-title">
+  <div class="rafiq-service-overview-head">
+    <div><h2 class="section-title" id="rafiq-service-overview-title">خدمات RAFIQ</h2><p class="section-sub">الصفحة الرئيسية للتعريف والإرشاد فقط. لا تُرسل منها طلبات انضمام أو نماذج تسجيل؛ لكل اختصاص صفحته المستقلة، وتخضع بيانات الجهات لمراجعة الإدارة قبل اعتمادها ونشرها.</p></div>
+    <span class="rafiq-service-review-note">الجهات تُنشر بعد مراجعة الإدارة</span>
+  </div>
+  <div class="grid service-category-grid rafiq-service-tiles">
+    <a class="rafiq-service-tile" href="/laboratories.html"><span class="rafiq-service-icon" aria-hidden="true">🧪</span><span class="rafiq-service-copy"><strong>المختبرات الطبية</strong><small>تحاليل الدم والفحوص المخبرية والتخصصية.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
+    <a class="rafiq-service-tile" href="/radiology.html"><span class="rafiq-service-icon" aria-hidden="true">🩻</span><span class="rafiq-service-copy"><strong>التصوير الطبي</strong><small>الأشعة والسونار والطبقي والرنين حسب التوفر.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
+    <a class="rafiq-service-tile" href="/physiotherapy.html"><span class="rafiq-service-icon" aria-hidden="true">🦿</span><span class="rafiq-service-copy"><strong>العلاج الفيزيائي</strong><small>التأهيل الحركي واستعادة الحركة والتوازن.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
+    <a class="rafiq-service-tile" href="/medical-equipment.html"><span class="rafiq-service-icon" aria-hidden="true">🦽</span><span class="rafiq-service-copy"><strong>المعدات الطبية</strong><small>الأجهزة والمستلزمات للبيع أو التأجير.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
+  </div>
+  <p class="rafiq-service-overview-foot">المعلومات للتعريف فقط؛ تحقق مباشرة من الجهة بشأن التوفر والتكلفة والتفاصيل الطبية. لا تُرسل طلبات انضمام من الصفحة الرئيسية.</p>
+</section>
+
+<section class="card rafiq-membership-ad" id="rafiq-family-membership" aria-labelledby="rafiq-family-membership-title">
+  <div class="member-ad-head">
+    <img src="/assets/rafig-logo.png?v=20261005-logo" alt="شعار RAFIQ | رفيق" width="100" height="100">
+    <h2 id="rafiq-family-membership-title" data-i18n="home.family.title">عضوية رفيق العائلية السنوية</h2>
+  </div>
+  <figure class="member-card-reference">
+    <img src="/assets/1797537132635.jpg?v=20261218-family-card" alt="الصورة المرجعية لبطاقة RAFIQ FAMILY PASS بوجهيها" loading="lazy" decoding="async">
+    <figcaption>صورة تعريفية للبطاقة فقط. رقم العضوية والتواريخ ورمز QR الظاهرة داخل الصورة عناصر توضيحية، ولا تمثل عضوية نشطة أو رمزاً صالحاً للتحقق أو الاسترداد.</figcaption>
+  </figure>
+  <p class="member-ad-copy" data-i18n="home.family.copy">بطاقة RAFIQ FAMILY PASS هي عضوية عائلية سنوية صُممت لتسهيل الاستفادة من المزايا التي تقدمها الجهات الشريكة ضمن شبكة RAFIQ. تشمل البطاقة أفراد الأسرة دون حدّ عددي، وتبقى الاستفادة خاضعة لشروط كل مركز شريك واتفاقه المعتمد.</p>
+  <div class="clinical-benefits">
+    <div class="clinical-benefit"><strong>👨‍👩‍👧‍👦 عضوية عائلية</strong><span>تشمل جميع أفراد الأسرة دون حدّ عددي.</span></div>
+    <div class="clinical-benefit"><strong>📅 مدة سنوية</strong><span>تستمر العضوية والمزايا خلال مدة الاشتراك السنوي.</span></div>
+    <div class="clinical-benefit"><strong>🤝 مزايا الشركاء</strong><span>تُحدد الاستفادة وفق الخدمات والشروط المعتمدة لدى كل مركز شريك.</span></div>
+  </div>
+  <div class="member-ad-actions">
+    <a class="btn" href="/services.html">استعراض خدمات RAFIQ</a>
+    <a class="btn alt" href="/faq.html">تفاصيل العضوية والشروط</a>
+  </div>
+  <p class="small" style="text-align:center;margin:12px 0 0">عرض تعريفي فقط؛ لا توجد بيانات عضو أو QR فعلي في هذه الصفحة.</p>
+</section>
+
+
+<section class="card rafiq-cv-feature" id="cv-service" aria-labelledby="rafiq-cv-title">
+<span class="clinical-kicker">📄 خدمة مستقلة للأفراد</span>
+<h2 class="section-title" id="rafiq-cv-title" data-i18n="home.cv.title">إعداد CV احترافي وCover Letter</h2>
+<p class="section-sub" data-i18n="home.cv.lead">يساعدك RAFIQ على تقديم خبراتك ومهاراتك بصورة مهنية ومنظمة، مع إعداد المستندات بالعربية والإنجليزية وبصيغتي PDF وWord.</p>
+<div class="clinical-benefits">
+<div class="clinical-benefit"><strong>✍️ إعداد مهني</strong><span>تصميم واضح ومراجعة لغوية وتنسيقية للمعلومات التي تقدمها.</span></div>
+<div class="clinical-benefit"><strong>🎯 حسب الوظيفة</strong><span>تنظيم المحتوى ليتناسب مع الوظيفة المستهدفة وتحسين قابلية القراءة بواسطة ATS.</span></div>
+<div class="clinical-benefit"><strong>🌐 لغتان وملفات</strong><span>العربية والإنجليزية، مع تسليم PDF وWord وفق الخدمة المتفق عليها.</span></div>
+</div>
+<div class="rafiq-cv-prices">
+<div><span>CV احترافي</span><strong>$25</strong><small>بدلاً من $35</small></div>
+<div><span>Cover Letter</span><strong>$10</strong><small>بدلاً من $16</small></div>
+<div><span>CV + Cover Letter</span><strong>$35</strong><small>بدلاً من $51</small></div>
+<div><span>لغة إضافية للـCV</span><strong>+$20</strong><small>بدلاً من +$28</small></div>
+</div>
+<p class="clinical-note">تُبنى المستندات على المعلومات التي يزودنا بها صاحب الطلب فقط؛ لا تُضاف خبرات أو شهادات أو مؤهلات غير مقدمة. يبدأ العمل بعد مراجعة الإدارة وتأكيد الدفع المسبق عبر Whish Money. لا ترسل مستنداتك الشخصية قبل تأكيد الإدارة.</p>
+<div class="clinical-cta"><a class="btn" href="/caregivers.html#cv-service" data-i18n="home.cv.cta">📄 تفاصيل الخدمة وطلب إعداد CV</a></div>
 </section>
 
 <section class="card clinical-feature" id="pharmacy-directory-feature" aria-labelledby="pharmacy-directory-title">
@@ -202,49 +331,6 @@ a[href="/join-medical-equipment.html"]{display:none!important}
     <a class="btn alt" href="https://instingo.de/" target="_blank" rel="noopener noreferrer">🌐 زيارة Instingo</a>
   </div>
   <p class="clinical-note">الربط الحالي رابط خارجي فقط. لا يرسل RAFIQ بيانات الخطوات أو بيانات الأجهزة أو المعلومات الصحية إلى Instingo. تحقق من الأسعار وشروط المشاركة على موقع المزوّد قبل التسجيل.</p>
-</section>
-
-<section class="card rafiq-service-overview" id="rafiq-service-overview" aria-labelledby="rafiq-service-overview-title">
-  <div class="rafiq-service-overview-head">
-    <div><h2 class="section-title" id="rafiq-service-overview-title">خدمات RAFIQ</h2><p class="section-sub">الصفحة الرئيسية للتعريف والإرشاد فقط. لا تُرسل منها طلبات انضمام أو نماذج تسجيل؛ لكل اختصاص صفحته المستقلة، وتخضع بيانات الجهات لمراجعة الإدارة قبل اعتمادها ونشرها.</p></div>
-    <span class="rafiq-service-review-note">الجهات تُنشر بعد مراجعة الإدارة</span>
-  </div>
-  <div class="grid service-category-grid rafiq-service-tiles">
-    <a class="rafiq-service-tile" href="/laboratories.html"><span class="rafiq-service-icon" aria-hidden="true">🧪</span><span class="rafiq-service-copy"><strong>المختبرات الطبية</strong><small>تحاليل الدم والفحوص المخبرية والتخصصية.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
-    <a class="rafiq-service-tile" href="/radiology.html"><span class="rafiq-service-icon" aria-hidden="true">🩻</span><span class="rafiq-service-copy"><strong>التصوير الطبي</strong><small>الأشعة والسونار والطبقي والرنين حسب التوفر.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
-    <a class="rafiq-service-tile" href="/physiotherapy.html"><span class="rafiq-service-icon" aria-hidden="true">🦿</span><span class="rafiq-service-copy"><strong>العلاج الفيزيائي</strong><small>التأهيل الحركي واستعادة الحركة والتوازن.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
-    <a class="rafiq-service-tile" href="/medical-equipment.html"><span class="rafiq-service-icon" aria-hidden="true">🦽</span><span class="rafiq-service-copy"><strong>المعدات الطبية</strong><small>الأجهزة والمستلزمات للبيع أو التأجير.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
-  </div>
-  <p class="rafiq-service-overview-foot">المعلومات للتعريف فقط؛ تحقق مباشرة من الجهة بشأن التوفر والتكلفة والتفاصيل الطبية. لا تُرسل طلبات انضمام من الصفحة الرئيسية.</p>
-</section>
-
-<section class="card rafiq-membership-ad" id="rafiq-family-membership" aria-labelledby="rafiq-family-membership-title">
-  <div class="member-ad-head">
-    <img src="/assets/rafig-logo.png?v=20261005-logo" alt="شعار RAFIQ | رفيق" width="100" height="100">
-    <h2 id="rafiq-family-membership-title">عضوية رفيق العائلية السنوية</h2>
-  </div>
-  <figure class="member-card-reference">
-    <img src="/assets/1797537132635.jpg?v=20261218-family-card" alt="الصورة المرجعية لبطاقة RAFIQ FAMILY PASS بوجهيها" loading="lazy" decoding="async">
-    <figcaption>صورة تعريفية للبطاقة فقط. رقم العضوية والتواريخ ورمز QR الظاهرة داخل الصورة عناصر توضيحية، ولا تمثل عضوية نشطة أو رمزاً صالحاً للتحقق أو الاسترداد.</figcaption>
-  </figure>
-  <p class="member-ad-copy">تشمل بطاقة RAFIQ FAMILY PASS جميع أفراد الأسرة دون حدّ عددي، وتستمر المزايا حتى انتهاء الاشتراك السنوي، وفق الشروط المعتمدة لدى كل مركز شريك.</p>
-  <div class="member-ad-actions">
-    <a class="btn" href="/services.html">استعراض خدمات RAFIQ</a>
-    <a class="btn alt" href="/faq.html">تفاصيل العضوية</a>
-  </div>
-  <p class="small" style="text-align:center;margin:12px 0 0">عرض تعريفي فقط؛ لا توجد بيانات عضو أو QR فعلي في هذه الصفحة.</p>
-</section>
-
-
-<section class="card" id="cv-service" style="border:3px solid #b88a22;background:linear-gradient(135deg,#fffdf4,#fff8e6);padding:28px 20px">
-<h2 class="section-title" style="font-size:clamp(28px,4vw,40px);color:#745719">📄 خدمة إعداد الـCV من RAFIQ</h2>
-<p class="section-sub">إعداد ملف مهني واضح ومرتب للباحثين عن فرص العمل.</p>
-<div class="welcome-box" style="text-align:center">
-<h3>CV احترافي + Cover Letter</h3>
-<p><strong>CV: 25$</strong> · <strong>Cover Letter: 10$</strong> · <strong>الباقة: 35$</strong></p>
-<p>إضافة لغة أخرى متاحة حسب الخدمة المطلوبة.</p>
-
-</div>
 </section>
 
 <section class="card clinical-feature" id="research-library-feature" aria-labelledby="research-library-title">
@@ -300,8 +386,54 @@ a[href="/join-medical-equipment.html"]{display:none!important}
 <p class="small">© RAFIQ | رفيق · issaapplication@gmail.com</p>
 </section>
 
+<dialog class="rafiq-search-dialog" id="rafiq-search-dialog" aria-labelledby="rafiq-search-title">
+<div class="rafiq-dialog-head"><h2 id="rafiq-search-title" data-i18n="home.search.title">ابحث عن خدمة أو معلومة</h2><button type="button" class="rafiq-dialog-close" data-close-dialog="rafiq-search-dialog" aria-label="إغلاق">×</button></div>
+<label class="sr-only" for="rafiq-search-input" data-i18n="home.search.placeholder">اكتب اسم الخدمة أو المعلومة</label>
+<input id="rafiq-search-input" type="search" autocomplete="off" placeholder="اكتب اسم الخدمة أو المعلومة" data-i18n-placeholder="home.search.placeholder">
+<ul id="rafiq-search-results" class="rafiq-search-results" aria-live="polite"></ul>
+<p class="small" id="rafiq-search-empty" hidden data-i18n="home.search.empty">لا توجد نتائج مطابقة. جرّب كلمة أخرى.</p>
+</dialog>
+<dialog class="rafiq-services-dialog" id="rafiq-services-dialog" aria-labelledby="rafiq-services-title">
+<div class="rafiq-dialog-head"><h2 id="rafiq-services-title" data-i18n="home.services.all">جميع خدمات RAFIQ</h2><button type="button" class="rafiq-dialog-close" data-close-dialog="rafiq-services-dialog" aria-label="إغلاق">×</button></div>
+<div class="rafiq-services-list">
+<div class="rafiq-services-group"><h3>🏥 الخدمات الطبية الأساسية</h3>
+<a href="/hospitals.html">🏥 دليل المستشفيات</a>
+<a href="/laboratories.html">🧪 المختبرات الطبية</a>
+<a href="/radiology.html">🩻 الأشعة والتصوير الطبي</a>
+<a href="/physiotherapy.html">🦿 مراكز العلاج الفيزيائي</a>
+<a href="/medical-equipment.html">🦽 بيع وتأجير المعدات الطبية</a>
+<a href="/pharmacies.html">💊 دليل الأدوية والصيدليات</a>
+</div>
+<div class="rafiq-services-group"><h3>👨‍👩‍👧‍👦 خدمات الأسرة والأفراد</h3>
+<a href="#rafiq-family-membership" data-service-scroll>💳 بطاقة RAFIQ FAMILY PASS ومزاياها</a>
+<a href="/caregivers.html#cv-service">📄 خدمة CV وCover Letter</a>
+<a href="/elderly-care.html">👵 دليل رعاية كبار السن والعائلة</a>
+<a href="/faq.html">❔ الأسئلة الشائعة والشروط</a>
+</div>
+<div class="rafiq-services-group"><h3>📚 المعرفة والأدوات التوعوية</h3>
+<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>
+<a href="/clinical-studies.html">🔬 الدراسات السريرية في لبنان</a>
+<a href="/allergen-safety.html">🛡️ سلامة الغذاء والحساسية</a>
+<a href="/nutrition.html">🥗 التغذية الصحية</a>
+<a href="/health-calculator.html">⚖️ الحاسبات الصحية</a>
+<a href="/steps-to-calories.html">📊 حاسبة الخطوات والسعرات</a>
+<a href="/walking-challenge.html">🚶 تحدّي المشي المجتمعي</a>
+</div>
+<div class="rafiq-services-group"><h3>📍 الاستكشاف والتواصل</h3>
+<a href="/map.html">🗺️ خريطة لبنان</a>
+<a href="/regions.html">📍 المناطق اللبنانية</a>
+<a href="https://t.me/RAFIQ_Care_Bot" target="_blank" rel="noopener">🤖 بوت RAFIQ على Telegram</a>
+<a href="https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K" target="_blank" rel="noopener">📢 قناة RAFIQ على WhatsApp</a>
+</div>
+</div></dialog>
+<nav class="rafiq-bottom-nav" aria-label="التنقل السريع في RAFIQ">
+<button type="button" data-bottom-action="language"><span aria-hidden="true">🌐</span><span data-i18n="home.bottom.language">اللغات</span></button>
+<a href="/" aria-current="page"><span aria-hidden="true">⌂</span><span data-i18n="home.bottom.home">الرئيسية</span></a>
+<button type="button" data-bottom-action="share"><span aria-hidden="true">↗</span><span data-i18n="home.bottom.share">مشاركة</span></button>
+<button type="button" data-bottom-action="services"><span aria-hidden="true">☷</span><span data-i18n="home.bottom.services">الخدمات</span></button>
+</nav><p class="rafiq-share-status" id="rafiq-share-status" role="status" aria-live="polite"></p>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"RAFIQ | رفيق","url":"https://rafiq-lebanon.pages.dev/","logo":"https://rafiq-lebanon.pages.dev/assets/rafig-logo.png","description":"دليل المراكز الطبية المعتمدة في لبنان، والمكتبة الطبية والعلمية للأبحاث المنشورة، مع خدمة CV وCover Letter."}
+{"@context":"https://schema.org","@type":"Organization","name":"RAFIQ | رفيق","url":"https://rafiq-lebanon.pages.dev/","logo":"https://rafiq-lebanon.pages.dev/assets/rafig-logo.png","description":"منصة معلوماتية وإعلانية لتسهيل الوصول إلى الخدمات الطبية المعتمدة، وبطاقة RAFIQ FAMILY PASS، وخدمة CV وCover Letter، والمكتبة الطبية."}
 </script>
 <script>
 (function(){
@@ -316,7 +448,46 @@ a[href="/join-medical-equipment.html"]{display:none!important}
 <script src="/install-app.js?v=103" defer></script>
 <script src="/install-pwa.js?v=95" defer></script>
 </main>
-<script src="/i18n.js?v=9" defer></script><script src="/js/rafiq-approved-offers.js?v=1" defer></script><script src="/home-services-menu.js" defer></script>
+<script id="rafiq-home-interactions">
+(function(){
+  'use strict';
+  var searchDialog=document.getElementById('rafiq-search-dialog');
+  var searchInput=document.getElementById('rafiq-search-input');
+  var searchResults=document.getElementById('rafiq-search-results');
+  var searchEmpty=document.getElementById('rafiq-search-empty');
+  var servicesDialog=document.getElementById('rafiq-services-dialog');
+  var shareStatus=document.getElementById('rafiq-share-status');
+  function openDialog(dialog){if(dialog&&typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();}
+  function closeDialog(dialog){if(dialog&&dialog.open)dialog.close();}
+  document.getElementById('rafiq-search-open')?.addEventListener('click',function(){openDialog(searchDialog);setTimeout(function(){searchInput?.focus();},30);});
+  document.querySelectorAll('[data-close-dialog]').forEach(function(button){button.addEventListener('click',function(){closeDialog(document.getElementById(button.getAttribute('data-close-dialog')));});});
+  function renderSearch(){
+    if(!searchResults||!searchInput)return;
+    var q=searchInput.value.trim().toLocaleLowerCase();searchResults.replaceChildren();
+    if(!q){searchEmpty.hidden=true;return;}
+    var seen=new Set(),items=[];
+    document.querySelectorAll('a[href]').forEach(function(a){
+      var href=a.getAttribute('href')||'',label=(a.textContent||a.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim();
+      if(!href||href==='#'||!label||seen.has(href)||/^(javascript:|mailto:|tel:)/i.test(href))return;
+      seen.add(href);items.push({href:href,label:label});
+    });
+    var matches=items.filter(function(item){return item.label.toLocaleLowerCase().includes(q);}).slice(0,20);
+    matches.forEach(function(item){var li=document.createElement('li'),a=document.createElement('a');a.href=item.href;a.textContent=item.label;if(/^https?:/i.test(item.href)){a.target='_blank';a.rel='noopener noreferrer';}a.addEventListener('click',function(){closeDialog(searchDialog);});li.appendChild(a);searchResults.appendChild(li);});
+    searchEmpty.hidden=matches.length>0;
+  }
+  searchInput?.addEventListener('input',renderSearch);
+  searchInput?.addEventListener('keydown',function(e){if(e.key==='Enter'){var first=searchResults?.querySelector('a');if(first)first.click();}});
+  function showShare(message){if(!shareStatus)return;shareStatus.textContent=message;shareStatus.classList.add('is-visible');setTimeout(function(){shareStatus.classList.remove('is-visible');},2800);}
+  document.querySelectorAll('[data-bottom-action]').forEach(function(button){button.addEventListener('click',async function(event){
+    var action=button.getAttribute('data-bottom-action');
+    if(action==='language'){event.stopPropagation();var languageButton=document.querySelector('.ra-lang-btn');if(languageButton)languageButton.click();}
+    else if(action==='services'){openDialog(servicesDialog);}
+    else if(action==='share'){var url='https://rafiq-lebanon.pages.dev/';try{if(navigator.share){await navigator.share({title:'RAFIQ | رفيق',text:'نصل بالحب والأمان لرعاية العائلة — اكتشف خدمات RAFIQ.',url:url});}else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);showShare('تم نسخ رابط RAFIQ للمشاركة.');}else{window.prompt('انسخ رابط منصة RAFIQ:',url);}}catch(error){if(error&&error.name!=='AbortError')showShare('تعذرت المشاركة التلقائية. يمكنك نسخ رابط المنصة من شريط العنوان.');}}
+  });});
+  [searchDialog,servicesDialog].forEach(function(dialog){dialog?.addEventListener('click',function(e){if(e.target===dialog)closeDialog(dialog);});});
+})();
+</script>
+<script src="/i18n.js?v=11" defer></script><script src="/js/rafiq-navigation-assistant.js?v=2" defer></script><script src="/js/rafiq-approved-offers.js?v=1" defer></script><script src="/home-services-menu.js" defer></script>
 
 
 <script>

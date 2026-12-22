@@ -918,7 +918,24 @@
   "تم قبول تثبيت RAFIQ. انتظر اكتمال الإضافة إلى جهازك.": "Se ha aceptado la instalación de RAFIQ. Espere a que termine de añadirse al dispositivo.",
   "أصبح RAFIQ جاهزاً للتثبيت على هذا الجهاز. اضغط زر «تثبيت الصفحة» لفتح نافذة التثبيت المباشرة.": "RAFIQ está listo para instalarse en este dispositivo. Pulse el botón «Instalar página» para abrir la ventana de instalación directa.",
   "لتثبيت RAFIQ على هذا الجهاز، افتح قائمة المتصفح واتبع تعليمات التثبيت.": "Para instalar RAFIQ en este dispositivo, abra el menú del navegador y siga las instrucciones de instalación.",
-  "نسبة الخصم المقدمة من المركز ضمن اتفاق RAFIQ": "Descuento ofrecido por el centro en el acuerdo con RAFIQ"
+  "نسبة الخصم المقدمة من المركز ضمن اتفاق RAFIQ": "Descuento ofrecido por el centro en el acuerdo con RAFIQ",
+    "home.search.open": "Buscar en RAFIQ",
+    "home.search.title": "Buscar un servicio o información",
+    "home.search.placeholder": "Escriba un servicio o tema",
+    "home.search.empty": "No hay resultados coincidentes. Pruebe otro término.",
+    "home.services.all": "Todos los servicios de RAFIQ",
+    "home.bottom.language": "Idiomas",
+    "home.bottom.home": "Inicio",
+    "home.bottom.share": "Compartir",
+    "home.bottom.services": "Servicios",
+    "home.mission.title": "Una plataforma para facilitar el acceso a servicios e información",
+    "home.mission.lead": "Queremos ayudar al mayor número posible de personas, familias y miembros de RAFIQ reuniendo servicios e información útil en un solo lugar, para facilitar el descubrimiento de opciones disponibles y el contacto directo con los proveedores correspondientes.",
+    "home.mission.scope": "RAFIQ es una plataforma libanesa informativa y publicitaria que conecta a los visitantes con directorios de hospitales, laboratorios, centros de radiología e imagen, centros de fisioterapia y proveedores de equipos médicos, además de RAFIQ FAMILY PASS, el servicio de CV y carta de presentación, una biblioteca médica y herramientas educativas.",
+    "home.family.title": "Membresía familiar anual RAFIQ",
+    "home.family.copy": "RAFIQ FAMILY PASS es una membresía familiar anual diseñada para facilitar el acceso a los beneficios ofrecidos por los colaboradores de la red RAFIQ. Incluye a todos los miembros de la familia sin límite numérico. El uso de cada beneficio está sujeto a las condiciones aprobadas del centro colaborador.",
+    "home.cv.title": "Preparación profesional de CV y carta de presentación",
+    "home.cv.lead": "RAFIQ te ayuda a presentar tu experiencia y habilidades de forma profesional, con documentos en árabe e inglés y en formatos PDF y Word.",
+    "home.cv.cta": "📄 Detalles del servicio y solicitud de CV"
 });
 
   RAFIQ_I18N.register('es', dict);

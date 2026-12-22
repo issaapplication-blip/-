@@ -73,14 +73,14 @@ test("Spanish can be selected as an additional locale while the other language o
   await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "es" && document.documentElement.dir === "ltr");
   await expect(page.locator(".ra-lang-btn")).toContainText("Español");
-  await expect(page.locator("main")).toContainText("Directorio RAFIQ de centros y servicios médicos en Líbano");
-  await page.locator(".ra-lang-btn").click();
+  await expect(page.locator("main")).toContainText("La navegación está traducida, pero el contenido de esta página todavía está disponible solo en árabe.");
+  await page.locator('[data-bottom-action="language"]').click();
   for (const code of ["ar", "en", "fr", "it", "de", "es"]) {
     await expect(page.locator(`.ra-lang-menu button[data-lang="${code}"]`)).toBeVisible();
   }
   await page.locator('.ra-lang-menu button[data-lang="fr"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-  await page.locator(".ra-lang-btn").click();
+  await page.locator('[data-bottom-action="language"]').click();
   await page.locator('.ra-lang-menu button[data-lang="es"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
@@ -90,8 +90,10 @@ test("Spanish locale bundle loads, switches the document to LTR, and translates 
   await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "es" && document.documentElement.dir === "ltr");
   await expect(page.locator(".ra-lang-btn")).toContainText("Español");
-  await expect(page.locator('.topbar-menu a[href="/"]')).toHaveText("Inicio");
-  await page.locator(".ra-lang-btn").click();
+  await expect(page.locator('[data-bottom-action="services"]')).toBeVisible();
+  await page.locator('[data-bottom-action="services"]').click();
+  await expect(page.locator('#rafiq-services-dialog a[href="/radiology.html"]')).toBeVisible();
+  await page.locator('[data-bottom-action="language"]').click();
   await expect(page.locator('.ra-lang-menu button[data-lang="es"]')).toBeVisible();
   await page.locator('.ra-lang-menu button[data-lang="es"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
@@ -102,11 +104,11 @@ test("homepage is informational and routes users to all four unchanged specialty
   await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
   await expect(page.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
-  await expect(page.locator("#rafiq-service-overview")).toBeVisible();
+  await expect(page.locator("#rafiq-service-overview")).toBeHidden();
+  await page.locator('[data-bottom-action="services"]').click();
   for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
-    await expect(page.locator('#rafiq-service-overview a[href="' + path + '"]')).toBeVisible();
+    await expect(page.locator('#rafiq-services-dialog a[href="' + path + '"]')).toBeVisible();
   }
-  await expect(page.locator("#rafiq-service-overview")).toContainText("لا تُرسل طلبات انضمام من الصفحة الرئيسية");
 });
 
 test("partner intake forms stay separate from informational specialty pages and provide local Arabic writing help", async ({ browser }) => {
@@ -167,9 +169,9 @@ test("Match with Care guide is featured without collecting care requests, and wa
   await expect(page.getByText(/لا يختار RAFIQ مقدم رعاية/)).toBeVisible();
 
   await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#elderly-care-feature a[href='/elderly-care.html']")).toBeVisible();
-  const menu = page.locator(".topbar-menu");
-  await menu.locator("summary").click();
+  await expect(page.locator("#elderly-care-feature")).toBeHidden();
+  await page.locator('[data-bottom-action="services"]').click();
+  const menu = page.locator("#rafiq-services-dialog");
   await expect(menu.locator('a[href="/elderly-care.html"]')).toBeVisible();
   await expect(menu.locator('a[href="/walking-challenge.html"]')).toBeVisible();
   await menu.locator('a[href="/walking-challenge.html"]').click();
@@ -213,9 +215,8 @@ test("steps-to-calories page calculates estimates, records locally, and stays re
 
 test("steps calculator is linked from the homepage and shared three-dot menu", async ({ page }) => {
   await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
-  const menu = page.locator(".topbar-menu");
-  await menu.locator("summary").click();
-  await expect(menu.locator('a[href="/steps-to-calories.html"]')).toBeVisible();
+  await page.locator('[data-bottom-action="services"]').click();
+  await expect(page.locator('#rafiq-services-dialog a[href="/steps-to-calories.html"]')).toBeVisible();
 });
 
 
@@ -234,7 +235,7 @@ test("steps calculator keeps opt-out activity in session without writing local h
 
 test("Spanish translates headings and document titles across the public route set", async ({ page }) => {
   const cases = [
-    { path: "/", phrase: "Directorio RAFIQ de centros y servicios médicos en Líbano" },
+    { path: "/", phrase: "La navegación está traducida, pero el contenido de esta página todavía está disponible solo en árabe." },
     { path: "/laboratories.html", phrase: "Laboratorios médicos" },
     { path: "/radiology.html", phrase: "Centros de radiología e imágenes médicas" },
     { path: "/physiotherapy.html", phrase: "Centros de fisioterapia y rehabilitación" },
@@ -267,7 +268,7 @@ test("Spanish translates headings and document titles across the public route se
   }
   await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "es");
-  await page.locator(".ra-lang-btn").click();
+  await page.locator('[data-bottom-action="language"]').click();
   await page.locator('.ra-lang-menu button[data-lang="ar"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
