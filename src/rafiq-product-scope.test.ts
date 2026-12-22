@@ -137,8 +137,8 @@ describe("RAFIQ current product scope", () => {
       expect(applicationPage).toContain("rafiq-partner-application.js");
       expect(applicationPage).toContain("لا يعني الموافقة أو النشر");
       if (servicePath === "laboratories.html") {
-        // The approved 2026-12-20 change intentionally removed the laboratory intake CTA
-        // from the public directory while preserving the dedicated intake route and redirect.
+        // Laboratory intake remains available from its dedicated route, but is intentionally
+        // not promoted from the public directory. Radiology and equipment retain service-page CTAs.
         expect(servicePage).not.toContain('href="' + cleanRoute + '.html"' );
       } else {
         expect(servicePage).toContain('href="' + cleanRoute + '.html"' );
