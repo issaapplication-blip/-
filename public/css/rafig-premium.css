@@ -1,0 +1,92 @@
+/* RAFIQ Premium Design System — first rollout.
+   Presentation only: no route, form, authentication, data, or permission changes. */
+:root{
+  --ra-primary:#075b46;--ra-primary-strong:#064735;--ra-ink:#18342d;
+  --ra-muted:#64766f;--ra-line:#dce8e1;--ra-paper:#fbfaf6;
+  --ra-surface:#fff;--ra-gold:#c5a46d;--ra-shadow:0 14px 38px rgba(16,57,43,.085);
+  --ra-radius:22px;--ra-focus:0 0 0 3px rgba(197,164,109,.38);
+}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{color:var(--ra-ink);background:linear-gradient(180deg,#f1f6f2 0%,#fbfaf6 48%,#f3f7f4 100%);font-family:Tahoma,Arial,system-ui,sans-serif;line-height:1.8;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+body,button,input,select,textarea{font-family:Tahoma,Arial,system-ui,sans-serif}
+a{transition:color .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:0;box-shadow:var(--ra-focus)}
+h1,h2,h3,h4{color:var(--ra-primary);letter-spacing:-.025em;line-height:1.42;text-wrap:pretty}
+p{max-width:78ch}
+main{width:min(1240px,100%);margin-inline:auto}
+.card,.item,.service-center,.result-card,.result-card,.photo-card,.service,.stat,.admin-metric,.detail,.doc,.modal-panel{
+  border:1px solid rgba(210,226,216,.92);border-radius:var(--ra-radius);background:rgba(255,255,255,.96);
+  box-shadow:var(--ra-shadow)
+}
+.card{padding:clamp(17px,2.5vw,28px);margin-block:clamp(12px,1.8vw,20px)}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(239,247,241,.94));border:1px solid rgba(197,164,109,.34)}
+.hero:after{content:"";position:absolute;z-index:-1;inset:auto -8% -55% 48%;height:85%;border-radius:50%;background:radial-gradient(circle,rgba(197,164,109,.16),transparent 68%);pointer-events:none}
+.eyebrow,.small,.muted,.lead{color:var(--ra-muted)}
+.eyebrow{font-weight:900;letter-spacing:.02em}
+.lead{line-height:1.95}
+.btn,button.btn,.actions button,.actions a.btn{
+  min-height:46px;border:1px solid transparent;border-radius:14px;padding:11px 18px;
+  background:var(--ra-primary);color:#fff;font-weight:900;box-shadow:0 7px 18px rgba(7,91,70,.16)
+}
+.btn:hover,button.btn:hover,.actions button:hover,.actions a.btn:hover{background:var(--ra-primary-strong);box-shadow:0 10px 24px rgba(7,91,70,.2);transform:translateY(-1px)}
+.btn.alt{background:#edf4ef;color:var(--ra-primary);border-color:#d8e7dd;box-shadow:none}
+.btn.gold{background:#9a762f;color:#fff}
+nav,.actions,.links{gap:10px}
+input,select,textarea{border:1px solid #cbdcd2;border-radius:13px;min-height:46px;padding:10px 13px;background:#fff;color:var(--ra-ink);max-width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--ra-gold);box-shadow:var(--ra-focus)}
+.item,.service-center,.result-card,.stat,.admin-metric,.detail,.doc{box-shadow:0 6px 20px rgba(16,57,43,.055)}
+.item{padding:clamp(14px,2vw,20px);background:linear-gradient(160deg,#fff,#f8fbf8)}
+.item h3{margin-top:0}
+.grid,.service-center-grid,.center-file-grid,.admin-links{gap:14px}
+table{border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--ra-line);border-radius:16px;background:#fff}
+th{background:#edf4ef;color:var(--ra-primary);font-weight:900}
+th,td{padding:12px 14px}
+tr:last-child td{border-bottom:0}
+.badge,.source-tag{border-radius:999px}
+.topbar,.admin-nav{border:1px solid rgba(210,226,216,.95);border-radius:17px;background:rgba(255,255,255,.94);box-shadow:0 8px 28px rgba(16,57,43,.08);backdrop-filter:blur(14px)}
+footer{color:var(--ra-muted)}
+/* Home page: preserve the original hero media, wording, links and specialty cards. */
+body:has(.service-category-grid) .service-category-grid .service,
+body:has(.service-category-grid) .home-knowledge-grid>*{overflow:hidden;border-radius:20px;box-shadow:var(--ra-shadow)}
+body:has(.service-category-grid) .service-category-grid .service img{border-radius:0;object-fit:cover}
+body:has(.service-category-grid) .section-title{letter-spacing:-.03em}
+/* Specialty directory pages */
+body:has(#directory) .hero{padding:clamp(22px,4vw,42px)}
+body:has(#directory) .grid .item{min-height:100%}
+body:has(#directory) .note{border-radius:17px}
+/* Partner portal and administrator workspaces */
+body:has(#portal),body:has(#supervisorPortal){background:linear-gradient(180deg,#eff5f1,#f8faf7)}
+body:has(#portal) .card,body:has(#supervisorPortal) .card{border-radius:18px}
+body:has(#portal) input,body:has(#portal) select,body:has(#portal) textarea,
+body:has(#supervisorPortal) input,body:has(#supervisorPortal) select{width:100%;max-width:100%}
+body:has(#portal) .btn,body:has(#supervisorPortal) .btn{min-height:46px}
+body:has(#adminBrandIntro) .card,body:has(#adminBrandIntro) .stat,body:has(#adminBrandIntro) .admin-metric{border-radius:17px}
+body:has(#adminBrandIntro) .admin-nav a{border-radius:11px}
+body:has(#adminBrandIntro) .table-wrap,body:has(#adminBrandIntro) .scroll{max-width:100%;overflow:auto;border-radius:14px}
+body:has(#adminBrandIntro) table{min-width:760px}
+body:has(#adminBrandIntro) .stat b,body:has(#adminBrandIntro) .admin-metric b{color:var(--ra-primary)}
+/* Medical library */
+body:has(#researchSearchForm) .result-card{padding:clamp(14px,2vw,20px);border-radius:18px}
+body:has(#researchSearchForm) .controls{gap:14px}
+body:has(#researchSearchForm) #researchResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body:has(#researchSearchForm) #researchResults>.result-card{margin:0}
+@media(max-width:760px){
+  html{scroll-padding-top:72px}
+  main{padding:10px}
+  .card{padding:16px;border-radius:18px;margin-block:10px}
+  .hero{padding:22px 15px}
+  .grid{grid-template-columns:1fr;gap:11px}
+  .actions{align-items:stretch}
+  .actions .btn,.actions button.btn{flex:1 1 100%;width:100%;min-height:48px}
+  .btn{white-space:normal;text-align:center}
+  nav{align-items:stretch}
+  body:has(#researchSearchForm) #researchResults{grid-template-columns:1fr}
+  body:has(#researchSearchForm) .controls{grid-template-columns:1fr}
+  body:has(#adminBrandIntro) .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:has(#adminBrandIntro) table{min-width:680px}
+}
+@media(min-width:761px) and (max-width:1080px){
+  main{padding:14px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
