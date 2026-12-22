@@ -252,3 +252,57 @@ body:has(#researchSearchForm) #researchResults>.result-card{padding:22px!importa
   body:has(#adminBrandIntro) .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+
+/* Compact homepage specialty directory */
+body:has(#rafiq-service-overview) #rafiq-service-overview{
+  padding:clamp(16px,2.2vw,24px)!important;
+  border:1px solid var(--ra-line)!important;border-radius:22px!important;
+  background:linear-gradient(145deg,#fff,#f7faf7)!important;
+  box-shadow:0 10px 28px rgba(14,54,40,.07)!important
+}
+#rafiq-service-overview .rafiq-service-overview-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px
+}
+#rafiq-service-overview .section-title{margin:0 0 4px!important;font-size:clamp(21px,2.4vw,28px)!important}
+#rafiq-service-overview .section-sub{margin:0!important;font-size:14px!important}
+#rafiq-service-overview .rafiq-service-review-note{
+  flex:0 0 auto;padding:6px 11px;border:1px solid rgba(184,138,34,.28);
+  border-radius:999px;background:#fffaf0;color:#76591d;font-size:11px;font-weight:800
+}
+#rafiq-service-overview .rafiq-service-tiles{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px
+}
+#rafiq-service-overview .rafiq-service-tile{
+  min-width:0;min-height:104px;display:flex;align-items:center;gap:10px;
+  padding:13px;border:1px solid var(--ra-line);border-radius:15px;
+  background:#fff;color:var(--ra-ink,#183d32);text-decoration:none;
+  transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease
+}
+#rafiq-service-overview .rafiq-service-tile:hover{
+  transform:translateY(-2px);border-color:rgba(10,106,80,.4);
+  box-shadow:0 9px 20px rgba(14,54,40,.09)
+}
+#rafiq-service-overview .rafiq-service-icon{
+  flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;
+  border-radius:12px;background:#eef5ef;font-size:21px
+}
+#rafiq-service-overview .rafiq-service-copy{min-width:0;display:grid;gap:4px}
+#rafiq-service-overview .rafiq-service-copy strong{font-size:14px;line-height:1.35;font-weight:900}
+#rafiq-service-overview .rafiq-service-copy small{font-size:11px;line-height:1.5;color:#66766d}
+#rafiq-service-overview .rafiq-service-arrow{margin-inline-start:auto;flex:0 0 auto;color:#9b7a3e;font-size:17px;font-weight:900}
+#rafiq-service-overview .rafiq-service-overview-foot{
+  margin:12px 0 0!important;padding-top:10px;border-top:1px solid var(--ra-line);
+  color:#69766f;font-size:11px;line-height:1.6
+}
+@media(max-width:900px){
+  #rafiq-service-overview .rafiq-service-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  body:has(#rafiq-service-overview) #rafiq-service-overview{padding:14px!important;border-radius:17px!important}
+  #rafiq-service-overview .rafiq-service-overview-head{align-items:flex-start;flex-direction:column}
+  #rafiq-service-overview .rafiq-service-tile{min-height:94px;padding:10px;gap:8px}
+  #rafiq-service-overview .rafiq-service-icon{width:33px;height:33px;flex-basis:33px;font-size:18px}
+  #rafiq-service-overview .rafiq-service-copy strong{font-size:12px}
+  #rafiq-service-overview .rafiq-service-copy small{font-size:10px}
+}
