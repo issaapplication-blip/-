@@ -394,6 +394,8 @@ test("homepage presents RAFIQ purpose, CV service, search and bottom navigation 
   for (const path of ["/join-laboratory.html", "/join-radiology.html", "/join-physiotherapy.html", "/join-medical-equipment.html"]) {
     await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
   }
+  const homepageActions = await page.locator("a, button, summary").allTextContents();
+  expect(homepageActions.join(" ")).not.toMatch(/طلب\\s*إدراج|تقديم\\s*طلب|تسجيل\\s*المؤسسة|إدراج\\s*(?:مختبر|مركز)/);
   await page.close();
 });
 
