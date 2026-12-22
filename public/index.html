@@ -97,7 +97,11 @@ a[href="/join-medical-equipment.html"]{display:none!important}
 </style>
 <style id="rafiq-home-navigation-style">
 /* Requested homepage layout: no top bar; logo cover fills the upper edge. */
-.topbar{display:none!important}
+.topbar{display:contents!important}
+.topbar>.topbar-menu{display:none!important}
+.topbar>.ra-lang{position:fixed!important;left:auto!important;right:12px!important;bottom:82px!important;z-index:10030!important;width:0!important;height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;pointer-events:none!important}
+.topbar>.ra-lang .ra-lang-btn{display:none!important}
+.topbar>.ra-lang .ra-lang-menu{position:fixed!important;left:auto!important;right:12px!important;top:auto!important;bottom:82px!important;z-index:10031!important;pointer-events:auto!important}
 #home.rafiq-reference-hero{position:relative;width:calc(100% + 24px);margin:-12px -12px 24px;padding:0;overflow:visible}
 #home .rafiq-home-cover-picture{width:100%;margin:0}
 #home .rafiq-home-cover-picture img{display:block;width:100%;max-width:none;height:auto;max-height:none;object-fit:contain;object-position:center;margin:0;border-radius:0}
