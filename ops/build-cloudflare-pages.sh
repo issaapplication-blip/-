@@ -276,3 +276,43 @@ test ! -e "$OUT_DIR/auto-reply.mjs"
 test ! -e "$OUT_DIR/admin.js"
 test -f "$OUT_DIR/_routes.json"
 test -f "$OUT_DIR/_headers"
+
+
+# Apply the shared premium visual layer only to the five agreed RAFIQ template groups.
+# This is a presentation-only build transform: routes, markup content, forms and scripts stay intact.
+python3 - "$OUT_DIR" <<'PY'
+import os, sys
+root=sys.argv[1]
+targets=[
+    "index.html",
+    "laboratories.html",
+    "radiology.html",
+    "physiotherapy.html",
+    "medical-equipment.html",
+    "partner-portal.html",
+    "admin.html",
+    "manager.html",
+    "research-library.html",
+]
+tag='<link rel="stylesheet" href="/css/rafig-premium.css?v=1">'
+for name in targets:
+    path=os.path.join(root,name)
+    if not os.path.isfile(path):
+        raise SystemExit("Missing RAFIQ template for premium stylesheet: "+name)
+    with open(path,"r",encoding="utf-8") as f:
+        html=f.read()
+    if tag not in html:
+        if "</head>" not in html:
+            raise SystemExit("Missing head close for premium stylesheet injection: "+name)
+        html=html.replace("</head>",tag+chr(10)+"</head>",1)
+    with open(path,"w",encoding="utf-8",newline="") as f:
+        f.write(html)
+    if html.count(tag)!=1:
+        raise SystemExit("Premium stylesheet must be included exactly once: "+name)
+print("RAFIQ premium stylesheet applied to all 9 target pages.")
+PY
+
+for page in index laboratories radiology physiotherapy medical-equipment partner-portal admin manager research-library; do
+  grep -Fq '<link rel="stylesheet" href="/css/rafig-premium.css?v=1">' "$OUT_DIR/$page.html" || { echo "missing premium design system: $page"; exit 1; }
+done
+test -f "$OUT_DIR/css/rafig-premium.css"
