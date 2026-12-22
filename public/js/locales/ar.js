@@ -479,7 +479,7 @@
     "hospitals.cv": "CV وCover Letter",
     "hospitals.public": "🏛️ مستشفى حكومي",
     "hospitals.private": "🏥 مستشفى خاص",
-    "hospitals.source.note": "مصادر الدليل: وزارة الصحة العامة اللبنانية. إدراج المستشفى لا يعني وجود شراكة تجارية أو اعتماد إعلان أو خصم من RAFIQ.",,
+    "hospitals.source.note": "مصادر الدليل: وزارة الصحة العامة اللبنانية. إدراج المستشفى لا يعني وجود شراكة تجارية أو اعتماد إعلان أو خصم من RAFIQ.",
     "home.search.open": "ابحث في RAFIQ",
     "home.search.title": "ابحث عن خدمة أو معلومة",
     "home.search.placeholder": "اكتب اسم الخدمة أو المعلومة",
