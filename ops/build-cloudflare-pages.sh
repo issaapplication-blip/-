@@ -294,7 +294,7 @@ targets=[
     "manager.html",
     "research-library.html",
 ]
-tag='<link rel="stylesheet" href="/css/rafig-premium.css?v=1">'
+tag='<link rel="stylesheet" href="/css/rafig-premium.css?v=2">'
 for name in targets:
     path=os.path.join(root,name)
     if not os.path.isfile(path):
@@ -313,6 +313,6 @@ print("RAFIQ premium stylesheet applied to all 9 target pages.")
 PY
 
 for page in index laboratories radiology physiotherapy medical-equipment partner-portal admin manager research-library; do
-  grep -Fq '<link rel="stylesheet" href="/css/rafig-premium.css?v=1">' "$OUT_DIR/$page.html" || { echo "missing premium design system: $page"; exit 1; }
+  grep -Fq '<link rel="stylesheet" href="/css/rafig-premium.css?v=2">' "$OUT_DIR/$page.html" || { echo "missing premium design system: $page"; exit 1; }
 done
 test -f "$OUT_DIR/css/rafig-premium.css"
