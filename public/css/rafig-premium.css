@@ -271,7 +271,7 @@ body:has(#rafiq-service-overview) #rafiq-service-overview{
   border-radius:999px;background:#fffaf0;color:#76591d;font-size:11px;font-weight:800
 }
 #rafiq-service-overview .rafiq-service-tiles{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px
+  display:grid;flex-wrap:nowrap;overflow-x:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px
 }
 #rafiq-service-overview .rafiq-service-tile{
   min-width:0;min-height:104px;display:flex;align-items:center;gap:10px;
