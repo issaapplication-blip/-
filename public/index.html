@@ -96,6 +96,22 @@ a[href="/join-medical-equipment.html"]{display:none!important}
 
 </style>
 <style id="rafiq-home-navigation-style">
+/* Requested homepage layout: no top bar; logo cover fills the upper edge. */
+.topbar{display:none!important}
+#home.rafiq-reference-hero{position:relative;width:calc(100% + 24px);margin:-12px -12px 24px;padding:0;overflow:visible}
+#home .rafiq-home-cover-picture{width:100%;margin:0}
+#home .rafiq-home-cover-picture img{display:block;width:100%;max-width:none;height:auto;max-height:none;object-fit:contain;object-position:center;margin:0;border-radius:0}
+.rafiq-hero-controls{position:absolute;z-index:30;top:12px;left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;direction:ltr;pointer-events:none}
+.rafiq-floating-control{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 14px;border:1px solid rgba(207,227,218,.95);border-radius:13px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(10,50,35,.15);color:#087f58;text-decoration:none;font:800 14px Arial,Tahoma,sans-serif;cursor:pointer;pointer-events:auto}
+.rafiq-floating-control span:first-child{font-size:22px;line-height:1}
+.rafiq-floating-assistant{direction:rtl}
+.rafiq-bottom-nav [data-bottom-action="language"]{direction:rtl}
+@media(max-width:720px){
+ body{padding-bottom:90px}
+ #home.rafiq-reference-hero{width:calc(100% + 14px);margin:-7px -7px 18px}
+ .rafiq-hero-controls{top:9px;left:9px;right:9px}
+ .rafiq-floating-control{min-height:42px;padding:8px 11px;font-size:13px}
+}
 body{padding-bottom:96px}
 #rafiq-search-open{order:2!important;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 13px;border:1px solid #cfe3da;border-radius:12px;background:#f3faf6;color:#087f58;font:700 14px Arial,Tahoma,sans-serif;cursor:pointer}
 #rafiq-search-open span:first-child{font-size:23px;line-height:1}
@@ -161,10 +177,14 @@ body{padding-bottom:96px}
 <a href="/faq.html">الأسئلة الشائعة</a>
 </div>
 </details>
-<button class="rafiq-top-search" id="rafiq-search-open" type="button" aria-label="البحث في خدمات RAFIQ"><span aria-hidden="true">⌕</span><span data-i18n="home.search.open">ابحث في RAFIQ</span></button>
+
 </header>
 
 <section class="rafiq-reference-hero" id="home" aria-label="الواجهة الرئيسية لمنصة رفيق">
+  <div class="rafiq-hero-controls" aria-label="أدوات الوصول السريع">
+    <button class="rafiq-floating-control rafiq-floating-search" id="rafiq-search-open" type="button" aria-label="البحث في خدمات RAFIQ"><span aria-hidden="true">⌕</span><span data-i18n="home.search.open">ابحث في RAFIQ</span></button>
+    <a class="rafiq-floating-control rafiq-floating-assistant" href="https://t.me/RAFIQ_Care_Bot" target="_blank" rel="noopener noreferrer" aria-label="مساعد رفيق"><span aria-hidden="true">✦</span><span>مساعد رفيق</span></a>
+  </div>
   <picture class="rafiq-home-cover-picture">
     <source media="(max-width: 600px)" srcset="/assets/1797596663414.jpg?v=20261218-mobile-cover">
     <source media="(max-width: 1024px)" srcset="/assets/1797600625846.jpg?v=20261218-tablet-cover">
@@ -437,7 +457,7 @@ body{padding-bottom:96px}
   function showShare(message){if(!shareStatus)return;shareStatus.textContent=message;shareStatus.classList.add('is-visible');setTimeout(function(){shareStatus.classList.remove('is-visible');},2800);}
   document.querySelectorAll('[data-bottom-action]').forEach(function(button){button.addEventListener('click',async function(){
     var action=button.getAttribute('data-bottom-action');
-    if(action==='language'){window.scrollTo({top:0,behavior:'smooth'});setTimeout(function(){document.querySelector('.topbar .ra-lang-btn')?.click();},180);}
+    if(action==='language'){document.querySelector('.ra-lang-btn')?.click();}
     else if(action==='services'){openDialog(servicesDialog);}
     else if(action==='share'){var url='https://rafiq-lebanon.pages.dev/';try{if(navigator.share){await navigator.share({title:'RAFIQ | رفيق',text:'نصل بالحب والأمان لرعاية العائلة — اكتشف خدمات RAFIQ.',url:url});}else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);showShare('تم نسخ رابط RAFIQ للمشاركة.');}else{window.prompt('انسخ رابط منصة RAFIQ:',url);}}catch(error){if(error&&error.name!=='AbortError')showShare('تعذرت المشاركة التلقائية. يمكنك نسخ رابط المنصة من شريط العنوان.');}}
   });});
