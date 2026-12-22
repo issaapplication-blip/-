@@ -376,3 +376,24 @@ test("premium design system loads on all nine templates at mobile, tablet and de
   }
   await context.close();
 });
+
+
+test("homepage presents RAFIQ purpose, CV service, search and bottom navigation without partner application links", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const response = await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("#rafiq-about-home")).toBeVisible();
+  await expect(page.locator("#rafiq-family-membership")).toBeVisible();
+  await expect(page.locator("#cv-service")).toBeVisible();
+  await expect(page.locator("#cv-service a[href='/caregivers.html#cv-service']")).toBeVisible();
+  await expect(page.locator(".topbar-search[href='/search.html']")).toBeVisible();
+  await expect(page.locator(".rafiq-bottom-nav a[href='/#home']")).toBeVisible();
+  await expect(page.locator("#rafiq-bottom-language")).toBeVisible();
+  await expect(page.locator("#rafiq-bottom-share")).toBeVisible();
+  await expect(page.locator(".rafiq-bottom-nav a[href='/services.html']")).toBeVisible();
+  for (const path of ["/join-laboratory.html", "/join-radiology.html", "/join-physiotherapy.html", "/join-medical-equipment.html"]) {
+    await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
+  }
+  await page.close();
+});
+

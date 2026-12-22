@@ -306,3 +306,47 @@ body:has(#rafiq-service-overview) #rafiq-service-overview{
   #rafiq-service-overview .rafiq-service-copy strong{font-size:12px}
   #rafiq-service-overview .rafiq-service-copy small{font-size:10px}
 }
+
+
+/* RAFIQ homepage: purpose-first introduction and persistent utility navigation */
+body:has(.rafiq-bottom-nav) main{padding-bottom:112px!important}
+.topbar .topbar-search{
+  order:2;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:42px;padding:7px 15px;border:1px solid #cfe3da;border-radius:999px;
+  background:#edf6f2;color:#075b46;text-decoration:none;font-weight:900
+}
+.topbar .ra-lang{order:3}
+.rafiq-home-purpose{padding:clamp(20px,3.5vw,34px)!important;background:linear-gradient(145deg,#fff,#f3f8f4)!important}
+.rafiq-home-purpose>.clinical-kicker{display:flex;width:max-content;max-width:100%;margin:0 auto 9px}
+.rafiq-purpose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.rafiq-purpose-item{display:flex;align-items:flex-start;gap:12px;padding:16px;border:1px solid var(--ra-line);border-radius:17px;background:#fff}
+.rafiq-purpose-item>span{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#edf5ef;font-size:22px}
+.rafiq-purpose-item h3{margin:0 0 5px;color:var(--ra-primary);font-size:16px}
+.rafiq-purpose-item p{margin:0;color:var(--ra-muted);font-size:13px;line-height:1.75}
+.rafiq-home-purpose .clinical-cta{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.rafiq-bottom-nav{
+  position:fixed;z-index:10050;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  border-top:1px solid rgba(205,222,212,.95);background:rgba(255,255,255,.97);
+  box-shadow:0 -8px 28px rgba(14,54,40,.10);backdrop-filter:blur(16px);direction:rtl
+}
+.rafiq-bottom-nav a,.rafiq-bottom-nav button{
+  display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:0;border-radius:13px;background:transparent;color:#36564a;text-decoration:none;font:inherit;cursor:pointer
+}
+.rafiq-bottom-nav a:hover,.rafiq-bottom-nav button:hover{background:#edf6f1;color:#075b46}
+.rafiq-bottom-nav a>span,.rafiq-bottom-nav button>span{font-size:21px;line-height:1.1;font-weight:900}
+.rafiq-bottom-nav small{font-size:11px;font-weight:850;white-space:nowrap}
+.rafiq-bottom-status{position:absolute;bottom:calc(100% + 6px);left:10px;max-width:min(90vw,420px);padding:6px 10px;border-radius:10px;background:#17372f;color:#fff;font-size:12px}
+.rafiq-bottom-status:empty{display:none}
+@media(max-width:760px){
+  .topbar .topbar-search{min-height:40px;padding:6px 11px;font-size:13px}
+  .rafiq-purpose-grid{grid-template-columns:1fr;gap:9px;margin:16px 0}
+  .rafiq-purpose-item{padding:13px}
+  .rafiq-home-purpose .clinical-cta{display:grid}
+  .rafiq-home-purpose .clinical-cta .btn{width:100%}
+}
+@media(min-width:761px){
+  .rafiq-bottom-nav{left:50%;right:auto;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));border:1px solid rgba(205,222,212,.95);border-radius:18px}
+  body:has(.rafiq-bottom-nav) main{padding-bottom:100px!important}
+}
