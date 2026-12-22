@@ -225,7 +225,7 @@ test("production homepage is informational and contains no partner application f
 
 test("production partner forms stay separate from informational specialty pages and provide local writing assistance", async ({ browser }) => {
   const approved = [
-    { path: "/laboratories.html", form: "/join-laboratory.html", title: /المختبرات الطبية/ },
+    { path: "/laboratories.html", form: "/join-laboratory.html", title: /المختبرات الطبية/, hasFormLink: false },
     { path: "/radiology.html", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
     { path: "/medical-equipment.html", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
   ];
@@ -235,7 +235,12 @@ test("production partner forms stay separate from informational specialty pages 
     const response = await page.goto(ORIGIN + item.path, { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toContainText(item.title);
-    await expect(page.locator('a[href="' + item.form + '"]')).toBeVisible();
+    if (item.hasFormLink === false) {
+      // The approved public-directory change keeps the intake route but removes its CTA.
+      await expect(page.locator('a[href="' + item.form + '"]')).toHaveCount(0);
+    } else {
+      await expect(page.locator('a[href="' + item.form + '"]')).toBeVisible();
+    }
     await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
     await page.goto(ORIGIN + item.form, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
