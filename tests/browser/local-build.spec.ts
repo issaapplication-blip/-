@@ -102,10 +102,11 @@ test("homepage is informational and routes users to all four unchanged specialty
   await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
   await expect(page.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
+  await expect(page.locator("#rafiq-service-overview")).toBeVisible();
   for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
-    await expect(page.locator('.service-category-grid a[href="' + path + '"]')).toBeVisible();
+    await expect(page.locator('#rafiq-service-overview a[href="' + path + '"]')).toBeVisible();
   }
-  await expect(page.getByText(/لا تُرسل منها طلبات انضمام أو نماذج تسجيل/)).toBeVisible();
+  await expect(page.locator("#rafiq-service-overview")).toContainText("لا تُرسل طلبات انضمام من الصفحة الرئيسية");
 });
 
 test("partner intake forms stay separate from informational specialty pages and provide local Arabic writing help", async ({ browser }) => {
