@@ -566,7 +566,7 @@ body{padding-bottom:96px}
 (function(){
   'use strict';
   const selector='a[href],button,[role="button"],input[type="button"],input[type="submit"],[onclick]';
-  const requestLabel=/طلب(?:ات)?\\s*إدراج|تقديم\\s*طلب(?:ات)?\\s*(?:إدراج|انضمام)|إدراج\\s*(?:مركز|مختبر|مورد)|انضمام\\s*(?:مركز|مقدم)/i;
+  const requestLabel=/طلب(?:ات)?\s*إدراج|تقديم\s*طلب(?:ات)?\s*(?:إدراج|انضمام)|إدراج\s*(?:مركز|مختبر|مورد)|انضمام\s*(?:مركز|مقدم)/i;
   function isListingRequest(node){
     if(!node || node.nodeType!==1) return false;
     const action=node.matches(selector)?node:node.closest(selector);
@@ -574,14 +574,14 @@ body{padding-bottom:96px}
     const href=action.getAttribute('href')||'';
     try{
       const url=new URL(href,location.origin);
-      if(url.origin===location.origin && /^\\/join-/i.test(url.pathname)) return true;
+      if(url.origin===location.origin && /^\/join-/i.test(url.pathname)) return true;
     }catch(_){}
     const label=[
       action.textContent||'',
       action.getAttribute('aria-label')||'',
       action.getAttribute('title')||'',
       action.value||''
-    ].join(' ').replace(/[\\s\\u200f\\u200e]+/g,' ').trim();
+    ].join(' ').replace(/[\s\u200f\u200e]+/g,' ').trim();
     return requestLabel.test(label);
   }
   function clean(root){
