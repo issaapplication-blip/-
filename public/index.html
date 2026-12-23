@@ -57,7 +57,7 @@
 <!-- RAFIQ_HOME_ONLY_APPLICATION_LINK_GUARD -->
 <style>
 /* Homepage only: hide internal service intake routes. Specialty pages do not load this file. */
-a[href^="/join-"],a[href^="join-"]{display:none!important}
+a[href*="join-"],a[href*="partner-intake"],a[href*="partner-application"],a[data-action*="join" i]{display:none!important}
 </style>
 <style id="rafiq-family-card-home-css">
 
@@ -562,54 +562,46 @@ body{padding-bottom:96px}
 
 
 <script>
-/* RAFIQ homepage-only hard guard. Never included on service pages. */
+/* RAFIQ homepage-only final guard. This file is loaded only by the homepage. */
 (function(){
   'use strict';
-  const selector='a[href],button,[role="button"],input[type="button"],input[type="submit"],[onclick]';
-  const requestLabel=/طلب(?:ات)?\s*إدراج|تقديم\s*طلب(?:ات)?\s*(?:إدراج|انضمام)|إدراج\s*(?:مركز|مختبر|مورد)|انضمام\s*(?:مركز|مقدم)/i;
-  function isListingRequest(node){
-    if(!node || node.nodeType!==1) return false;
-    const action=node.matches(selector)?node:node.closest(selector);
-    if(!action) return false;
-    const href=action.getAttribute('href')||'';
+  var controls='a[href],button,[role="button"],input[type="button"],input[type="submit"],[onclick],[data-action]';
+  var listingLabel=/(?:طلب(?:ات)?\s*(?:إدراج|الانضمام|انضمام)|(?:إدراج|تسجيل|إضافة|اضافة)\s*(?:مركز|مختبر|مورد|مؤسسة|جهة)|(?:انضم|سجّل|سجل|أضف|اضف)\s*(?:إلى\s*)?(?:رفيق|منصة\s*رفيق|كمركز|مركزك|مؤسستك|كمؤسسة|كمختبر|كمورد)|بوابة\s*(?:تقديم|طلبات)\s*(?:الإدراج|الانضمام))/i;
+  var intakeRoute=/(?:partner[-_/]?(?:intake|application)|center[-_/]?(?:registration|application)|provider[-_/]?(?:registration|application))/i;
+  function isListingControl(node){
+    if(!node||node.nodeType!==1)return false;
+    var control=node.matches(controls)?node:node.closest(controls);
+    if(!control)return false;
+    var href=control.getAttribute('href')||'';
     try{
-      const url=new URL(href,location.origin);
-      if(url.origin===location.origin && /^\/join-/i.test(url.pathname)) return true;
+      var url=new URL(href,location.href);
+      var path=url.pathname.toLowerCase();
+      if(path.indexOf('/join-')===0||intakeRoute.test(path+url.search))return true;
     }catch(_){}
-    const label=[
-      action.textContent||'',
-      action.getAttribute('aria-label')||'',
-      action.getAttribute('title')||'',
-      action.value||''
-    ].join(' ').replace(/[\s\u200f\u200e]+/g,' ').trim();
-    return requestLabel.test(label);
+    var dataAction=control.getAttribute('data-action')||'';
+    if(/join|partner[-_ ]?(?:intake|application)|center[-_ ]?registration/i.test(dataAction))return true;
+    var label=[control.textContent||'',control.getAttribute('aria-label')||'',control.getAttribute('title')||'',control.value||''].join(' ').replace(/[\s\u200f\u200e\u202a-\u202e]+/g,' ').trim();
+    return listingLabel.test(label);
   }
   function clean(root){
-    const scope=root&&root.querySelectorAll?root:document;
-    scope.querySelectorAll(selector).forEach(function(node){
-      if(isListingRequest(node)) node.remove();
-    });
-    if(root&&root.nodeType===1&&root.isConnected&&isListingRequest(root)){
-      const action=root.matches(selector)?root:root.closest(selector);
-      if(action&&action.isConnected) action.remove();
+    var scope=root&&root.querySelectorAll?root:document;
+    scope.querySelectorAll(controls).forEach(function(node){if(isListingControl(node))node.remove();});
+    if(root&&root.nodeType===1&&root.isConnected&&isListingControl(root)){
+      var control=root.matches(controls)?root:root.closest(controls);
+      if(control&&control.isConnected)control.remove();
     }
   }
   clean(document);
-  const observer=new MutationObserver(function(records){
+  var observer=new MutationObserver(function(records){
     records.forEach(function(record){
-      if(record.type==='childList'){
-        record.addedNodes.forEach(function(node){if(node.nodeType===1) clean(node);});
-      }else{
-        const target=record.target.nodeType===1?record.target:record.target.parentElement;
-        if(target) clean(target);
-      }
+      if(record.type==='childList')record.addedNodes.forEach(function(node){if(node.nodeType===1)clean(node);});
+      else{var target=record.target.nodeType===1?record.target:record.target.parentElement;if(target)clean(target);}
     });
   });
-  observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['href','aria-label','title','onclick','role']});
-  document.addEventListener('DOMContentLoaded',function(){clean(document);});
-  window.addEventListener('load',function(){clean(document);});
-})();
-</script>
+  observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['href','aria-label','title','onclick','role','data-action']});
+  document.addEventListener('DOMContentLoaded',function(){clean(document);},{once:true});
+  window.addEventListener('load',function(){clean(document);},{once:true});
+})();</script>
 
 <script>
 /* RAFIQ public directory: read-only display of partners approved for publication. */
