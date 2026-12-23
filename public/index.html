@@ -56,8 +56,7 @@
 
 <!-- RAFIQ_HOME_ONLY_APPLICATION_LINK_GUARD -->
 <style>
-/* الصفحة الرئيسية فقط: إخفاء روابط تقديم/انتساب الاختصاصات إن أضافها أي مكوّن لاحقاً. لا يُحمّل هذا النمط في صفحات الاختصاصات المستقلة. */
-/* Hide every internal join/intake route on the homepage, including extensionless Cloudflare routes. */
+/* Homepage only: hide internal service intake routes. Specialty pages do not load this file. */
 a[href^="/join-"],a[href^="join-"]{display:none!important}
 </style>
 <style id="rafiq-family-card-home-css">
@@ -563,39 +562,52 @@ body{padding-bottom:96px}
 
 
 <script>
-/* Homepage-only guard: remove every listing/application CTA, including extensionless
-   /join-* routes injected by page widgets. This script is not loaded on specialty pages. */
+/* RAFIQ homepage-only hard guard. Never included on service pages. */
 (function(){
   'use strict';
-  const isListingRequest = function(node){
+  const selector='a[href],button,[role="button"],input[type="button"],input[type="submit"],[onclick]';
+  const requestLabel=/طلب(?:ات)?\s*إدراج|تقديم\s*طلب(?:ات)?\s*(?:إدراج|انضمام)|إدراج\s*(?:مركز|مختبر|مورد)|انضمام\s*(?:مركز|مقدم)/i;
+  function isListingRequest(node){
     if(!node || node.nodeType!==1) return false;
-    const link=node.closest('a[href],button');
-    if(!link) return false;
-    const label=(link.textContent||link.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim();
-    const href=link.getAttribute('href')||'';
+    const action=node.matches(selector)?node:node.closest(selector);
+    if(!action) return false;
+    const href=action.getAttribute('href')||'';
     try{
       const url=new URL(href,location.origin);
       if(url.origin===location.origin && /^\/join-/i.test(url.pathname)) return true;
     }catch(_){}
-    return /طلب\s*إدراج|تقديم\s*طلب\s*(إدراج|انضمام)|إدراج\s*(مركز|مختبر|مورد)|انضمام\s*(مركز|مقدم)/i.test(label);
-  };
-  const removeListingRequests=function(root){
+    const label=[
+      action.textContent||'',
+      action.getAttribute('aria-label')||'',
+      action.getAttribute('title')||'',
+      action.value||''
+    ].join(' ').replace(/[\s\u200f\u200e]+/g,' ').trim();
+    return requestLabel.test(label);
+  }
+  function clean(root){
     const scope=root&&root.querySelectorAll?root:document;
-    scope.querySelectorAll('a[href],button').forEach(function(node){
+    scope.querySelectorAll(selector).forEach(function(node){
       if(isListingRequest(node)) node.remove();
     });
-    if(root&&root.nodeType===1&&isListingRequest(root)) root.remove();
-  };
-  removeListingRequests(document);
-  if(document.body && window.MutationObserver){
-    new MutationObserver(function(records){
-      records.forEach(function(record){
-        record.addedNodes.forEach(function(node){
-          if(node.nodeType===1) removeListingRequests(node);
-        });
-      });
-    }).observe(document.body,{childList:true,subtree:true});
+    if(root&&root.nodeType===1&&root.isConnected&&isListingRequest(root)){
+      const action=root.matches(selector)?root:root.closest(selector);
+      if(action&&action.isConnected) action.remove();
+    }
   }
+  clean(document);
+  const observer=new MutationObserver(function(records){
+    records.forEach(function(record){
+      if(record.type==='childList'){
+        record.addedNodes.forEach(function(node){if(node.nodeType===1) clean(node);});
+      }else{
+        const target=record.target.nodeType===1?record.target:record.target.parentElement;
+        if(target) clean(target);
+      }
+    });
+  });
+  observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['href','aria-label','title','onclick','role']});
+  document.addEventListener('DOMContentLoaded',function(){clean(document);});
+  window.addEventListener('load',function(){clean(document);});
 })();
 </script>
 
