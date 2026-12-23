@@ -122,7 +122,7 @@ test("homepage is informational and routes users to all four unchanged specialty
 test("partner intake forms stay separate from informational specialty pages and provide local Arabic writing help", async ({ browser }) => {
   const cases = [
     { path: "/laboratories.html", form: "/join-laboratory.html", title: /المختبرات الطبية/, hasIntakeLink: false },
-    { path: "/radiology.html", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
+    { path: "/radiology.html", form: "/join-radiology", title: /مراكز الأشعة والتصوير الطبي/ },
     { path: "/medical-equipment.html", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
   ];
   for (const item of cases) {
@@ -159,7 +159,7 @@ test("partner intake forms stay separate from informational specialty pages and 
   const response = await physiotherapy.goto(ORIGIN + "/physiotherapy.html", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
   await expect(physiotherapy.locator("#rafigPartnerApplication")).toHaveCount(0);
-  await expect(physiotherapy.locator('a[href="/join-physiotherapy.html"]')).toBeVisible();
+  await expect(physiotherapy.locator('a[href="/join-physiotherapy"]')).toBeVisible();
   await expect(physiotherapy.getByRole("heading", { name: /مراكز العلاج الفيزيائي/ })).toBeVisible();
   await physiotherapy.close();
 });
