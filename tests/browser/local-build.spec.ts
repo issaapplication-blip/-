@@ -121,9 +121,9 @@ test("homepage is informational and routes users to all four unchanged specialty
 
 test("partner intake forms stay separate from informational specialty pages and provide local Arabic writing help", async ({ browser }) => {
   const cases = [
-    { path: "/laboratories.html", form: "/join-laboratory.html", title: /المختبرات الطبية/, hasIntakeLink: false },
-    { path: "/radiology.html", form: "/join-radiology", title: /مراكز الأشعة والتصوير الطبي/ },
-    { path: "/medical-equipment.html", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
+    { path: "/laboratories.html", form: "/join-laboratory.html", formPage: "/join-laboratory.html", title: /المختبرات الطبية/, hasIntakeLink: false },
+    { path: "/radiology.html", form: "/join-radiology", formPage: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
+    { path: "/medical-equipment.html", form: "/join-medical-equipment.html", formPage: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
   ];
   for (const item of cases) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
@@ -136,7 +136,7 @@ test("partner intake forms stay separate from informational specialty pages and 
       await expect(page.locator('a[href="' + item.form + '"]')).toBeVisible();
     }
     await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
-    await page.goto(ORIGIN + item.form, { waitUntil: "domcontentloaded" });
+    await page.goto(ORIGIN + item.formPage, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
     await expect(page.locator("#rafigPartnerApplicationForm input[name=name]")).toBeVisible();
     await expect(page.locator("#rafigPartnerApplicationForm input[name=contact_email]")).toBeVisible();
