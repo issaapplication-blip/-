@@ -123,7 +123,7 @@ test("partner intake forms stay separate from informational specialty pages and 
   const cases = [
     { path: "/laboratories.html", form: "/join-laboratory.html", formPage: "/join-laboratory.html", title: /المختبرات الطبية/, hasIntakeLink: false },
     { path: "/radiology.html", form: "/join-radiology", formPage: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
-    { path: "/medical-equipment.html", form: "/join-medical-equipment.html", formPage: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
+    { path: "/medical-equipment.html", form: "/join-medical-equipment", formPage: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
   ];
   for (const item of cases) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
