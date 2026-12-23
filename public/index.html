@@ -57,10 +57,8 @@
 <!-- RAFIQ_HOME_ONLY_APPLICATION_LINK_GUARD -->
 <style>
 /* الصفحة الرئيسية فقط: إخفاء روابط تقديم/انتساب الاختصاصات إن أضافها أي مكوّن لاحقاً. لا يُحمّل هذا النمط في صفحات الاختصاصات المستقلة. */
-a[href="/join-laboratory.html"],
-a[href="/join-radiology.html"],
-a[href="/join-physiotherapy.html"],
-a[href="/join-medical-equipment.html"]{display:none!important}
+/* Hide every internal join/intake route on the homepage, including extensionless Cloudflare routes. */
+a[href^="/join-"],a[href^="join-"]{display:none!important}
 </style>
 <style id="rafiq-family-card-home-css">
 
@@ -565,12 +563,39 @@ body{padding-bottom:96px}
 
 
 <script>
-/* حارس خاص بالصفحة الرئيسية لمنع إظهار روابط نماذج الاختصاصات داخلها فقط. */
+/* Homepage-only guard: remove every listing/application CTA, including extensionless
+   /join-* routes injected by page widgets. This script is not loaded on specialty pages. */
 (function(){
-  const paths=new Set(['/join-laboratory.html','/join-radiology.html','/join-physiotherapy.html','/join-medical-equipment.html']);
-  document.querySelectorAll('a[href]').forEach(function(a){
-    try { const u=new URL(a.getAttribute('href'),location.origin); if(u.origin===location.origin && paths.has(u.pathname)) a.remove(); } catch(e){}
-  });
+  'use strict';
+  const isListingRequest = function(node){
+    if(!node || node.nodeType!==1) return false;
+    const link=node.closest('a[href],button');
+    if(!link) return false;
+    const label=(link.textContent||link.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim();
+    const href=link.getAttribute('href')||'';
+    try{
+      const url=new URL(href,location.origin);
+      if(url.origin===location.origin && /^\/join-/i.test(url.pathname)) return true;
+    }catch(_){}
+    return /طلب\s*إدراج|تقديم\s*طلب\s*(إدراج|انضمام)|إدراج\s*(مركز|مختبر|مورد)|انضمام\s*(مركز|مقدم)/i.test(label);
+  };
+  const removeListingRequests=function(root){
+    const scope=root&&root.querySelectorAll?root:document;
+    scope.querySelectorAll('a[href],button').forEach(function(node){
+      if(isListingRequest(node)) node.remove();
+    });
+    if(root&&root.nodeType===1&&isListingRequest(root)) root.remove();
+  };
+  removeListingRequests(document);
+  if(document.body && window.MutationObserver){
+    new MutationObserver(function(records){
+      records.forEach(function(record){
+        record.addedNodes.forEach(function(node){
+          if(node.nodeType===1) removeListingRequests(node);
+        });
+      });
+    }).observe(document.body,{childList:true,subtree:true});
+  }
 })();
 </script>
 
