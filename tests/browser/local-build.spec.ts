@@ -95,6 +95,8 @@ test("Spanish locale bundle loads, switches the document to LTR, and translates 
   await expect(page.locator('#rafiq-service-overview a[href="/radiology.html"]')).toBeVisible();
   await page.locator('[data-bottom-action="services"]').click();
   await expect(page.locator('#rafiq-services-dialog a[href="/radiology.html"]')).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator('#rafiq-services-dialog')).not.toBeVisible();
   await page.locator('[data-bottom-action="language"]').click();
   await expect(page.locator('.ra-lang-menu button[data-lang="es"]')).toBeVisible();
   await page.locator('.ra-lang-menu button[data-lang="es"]').click();
