@@ -91,8 +91,12 @@ test("Spanish locale bundle loads, switches the document to LTR, and translates 
   await page.waitForFunction(() => document.documentElement.lang === "es" && document.documentElement.dir === "ltr");
   await expect(page.locator(".ra-lang-btn")).toContainText("Español");
   await expect(page.locator('[data-bottom-action="services"]')).toBeVisible();
+  await expect(page.locator('#rafiq-service-overview')).toBeVisible();
+  await expect(page.locator('#rafiq-service-overview a[href="/radiology.html"]')).toBeVisible();
   await page.locator('[data-bottom-action="services"]').click();
-  await expect(page.locator('#rafiq-services-dialog a[href="/radiology.html"]')).toBeVisible();
+  await expect(page.locator('#rafiq-services-dialog a[href="/radiology.html"]')).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator('#rafiq-services-dialog')).not.toBeVisible();
   await page.locator('[data-bottom-action="language"]').click();
   await expect(page.locator('.ra-lang-menu button[data-lang="es"]')).toBeVisible();
   await page.locator('.ra-lang-menu button[data-lang="es"]').click();
@@ -104,18 +108,22 @@ test("homepage is informational and routes users to all four unchanged specialty
   await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
   await expect(page.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
-  await expect(page.locator("#rafiq-service-overview")).toBeHidden();
+  await expect(page.locator("#rafiq-service-overview")).toBeVisible();
+  await expect(page.locator("#dailyWelcome")).not.toBeEmpty();
+  for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
+    await expect(page.locator('#rafiq-service-overview a[href="' + path + '"]')).toBeVisible();
+  }
   await page.locator('[data-bottom-action="services"]').click();
   for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
-    await expect(page.locator('#rafiq-services-dialog a[href="' + path + '"]')).toBeVisible();
+    await expect(page.locator('#rafiq-services-dialog a[href="' + path + '"]')).toHaveCount(0);
   }
 });
 
 test("partner intake forms stay separate from informational specialty pages and provide local Arabic writing help", async ({ browser }) => {
   const cases = [
-    { path: "/laboratories.html", form: "/join-laboratory.html", title: /المختبرات الطبية/, hasIntakeLink: false },
-    { path: "/radiology.html", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
-    { path: "/medical-equipment.html", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
+    { path: "/laboratories.html", form: "/join-laboratory.html", formPage: "/join-laboratory.html", title: /المختبرات الطبية/, hasIntakeLink: false },
+    { path: "/radiology.html", form: "/join-radiology", formPage: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
+    { path: "/medical-equipment.html", form: "/join-medical-equipment", formPage: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
   ];
   for (const item of cases) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
@@ -128,7 +136,7 @@ test("partner intake forms stay separate from informational specialty pages and 
       await expect(page.locator('a[href="' + item.form + '"]')).toBeVisible();
     }
     await expect(page.locator("#rafigPartnerApplication")).toHaveCount(0);
-    await page.goto(ORIGIN + item.form, { waitUntil: "domcontentloaded" });
+    await page.goto(ORIGIN + item.formPage, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#rafigPartnerApplicationForm")).toBeVisible();
     await expect(page.locator("#rafigPartnerApplicationForm input[name=name]")).toBeVisible();
     await expect(page.locator("#rafigPartnerApplicationForm input[name=contact_email]")).toBeVisible();
@@ -151,7 +159,7 @@ test("partner intake forms stay separate from informational specialty pages and 
   const response = await physiotherapy.goto(ORIGIN + "/physiotherapy.html", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
   await expect(physiotherapy.locator("#rafigPartnerApplication")).toHaveCount(0);
-  await expect(physiotherapy.locator('a[href="/join-physiotherapy.html"]')).toBeVisible();
+  await expect(physiotherapy.locator('a[href="/join-physiotherapy"]')).toBeVisible();
   await expect(physiotherapy.getByRole("heading", { name: /مراكز العلاج الفيزيائي/ })).toBeVisible();
   await physiotherapy.close();
 });
