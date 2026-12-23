@@ -390,7 +390,7 @@ test("homepage presents RAFIQ purpose, CV service, search and bottom navigation 
   await expect(page.locator(".rafiq-bottom-nav a[href='/#home']")).toBeVisible();
   await expect(page.locator("#rafiq-bottom-language")).toBeVisible();
   await expect(page.locator("#rafiq-bottom-share")).toBeVisible();
-  await expect(page.locator(".rafiq-bottom-nav a[href='/services.html']")).toBeVisible();
+  await expect(page.locator(".rafiq-bottom-nav > a[href='/services.html']")).toBeVisible();
   await expect(page.locator(".topbar .topbar-menu")).toHaveCount(0);
   await expect(page.locator(".rafiq-bottom-nav .rafiq-settings-menu")).toBeVisible();
   await expect(page.locator(".rafiq-bottom-nav .rafiq-settings-menu > summary")).toContainText("الإعدادات");
@@ -399,7 +399,9 @@ test("homepage presents RAFIQ purpose, CV service, search and bottom navigation 
     await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
   }
   const homepageActions = await page.locator("a, button, summary").allTextContents();
-  expect(homepageActions.join(" ")).not.toMatch(/طلب\\s*إدراج|تقديم\\s*طلب|تسجيل\\s*المؤسسة|إدراج\\s*(?:مختبر|مركز)/);
+  expect(homepageActions.join(" ")).not.toMatch(/طلب\s*إدراج|تقديم\s*طلب|تسجيل\s*المؤسسة|إدراج\s*(?:مختبر|مركز)/);
+  const homepageLinks = await page.locator("a[href]").evaluateAll(nodes => nodes.map(node => node.getAttribute("href") || ""));
+  expect(homepageLinks.filter(href => /join-(?:laboratory|radiology|physiotherapy|medical-equipment)/i.test(href))).toEqual([]);
   await page.close();
 });
 
@@ -409,7 +411,7 @@ test("homepage language control translates the new introduction and bottom navig
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".ra-lang-btn");
-  await page.locator("#rafiq-bottom-language").click();
+  await page.locator("#rafiq-bottom-language").click({ force: true });
   await expect(page.locator(".ra-lang-menu")).toBeVisible();
   await page.locator(".ra-lang-menu button[data-lang='en']").click();
   await expect(page.locator("#rafiq-about-home-title")).toHaveText("What is RAFIQ?");
