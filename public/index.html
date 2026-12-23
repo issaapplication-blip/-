@@ -636,47 +636,64 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 
-<!-- RAFIQ_HOME_INTAKE_CTA_HARD_BLOCK_V2 -->
-<style id="rafig-home-intake-hard-block">
+<!-- RAFIQ_HOME_INTAKE_CTA_HARD_BLOCK_V3 -->
+<style id="rafig-home-intake-hard-block-v3">
 html body a[href*="/join-"],html body a[href*="partner-intake"],html body a[href*="partner-application"],
 html body form[action*="/join-"],html body form[action*="partner-intake"],html body form[action*="partner-application"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
-<script>
-/* Homepage-only final enforcement: remove listing/registration CTAs even when injected or translated later. */
+<script id="rafig-home-intake-hard-block-script-v3">
 (function(){
   'use strict';
-  if(!/^\\/(?:index\\.html)?$/i.test(location.pathname)) return;
-  var route=/\\/(?:join-(?:laboratory|radiology|physiotherapy|medical-equipment)(?:\\.html)?|partner[-_/]?(?:intake|application)|center[-_/]?(?:registration|application)|provider[-_/]?(?:registration|application))(?:\\/|$)/i;
-  var label=/(?:طلب(?:ات)?\\s*(?:تقديم\\s*)?(?:إدراج|الانضمام|انضمام|تسجيل)|(?:تقديم|إرسال|ارسال)\\s*(?:طلب\\s*)?(?:إدراج|تسجيل|انضمام)|(?:إدراج|تسجيل|إضافة|اضافة)\\s*(?:مركز|مختبر|مورد|مؤسسة|جهة)|(?:انضم|سجّل|سجل|أضف|اضف)\\s*(?:إلى\\s*)?(?:رفيق|منصة\\s*رفيق|كمركز|مركزك|مؤسستك|كمؤسسة|كمختبر|كمورد)|بوابة\\s*(?:تقديم|طلبات)\\s*(?:الإدراج|الانضمام)|(?:submit|send|start|request|apply|register|join|list)\\s+(?:a\\s+)?(?:listing|application|registration|your\\s+)?(?:center|centre|laboratory|lab|provider|institution)|(?:center|centre|laboratory|lab|provider|institution)\\s+(?:listing|registration|application)|(?:inscrire|enregistrer|rejoindre|demander)\\s+(?:un\\s+)?(?:centre|laboratoire|prestataire)|(?:registrieren|bewerben|beitreten)\\s+(?:als\\s+)?(?:zentrum|labor|anbieter))/i;
-  var selector='a[href],button,[role="button"],input[type="button"],input[type="submit"],form[action],[onclick],[data-action]';
-  function normalize(v){return String(v||'').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[\\s\\u200e\\u200f\\u202a-\\u202e]+/g,' ').trim();}
-  function shouldRemove(el){
+  var page=location.pathname;
+  if(page!=='/'&&page!=='/index.html')return;
+  var controls='a[href],button,[role="button"],input[type="button"],input[type="submit"],form[action],[onclick],[data-action]';
+  var routeNames=['/join-laboratory','/join-radiology','/join-physiotherapy','/join-medical-equipment'];
+  var routePattern=/(?:partner[-_/]?(?:intake|application)|center[-_/]?(?:registration|application)|provider[-_/]?(?:registration|application))/i;
+  var labelPattern=/(?:طلب(?:ات)?\s*(?:ادراج|الانضمام|انضمام|تسجيل)|(?:تقديم|ارسال)\s*(?:طلب\s*)?(?:ادراج|تسجيل|انضمام)|(?:ادراج|تسجيل|اضافة)\s*(?:مركز|مختبر|مورد|مؤسسة|جهة)|(?:انضم|سجل|اضف)\s*(?:الى\s*)?(?:رفيق|منصة\s*رفيق|كمركز|مركزك|مؤسستك|كمؤسسة|كمختبر|كمورد)|بوابة\s*(?:تقديم|طلبات)\s*(?:الادراج|الانضمام)|(?:submit|send|start|request|apply|register|join|list)\s+(?:a\s+)?(?:listing|application|registration|your\s+)?(?:center|centre|laboratory|lab|provider|institution)|(?:center|centre|laboratory|lab|provider|institution)\s+(?:listing|registration|application)|(?:inscrire|enregistrer|rejoindre|demander)\s+(?:un\s+)?(?:centre|laboratoire|prestataire)|(?:registrieren|bewerben|beitreten)\s+(?:als\s+)?(?:zentrum|labor|anbieter))/i;
+  function normalize(value){
+    return String(value||'').normalize('NFKC')
+      .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+      .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي')
+      .replace(/[\s\u200e\u200f\u202a-\u202e]+/g,' ')
+      .trim().toLowerCase();
+  }
+  function isListingControl(el){
     if(!el||el.nodeType!==1)return false;
     var href=el.getAttribute('href')||el.getAttribute('action')||'';
-    try{if(route.test(new URL(href,location.href).pathname))return true;}catch(_){}
-    var data=[el.textContent,el.getAttribute('aria-label'),el.getAttribute('title'),el.getAttribute('data-action'),el.getAttribute('name'),el.value].join(' ');
-    return label.test(normalize(data));
+    if(href){
+      try{
+        var url=new URL(href,location.href);
+        var path=url.pathname.toLowerCase();
+        if(routeNames.some(function(route){return path===route||path===route+'.html'||path.indexOf(route+'/')===0;}))return true;
+        if(routePattern.test(path+url.search))return true;
+      }catch(_){}
+    }
+    var text=[el.textContent,el.getAttribute('aria-label'),el.getAttribute('title'),el.getAttribute('data-action'),el.getAttribute('name'),el.value].join(' ');
+    return labelPattern.test(normalize(text));
   }
-  function clean(root){
-    var scope=root&&root.querySelectorAll?root:document;
-    scope.querySelectorAll(selector).forEach(function(el){if(shouldRemove(el))el.remove();});
-    if(root&&root.nodeType===1&&root.isConnected&&root.matches(selector)&&shouldRemove(root))root.remove();
-    scope.querySelectorAll('form').forEach(function(form){
-      if(shouldRemove(form)){form.remove();return;}
+  function inspect(root){
+    if(!root)return;
+    if(root.nodeType===1&&root.matches&&root.matches(controls)&&isListingControl(root)){root.remove();return;}
+    if(!root.querySelectorAll)return;
+    root.querySelectorAll(controls).forEach(function(el){if(isListingControl(el))el.remove();});
+    root.querySelectorAll('form').forEach(function(form){
       var submit=form.querySelector('button[type="submit"],input[type="submit"]');
-      if(submit&&shouldRemove(submit))form.remove();
+      if(submit&&isListingControl(submit))form.remove();
     });
   }
-  clean(document);
+  function sweep(){inspect(document);}
+  sweep();
   var observer=new MutationObserver(function(records){
     records.forEach(function(record){
-      if(record.type==='childList')record.addedNodes.forEach(function(node){if(node.nodeType===1)clean(node);});
-      else{var node=record.target.nodeType===1?record.target:record.target.parentElement;if(node)clean(node);}
+      if(record.type==='childList')record.addedNodes.forEach(function(node){if(node.nodeType===1)inspect(node);});
+      else{var node=record.target.nodeType===1?record.target:record.target.parentElement;if(node)inspect(node);}
     });
   });
   observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['href','action','aria-label','title','onclick','role','data-action','name','value']});
-  document.addEventListener('DOMContentLoaded',function(){clean(document);},{once:true});
-  window.addEventListener('load',function(){clean(document);},{once:true});
+  document.addEventListener('DOMContentLoaded',sweep,{once:true});
+  window.addEventListener('load',sweep,{once:true});
+  window.setTimeout(sweep,250);
+  window.setTimeout(sweep,1000);
 })();
 </script>
 
