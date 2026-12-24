@@ -13,6 +13,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
+      - name: Check RAFIQ WhatsApp relay Worker health
+        shell: bash
+        env:
+          RELAY_HEALTH_URL: https://rafiq-wa-telegram-relay.httpsgithubcomissaapplication-blip-pull82.workers.dev/health
+        run: |
+          set -Eeuo pipefail
+          curl --silent --show-error --fail --output /tmp/rafiq-relay-health.json --max-time 15 "$RELAY_HEALTH_URL"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          payload = json.loads(Path("/tmp/rafiq-relay-health.json").read_text())
+          if payload.get("service") != "rafiq-wa-telegram-relay":
+              raise SystemExit("Unexpected RAFIQ relay health service.")
+          if payload.get("status") != "ready":
+              raise SystemExit("RAFIQ WhatsApp relay is not ready; check existing Cloudflare secret bindings.")
+          if payload.get("relay") != "inbound_whatsapp_to_telegram_only":
+              raise SystemExit("Unexpected relay mode; refusing to treat the Worker as healthy.")
+          print("RAFIQ WhatsApp relay health: ready; inbound-only relay mode confirmed.")
+          PY
       - name: Check configured deployment health URL
         shell: bash
         env:
