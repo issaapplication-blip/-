@@ -22,7 +22,7 @@ describe("RAFIQ administrator laboratory outreach", () => {
   test("messages preserve the Arabic cooperation offer and RAFIQ canonical links", () => {
     expect(outreachScript).toContain("مجاناً، دون رسوم اشتراك أو مقابل للإعلان الأساسي");
     expect(outreachScript).toContain("https://rafiq-lebanon.pages.dev/");
-    expect(outreachScript).toContain("https://rafiq-lebanon.pages.dev/join-laboratory?utm_source=chatgpt.com");
+    expect(outreachScript).toContain("https://rafiq-lebanon.pages.dev/laboratories.html");
     expect(outreachScript).toContain("https://wa.me/96181506299");
     expect(outreachScript).toContain("encodeURIComponent(message)");
   });
