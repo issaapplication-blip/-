@@ -123,7 +123,8 @@ test("partner intake forms stay separate from informational specialty pages and 
   const cases = [
     { path: "/laboratories.html", form: "/join-laboratory.html", formPage: "/join-laboratory.html", title: /المختبرات الطبية/, hasIntakeLink: false },
     { path: "/radiology.html", form: "/join-radiology", formPage: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/, hasIntakeLink: false },
-    { path: "/medical-equipment.html", form: "/join-medical-equipment", formPage: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/, hasIntakeLink: false }
+    { path: "/medical-equipment.html", form: "/join-medical-equipment", formPage: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/, hasIntakeLink: false },
+    { path: "/physiotherapy.html", form: "/join-physiotherapy", formPage: "/join-physiotherapy.html", title: /مراكز العلاج الفيزيائي/, hasIntakeLink: false }
   ];
   for (const item of cases) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
@@ -155,13 +156,7 @@ test("partner intake forms stay separate from informational specialty pages and 
     await expect(page.locator('textarea[name="description"]')).toHaveValue(/مؤسسة تجريبية/);
     await page.close();
   }
-  const physiotherapy = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
-  const response = await physiotherapy.goto(ORIGIN + "/physiotherapy.html", { waitUntil: "domcontentloaded" });
-  expect(response?.status()).toBe(200);
-  await expect(physiotherapy.locator("#rafigPartnerApplication")).toHaveCount(0);
-  await expect(physiotherapy.locator('a[href="/join-physiotherapy"]')).toBeVisible();
-  await expect(physiotherapy.getByRole("heading", { name: /مراكز العلاج الفيزيائي/ })).toBeVisible();
-  await physiotherapy.close();
+
 });
 
 
