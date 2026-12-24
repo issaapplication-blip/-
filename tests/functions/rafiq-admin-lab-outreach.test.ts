@@ -29,7 +29,14 @@ describe("RAFIQ administrator laboratory outreach", () => {
     expect(outreachScript).toContain("https://rafiq-lebanon.pages.dev/");
     expect(outreachScript).toContain("https://rafiq-lebanon.pages.dev/join-laboratory?utm_source=chatgpt.com");
     expect(outreachScript).toContain("https://wa.me/96181506299");
-    expect(outreachScript).toContain("encodeURIComponent(message)");\n    expect(outreachScript).toContain("imagingMessageFor");\n    expect(outreachScript).toContain("radiology.html");\n    expect(outreachScript).toContain("معاينة رسالة التعاون للمختبر والتصوير الطبي");\n    expect(outreachScript).toContain("Wissam Mansour Laboratory");\n    expect(outreachScript).not.toContain("+961 6 445 455");\n    expect(outreachScript).not.toContain("+961 1 344 311");\n    expect(outreachScript).not.toContain("+961 7 761 752");
+    expect(outreachScript).toContain("encodeURIComponent(message)");
+    expect(outreachScript).toContain("imagingMessageFor");
+    expect(outreachScript).toContain("radiology.html");
+    expect(outreachScript).toContain("معاينة رسالة التعاون للمختبر والتصوير الطبي");
+    expect(outreachScript).toContain("Wissam Mansour Laboratory");
+    expect(outreachScript).not.toContain("+961 6 445 455");
+    expect(outreachScript).not.toContain("+961 1 344 311");
+    expect(outreachScript).not.toContain("+961 7 761 752");
   });
 
   test("the module opens WhatsApp drafts without automatic sending", () => {
