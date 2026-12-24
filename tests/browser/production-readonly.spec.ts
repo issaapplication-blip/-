@@ -284,7 +284,8 @@ test("production partner forms stay separate from informational specialty pages 
   await expect(physio.locator("h1")).toContainText(/مراكز العلاج الفيزيائي/);
   await expect(physio.locator("#rafigPartnerApplication")).toHaveCount(0);
   await expect(physio.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
-  await expect(physio.locator('a[href="/join-physiotherapy.html"]')).toBeVisible();
+  // The public category page must not expose the dedicated partner intake CTA.
+  await expect(physio.locator('a[href="/join-physiotherapy.html"]')).toHaveCount(0);
   await physio.close();
   await context.close();
 });
