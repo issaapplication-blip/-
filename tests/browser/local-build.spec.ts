@@ -146,7 +146,8 @@ test("homepage is informational and routes users to all four unchanged specialty
 });
 
 test("homepage keeps search at the upper left, RAFIQ assistant at the upper right, and language in the bottom navigation", async ({ page }) => {
-  await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.documentElement.lang === "ar");
   await expect(page.locator("#rafiq-search-open")).toBeVisible();
   const assistant = page.locator("#rafig-nav-assistant .fab");
   await expect(assistant).toBeVisible();
