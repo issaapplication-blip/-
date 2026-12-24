@@ -1,28 +1,29 @@
 export const CV_PRICING = {
-  cv: { promo: 25, regular: 35 },
-  cover: { promo: 10, regular: 16 },
-  bundle: { promo: 35, regular: 51 },
-  extraLanguage: { promo: 20, regular: 28 },
+  bundle: { promo: 35 }, 
+  extraFrenchCoverLetter: { promo: 7, regular: 16 }, 
 } as const;
 
 export const CV_PAYMENT_WALLET = "70 600 157";
 export const CV_PAYMENT_METHOD = "Whish Money 🇱🇧";
 
 export const cvMenuText = () => [
-  "📄 خدمات CV و Cover Letter | RAFIQ 🇱🇧",
+  "🌍 عرض RAFIQ الدولي للباحثين عن عمل",
   "",
-  "1️⃣ CV احترافي — $25 بدل $35",
-  "2️⃣ Cover Letter — $10 بدل $16",
-  "3️⃣ CV + Cover Letter — $35 بدل $51",
-  "🌍 لغة إضافية للـCV — +$20 بدل +$28",
+  "السعر الخاص لفترة محدودة: $35.",
+  "يشمل 3 نسخ CV مستقلة: العربية 🇱🇧 والإنجليزية 🇬🇧 والفرنسية 🇫🇷. قيمة النسخة الفرنسية 20$ وهي مشمولة دون تكلفة إضافية.",
+  "Cover Letter باللغة الإنجليزية.",
+  "تسليم CV وCover Letter بصيغتي PDF وWord.",
+  "تخصيص بنية السيرة الذاتية حسب بلد الوظيفة: لبنان، الخليج، بريطانيا، الولايات المتحدة، كندا، أستراليا، ودول أوروبا.",
+  "تنسيق واضح وقابل للقراءة بواسطة ATS، دون ضمان اجتياز أي نظام أو الحصول على وظيفة.",
+  "إضافة Cover Letter باللغة الفرنسية اختيارية: +$7 بدلاً من $16 (الإجمالي $42).",
   "",
-  "يشمل CV: العربية 🇱🇧 + الإنجليزية 🇬🇧، PDF + Word، تصميم مهني، مراجعة لغوية وتنسيقية، وتحسين قابلية القراءة بواسطة ATS مع تخصيص المحتوى حسب الوظيفة.",
-  "",
-  "للبدء اكتب: CV أو اختر 1 / 2 / 3."
+  "للبدء اكتب: CV أو «ابدأ الطلب»."
 ].join("\n");
 
 export const cvPaymentText = (amount: number) => [
-  "💳 الدفع قبل التسليم النهائي",
+  "💳 عرض RAFIQ: ثلاث نسخ CV (عربي/إنجليزي/فرنسي) + Cover Letter بالإنجليزية، بصيغتي PDF وWord.",
+  "السعر الأساسي: $35، ويتضمن CV الفرنسية بقيمة $20 دون تكلفة إضافية. تُضاف $7 عند طلب Cover Letter بالفرنسية (بدلاً من $16).",
+  "الدفع قبل التسليم النهائي",
   "",
   "المبلغ المطلوب: $" + amount,
   "طريقة الدفع: " + CV_PAYMENT_METHOD,
@@ -35,19 +36,18 @@ export const cvPaymentText = (amount: number) => [
 
 export function cvChoice(text: string): {service:string; amount:number}|null {
   const t=text.trim().toLowerCase();
-  if(t==="1" || /cv(?!.*cover)|سيرة/.test(t)) return {service:"cv",amount:25};
-  if(t==="2" || /cover\s*letter|رسالة/.test(t)) return {service:"cover",amount:10};
-  if(t==="3" || /cv.*cover|bundle|باقة/.test(t)) return {service:"bundle",amount:35};
+  if(t==="1" || t==="2" || t==="3" || /^(?:cv|resume|ابدأ الطلب|ابدأ|باقة|bundle)$/i.test(t) || /cv|سيرة|resume|cover\s*letter|خطاب تقديم|باقة/.test(t)) return {service:"bundle",amount:35};
   return null;
 }
 
 export const cvPrompt = (step: string) => {
   const prompts: Record<string,string> = {
-    name:"ما اسمك الكامل؟",
-    target:"ما الوظيفة أو المجال الذي تريد التقديم عليه؟",
-    experience:"اذكر باختصار خبرتك أو آخر وظيفة عملت بها.",
-    languages:"هل تريد لغة إضافية للـCV غير العربية والإنجليزية؟ اكتب اللغة أو «لا».",
-    oldcv:"إذا لديك CV قديم أو ملف مهني، أرسله هنا. وإن لم يكن لديك ملف، اكتب «لا يوجد».",
+    name:"ما اسمك الكامل كما تريد ظهوره في السيرة الذاتية؟",
+    target:"ما المسمى الوظيفي أو المجال الذي تريد التقديم عليه؟",
+    country:"في أي دولة تريد استخدام السيرة الذاتية؟ (لبنان، دولة خليجية، بريطانيا، الولايات المتحدة، كندا، أستراليا، أو دولة أوروبية).",
+    experience:"اذكر خبرتك العملية ومؤهلاتك بإيجاز، أو اكتب «لا توجد خبرة» إذا كنت مبتدئاً.",
+    languages:"هل تريد إضافة Cover Letter باللغة الفرنسية مقابل 7$ بدلاً من 16$؟ يصبح الإجمالي 42$. اكتب «نعم» أو «لا».",
+    oldcv:"أرسل سيرتك الذاتية الحالية إن وجدت، أو اكتب «لا يوجد». لا ترسل كلمات مرور أو رموز تحقق.",
   };
   return prompts[step] ?? prompts.name;
 };
