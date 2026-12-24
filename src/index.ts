@@ -811,11 +811,19 @@ const handleTelegramWebhook = async({request,set}:any)=>{
       const patch:any={updated_at:new Date().toISOString()};
       let prompt="";
       if(!activeOrder.full_name){patch.full_name=textBody;prompt=cvPrompt("target");}
-      else if(!activeOrder.target_job){patch.target_job=textBody;prompt=cvPrompt("experience");}
+      else if(!activeOrder.target_job){patch.target_job=textBody;prompt=cvPrompt("country");}
+      else if(!activeOrder.target_country){patch.target_country=textBody.slice(0,120);prompt=cvPrompt("experience");}
       else if(!activeOrder.experience){patch.experience=textBody;prompt=cvPrompt("languages");}
       else if(activeOrder.extra_language===null || activeOrder.extra_language===undefined){
-        patch.extra_language=/^(لا|لا يوجد|none|no)$/i.test(textBody)?"":textBody;
-        if(patch.extra_language)patch.amount_usd=Number(activeOrder.amount_usd)+20;
+        if(/^(لا|لا يوجد|none|no)$/i.test(textBody)){
+          patch.extra_language="";
+        }else if(/^(الألمانية|الالمانية|german|deutsch)$/i.test(textBody.trim())){
+          patch.extra_language="German";
+          patch.amount_usd=Number(activeOrder.amount_usd)+20;
+        }else{
+          await reply("يمكن إضافة نسخة CV باللغة الألمانية فقط مقابل 20$. اكتب «الألمانية» أو «لا» للمتابعة.");
+          return{ok:true,status:"cv_waiting_german_choice",order_id:activeOrder.id};
+        }
         prompt=cvPrompt("oldcv");
       }else if(!activeOrder.old_cv_file_id && /^(لا|لا يوجد|none|no)$/i.test(textBody)){
         patch.order_status="awaiting_payment";prompt=cvPaymentText(Number(activeOrder.amount_usd));
