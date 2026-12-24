@@ -1,6 +1,8 @@
 name: RAFIQ deployment health check
 
 on:
+  push:
+    branches: [ui-rafiq-global-header-and-s]
   schedule:
     - cron: '0 */6 * * *'
   workflow_dispatch:
