@@ -226,8 +226,9 @@ test("production homepage is informational and contains no partner application f
 test("production partner forms stay separate from informational specialty pages and provide local writing assistance", async ({ browser }) => {
   const approved = [
     { path: "/laboratories.html", form: "/join-laboratory.html", title: /المختبرات الطبية/, hasFormLink: false },
-    { path: "/radiology.html", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
-    { path: "/medical-equipment.html", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
+    { path: "/radiology.html", form: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/, hasFormLink: false },
+    { path: "/physiotherapy.html", form: "/join-physiotherapy.html", title: /مراكز العلاج الفيزيائي والتأهيل/, hasFormLink: false },
+    { path: "/medical-equipment.html", form: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/, hasFormLink: false }
   ];
   const context = await browser.newContext({ locale: "ar-LB", viewport: { width: 390, height: 844 } });
   for (const item of approved) {
