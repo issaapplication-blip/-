@@ -56,6 +56,24 @@ https://wa.me/96181506299
 *إدارة منصة RAFIQ | رفيق*
 نصل بالحب والأمان لرعاية العائلة.`;
 const legacyStatusKeys = {"0":"c0","2":"c2","11":"c11","13":"c13","14":"c14","15":"c15","16":"c16","20":"c20","22":"c22","31":"c31"};
+const imagingMessageFor = name => [
+  'الموضوع: دعوة للتعاون مع منصة RAFIQ – خدمات المختبر والتصوير الطبي', '',
+  'حضرة إدارة *'+name+'* المحترمين،', '',
+  'تحية طيبة من إدارة منصة *RAFIQ | رفيق*،', '',
+  'نرغب بدعوتكم إلى التعاون مع منصتنا الصحية اللبنانية للتعريف بخدمات مؤسستكم المخبرية وخدمات التصوير الطبي والأشعة معاً، بما يسهّل على العائلات الوصول إلى معلومات الخدمات المتاحة في مختلف المناطق اللبنانية.', '',
+  'نرجو تزويدنا بملف تعريفي يوضح:',
+  '1. أنواع الفحوصات المخبرية المتاحة.',
+  '2. خدمات التصوير الطبي والأشعة المتوفرة فعلياً.',
+  '3. الفروع والعناوين وأرقام التواصل وساعات العمل.',
+  '4. قائمة الأسعار الحالية لكل خدمة.',
+  '5. أي خصومات أو عروض تقترحونها لمستخدمي RAFIQ، مع الشروط والمدة والفروع المشمولة.', '',
+  'يمكننا إعداد صفحة تعريفية تجمع خدمات المختبر والتصوير في مكان واحد، بعد التحقق من المعلومات وموافقتكم على الصيغة النهائية. لا ننشر أي خدمة أو سعر أو خصم باسم مؤسستكم قبل موافقتكم الخطية ومراجعة إدارة RAFIQ.', '',
+  'الموقع الرسمي: https://rafiq-lebanon.pages.dev/',
+  'صفحة التصوير الطبي: https://rafiq-lebanon.pages.dev/radiology.html',
+  'للتواصل مع إدارة RAFIQ: https://wa.me/96181506299', '',
+  'إذا كانت المبادرة مناسبة لكم، نرجو توجيهنا إلى المسؤول عن الإدارة أو التسويق لمناقشة التفاصيل.', '',
+  'مع فائق الاحترام والتقدير،', '*إدارة منصة RAFIQ | رفيق*', 'نصل بالحب والأمان لرعاية العائلة.'
+].join('\n');
 function readStatuses(){
   let saved={};try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{}}catch(_){}
   if(Object.keys(saved).some(key=>/^\d+$/.test(key))){
@@ -76,16 +94,17 @@ function render(){
   $('labOutreachCount').textContent=visible.length+' من '+contacts.length+' جهة';
   host.innerHTML=visible.length?visible.map(c=>{
     const message=messageFor(c.name);
+    const imagingMessage=c.imaging?imagingMessageFor(c.name):'';
     const phoneRows=c.phones.map(phone=>{
       const digits=phoneDigits(phone);
       const canCreateWhatsAppLink=digits.startsWith('961')&&digits.length>=10&&digits.length<=12;
       const href=canCreateWhatsAppLink?'https://wa.me/'+digits+'?text='+encodeURIComponent(message):'';
       return '<div class="lab-outreach-phone">'+escapeHtml(phone)+'</div><div class="lab-outreach-actions">'+
-        (canCreateWhatsAppLink?'<a class="btn" href="'+href+'" target="_blank" rel="noopener noreferrer">فتح واتساب مع الرسالة</a>':'<span class="lab-outreach-muted">صيغة الرقم لا تسمح بإنشاء رابط دولي مؤكد؛ انسخ الرقم واستخدمه يدوياً.</span>')+
+        (canCreateWhatsAppLink?'<a class="btn" href="'+href+'" target="_blank" rel="noopener noreferrer">فتح واتساب مع رسالة المختبر</a>':'<span class="lab-outreach-muted">صيغة الرقم لا تسمح بإنشاء رابط دولي مؤكد؛ انسخ الرقم واستخدمه يدوياً.</span>')+
         '<button class="btn alt" type="button" data-copy-phone="'+c.index+'" data-phone="'+escapeHtml(phone)+'">نسخ الرقم</button></div>';
     }).join('');
     return '<article class="lab-outreach-card"><h3>'+escapeHtml(c.name)+'</h3>'+phoneRows+
-      '<details><summary>معاينة رسالة التعاون</summary><pre class="lab-outreach-message">'+escapeHtml(message)+'</pre><div class="lab-outreach-actions"><button class="btn alt" type="button" data-copy-message="'+c.index+'">نسخ الرسالة</button></div></details>'+
+      '<details><summary>معاينة رسالة التعاون للمختبر</summary><pre class="lab-outreach-message">'+escapeHtml(message)+'</pre><div class="lab-outreach-actions"><button class="btn alt" type="button" data-copy-message="'+c.index+'">نسخ الرسالة</button></div></details>'+(c.imaging?'<details><summary>معاينة رسالة التعاون للمختبر والتصوير الطبي</summary><pre class="lab-outreach-message">'+escapeHtml(imagingMessage)+'</pre><div class="lab-outreach-actions"><button class="btn alt" type="button" data-copy-imaging-message="'+c.index+'">نسخ رسالة المختبر والتصوير</button></div></details>':'')+
       '<label class="lab-outreach-muted">حالة التواصل<select data-outreach-status="'+c.id+'">'+statuses.map(s=>'<option value="'+escapeHtml(s)+'" '+(s===c.status?'selected':'')+'>'+escapeHtml(s)+'</option>').join('')+'</select></label></article>';
   }).join(''):'<p class="small">لا توجد نتائج مطابقة.</p>';
 }
@@ -107,8 +126,10 @@ document.addEventListener('click',async event=>{
   if(event.target.closest('[data-back-lab-outreach]')){closePanel();return;}
   const copyMessage=event.target.closest('[data-copy-message]');
   const copyPhone=event.target.closest('[data-copy-phone]');
-  if(copyMessage||copyPhone){
-    const text=copyMessage?messageFor(contacts[Number(copyMessage.dataset.copyMessage)]?.name||''):copyPhone.dataset.phone||'';
+  const copyImaging=event.target.closest('[data-copy-imaging-message]');
+  if(copyMessage||copyPhone||copyImaging){
+    const selected=contacts[Number(copyMessage?.dataset.copyMessage??copyImaging?.dataset.copyImagingMessage)];
+    const text=copyImaging?imagingMessageFor(selected?.name||''):copyMessage?messageFor(selected?.name||''):copyPhone.dataset.phone||'';
     try{await navigator.clipboard.writeText(text);(copyMessage||copyPhone).textContent='تم النسخ';}
     catch(_){(copyMessage||copyPhone).textContent='تعذر النسخ؛ انسخ النص يدوياً';}
   }
@@ -118,5 +139,5 @@ document.addEventListener('change',event=>{
   if(event.target.id==='labOutreachStatusFilter')render();
 });
 $('labOutreachSearch')?.addEventListener('input',render);
-window.RAFIQLabOutreach = { count: contacts.length, messageFor };
+window.RAFIQLabOutreach = { count: contacts.length, messageFor, imagingMessageFor };
 })();
