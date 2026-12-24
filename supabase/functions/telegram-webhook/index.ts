@@ -94,7 +94,7 @@ const serviceKeyboard = {
     [{ text: "🦽 بيع المعدات الطبية", callback_data: "dir:equipment_sale" }],
     [{ text: "🦽 تأجير المعدات الطبية", callback_data: "dir:equipment_rent" }],
     [{ text: "📍 المناطق", callback_data: "dir:areas" }],
-    [{ text: "📄 خدمة CV وCover Letter", callback_data: "cv:service" }],
+    [{ text: "📄 CV + Cover Letter | خدمة السيرة الذاتية", callback_data: "cv:service" }],
     [{ text: "📢 قناة RAFIQ على Telegram", url: "https://t.me/+a7CDblNyGKw1Yjg8" }],
     [{ text: "📢 قناة RAFIQ على WhatsApp", url: "https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K" }],
     [{ text: "👥 مجموعة WhatsApp الأولى", url: "https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z" }],
@@ -104,7 +104,7 @@ const serviceKeyboard = {
 };
 function faq(text: string): string {
   const t = normalize(text);
-  if (/(?:cv|cover\s*letter|سيره ذاتيه|سيرة ذاتية|رساله تغطيه|رسالة تغطية)/i.test(t)) return "خدمة CV وCover Letter متاحة بشكل مستقل عن دليل المراكز. الأسعار والتفاصيل والتنسيق مع الإدارة عبر WhatsApp: https://wa.me/96181506299. لا ترسل أي ملف شخصي قبل تأكيد الدفع من الإدارة.";
+  if (/(?:cv|resume|cover\\s*letter|سيره ذاتيه|سيرة ذاتية|رساله تغطيه|رسالة تغطية|ats)/i.test(t)) return "عرض RAFIQ الدولي: 3 نسخ CV بالعربية والفرنسية والإنجليزية + Cover Letter باللغة الإنجليزية فقط، بصيغتي PDF وWord، مقابل 35$ بدلاً من 55$. إضافة CV بالألمانية +20$. نخصص بنية السيرة حسب بلد الوظيفة: لبنان، الخليج، بريطانيا، الولايات المتحدة، كندا، أستراليا ودول أوروبا. نهيئ الملف لقابلية قراءة ATS دون ضمان اجتياز الفرز. التفاصيل والطلب: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service";
   if (/(طوارئ|اختناق|ضيق تنفس|الم صدر|نزيف شديد|فقدان وعي|جلطه|تشنج|سكتة)/.test(t)) {
     return "إذا كانت هناك حالة طارئة أو خطر فوري، اتصل فورًا بخدمات الطوارئ المحلية أو بالفريق الطبي المعالج. لا تؤخر الرعاية العاجلة بانتظار رفيق.";
   }
@@ -209,7 +209,7 @@ async function processUpdate(update: any) {
     }
     await telegram("answerCallbackQuery", { callback_query_id: callback.id });
     if (data === "cv:service") {
-      await sendText(chatId, "📄 خدمة CV وCover Letter | RAFIQ\n\n• CV احترافي: $25 بدل $35\n• Cover Letter: $10 بدل $16\n• CV + Cover Letter: $35 بدل $51\n• لغة إضافية: +$20 بدل +$28\n\nالخدمة مستقلة عن دليل المراكز. للتنسيق مع الإدارة عبر WhatsApp: https://wa.me/96181506299. لا ترسل ملفات CV أو مستندات شخصية قبل تأكيد الدفع.", serviceKeyboard);
+      await sendText(chatId, "🌍 عرض RAFIQ الدولي للسير الذاتية\n\n3 نسخ CV: العربية + الفرنسية + الإنجليزية.\nCover Letter باللغة الإنجليزية فقط.\nتسليم CV وCover Letter بصيغتي PDF وWord.\nالسعر: 35$ بدلاً من 55$.\nإضافة CV بالألمانية: +20$.\n\nنخصص بنية CV حسب بلد الوظيفة: لبنان، الخليج، بريطانيا، الولايات المتحدة، كندا، أستراليا ودول أوروبا. تنسيق ATS-friendly لا يضمن اجتياز أنظمة الفرز.\\nلا ترسل ملفات CV أو مستندات شخصية قبل تأكيد الدفع من الإدارة.\n\nالتفاصيل والبدء: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service", serviceKeyboard);
       return;
     }
     if (data === "dir:areas") {
@@ -238,7 +238,7 @@ async function processUpdate(update: any) {
     return;
   }
   if (command === "/cv" || command === "/coverletter") {
-    await sendText(chatId, "📄 خدمة CV وCover Letter | RAFIQ\n\n• CV احترافي: $25 بدل $35\n• Cover Letter: $10 بدل $16\n• CV + Cover Letter: $35 بدل $51\n• لغة إضافية: +$20 بدل +$28\n\nللتنسيق مع الإدارة عبر WhatsApp: https://wa.me/96181506299. لا ترسل ملفات CV أو مستندات شخصية قبل تأكيد الدفع.", serviceKeyboard);
+    await sendText(chatId, "🌍 عرض RAFIQ الدولي للسير الذاتية\n\n3 نسخ CV: العربية + الفرنسية + الإنجليزية.\nCover Letter باللغة الإنجليزية فقط.\nتسليم CV وCover Letter بصيغتي PDF وWord.\nالسعر: 35$ بدلاً من 55$.\nإضافة CV بالألمانية: +20$.\n\nنخصص بنية CV حسب بلد الوظيفة: لبنان، الخليج، بريطانيا، الولايات المتحدة، كندا، أستراليا ودول أوروبا. تنسيق ATS-friendly لا يضمن اجتياز أنظمة الفرز.\n\nالتفاصيل والبدء: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service", serviceKeyboard);
     return;
   }
   if (command === "/services" || command === "/directory") {
