@@ -10,8 +10,8 @@ describe("RAFIQ administrator laboratory outreach", () => {
     expect(adminHtml).toContain('/js/rafiq-admin-lab-outreach.js');
   });
 
-  test("the module contains 44 remaining laboratory and diagnostic contacts", () => {
-    const names = [...outreachScript.matchAll(/\{ name: "([^"]+)", phones: \[/g)].map(match => match[1]);
+  test("the module contains only WhatsApp-reachable or pending-correction contacts", () => {
+    const names = [...outreachScript.matchAll(/\{ id: "c\d+", name: "([^"]+)",/g)].map(match => match[1]);
     expect(names).toHaveLength(10);
     for (const name of names) {
       expect(name).toBeTruthy();
