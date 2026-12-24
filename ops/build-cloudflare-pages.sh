@@ -30,6 +30,11 @@ PY
 rm -rf "$OUT_DIR"
 mkdir -p "$OUT_DIR"
 cp -R public/. "$OUT_DIR/"
+test -f "$OUT_DIR/assets/rafiq/logo-rafiq.png"
+if [[ -e "$OUT_DIR/assets/rafig-logo.png" ]]; then
+  echo "retired RAFIQ logo asset path must not be present in the build output" >&2
+  exit 1
+fi
 python3 ops/build-search-index.py public "$OUT_DIR/search-index.json"
 # Never publish the legacy browser-side auto-reply script on a static host.
 rm -f "$OUT_DIR/auto-reply.mjs"
