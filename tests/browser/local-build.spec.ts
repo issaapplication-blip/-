@@ -122,8 +122,8 @@ test("homepage is informational and routes users to all four unchanged specialty
 test("partner intake forms stay separate from informational specialty pages and provide local Arabic writing help", async ({ browser }) => {
   const cases = [
     { path: "/laboratories.html", form: "/join-laboratory.html", formPage: "/join-laboratory.html", title: /المختبرات الطبية/, hasIntakeLink: false },
-    { path: "/radiology.html", form: "/join-radiology", formPage: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/ },
-    { path: "/medical-equipment.html", form: "/join-medical-equipment", formPage: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/ }
+    { path: "/radiology.html", form: "/join-radiology", formPage: "/join-radiology.html", title: /مراكز الأشعة والتصوير الطبي/, hasIntakeLink: false },
+    { path: "/medical-equipment.html", form: "/join-medical-equipment", formPage: "/join-medical-equipment.html", title: /بيع وتأجير المعدات الطبية/, hasIntakeLink: false }
   ];
   for (const item of cases) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "ar-LB" });
