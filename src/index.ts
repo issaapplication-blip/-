@@ -821,7 +821,7 @@ const handleTelegramWebhook = async({request,set}:any)=>{
           patch.amount_usd=Number(activeOrder.amount_usd)+7;
         }else{
           await reply("يمكن إضافة Cover Letter باللغة الفرنسية مقابل 7$ بدلاً من 16$. اكتب «الفرنسية» أو «لا» للمتابعة.");
-          return{ok:true,status:"cv_waiting_german_choice",order_id:activeOrder.id};
+          return{ok:true,status:"cv_waiting_french_cover_letter_choice",order_id:activeOrder.id};
         }
         prompt=cvPrompt("oldcv");
       }else if(!activeOrder.old_cv_file_id && /^(لا|لا يوجد|none|no)$/i.test(textBody)){
