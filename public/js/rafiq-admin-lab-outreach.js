@@ -1,50 +1,16 @@
 (() => {
 'use strict';
 const contacts = [
-  { name: "Middle East Laboratories – Tripoli", phones: ["+961 81 463 485"] },
-  { name: "Dagher Medical Laboratories", phones: ["+961 6 744 999"] },
-  { name: "Dagher Medical Laboratories", phones: ["+961 76 744 999"] },
-  { name: "Dr. Albert Azar Laboratory / Dr. Azar & Dr. Mokaddem", phones: ["+961 6 445 455"] },
-  { name: "Dr. Faten Ayoubi Laboratory", phones: ["+961 6 424 202"] },
-  { name: "Dr. Toufic Merkbawi Laboratory", phones: ["+961 6 444 442"] },
-  { name: "Dr. Ola Krayem Al Ahdab Laboratory", phones: ["+961 6 441 562"] },
-  { name: "Dr. Ola Krayem Al Ahdab Laboratory", phones: ["+961 6 441 513"] },
-  { name: "Dr. Samir Ghanem Laboratory", phones: ["+961 6 429 242"] },
-  { name: "Medical Lab for Analysis – Dr. Achkar", phones: ["+961 6 435 241"] },
-  { name: "Al Inaty Medical Laboratories", phones: ["+961 6 510 110"] },
-  { name: "Wissam Mansour Laboratory", phones: ["26/690713"] },
-  { name: "Health And Beauty Clinics S.A.L.", phones: ["+961 6 206 032"] },
-  { name: "Midtown Medical Center – Laboratory", phones: ["+961 1 306 678", "+961 3 956 868"] },
-  { name: "Midtown", phones: ["+961 81 812 242"] },
-  { name: "CEMA – Advanced Medical Exploration Center", phones: ["+961 1 666 801", "+961 1 660 266"] },
-  { name: "CEMA", phones: ["+961 78 837 501"] },
-  { name: "Doctors’ Center Laboratory", phones: ["+961 1 344 311"] },
-  { name: "ABC Laboratories", phones: ["+961 1 325 327"] },
-  { name: "Airport Medical Laboratories AML", phones: ["+961 1 458 090"] },
-  { name: "Al Aman Laboratories", phones: ["+961 7 752 027"] },
-  { name: "City Medical Laboratories / City Lab", phones: ["+961 1 272 714"] },
-  { name: "Fontana Laboratories", phones: ["+961 1 365 901"] },
-  { name: "Professional Healthcare Diagnostics – PHD Labs", phones: ["+961 1 300 932"] },
-  { name: "Medical Care Center – MCC", phones: ["+961 8 825 000"] },
-  { name: "Museum Medical Laboratory", phones: ["+961 1 615871"] },
-  { name: "St. Joseph Medical Center", phones: ["+961 1 613616"] },
-  { name: "St. Marc Medical & Diagnostic Center", phones: ["+961 1 566222"] },
-  { name: "Hajj Medical Laboratories", phones: ["+961 1 347107"] },
-  { name: "Sakiet El Janzir Laboratory", phones: ["+961 1 802066"] },
-  { name: "Specialized Medical Laboratories (SML)", phones: ["+961 1 825353"] },
-  { name: "B Positive Medical Services", phones: ["+961 1 345677"] },
-  { name: "Chiah Medical Analysis Laboratories", phones: ["+961 1 545733"] },
-  { name: "Medex Medical Center – Laboratory", phones: ["+961 1 275820"] },
-  { name: "Mouawad Medical Laboratory", phones: ["+961 1 540744"] },
-  { name: "Clinilab", phones: ["+961 5 956011"] },
-  { name: "Memerlab", phones: ["+961 9 636236"] },
-  { name: "Medlab", phones: ["+961 9 211548"] },
-  { name: "Araiby Laboratories", phones: ["+961 8 900811"] },
-  { name: "Awkal Medical Laboratory", phones: ["+961 7 725101"] },
-  { name: "Babel Medical Laboratories", phones: ["+961 7 765811"] },
-  { name: "Delta Medical Laboratories", phones: ["+961 7 741820"] },
-  { name: "First Lab Medical Center", phones: ["+961 7 260644"] },
-  { name: "Fouani Medical Laboratories", phones: ["+961 7 761752"] }
+  { id: "c0", name: "Middle East Laboratories – Tripoli", phones: ["+961 81 463 485"] },
+  { id: "c2", name: "Dagher Medical Laboratories", phones: ["+961 76 744 999"] },
+  { id: "c11", name: "Wissam Mansour Laboratory", imaging: true, phones: ["26/690713"] },
+  { id: "c13", name: "Midtown Medical Center – Laboratory", imaging: true, phones: ["+961 1 306 678", "+961 3 956 868"] },
+  { id: "c14", name: "Midtown", phones: ["+961 81 812 242"] },
+  { id: "c15", name: "CEMA – Advanced Medical Exploration Center", imaging: true, phones: ["+961 1 666 801", "+961 1 660 266"] },
+  { id: "c16", name: "CEMA", imaging: true, phones: ["+961 78 837 501"] },
+  { id: "c20", name: "Al Aman Laboratories", phones: ["+961 7 752 027"] },
+  { id: "c22", name: "Fontana Laboratories", phones: ["+961 1 365 901"] },
+  { id: "c31", name: "B Positive Medical Services", phones: ["+961 1 345677"] },
 ];
 const STORAGE_KEY = 'rafig-lab-outreach-status-v1';
 const statuses = ['لم يبدأ التواصل','تم فتح واتساب','تم إرسال الرسالة','بانتظار الرد','تم الرد','متابعة لاحقة','لا يرغب'];
@@ -89,28 +55,58 @@ https://wa.me/96181506299
 
 *إدارة منصة RAFIQ | رفيق*
 نصل بالحب والأمان لرعاية العائلة.`;
-function readStatuses(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}catch(_){return {}}}
-function writeStatus(index,value){const all=readStatuses();all[index]=value;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(all))}catch(_){}}
+const legacyStatusKeys = {"0":"c0","2":"c2","11":"c11","13":"c13","14":"c14","15":"c15","16":"c16","20":"c20","22":"c22","31":"c31"};
+const imagingMessageFor = name => [
+  'الموضوع: دعوة للتعاون مع منصة RAFIQ – خدمات المختبر والتصوير الطبي', '',
+  'حضرة إدارة *'+name+'* المحترمين،', '',
+  'تحية طيبة من إدارة منصة *RAFIQ | رفيق*،', '',
+  'نرغب بدعوتكم إلى التعاون مع منصتنا الصحية اللبنانية للتعريف بخدمات مؤسستكم المخبرية وخدمات التصوير الطبي والأشعة معاً، بما يسهّل على العائلات الوصول إلى معلومات الخدمات المتاحة في مختلف المناطق اللبنانية.', '',
+  'نرجو تزويدنا بملف تعريفي يوضح:',
+  '1. أنواع الفحوصات المخبرية المتاحة.',
+  '2. خدمات التصوير الطبي والأشعة المتوفرة فعلياً.',
+  '3. الفروع والعناوين وأرقام التواصل وساعات العمل.',
+  '4. قائمة الأسعار الحالية لكل خدمة.',
+  '5. أي خصومات أو عروض تقترحونها لمستخدمي RAFIQ، مع الشروط والمدة والفروع المشمولة.', '',
+  'يمكننا إعداد صفحة تعريفية تجمع خدمات المختبر والتصوير في مكان واحد، بعد التحقق من المعلومات وموافقتكم على الصيغة النهائية. لا ننشر أي خدمة أو سعر أو خصم باسم مؤسستكم قبل موافقتكم الخطية ومراجعة إدارة RAFIQ.', '',
+  'الموقع الرسمي: https://rafiq-lebanon.pages.dev/',
+  'صفحة التصوير الطبي: https://rafiq-lebanon.pages.dev/radiology.html',
+  'للتواصل مع إدارة RAFIQ: https://wa.me/96181506299', '',
+  'إذا كانت المبادرة مناسبة لكم، نرجو توجيهنا إلى المسؤول عن الإدارة أو التسويق لمناقشة التفاصيل.', '',
+  'مع فائق الاحترام والتقدير،', '*إدارة منصة RAFIQ | رفيق*', 'نصل بالحب والأمان لرعاية العائلة.'
+].join('\n');
+function readStatuses(){
+  let saved={};try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{}}catch(_){}
+  if(Object.keys(saved).some(key=>/^\d+$/.test(key))){
+    const migrated={...saved};
+    Object.entries(saved).forEach(([key,value])=>{if(/^\d+$/.test(key)){if(legacyStatusKeys[key])migrated[legacyStatusKeys[key]]=value;delete migrated[key];}});
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(migrated))}catch(_){}
+    return migrated;
+  }
+  return saved;
+}
+function writeStatus(id,value){const all=readStatuses();all[id]=value;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(all))}catch(_){}}
 function render(){
   const host=$('labOutreachList');if(!host)return;
   const query=($('labOutreachSearch')?.value||'').trim().toLowerCase();
   const filter=$('labOutreachStatusFilter')?.value||'';
   const saved=readStatuses();
-  const visible=contacts.map((contact,index)=>({...contact,index,status:saved[index]||statuses[0]})).filter(c=>(!query||(c.name+' '+c.phones.join(' ')).toLowerCase().includes(query))&&(!filter||c.status===filter));
+  const visible=contacts.map((contact,index)=>({...contact,index,status:saved[contact.id]||statuses[0]})).filter(c=>(!query||(c.name+' '+c.phones.join(' ')).toLowerCase().includes(query))&&(!filter||c.status===filter));
   $('labOutreachCount').textContent=visible.length+' من '+contacts.length+' جهة';
   host.innerHTML=visible.length?visible.map(c=>{
     const message=messageFor(c.name);
+    const imagingMessage=c.imaging?imagingMessageFor(c.name):'';
     const phoneRows=c.phones.map(phone=>{
       const digits=phoneDigits(phone);
       const canCreateWhatsAppLink=digits.startsWith('961')&&digits.length>=10&&digits.length<=12;
       const href=canCreateWhatsAppLink?'https://wa.me/'+digits+'?text='+encodeURIComponent(message):'';
+      const imagingHref=canCreateWhatsAppLink&&c.imaging?'https://wa.me/'+digits+'?text='+encodeURIComponent(imagingMessage):'';
       return '<div class="lab-outreach-phone">'+escapeHtml(phone)+'</div><div class="lab-outreach-actions">'+
-        (canCreateWhatsAppLink?'<a class="btn" href="'+href+'" target="_blank" rel="noopener noreferrer">فتح واتساب مع الرسالة</a>':'<span class="lab-outreach-muted">صيغة الرقم لا تسمح بإنشاء رابط دولي مؤكد؛ انسخ الرقم واستخدمه يدوياً.</span>')+
+        (canCreateWhatsAppLink?'<a class="btn" href="'+href+'" target="_blank" rel="noopener noreferrer">فتح واتساب مع رسالة المختبر</a>':'<span class="lab-outreach-muted">الرقم غير صالح حالياً لفتح واتساب؛ يلزم رقم صحيح قبل الإرسال.</span>')+(imagingHref?'<a class="btn" href="'+imagingHref+'" target="_blank" rel="noopener noreferrer">فتح واتساب مع رسالة المختبر والتصوير</a>':'')+
         '<button class="btn alt" type="button" data-copy-phone="'+c.index+'" data-phone="'+escapeHtml(phone)+'">نسخ الرقم</button></div>';
     }).join('');
     return '<article class="lab-outreach-card"><h3>'+escapeHtml(c.name)+'</h3>'+phoneRows+
-      '<details><summary>معاينة رسالة التعاون</summary><pre class="lab-outreach-message">'+escapeHtml(message)+'</pre><div class="lab-outreach-actions"><button class="btn alt" type="button" data-copy-message="'+c.index+'">نسخ الرسالة</button></div></details>'+
-      '<label class="lab-outreach-muted">حالة التواصل<select data-outreach-status="'+c.index+'">'+statuses.map(s=>'<option value="'+escapeHtml(s)+'" '+(s===c.status?'selected':'')+'>'+escapeHtml(s)+'</option>').join('')+'</select></label></article>';
+      '<details><summary>معاينة رسالة التعاون للمختبر</summary><pre class="lab-outreach-message">'+escapeHtml(message)+'</pre><div class="lab-outreach-actions"><button class="btn alt" type="button" data-copy-message="'+c.index+'">نسخ الرسالة</button></div></details>'+(c.imaging?'<details><summary>معاينة رسالة التعاون للمختبر والتصوير الطبي</summary><pre class="lab-outreach-message">'+escapeHtml(imagingMessage)+'</pre><div class="lab-outreach-actions"><button class="btn alt" type="button" data-copy-imaging-message="'+c.index+'">نسخ رسالة المختبر والتصوير</button></div></details>':'')+
+      '<label class="lab-outreach-muted">حالة التواصل<select data-outreach-status="'+c.id+'">'+statuses.map(s=>'<option value="'+escapeHtml(s)+'" '+(s===c.status?'selected':'')+'>'+escapeHtml(s)+'</option>').join('')+'</select></label></article>';
   }).join(''):'<p class="small">لا توجد نتائج مطابقة.</p>';
 }
 function openPanel(){
@@ -131,10 +127,12 @@ document.addEventListener('click',async event=>{
   if(event.target.closest('[data-back-lab-outreach]')){closePanel();return;}
   const copyMessage=event.target.closest('[data-copy-message]');
   const copyPhone=event.target.closest('[data-copy-phone]');
-  if(copyMessage||copyPhone){
-    const text=copyMessage?messageFor(contacts[Number(copyMessage.dataset.copyMessage)]?.name||''):copyPhone.dataset.phone||'';
-    try{await navigator.clipboard.writeText(text);(copyMessage||copyPhone).textContent='تم النسخ';}
-    catch(_){(copyMessage||copyPhone).textContent='تعذر النسخ؛ انسخ النص يدوياً';}
+  const copyImaging=event.target.closest('[data-copy-imaging-message]');
+  if(copyMessage||copyPhone||copyImaging){
+    const selected=contacts[Number(copyMessage?.dataset.copyMessage??copyImaging?.dataset.copyImagingMessage)];
+    const text=copyImaging?imagingMessageFor(selected?.name||''):copyMessage?messageFor(selected?.name||''):copyPhone.dataset.phone||'';
+    try{await navigator.clipboard.writeText(text);(copyMessage||copyPhone||copyImaging).textContent='تم النسخ';}
+    catch(_){(copyMessage||copyPhone||copyImaging).textContent='تعذر النسخ؛ انسخ النص يدوياً';}
   }
 });
 document.addEventListener('change',event=>{
@@ -142,5 +140,5 @@ document.addEventListener('change',event=>{
   if(event.target.id==='labOutreachStatusFilter')render();
 });
 $('labOutreachSearch')?.addEventListener('input',render);
-window.RAFIQLabOutreach = { count: contacts.length, messageFor };
+window.RAFIQLabOutreach = { count: contacts.length, messageFor, imagingMessageFor };
 })();

@@ -10,9 +10,9 @@ describe("RAFIQ administrator laboratory outreach", () => {
     expect(adminHtml).toContain('/js/rafiq-admin-lab-outreach.js');
   });
 
-  test("the module contains 44 remaining laboratory and diagnostic contacts", () => {
-    const names = [...outreachScript.matchAll(/\{ name: "([^"]+)", phones: \[/g)].map(match => match[1]);
-    expect(names).toHaveLength(44);
+  test("the module contains only WhatsApp-reachable or pending-correction contacts", () => {
+    const names = [...outreachScript.matchAll(/\{ id: "c\d+", name: "([^"]+)",/g)].map(match => match[1]);
+    expect(names).toHaveLength(10);
     for (const name of names) {
       expect(name).toBeTruthy();
       expect(name).not.toMatch(/[\u0600-\u06FF]/);
@@ -30,6 +30,13 @@ describe("RAFIQ administrator laboratory outreach", () => {
     expect(outreachScript).toContain("https://rafiq-lebanon.pages.dev/join-laboratory?utm_source=chatgpt.com");
     expect(outreachScript).toContain("https://wa.me/96181506299");
     expect(outreachScript).toContain("encodeURIComponent(message)");
+    expect(outreachScript).toContain("imagingMessageFor");
+    expect(outreachScript).toContain("radiology.html");
+    expect(outreachScript).toContain("معاينة رسالة التعاون للمختبر والتصوير الطبي");
+    expect(outreachScript).toContain("Wissam Mansour Laboratory");
+    expect(outreachScript).not.toContain("+961 6 445 455");
+    expect(outreachScript).not.toContain("+961 1 344 311");
+    expect(outreachScript).not.toContain("+961 7 761 752");
   });
 
   test("the module opens WhatsApp drafts without automatic sending", () => {
