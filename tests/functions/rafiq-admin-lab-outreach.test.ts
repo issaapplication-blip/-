@@ -29,7 +29,7 @@ describe("RAFIQ administrator laboratory outreach", () => {
 
   test("the module opens WhatsApp drafts without automatic sending", () => {
     expect(outreachScript).toContain('target="_blank"');
-    expect(outreachScript).toContain("لا تُرسل الرسالة تلقائياً");
+    expect(adminHtml).toContain("لا تُرسل الرسالة تلقائياً");
     expect(outreachScript).not.toContain("sendWhatsAppText");
     expect(outreachScript).not.toContain("fetch(");
   });
