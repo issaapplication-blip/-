@@ -12,6 +12,7 @@ test("public CV offer states the limited-time bundle and optional French cover l
     expect(source).toContain("7");
     expect(source).toContain("العربية");
     expect(source).toContain("الفرنسية");
+    expect(source).toContain("20$");
     expect(source).toContain("الإنجليزية");
     expect(source).toContain("Cover Letter باللغة الإنجليزية");
     expect(source).toContain("PDF وWord");
@@ -33,6 +34,7 @@ test("web and Telegram assistants describe the same CV bundle and French cover-l
     expect(source).toContain("35");
     expect(source).toContain("7$");
     expect(source).toContain("16$");
+    expect(source).toContain("20$");
     expect(source).toContain("الفرنسية");
     expect(source).toContain("PDF");
     expect(source).toContain("Word");
