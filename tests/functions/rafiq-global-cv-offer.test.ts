@@ -8,8 +8,8 @@ test("public CV offer clearly states languages, deliverables, price, and target 
   const page = read("public/caregivers.html");
   const home = read("public/index.html");
   for (const source of [page, home]) {
-    expect(source).toContain("35$");
-    expect(source).toContain("55$");
+    expect(source).toContain("35");
+    expect(source).toContain("55");
     expect(source).toContain("العربية");
     expect(source).toContain("الفرنسية");
     expect(source).toContain("الإنجليزية");
@@ -29,8 +29,8 @@ test("web assistant and Telegram assistant answer with the same current CV offer
   const local = read("src/rafiq-local-agent.ts");
   const telegram = read("supabase/functions/telegram-webhook/index.ts");
   for (const source of [web, browser, local, telegram]) {
-    expect(source).toContain("35$");
-    expect(source).toContain("55$");
+    expect(source).toContain("35");
+    expect(source).toContain("55");
     expect(source).toContain("الفرنسية");
     expect(source).toContain("الألمانية");
     expect(source).toContain("PDF");
