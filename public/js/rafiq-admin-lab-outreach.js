@@ -66,8 +66,8 @@ const messageFor = name => `حضرة إدارة ${name} المحترمين،
 الموقع الرسمي لمنصة RAFIQ:
 https://rafiq-lebanon.pages.dev/
 
-رابط تسجيل المختبر:
-https://rafiq-lebanon.pages.dev/join-laboratory?utm_source=chatgpt.com
+صفحة المختبرات على منصة RAFIQ، حيث تظهر إجراءات التسجيل المعتمدة:
+https://rafiq-lebanon.pages.dev/laboratories.html
 
 للتواصل المباشر مع إدارة RAFIQ عبر واتساب:
 +961 81 506 299
