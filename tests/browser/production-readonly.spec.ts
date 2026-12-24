@@ -180,6 +180,22 @@ test("browser can register the production service worker at the existing root sc
 });
 
 
+test("production uses only the canonical RAFIQ logo asset", async ({ request }) => {
+  const pages = ["/", "/admin.html", "/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html", "/pharmacies.html"];
+  for (const path of pages) {
+    const response = await request.get(ORIGIN + path);
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
+    expect(html, path).toContain("/assets/rafiq/logo-rafiq.png");
+    expect(html, path).not.toContain("/assets/rafig-logo.png");
+  }
+  const logo = await request.get(ORIGIN + "/assets/rafiq/logo-rafiq.png");
+  expect(logo.status()).toBe(200);
+  expect(logo.headers()["content-type"] || "").toMatch(/image\/png/i);
+  const retired = await request.get(ORIGIN + "/assets/rafig-logo.png");
+  expect(retired.status()).toBe(404);
+});
+
 test("production security headers protect public and private RAFIQ pages", async ({ request }) => {
   const publicResponse = await request.get(ORIGIN + "/");
   expect(publicResponse.status()).toBe(200);
@@ -268,7 +284,8 @@ test("production partner forms stay separate from informational specialty pages 
   await expect(physio.locator("h1")).toContainText(/مراكز العلاج الفيزيائي/);
   await expect(physio.locator("#rafigPartnerApplication")).toHaveCount(0);
   await expect(physio.locator("#rafigPartnerApplicationForm")).toHaveCount(0);
-  await expect(physio.locator('a[href="/join-physiotherapy.html"]')).toBeVisible();
+  // The public category page must not expose the dedicated partner intake CTA.
+  await expect(physio.locator('a[href="/join-physiotherapy.html"]')).toHaveCount(0);
   await physio.close();
   await context.close();
 });

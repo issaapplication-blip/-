@@ -55,6 +55,32 @@ test("built PWA manifests and service worker retain the root scope", async ({ re
   expect(swSource).toContain('"/js/locales/es.js?v=78"');
 });
 
+test("built public pages use the canonical RAFIQ logo asset", async ({ request, browser }) => {
+  const pages = ["/", "/admin.html", "/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html", "/pharmacies.html"];
+  for (const path of pages) {
+    const response = await request.get(ORIGIN + path);
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
+    expect(html, path).toContain("/assets/rafiq/logo-rafiq.png");
+    expect(html, path).not.toContain("/assets/rafig-logo.png");
+  }
+  const logo = await request.get(ORIGIN + "/assets/rafiq/logo-rafiq.png");
+  expect(logo.status()).toBe(200);
+  expect(logo.headers()["content-type"] || "").toContain("image/png");
+  const retired = await request.get(ORIGIN + "/assets/rafig-logo.png");
+  expect(retired.status()).toBe(404);
+
+  const context = await browser.newContext({ locale: "ar-LB", viewport: { width: 390, height: 844 } });
+  for (const path of ["/join-laboratory.html", "/join-radiology.html", "/join-physiotherapy.html", "/join-medical-equipment.html"]) {
+    const page = await context.newPage();
+    await page.goto(ORIGIN + path, { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".rafig-join-brand img[src='/assets/rafiq/logo-rafiq.png']")).toBeVisible();
+    await expect(page.locator('header.card img[src="/assets/rafiq/logo-rafiq.png"]')).toHaveCount(0);
+    await page.close();
+  }
+  await context.close();
+});
+
 test("built Cloudflare headers keep no-referrer scoped to private pages", () => {
   const headers = readFileSync(resolve(process.cwd(), "dist/_headers"), "utf8");
   expect(headers).toContain("Referrer-Policy: no-referrer");
@@ -117,6 +143,23 @@ test("homepage is informational and routes users to all four unchanged specialty
   for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
     await expect(page.locator('#rafiq-services-dialog a[href="' + path + '"]')).toHaveCount(0);
   }
+});
+
+test("homepage keeps search at the upper left, RAFIQ assistant at the upper right, and language in the bottom navigation", async ({ page }) => {
+  await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.documentElement.lang === "ar");
+  await expect(page.locator("#rafiq-search-open")).toBeVisible();
+  const assistant = page.locator("#rafig-nav-assistant .fab");
+  await expect(assistant).toBeVisible();
+  await expect(assistant).toContainText("مساعد RAFIQ");
+  await expect(page.locator('.rafiq-bottom-nav [data-bottom-action="language"]')).toBeVisible();
+  const searchBox = await page.locator("#rafiq-search-open").boundingBox();
+  const assistantBox = await assistant.boundingBox();
+  const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(searchBox).not.toBeNull();
+  expect(assistantBox).not.toBeNull();
+  expect(searchBox!.x).toBeLessThan(viewportWidth / 2);
+  expect(assistantBox!.x + assistantBox!.width).toBeGreaterThan(viewportWidth / 2);
 });
 
 test("partner intake forms stay separate from informational specialty pages and provide local Arabic writing help", async ({ browser }) => {
