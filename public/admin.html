@@ -140,6 +140,15 @@ main{width:100%;max-width:1280px;margin-inline:auto}
 .report-warning{color:#795c14;background:#fff8e8;border-radius:9px;padding:9px}
 @media(max-width:700px){.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid{grid-template-columns:1fr}}
 
+.lab-outreach-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px;margin-top:14px}
+.lab-outreach-card{border:1px solid #dce9e2;border-radius:14px;background:#fff;padding:13px;min-width:0}
+.lab-outreach-card h3{margin:0 0 6px;font-size:17px;overflow-wrap:anywhere}
+.lab-outreach-phone{font-weight:800;direction:ltr;text-align:right;unicode-bidi:plaintext;margin:5px 0}
+.lab-outreach-actions{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+.lab-outreach-actions .btn{flex:1 1 125px;text-align:center}
+.lab-outreach-message{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8fbf9;border:1px solid #e1ece7;border-radius:10px;padding:10px;font-size:13px;max-height:210px;overflow:auto;direction:rtl}
+.lab-outreach-card select{width:100%;padding:9px;border:1px solid #cbdad3;border-radius:9px;background:#fff;color:#17372d;margin-top:5px}
+.lab-outreach-muted{font-size:12px;color:#65766f}
 </style>
 </head>
 <body data-rafiq-internal>
@@ -198,6 +207,7 @@ main{width:100%;max-width:1280px;margin-inline:auto}
   </div>
   <div class="admin-service-list">
     <a class="admin-service-link" href="#cvServiceFile" data-open-cv-service><span>📄 إنشاء CV &amp; Cover Letter</span><small>فتح الملف الخاص بالخدمة</small></a>
+    <button class="admin-service-link" type="button" data-open-lab-outreach><span>💬 تجهيز رسائل المختبرات عبر واتساب</span><small>رسائل فردية باسم كل مختبر مع متابعة التواصل</small><b>44</b></button>
     <button class="admin-service-link" type="button" data-service-category="laboratory"><span>🧪 المختبرات</span><small>فتح الملف الخاص بالخدمة</small><b id="count-laboratory">0</b></button>
     <button class="admin-service-link" type="button" data-service-category="radiology_center"><span>🩻 مراكز التصوير الطبي</span><small>فتح الملف الخاص بالخدمة</small><b id="count-radiology_center">0</b></button>
     <button class="admin-service-link" type="button" data-service-category="physiotherapy"><span>🏃 مراكز العلاج الفيزيائي</span><small>فتح الملف الخاص بالخدمة</small><b id="count-physiotherapy">0</b></button>
@@ -281,6 +291,17 @@ main{width:100%;max-width:1280px;margin-inline:auto}
     </div>
     <p id="reportMessage" class="report-message" role="status">سيتم تحميل التقارير بعد التحقق من صلاحية المدير.</p>
   </section>
+<section class="card hidden admin-section" id="labOutreachSection" aria-labelledby="labOutreachTitle">
+  <div class="service-page-head"><button class="btn alt" type="button" data-back-lab-outreach>← لوحة خدمات RAFIQ</button><h2 id="labOutreachTitle">💬 تجهيز رسائل المختبرات والتواصل عبر واتساب</h2></div>
+  <p class="small">قائمة تواصل إدارية داخل لوحة المدير. لكل مختبر رسالة عربية مخصصة باسمه الإنجليزي ورقم الاتصال، مع رابط واتساب يفتح مسودة الرسالة للمراجعة. لا تُرسل الرسالة تلقائياً؛ اضغط إرسال من تطبيق واتساب بعد مراجعتها.</p>
+  <div class="notice">العرض المقترح: الإدراج والإعلان الأساسي مجاناً، مقابل الاتفاق المسبق مع المختبر على نسبة الخصم وشروطها وآلية التعامل. لا يُعد فتح واتساب دليلاً على إرسال الرسالة. حالات المتابعة تُحفظ على هذا الجهاز فقط.</div>
+  <div class="actions" style="gap:10px;align-items:end">
+    <label style="flex:1;min-width:210px">بحث بالاسم أو رقم الهاتف<input id="labOutreachSearch" type="search" placeholder="ابحث عن مختبر..." style="display:block;width:100%;padding:10px;border:1px solid #cbdad3;border-radius:9px"></label>
+    <label style="min-width:180px">تصفية حالة التواصل<select id="labOutreachStatusFilter" style="display:block;width:100%;padding:10px;border:1px solid #cbdad3;border-radius:9px"><option value="">جميع الحالات</option><option value="لم يبدأ التواصل">لم يبدأ التواصل</option><option value="تم فتح واتساب">تم فتح واتساب</option><option value="تم إرسال الرسالة">تم إرسال الرسالة</option><option value="بانتظار الرد">بانتظار الرد</option><option value="تم الرد">تم الرد</option><option value="متابعة لاحقة">متابعة لاحقة</option><option value="لا يرغب">لا يرغب</option></select></label>
+    <span class="badge" id="labOutreachCount">44 جهة</span>
+  </div>
+  <div id="labOutreachList" class="lab-outreach-grid" aria-live="polite"></div>
+</section>
 <section class="card hidden admin-section service-category-page" id="service-laboratory"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🧪 ملف المختبرات</h2></div><section class="service-subpanel"><h3>طلبات تسجيل المختبرات الواردة</h3><div id="partner-applications-laboratory"></div></section><div id="service-list-laboratory"></div></section>
 <section class="card hidden admin-section service-category-page" id="service-radiology_center"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🩻 ملف مراكز التصوير الطبي</h2></div><section class="service-subpanel"><h3>طلبات تسجيل مراكز التصوير الواردة</h3><div id="partner-applications-radiology_center"></div></section><div id="service-list-radiology_center"></div></section>
 <section class="card hidden admin-section service-category-page" id="service-medical_equipment_center"><div class="service-page-head"><button class="btn alt" data-back-services>← خدمات RAFIQ</button><h2>🩺 ملف بيع وتأجير المعدات الطبية</h2></div><section class="service-subpanel"><h3>طلبات تسجيل جهات المعدات الطبية الواردة</h3><div id="partner-applications-medical_equipment_center"></div></section><div id="service-list-medical_equipment_center"></div><section class="service-subpanel" id="openFdaDeviceLookup" aria-label="مرجع openFDA الداخلي للأجهزة الطبية"><h3>🔬 مرجع openFDA للأجهزة الطبية</h3><p class="verify-warning">أداة داخلية للمراجعة المرجعية فقط. هذه بيانات تنظيمية أمريكية ولا تثبت ترخيص الجهاز في لبنان أو قانونية استيراده أو جودته أو ملاءمته الطبية. لا تستخدم سجلات الإنفاذ لإصدار تنبيهات عامة أو تتبع دورة الاستدعاء؛ تحقق من الجهات اللبنانية والمصدر الأصلي بشكل مستقل. لا تحفظ هذه الأداة نتائج البحث ولا تغيّر حالة المركز.</p><label for="openFdaDeviceTerm">اسم الجهاز أو رقم الطراز (بالإنجليزية)</label><input id="openFdaDeviceTerm" type="search" maxlength="100" placeholder="مثال: ultrasound imaging system أو model number"><div class="service-actions"><button class="btn alt" type="button" data-openfda-kind="classification">بحث في تصنيف الأجهزة</button><button class="btn alt" type="button" data-openfda-kind="enforcement">بحث في سجلات الإنفاذ المنشورة</button></div><p id="openFdaMessage" class="small" role="status" aria-live="polite"></p><div id="openFdaResults"></div></section></section>
@@ -1339,4 +1360,5 @@ enterDashboard();
 <script src="/i18n.js?v=8" defer></script>
 <script src="/install-app.js?v=100" defer></script>
 <script type="module" src="/js/rafiq-openfda-admin.js?v=1"></script>
+<script src="/js/rafiq-admin-lab-outreach.js?v=1" defer></script>
 </body></html>
