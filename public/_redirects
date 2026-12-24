@@ -1,3 +1,6 @@
+# Legacy logo URL redirects to the canonical approved asset.
+/assets/rafig-logo.png /assets/rafiq/logo-rafiq.png 301
+
 # Stable manager aliases.
 /join-laboratory.html /join-laboratory 301
 /join-radiology.html /join-radiology 301
