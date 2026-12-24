@@ -34,6 +34,8 @@ const publicIntakeFunction = read("supabase/functions/public-application-intake/
 const publicUploadFunction = read("supabase/functions/public-application-upload/index.ts");
 const publicPwaInstallFunction = read("supabase/functions/public-pwa-install/index.ts");
 const partnerIntakeFunction = read("supabase/functions/partner-application-intake/index.ts");
+const redirects = read("public/_redirects");
+const pwaIconsWorkflow = read(".github/workflows/rafig-pwa-icons.yml");
 
 
 test("public CV intake and file upload CORS allow the official Pages origin and reject the retired Render origin", () => {
@@ -118,6 +120,16 @@ test("Cloudflare Pages build confines destructive output cleanup to dist and sco
   for (const page of ["laboratory", "radiology", "physiotherapy", "medical-equipment"]) {
     expect(build).toContain('grep -Eq "^[[:space:]]*/join-' + page + '\\\\.html[[:space:]]+/join-' + page + '[[:space:]]+301[[:space:]]*$"');
   }
+});
+
+test("canonical RAFIQ logo path is enforced across Pages, backend, PWA icons and redirects", () => {
+  expect(build).toContain('test -f "$OUT_DIR/assets/rafiq/logo-rafiq.png"');
+  expect(build).toContain('if [[ -e "$OUT_DIR/assets/rafig-logo.png" ]]');
+  expect(backend).toContain('/assets/rafiq/logo-rafiq.png');
+  expect(backend).not.toContain('/assets/rafig-logo.png');
+  expect(pwaIconsWorkflow).toContain('public/assets/rafiq/logo-rafiq.png');
+  expect(pwaIconsWorkflow).not.toContain('public/assets/rafig-logo.png');
+  expect(redirects).toContain('/assets/rafig-logo.png /assets/rafiq/logo-rafiq.png 301');
 });
 
 test("legacy-host validation scans only the built bundle, not source templates", () => {
