@@ -66,7 +66,7 @@ test("built public pages use the canonical RAFIQ logo asset", async ({ request, 
   }
   const logo = await request.get(ORIGIN + "/assets/rafiq/logo-rafiq.png");
   expect(logo.status()).toBe(200);
-  expect(logo.headers()["content-type"] || "").toMatch(/image\\/png/i);
+  expect(logo.headers()["content-type"] || "").toContain("image/png");
   const retired = await request.get(ORIGIN + "/assets/rafig-logo.png");
   expect(retired.status()).toBe(404);
 
