@@ -21,7 +21,7 @@ export const cvMenuText = () => [
 ].join("\n");
 
 export const cvPaymentText = (amount: number) => [
-  "💳 عرض RAFIQ: ثلاث نسخ CV (عربي/فرنسي/إنجليزي) + Cover Letter بالإنجليزية فقط، بصيغتي PDF وWord.",
+  "💳 عرض RAFIQ: ثلاث نسخ CV (عربي/إنجليزي/فرنسي) + Cover Letter بالإنجليزية، بصيغتي PDF وWord.",
   "السعر الأساسي: $35. تُضاف $7 عند طلب Cover Letter بالفرنسية (بدلاً من $16).",
   "الدفع قبل التسليم النهائي",
   "",
