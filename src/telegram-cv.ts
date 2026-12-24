@@ -1,5 +1,5 @@
 export const CV_PRICING = {
-  bundle: { promo: 35, regular: 55 },
+  bundle: { promo: 35 }, 
   extraFrenchCoverLetter: { promo: 7, regular: 16 }, 
 } as const;
 
@@ -9,7 +9,7 @@ export const CV_PAYMENT_METHOD = "Whish Money 🇱🇧";
 export const cvMenuText = () => [
   "🌍 عرض RAFIQ الدولي للباحثين عن عمل",
   "",
-  "السعر الخاص: $35.",
+  "السعر الخاص لفترة محدودة: $35.",
   "يشمل 3 نسخ CV مستقلة: العربية 🇱🇧 والإنجليزية 🇬🇧 والفرنسية 🇫🇷.",
   "Cover Letter باللغة الإنجليزية.",
   "تسليم CV وCover Letter بصيغتي PDF وWord.",
