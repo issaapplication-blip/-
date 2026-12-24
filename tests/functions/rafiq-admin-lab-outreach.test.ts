@@ -17,7 +17,7 @@ describe("RAFIQ administrator laboratory outreach", () => {
     expect(contacts).toHaveLength(44);
     for (const contact of contacts) {
       expect(contact.name).toBeTruthy();
-      expect(contact.name).not.toMatch(/[\\u0600-\\u06FF]/);
+      expect(contact.name).not.toMatch(/[\u0600-\u06FF]/);
       expect(contact.phones.length).toBeGreaterThan(0);
     }
   });
