@@ -816,11 +816,11 @@ const handleTelegramWebhook = async({request,set}:any)=>{
       else if(activeOrder.extra_language===null || activeOrder.extra_language===undefined){
         if(/^(لا|لا يوجد|none|no)$/i.test(textBody)){
           patch.extra_language="";
-        }else if(/^(الألمانية|الالمانية|german|deutsch)$/i.test(textBody.trim())){
-          patch.extra_language="German";
-          patch.amount_usd=Number(activeOrder.amount_usd)+20;
+        }else if(/^(الفرنسية|فرنسي|french|français|نعم|yes)$/i.test(textBody.trim())){
+          patch.extra_language="French Cover Letter";
+          patch.amount_usd=Number(activeOrder.amount_usd)+7;
         }else{
-          await reply("يمكن إضافة نسخة CV باللغة الألمانية فقط مقابل 20$. اكتب «الألمانية» أو «لا» للمتابعة.");
+          await reply("يمكن إضافة Cover Letter باللغة الفرنسية مقابل 7$ بدلاً من 16$. اكتب «الفرنسية» أو «لا» للمتابعة.");
           return{ok:true,status:"cv_waiting_german_choice",order_id:activeOrder.id};
         }
         prompt=cvPrompt("oldcv");
