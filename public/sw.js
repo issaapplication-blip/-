@@ -69,7 +69,7 @@ var ASSETS = [
   "/js/rafiq-agent.js",
   "/js/rafiq-welcome.js",
   "/js/rafig-locations.js",
-  "/assets/rafig-logo.png",
+  "/assets/rafiq/logo-rafiq.png",
   "/assets/1797537132635.jpg?v=20261218-family-card",
   "/assets/1797596663414.jpg?v=20261218-mobile-cover",
   "/assets/1797600625846.jpg?v=20261218-tablet-cover",
