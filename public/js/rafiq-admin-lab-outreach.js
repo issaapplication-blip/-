@@ -99,7 +99,7 @@ function render(){
       const digits=phoneDigits(phone);
       const canCreateWhatsAppLink=digits.startsWith('961')&&digits.length>=10&&digits.length<=12;
       const href=canCreateWhatsAppLink?'https://wa.me/'+digits+'?text='+encodeURIComponent(message):'';
-      const imagingHref=canCreateWhatsAppLink&&c.imaging?'https://wa.me/'+digits+'?text='+encodeURIComponent(imagingMessage):'';\n      const imagingHref=canCreateWhatsAppLink&&c.imaging?'https://wa.me/'+digits+'?text='+encodeURIComponent(imagingMessage):'';
+      const imagingHref=canCreateWhatsAppLink&&c.imaging?'https://wa.me/'+digits+'?text='+encodeURIComponent(imagingMessage):'';
       return '<div class="lab-outreach-phone">'+escapeHtml(phone)+'</div><div class="lab-outreach-actions">'+
         (canCreateWhatsAppLink?'<a class="btn" href="'+href+'" target="_blank" rel="noopener noreferrer">فتح واتساب مع رسالة المختبر</a>':'<span class="lab-outreach-muted">الرقم غير صالح حالياً لفتح واتساب؛ يلزم رقم صحيح قبل الإرسال.</span>')+(imagingHref?'<a class="btn" href="'+imagingHref+'" target="_blank" rel="noopener noreferrer">فتح واتساب مع رسالة المختبر والتصوير</a>':'')+
         '<button class="btn alt" type="button" data-copy-phone="'+c.index+'" data-phone="'+escapeHtml(phone)+'">نسخ الرقم</button></div>';
