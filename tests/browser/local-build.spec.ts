@@ -145,6 +145,22 @@ test("homepage is informational and routes users to all four unchanged specialty
   }
 });
 
+test("homepage keeps search at the upper left, RAFIQ assistant at the upper right, and language in the bottom navigation", async ({ page }) => {
+  await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#rafiq-search-open")).toBeVisible();
+  const assistant = page.locator("#rafig-nav-assistant .fab");
+  await expect(assistant).toBeVisible();
+  await expect(assistant).toContainText("مساعد RAFIQ");
+  await expect(page.locator('.rafiq-bottom-nav [data-bottom-action="language"]')).toBeVisible();
+  const searchBox = await page.locator("#rafiq-search-open").boundingBox();
+  const assistantBox = await assistant.boundingBox();
+  const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(searchBox).not.toBeNull();
+  expect(assistantBox).not.toBeNull();
+  expect(searchBox!.x).toBeLessThan(viewportWidth / 2);
+  expect(assistantBox!.x + assistantBox!.width).toBeGreaterThan(viewportWidth / 2);
+});
+
 test("partner intake forms stay separate from informational specialty pages and provide local Arabic writing help", async ({ browser }) => {
   const cases = [
     { path: "/laboratories.html", form: "/join-laboratory.html", formPage: "/join-laboratory.html", title: /المختبرات الطبية/, hasIntakeLink: false },
