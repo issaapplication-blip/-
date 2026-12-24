@@ -210,10 +210,10 @@ for name in targets:
         if end < 0:
             raise SystemExit("Unclosed specialty form header: "+name)
         header=html[start:end]
-        if 'src="/assets/rafig-logo.png"' in header:
-            header=re.sub(r'<img\b(?=[^>]*\bsrc="/assets/rafig-logo\.png")[^>]*>\s*', "", header, count=1)
+        if 'src="/assets/rafiq/logo-rafiq.png"' in header:
+            header=re.sub(r'<img\b(?=[^>]*\bsrc="/assets/rafiq/logo-rafiq\.png")[^>]*>\s*', "", header, count=1)
             html=html[:start]+header+html[end:]
-            brand='<div class="rafig-join-brand" style="display:flex;justify-content:center;margin:10px auto 4px"><img src="/assets/rafig-logo.png" alt="شعار RAFIQ" style="display:block;width:min(150px,38vw);height:auto;border-radius:18px"></div>\n'
+            brand='<div class="rafig-join-brand" style="display:flex;justify-content:center;margin:10px auto 4px"><img src="/assets/rafiq/logo-rafiq.png" alt="شعار RAFIQ" style="display:block;width:min(150px,38vw);height:auto;border-radius:18px"></div>\n'
             html=html.replace('<header class="card">',brand+'<header class="card">',1)
         elif 'class="rafig-join-brand"' not in html:
             raise SystemExit("Specialty logo was not found inside expected header: "+name)
@@ -232,7 +232,7 @@ for page in admin partner-portal join-laboratory join-radiology join-physiothera
 done
 for page in join-laboratory join-radiology join-physiotherapy join-medical-equipment; do
   grep -Fq 'class="rafig-join-brand"' "$OUT_DIR/$page.html" || { echo "missing standalone RAFIQ logo: $page"; exit 1; }
-  ! sed -n '/<header class="card">/,/<\/header>/p' "$OUT_DIR/$page.html" | grep -q 'rafig-logo.png' || { echo "logo remains inside specialty header: $page"; exit 1; }
+  ! sed -n '/<header class="card">/,/<\/header>/p' "$OUT_DIR/$page.html" | grep -q 'rafiq/logo-rafiq.png' || { echo "logo remains inside specialty header: $page"; exit 1; }
 done
 grep -q '<header class="topbar"' "$OUT_DIR/admin.html" || { echo "admin topbar placeholder missing"; exit 1; }
 
