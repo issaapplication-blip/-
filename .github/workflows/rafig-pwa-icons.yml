@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'public/assets/rafig-logo.png'
+      - 'public/assets/rafiq/logo-rafiq.png'
       - '.github/workflows/rafig-pwa-icons.yml'
 
 permissions:
@@ -32,17 +32,17 @@ jobs:
           set -euo pipefail
           command -v convert
           command -v identify
-          test -f public/assets/rafig-logo.png
+          test -f public/assets/rafiq/logo-rafiq.png
 
       - name: Generate PWA icons from approved RAFIQ logo
         shell: bash
         run: |
           set -euo pipefail
-          test -f public/assets/rafig-logo.png
-          convert public/assets/rafig-logo.png -resize 192x192! -strip public/icon-192.png
-          convert public/assets/rafig-logo.png -resize 512x512! -strip public/icon-512.png
-          convert public/assets/rafig-logo.png -resize 448x448 -gravity center -background white -extent 512x512 -strip public/icon-maskable-512.png
-          convert public/assets/rafig-logo.png -resize 180x180! -strip public/apple-touch-icon.png
+          test -f public/assets/rafiq/logo-rafiq.png
+          convert public/assets/rafiq/logo-rafiq.png -resize 192x192! -strip public/icon-192.png
+          convert public/assets/rafiq/logo-rafiq.png -resize 512x512! -strip public/icon-512.png
+          convert public/assets/rafiq/logo-rafiq.png -resize 448x448 -gravity center -background white -extent 512x512 -strip public/icon-maskable-512.png
+          convert public/assets/rafiq/logo-rafiq.png -resize 180x180! -strip public/apple-touch-icon.png
           identify public/icon-192.png public/icon-512.png public/icon-maskable-512.png public/apple-touch-icon.png
 
       - name: Validate generated icon dimensions
