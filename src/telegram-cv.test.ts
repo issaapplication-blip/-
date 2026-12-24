@@ -12,6 +12,7 @@ test("RAFIQ global CV offer uses the approved three-language package price", () 
   expect(cvMenuText()).toContain("Cover Letter باللغة الإنجليزية");
   expect(cvMenuText()).toContain("PDF وWord");
   expect(cvMenuText()).toContain("35");
+  expect(cvMenuText()).toContain("20$");
   expect(cvMenuText()).toContain("7");
   expect(cvMenuText()).toContain("16");
   expect(cvPaymentText(35)).toContain("$35");
