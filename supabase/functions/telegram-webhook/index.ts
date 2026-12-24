@@ -238,7 +238,7 @@ async function processUpdate(update: any) {
     return;
   }
   if (command === "/cv" || command === "/coverletter") {
-    await sendText(chatId, "🌍 عرض RAFIQ الدولي للسير الذاتية\n\n3 نسخ CV: العربية + الفرنسية + الإنجليزية.\nCover Letter باللغة الإنجليزية فقط.\nتسليم CV وCover Letter بصيغتي PDF وWord.\nالسعر: 35$ بدلاً من 55$.\nإضافة CV بالألمانية: +20$.\n\nنخصص بنية CV حسب بلد الوظيفة: لبنان، الخليج، بريطانيا، الولايات المتحدة، كندا، أستراليا ودول أوروبا. تنسيق ATS-friendly لا يضمن اجتياز أنظمة الفرز.\n\nالتفاصيل والبدء: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service", serviceKeyboard);
+    await sendText(chatId, "🌍 عرض RAFIQ الدولي للسير الذاتية\n\n3 نسخ CV: العربية + الإنجليزية + الفرنسية.\nCover Letter باللغة الإنجليزية.\nتسليم CV وCover Letter بصيغتي PDF وWord.\nالسعر الخاص لفترة محدودة: 35$.\nإضافة Cover Letter باللغة الفرنسية: +7$ بدلاً من 16$ (الإجمالي 42$).\n\nنخصص بنية CV حسب بلد الوظيفة: لبنان، الخليج، بريطانيا، الولايات المتحدة، كندا، أستراليا ودول أوروبا. تنسيق ATS-friendly لا يضمن اجتياز أنظمة الفرز.\n\nالتفاصيل والبدء: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service", serviceKeyboard);
     return;
   }
   if (command === "/services" || command === "/directory") {
