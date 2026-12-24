@@ -11,11 +11,11 @@ describe("RAFIQ administrator laboratory outreach", () => {
   });
 
   test("the module contains 44 remaining laboratory and diagnostic contacts", () => {
-    const names = [...outreachScript.matchAll(/\\{ name: "([^"]+)", phones: \\[/g)].map(match => match[1]);
+    const names = [...outreachScript.matchAll(/\{ name: "([^"]+)", phones: \[/g)].map(match => match[1]);
     expect(names).toHaveLength(44);
     for (const name of names) {
       expect(name).toBeTruthy();
-      expect(name).not.toMatch(/[\\u0600-\\u06FF]/);
+      expect(name).not.toMatch(/[\u0600-\u06FF]/);
     }
   });
 
