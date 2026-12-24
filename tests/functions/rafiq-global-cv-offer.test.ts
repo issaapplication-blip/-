@@ -18,7 +18,7 @@ test("public CV offer clearly states languages, deliverables, price, and target 
     expect(source).toContain("الألمانية");
     expect(source).toContain("ATS");
   }
-  for (const market of ["لبنان", "الخليج", "بريطانيا", "الولايات المتحدة", "كندا", "أستراليا", "أوروبا"]) {
+  for (const market of ["لبنان", "السعودية", "بريطانيا", "الولايات المتحدة", "كندا", "أستراليا", "أوروبا"]) {
     expect(page).toContain(market);
   }
 });
