@@ -2,7 +2,7 @@ name: RAFIQ PWA icons
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, ui-rafiq-global-header-and-s]
     paths:
       - 'public/assets/rafiq/logo-rafiq.png'
       - '.github/workflows/rafig-pwa-icons.yml'
