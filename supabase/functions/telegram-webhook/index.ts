@@ -94,7 +94,7 @@ const serviceKeyboard = {
     [{ text: "🦽 بيع المعدات الطبية", callback_data: "dir:equipment_sale" }],
     [{ text: "🦽 تأجير المعدات الطبية", callback_data: "dir:equipment_rent" }],
     [{ text: "📍 المناطق", callback_data: "dir:areas" }],
-    [{ text: "📄 خدمة CV وCover Letter", callback_data: "cv:service" }],
+    [{ text: "📄 CV + Cover Letter | خدمة السيرة الذاتية", callback_data: "cv:service" }],
     [{ text: "📢 قناة RAFIQ على Telegram", url: "https://t.me/+a7CDblNyGKw1Yjg8" }],
     [{ text: "📢 قناة RAFIQ على WhatsApp", url: "https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K" }],
     [{ text: "👥 مجموعة WhatsApp الأولى", url: "https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z" }],
