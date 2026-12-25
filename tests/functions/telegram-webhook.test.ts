@@ -133,6 +133,6 @@ test("Telegram directory assistant recognizes English and French medical service
     expect(source.toLowerCase()).toContain(term.toLowerCase());
   }
   expect(source).toContain("Reply in the user's language: English, French, or Arabic");
-  expect(source).toContain("do not diagnose");
-  expect(source).toContain("do not interpret");
+  expect(source).toContain("Do not diagnose.");
+  expect(source).toContain("Do not interpret results or prescriptions.");
 });
