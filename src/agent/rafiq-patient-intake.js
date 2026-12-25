@@ -168,7 +168,9 @@ export function processPatientIntake(input = {}) {
     if (!session.available_centers?.length) {
       const eligible = centers.filter(c => isCenterEligible(c,session.specialty,session.fields.service_details,nowIso));
       session.available_centers = eligible.map(c => ({id:String(c.id),name:String(c.name),discount_label:visibleDiscount(c,session.specialty,session.fields.service_details,nowIso)}));
-      if (!eligible.length) return response(session,{reply:"لا توجد قائمة مراكز معتمدة مطابقة متاحة للتحقق من اختيارك. يرجى الانتظار حتى تُحدّث الإدارة دليل المراكز.",action:"center_catalog_unavailable",needs_center_catalog:true});
+      if (!eligible.length) return response(session,{reply:"لا توجد قائمة مراكز معتمدة مطابقة متاحة للتحقق من اختيارك. يرجى الانتظار حتى تُحدّث الإدارة دليل المراكز.",action:"center_catalog_unavailable",needs_center_catalog:true,center_choices:[]});
+      const choices = eligible.map((c,i) => (i+1)+". "+c.name+(visibleDiscount(c,session.specialty,session.fields.service_details,nowIso) ? " — "+visibleDiscount(c,session.specialty,session.fields.service_details,nowIso) : "")).join("\\n");
+      return response(session,{reply:"تحدّثت قائمة المراكز المعتمدة لهذه الخدمة:\\n"+choices+"\\nاكتب رقم المركز الذي تختاره.",action:"choose_center",center_choices:session.available_centers});
     }
     const index = Number(message);
     let selected = Number.isInteger(index) && index >= 1 ? session.available_centers[index-1] : null;
