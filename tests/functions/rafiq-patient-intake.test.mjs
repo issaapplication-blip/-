@@ -125,3 +125,51 @@ test("does not price a near-match service name without an explicit catalogue ali
  assert.equal(r.needs_center_catalog,true);
  assert.deepEqual(r.center_choices,[]);
 });
+
+
+test("recognizes English laboratory requests and keeps the conversation in English",()=>{
+ const r=processPatientIntake({message:"I need a blood test at a laboratory",language:"en",now_iso:now,approved_centers:centers});
+ assert.equal(r.session.specialty,"laboratory");
+ assert.equal(r.session.language,"en");
+ assert.match(r.reply,/full name/i);
+});
+test("recognizes French laboratory requests and keeps the conversation in French",()=>{
+ const r=processPatientIntake({message:"Je voudrais faire une prise de sang dans un laboratoire",language:"fr",now_iso:now,approved_centers:centers});
+ assert.equal(r.session.specialty,"laboratory");
+ assert.equal(r.session.language,"fr");
+ assert.match(r.reply,/nom complet/i);
+});
+test("recognizes common English imaging modalities without treating them as diagnoses",()=>{
+ for(const message of ["I need an MRI scan","I need a CT scan","I need an ultrasound","I need a mammogram","I need an X-ray"]) {
+  const r=processPatientIntake({message,language:"en",now_iso:now});
+  assert.equal(r.session.specialty,"radiology",message);
+ }
+});
+test("recognizes common French imaging modalities",()=>{
+ for(const message of ["Je dois faire une IRM","Je dois faire un scanner","Je dois faire une échographie","Je dois faire une radiographie","Je dois faire une mammographie"]) {
+  const r=processPatientIntake({message,language:"fr",now_iso:now});
+  assert.equal(r.session.specialty,"radiology",message);
+ }
+});
+test("recognizes English physiotherapy and medical equipment requests",()=>{
+ assert.equal(processPatientIntake({message:"I need physiotherapy sessions",language:"en"}).session.specialty,"physiotherapy");
+ assert.equal(processPatientIntake({message:"I need to rent a wheelchair",language:"en"}).session.specialty,"medical_equipment");
+});
+test("recognizes French physiotherapy and medical equipment requests",()=>{
+ assert.equal(processPatientIntake({message:"Je cherche des séances de kinésithérapie",language:"fr"}).session.specialty,"physiotherapy");
+ assert.equal(processPatientIntake({message:"Je souhaite louer un fauteuil roulant",language:"fr"}).session.specialty,"medical_equipment");
+});
+test("uses the session language for subsequent intake questions",()=>{
+ let s=processPatientIntake({message:"I need a blood test",language:"en",now_iso:now}).session;
+ let r=processPatientIntake({session:s,message:"John Smith",language:"en",now_iso:now});
+ assert.match(r.reply,/age/i);
+ assert.equal(r.session.language,"en");
+});
+test("does not translate a medical service into an unapproved price catalogue alias",()=>{
+ const r=processPatientIntake({message:"I need a complete blood count at a lab",language:"en",now_iso:now,approved_centers:centers});
+ let s=r.session;
+ for(const v of ["John Smith","35","Beirut"]) s=processPatientIntake({session:s,message:v,language:"en",now_iso:now,approved_centers:centers}).session;
+ const next=processPatientIntake({session:s,message:"complete blood count",language:"en",now_iso:now,approved_centers:centers});
+ assert.equal(next.needs_center_catalog,true);
+ assert.deepEqual(next.center_choices,[]);
+});
