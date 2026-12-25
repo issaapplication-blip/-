@@ -35,11 +35,11 @@ const trustedOrigin = (value: string | null): string | null | false => {
   }
 };
 
-const emergencyPattern = /(?:طوارئ|طارئ|ضيق\\s*نفس\\s*شديد|صعوبة\\s*تنفس|ألم\\s*صدر|وجع\\s*صدر|نزيف\\s*شديد|فقدان\\s*الوعي|إغماء|تشنج|اختناق|سكتة|emergency|severe\\s+breathing|chest\\s+pain|unconscious|stroke)/i;
-const medicalAdvicePattern = /(?:دواء|جرعة|تشخيص|أعراض|علاج\\s+مرض|medicine|medication|dosage|diagnos|symptom|نتيجة\\s*(?:ال)?فحص|تحليل\\s*(?:ال)?نتيجة|prescription|test\\s+result)/i;
-const privateDataPattern = /(?:اسمي|الاسم\\s*(?:الكامل)?|عمري|تاريخ\\s*الميلاد|عنواني|رقم\\s*(?:هاتفي|الهاتف)|هاتف|بريدي\\s*الإلكتروني|my\\s+name|my\\s+age|date\\s+of\\s+birth|my\\s+address|phone\\s+number|email\\s+me|patient\\s+(?:name|record)|medical\\s+history|my\\s+prescription|attached\\s+file)/i;
-const phonePattern = /(?:\\+?961[\\s().-]*0?[\\s().-]*[1-9](?:[\\s().-]*\\d){6,7}|\\b(?:\\+?\\d[\\d\\s().-]{7,}\\d)\\b)/;
-const emailPattern = /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i;
+const emergencyPattern = /(?:طوارئ|طارئ|ضيق\s*نفس\s*شديد|صعوبة\s*تنفس|ألم\s*صدر|وجع\s*صدر|نزيف\s*شديد|فقدان\s*الوعي|إغماء|تشنج|اختناق|سكتة|emergency|severe\s+breathing|chest\s+pain|unconscious|stroke)/i;
+const medicalAdvicePattern = /(?:دواء|جرعة|تشخيص|أعراض|علاج\s+مرض|medicine|medication|dosage|diagnos|symptom|نتيجة\s*(?:ال)?فحص|تحليل\s*(?:ال)?نتيجة|prescription|test\s+result)/i;
+const privateDataPattern = /(?:اسمي|الاسم\s*(?:الكامل)?|عمري|تاريخ\s*الميلاد|عنواني|رقم\s*(?:هاتفي|الهاتف)|هاتف|بريدي\s*الإلكتروني|my\s+name|my\s+age|date\s+of\s+birth|my\s+address|phone\s+number|email\s+me|patient\s+(?:name|record)|medical\s+history|my\s+prescription|attached\s+file)/i;
+const phonePattern = /(?:\+?961[\s().-]*0?[\s().-]*[1-9](?:[\s().-]*\d){6,7}|\b(?:\+?\d[\d\s().-]{7,}\d)\b)/;
+const emailPattern = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 
 type Reply = { reply: string; url?: string; label?: string };
 
@@ -62,10 +62,10 @@ const answer = (message: string): Reply | null => {
   if (/(?:أشعة|اشعه|تصوير|رنين|طبقي|radiolog|imaging)/i.test(message)) {
     return { reply: "دليل RAFIQ يشمل مراكز الأشعة والتصوير الطبي بعد مراجعة بياناتها واعتمادها. تواصل مباشرةً مع المركز للتحقق من الخدمة والسعر والموعد.", url: "/radiology.html", label: "دليل الأشعة والتصوير" };
   }
-  if (/(?:علاج\\s*فيزيائي|علاج\\s*طبيعي|فيزيو|physio)/i.test(message)) {
+  if (/(?:علاج\s*فيزيائي|علاج\s*طبيعي|فيزيو|physio)/i.test(message)) {
     return { reply: "دليل RAFIQ يشمل مراكز العلاج الفيزيائي المعتمدة. المنصة دليل معلوماتي ولا تقدم جلسات علاجية مباشرة أو تقييمًا طبيًا.", url: "/physiotherapy.html", label: "دليل العلاج الفيزيائي" };
   }
-  if (/(?:معدات|كرسي|سرير\\s*طبي|جهاز\\s*طبي|تأجير|بيع|equipment|rental)/i.test(message)) {
+  if (/(?:معدات|كرسي|سرير\s*طبي|جهاز\s*طبي|تأجير|بيع|equipment|rental)/i.test(message)) {
     return { reply: "دليل RAFIQ يشمل مراكز بيع وتأجير المعدات الطبية بعد اعتماد بياناتها. تحقق من التوفر والسعر وشروط التأجير مباشرةً مع المركز.", url: "/medical-equipment.html", label: "دليل المعدات الطبية" };
   }
   if (/(?:منطقة|مناطق|طرابلس|بيروت|ضنية|الضنية|زغرتا|الكورة|البترون|لبنان|area|region)/i.test(message)) {
@@ -87,7 +87,7 @@ const answer = (message: string): Reply | null => {
 };
 
 const isPublicDirectoryQuestion = (message: string): boolean =>
-  /(?:rafiq|رفيق|خدمات|دليل|مركز|مراكز|مختبر|تحاليل|أشعة|تصوير|علاج\\s*فيزيائي|معدات|مناطق|تغطية|لبنان|laborator|imaging|radiolog|physio|medical\\s+equipment|directory|service|region|coverage|centre|laboratoire|imagerie|kinésithérapie|matériel)/i.test(message);
+  /(?:rafiq|رفيق|خدمات|دليل|مركز|مراكز|مختبر|تحاليل|أشعة|تصوير|علاج\s*فيزيائي|معدات|مناطق|تغطية|لبنان|laborator|imaging|radiolog|physio|medical\s+equipment|directory|service|region|coverage|centre|laboratoire|imagerie|kinésithérapie|matériel)/i.test(message);
 
 const privacyFallback = "لحماية الخصوصية، لا ترسل اسمك أو رقم هاتفك أو عنوانك أو عمرك أو وصفة/نتيجة طبية إلى مساعد الموقع. يمكنني إرشادك إلى دليل الخدمات العامة فقط؛ ولأي طلب يحتاج بيانات شخصية، تواصل مع الإدارة عبر القنوات الرسمية.";
 
@@ -107,7 +107,7 @@ const generatePublicReply = async (env: PagesEnv | undefined, message: string): 
     }) as { response?: unknown };
     const text = typeof result?.response === "string" ? result.response.trim() : "";
     if (!text) return null;
-    return text.replace(/https?:\\/\\/\\S+/gi, "").slice(0, 1400).trim() || null;
+    return text.replace(/https?:\/\/\S+/gi, "").slice(0, 1400).trim() || null;
   } catch {
     return null;
   }
