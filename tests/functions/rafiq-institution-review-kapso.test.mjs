@@ -8,6 +8,8 @@ test("institution classifier recognizes English and French organization identity
   expect(source).toContain('const hasFrench');
   expect(source).toContain('const language = hasArabic ? "ar" : hasFrench ? "fr" : hasLatin ? "en"');
   expect(source).toContain("nous sommes un laboratoire");
+  expect(source).toContain("imagerie");
+  expect(source).toContain("fournisseur de matériel médical");
   expect(source).toContain("we are a laboratory");
   expect(source).toContain("je cherche un laboratoire");
   expect(source).toContain("i am looking for a lab");
