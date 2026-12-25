@@ -13,13 +13,13 @@ These instructions apply to the entire repository and are intended for Codex and
 
 ## RAFIQ product and architecture constraints
 
-- Treat the latest owner-approved product direction as authoritative: public informational directory and approved partner advertising by region, plus CV and Cover Letter creation. Do not reintroduce provider applications, care-request intake, admissions, or retired flows without a new explicit product decision.
+- Treat the latest owner-approved product direction as authoritative: public informational directory and approved partner advertising by region, plus CV and Cover Letter creation. On 2026-12-25 the owner explicitly approved a separate medical-service inquiry intake for laboratory tests, radiology/imaging, physiotherapy, and medical equipment. This is not home-care, nursing, caregiver recruitment, or hospital admission intake. Keep it separate from the public navigation assistant and do not expand it beyond those four specialties without another explicit decision.
 - Verify the current target branch and open pull requests before assuming a proposed direction is already merged. Do not undo or duplicate work on open PRs.
 - Preserve the existing Supabase project `qmuxaehrahfsnabyjens`. Never create another Supabase project, migrate user data, or recreate tables as a workaround.
 - Do not use Render or introduce a Render fallback.
 - Do not add paid services or subscriptions without explicit approval.
 - Keep secrets server-side. Never commit API keys, bot tokens, service-role keys, passwords, private URLs, or real user data. Do not print secrets in logs or test output.
-- Keep WhatsApp outbound sending, automatic replies, unsolicited broadcasts, and automatic Telegram webhook registration disabled unless a separately reviewed and explicitly approved change requires otherwise.
+- The owner explicitly approved the narrowly scoped WhatsApp workflow for medical-service inquiries: after complete intake, send the internal report to manager +96170600157 through the existing RAFIQ WhatsApp sender; only after the manager approves the exact request may the approved price and selected center QR be sent to the customer. This approval does not authorize unsolicited broadcasts, changing the WhatsApp connection/secrets, or Telegram-to-manager forwarding. Keep Telegram reports customer-initiated through the existing wa.me handoff. Do not enable patient intake persistence or cross-channel manager approval until privacy/quota and adapter checks are completed.
 - Do not send real Telegram/WhatsApp messages as tests. Use mocks, fixtures, and isolated offline tests.
 - Do not alter production webhooks, hosting settings, environment variables, Supabase schema/data, Edge Function deployments, or DNS as part of ordinary code changes.
 
