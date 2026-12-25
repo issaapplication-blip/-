@@ -695,10 +695,18 @@ $('offerRows').addEventListener('click',async e=>{
   if(error){showMsg('تعذر تحديث العرض: '+error.message);return;}
   showMsg(next?'تم تفعيل العرض.':'تم إيقاف العرض.',true);await loadQrManagement();
 });
+function createRafiqCustomerReference(){
+  const now=new Date();
+  const date=String(now.getFullYear())+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');
+  const bytes=crypto.getRandomValues(new Uint8Array(4));
+  const suffix=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  return 'RFQ-'+date+'-'+suffix;
+}
 $('issueCoupon').onclick=async()=>{
   const partnerId=$('couponPartner').value,offerId=$('couponOffer').value;
   if(!partnerId||!offerId){showMsg('اختر مركزاً وعرضاً نشطاً أولاً.');return;}
-  const reference=$('couponReference').value.trim()||('RAF-'+crypto.randomUUID().slice(0,8).toUpperCase());
+  if(!window.QRCode){showMsg('تعذر تحميل مولّد QR. لم يتم إصدار أي قسيمة.');return;}
+  const reference=createRafiqCustomerReference();
   const days=Number($('couponExpiry').value);
   const expiresAt=new Date(Date.now()+days*86400000).toISOString();
   $('issueCoupon').disabled=true;
