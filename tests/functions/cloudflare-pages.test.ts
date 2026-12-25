@@ -8,6 +8,7 @@ const legacyTelegram = read("functions/api/telegram/webhook.ts");
 const cvAdmin = read("public/admin.html");
 const legacyDashboard = read("public/dashboard.html");
 const build = read("ops/build-cloudflare-pages.sh");
+const wrangler = read("wrangler.toml");
 const privateHeadersMiddleware = existsSync(resolve(import.meta.dir, "../../functions/_middleware.ts")) ? read("functions/_middleware.ts") : "";
 const admin = read("public/admin.js");
 const adminHtml = read("public/admin.html");
@@ -73,7 +74,7 @@ test("legacy Cloudflare Telegram receiver is disabled and points to the sole Sup
   expect(legacyTelegram).not.toContain("telegram_request_sessions");
 });
 
-test("public guide assistant runs on Cloudflare without paid AI, database access, or outbound messaging", () => {
+test("public guide assistant uses optional free Cloudflare AI without database access or outbound messaging", () => {
   expect(webAgent).toContain("rafiq-guided-free");
   expect(webAgent).toContain("MAX_BODY_BYTES");
   expect(webAgent).toContain("MAX_MESSAGE_CHARS");
@@ -86,7 +87,9 @@ test("public guide assistant runs on Cloudflare without paid AI, database access
   expect(webAgent).not.toContain("api.telegram.org");
   expect(webAgent).not.toContain("api.whatsapp.com");
   expect(webAgent).toContain("env.AI.run(WORKERS_AI_MODEL");
-  expect(webAgent).toContain("@cf/meta/llama-3.1-8b-instruct");
+  expect(webAgent).toContain("@cf/zai-org/glm-4.7-flash");
+  expect(wrangler).toContain("[ai]");
+  expect(wrangler).toContain('binding = "AI"');
   expect(webAgent).toContain("privateDataPattern");
   expect(webAgent).toContain("phonePattern");
   expect(webAgent).toContain("emailPattern");
