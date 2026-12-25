@@ -87,3 +87,14 @@ test("public assistant keeps deterministic fallback when Workers AI is not confi
   expect(failedBody.model).toBe("rafiq-guided-free");
   expect(failedBody.reply).toBeTruthy();
 });
+
+test("public assistant rejects unsupported AI claims and uses the guided fallback", async () => {
+  const response = await onRequestPost({
+    request: requestFor("ما الذي يميز RAFIQ عن محركات البحث العامة؟"),
+    env: { AI: { run: async () => ({ response: "تتضمن المنصة تقييمات المستخدمين وضمان التوفر." }) } },
+  });
+  const body = await response.json() as Record<string, unknown>;
+  expect(response.status).toBe(200);
+  expect(body.model).toBe("rafiq-guided-free");
+  expect(body.reply).toBeTruthy();
+});
