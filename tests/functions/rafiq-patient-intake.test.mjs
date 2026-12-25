@@ -206,3 +206,9 @@ test("localizes emergency safety response in English",()=>{
  assert.equal(r.action,"emergency_redirect");
  assert.match(r.reply,/emergency medical services/i);
 });
+
+
+test("recognizes French NFS and common English laboratory acronyms as laboratory requests",()=>{
+ assert.equal(processPatientIntake({message:"Je dois faire une NFS",language:"fr"}).session.specialty,"laboratory");
+ assert.equal(processPatientIntake({message:"I need a PSA blood test",language:"en"}).session.specialty,"laboratory");
+});
