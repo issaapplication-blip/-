@@ -3,7 +3,7 @@
 ## Deployed language layer
 
 - WhatsApp: Kapso function `RAFIQ Free Reply` (ID `4c97dfc0-6981-4505-804e-49d5bfd6e6a0`) was updated and redeployed. It now detects Arabic, English and French; recognizes common laboratory panels and acronyms, imaging modalities, physiotherapy/rehabilitation services, and medical equipment; and localizes the related directory, price/discount handoff, and emergency replies.
-- Telegram: Supabase Edge Function `telegram-webhook` in project `qmuxaehrahfsnabyjens` was redeployed as version 40. The source is synchronized in this repository. Its FAQ and AI fallback now answer in English, French, or Arabic and recognize common service terminology.
+- Telegram: Supabase Edge Function `telegram-webhook` in project `qmuxaehrahfsnabyjens` was redeployed as version 41. The source is synchronized in this repository. Its FAQ and AI fallback now answer in English, French, or Arabic and recognize common service terminology.
 - Synthetic direct function invocations verified WhatsApp classification and localized responses for French laboratory, French physiotherapy, English imaging, English equipment, French emergency, and French service overview. These tests did not send WhatsApp messages to customers.
 - Telegram was deployed and its source/version were verified. No Telegram customer message was sent as a test.
 
