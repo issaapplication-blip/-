@@ -1,7 +1,7 @@
 // Source mirror of the live Kapso function RAFIQ Free Reply.
 // Kapso function ID: 4c97dfc0-6981-4505-804e-49d5bfd6e6a0
-// Keep this file synchronized with the deployed function; do not commit secrets.
-// The function is a deterministic directory assistant, not a patient-intake state store.
+// Live Kapso lock version: 91; keep synchronized with the deployed function.
+// Do not commit secrets. This deterministic directory assistant is not a patient-intake state store.
 async function handler(request, env) {
   if (request.method !== "POST") {
     return new Response(JSON.stringify({ error: "method_not_allowed" }), {
@@ -40,7 +40,7 @@ async function handler(request, env) {
   const isEnglish = !hasArabic && !isFrench;
 
   const emergency = /طوارئ|اسعاف|إسعاف|اختناق|ضيق تنفس|نزيف شديد|فقدان وعي|جلطه|سكتة|الم شديد في الصدر|emergency|chest pain|can't breathe|cannot breathe|unconscious|severe bleeding|stroke|urgence|douleur thoracique|difficulté à respirer|difficulte a respirer|ne peux pas respirer|saignement abondant|perte de connaissance|accident vasculaire cérébral|avc/;
-  const partner = /شراكه|شراكة|تعاقد|تعاقدات|اتفاقيه|اتفاقية|ادراج|إدراج|اعلان|إعلان|نعلن|اعرض خدمات|عرض خدماتنا|نقدم خدمات|نحن مختبر|نحن مركز|مركزنا|مختبرنا|مستشفانا|عيادتنا|مدير المركز|ادارة المركز|تسجيل مركز|تسجيل المختبر|تسجيل المعالج|كيف اسجل|كيف ندرج|طلب شراكة|نرغب بالتعاون|ارغب بالتعاون|اريد التعاون|اعتماد مركز|partnership|contract|list our center|advertise|we are a lab|we are a center|medical laboratory|want to partner|join your network/;
+  const partner = /شراكه|شراكة|تعاقد|تعاقدات|اتفاقيه|اتفاقية|ادراج|إدراج|اعلان|إعلان|نعلن|اعرض خدمات|عرض خدماتنا|نقدم خدمات|نحن مختبر|نحن مركز|مركزنا|مختبرنا|مستشفانا|عيادتنا|مدير المركز|ادارة المركز|تسجيل مركز|تسجيل المختبر|تسجيل المعالج|كيف اسجل|كيف ندرج|طلب شراكة|نرغب بالتعاون|ارغب بالتعاون|اريد التعاون|اعتماد مركز|partnership|contract|list our center|advertise|we are a lab|we are a center|medical laboratory|want to partner|join your network|partenariat|partenariats|collaboration|collaborer|contrat|inscrire notre centre|inscrire notre laboratoire|enregistrer notre centre|enregistrer notre laboratoire|notre laboratoire|notre centre médical|notre centre medical|nous sommes un laboratoire|nous sommes un centre|nous souhaitons collaborer|rejoindre rafiq|inscription d'un centre|référencement|referencement|publicité pour notre centre|publicite pour notre centre/;
   const caregiver = /مقدم رعايه|مقدمي الرعايه|مقدم الرعاية|مقدمي الرعاية|مرافِق|مرافق|مرافقة مسن|مرافق مسن|ممرض|ممرضه|ممرضة|تمريض|دوام|دوامات|مناوبه|مناوبة|مناوبات|شفت|شفتات|وظيفه|وظيفة|وظائف|فرص عمل|توظيف|اعمل لديكم|العمل لديكم|caregiver|care giver|nurse|nursing|care job|work with rafiq|shift|shifts|job opening|employment/;
   const homeRequest = /اريد ممرض|أريد ممرض|احتاج ممرض|أحتاج ممرض|اريد مرافق|أريد مرافق|احتاج مرافق|أحتاج مرافق|رعايه منزليه|رعاية منزلية|مريض في المنزل|مريض بالمنزل|home care|need a caregiver|need a nurse/;
   const careNeed = /رعايه مسن|رعاية مسن|رعايه كبار السن|رعاية كبار السن|عنايه بنظافته|عناية بنظافته|النظافه الشخصيه|النظافة الشخصية|اطعامه|إطعامه|اعطائه ادويته|إعطائه أدويته|ادويته الخاصه|أدويته الخاصة|مطلوب دوام|مطلوب تغطيه|مطلوب تغطية|رعاية منزلية|رعايه منزليه/;
@@ -62,7 +62,7 @@ async function handler(request, env) {
   const wantsHuman = /مدير|المدير|مسؤول|موظف|شخص حقيقي|التحدث مع انسان|كلموني|اتصلوا بي|human|manager|speak to someone/;
   const asksReferral = /ارسال الحالات|إرسال الحالات|تحويل الحالات|تحويل المرضى|تحيلون|احاله|إحالة|تحيلوا|send patients|refer patients|patient referrals/;
   const asksStart = /هل بدأتم|بداتم|بدأتم|هل تعملون|هل بلشتم|بلشتوا|بدأ العمل|start operating|have you started|are you operating/;
-  const groupJoin = /(?:اريد|أريد|بدي|حابب|حابة|حاب|ارغب|أرغب|يرجى|لو سمحت|ممكن|اسمحوا لي|اسمحولي).{0,45}(?:الانضمام|انضم|انضمامي|ادخل|الدخول).{0,60}(?:مجموعة|غروب|جروب|قناة|مجتمع|رفيق|rafiq|group|channel|community)?|(?:الانضمام|انضم|انضموني|ضيفوني|تضيفني|اضيفني|أضيفني|اضافتي|إضافتي|انضمامي|add me|join me|join the group|join your group|join).{0,70}(?:مجموعة|غروب|جروب|قناة|مجتمع|رفيق|rafiq|group|channel|community)|(?:مجموعة|غروب|جروب|قناة|مجتمع|group|channel|community).{0,70}(?:انضمام|انضم|انضموني|ضيفوني|تضيفني|اضيفني|أضيفني|اضافتي|إضافتي|add me|join me|join)|(?:ضيفني|تضيفني|اضيفني|أضيفني).{0,50}(?:مجموعة|غروب|جروب|قناة|group|channel)|\\bjoin\\s+(?:the\\s+)?(?:rafiq\\s+)?(?:community|group|channel)\\b/i;
+  const groupJoin = /(?:اريد|أريد|بدي|حابب|حابة|حاب|ارغب|أرغب|يرجى|لو سمحت|ممكن|اسمحوا لي|اسمحولي).{0,45}(?:الانضمام|انضم|انضمامي|ادخل|الدخول).{0,60}(?:مجموعة|غروب|جروب|قناة|مجتمع|رفيق|rafiq|group|channel|community)?|(?:الانضمام|انضم|انضموني|ضيفوني|تضيفني|اضيفني|أضيفني|اضافتي|إضافتي|انضمامي|add me|join me|join the group|join your group).{0,70}(?:مجموعة|غروب|جروب|قناة|مجتمع|رفيق|rafiq|group|channel|community)|(?:مجموعة|غروب|جروب|قناة|مجتمع|group|channel|community).{0,70}(?:انضمام|انضم|انضموني|ضيفوني|تضيفني|اضيفني|أضيفني|اضافتي|إضافتي|add me|join me)|(?:ضيفني|تضيفني|اضيفني|أضيفني).{0,50}(?:مجموعة|غروب|جروب|قناة|group|channel)|rejoindre\s+(?:le\s+)?(?:groupe|canal|communauté)|\bjoin\b\s+(?:the\s+)?(?:rafiq\s+)?(?:community|group|channel)\b/i;
 
   let category = "general";
   let audience = "customer";
@@ -112,14 +112,28 @@ async function handler(request, env) {
       areaName ? "وسجّلنا أنك من منطقة " + areaName + "." : ""
     ].filter(Boolean).join(" ");
     const personalizedGreeting = personName ? greeting + " " + personName : "مرحباً بحضرتك";
-    reply = personalizedGreeting + "، " + personalDetails + " 🌷\n\n" +
-      "يسعدنا انضمامك إلى مجتمع رفيق | RAFIQ! اختر المجموعة المناسبة وانضم مباشرةً عبر أحد الرابطين:\n" +
-      "👥 مجموعة العناية بكبار السن: https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z\n" +
-      "👥 مجموعة RAFIQ: https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc\n\n" +
-      "📢 وانضم أيضاً إلى قناة RAFIQ الرسمية لتصلك التحديثات والأخبار: " + whatsappChannel + "\n\n" +
-      "📲 ندعوك إلى زيارة منصة RAFIQ وتثبيتها على هاتفك لتسهيل الوصول إليها ومتابعة خدماتها: " + site + "\n" +
-      "افتح الرابط من متصفح هاتفك، ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» إذا ظهر الخيار.\n\n" +
-      "أهلًا بك في مجتمع رفيق | RAFIQ 💚";
+    if (isFrench) {
+      reply = "Bienvenue dans la communauté RAFIQ ! Choisissez le groupe qui vous convient :\n" +
+        "Groupe d’entraide et de soins : https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z\n" +
+        "Groupe RAFIQ : https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc\n\n" +
+        "Chaîne WhatsApp officielle : " + whatsappChannel + "\n" +
+        "Plateforme RAFIQ : " + site;
+    } else if (isEnglish) {
+      reply = "Welcome to the RAFIQ community! Choose the group you want to join:\n" +
+        "Care and support group: https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z\n" +
+        "RAFIQ group: https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc\n\n" +
+        "Official WhatsApp channel: " + whatsappChannel + "\n" +
+        "RAFIQ platform: " + site;
+    } else {
+      reply = personalizedGreeting + "، " + personalDetails + " 🌷\n\n" +
+        "يسعدنا انضمامك إلى مجتمع رفيق | RAFIQ! اختر المجموعة المناسبة وانضم مباشرةً عبر أحد الرابطين:\n" +
+        "👥 مجموعة العناية بكبار السن: https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z\n" +
+        "👥 مجموعة RAFIQ: https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc\n\n" +
+        "📢 وانضم أيضاً إلى قناة RAFIQ الرسمية لتصلك التحديثات والأخبار: " + whatsappChannel + "\n\n" +
+        "📲 ندعوك إلى زيارة منصة RAFIQ وتثبيتها على هاتفك لتسهيل الوصول إليها ومتابعة خدماتها: " + site + "\n" +
+        "افتح الرابط من متصفح هاتفك، ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» إذا ظهر الخيار.\n\n" +
+        "أهلًا بك في مجتمع رفيق | RAFIQ 💚";
+    }
   } else if (has(wantsHuman)) {
     category = "human_handoff";
     reply = handoff("طلب التحدث مع مسؤول بشري", "تم توجيه المتعامل إلى الإدارة.");
@@ -166,7 +180,11 @@ async function handler(request, env) {
   } else if (has(partner)) {
     category = "partnership";
     audience = "partner";
-    reply = handoff("مراجعة طلب الشراكة والإدراج والإعلان والعقد وشروط التعاون", "الإدراج والتسجيل الأولي مجانيان، ويخضع نشر المركز لمراجعة الإدارة وموافقتها. التواصل لا يعني قبولاً أو اعتماداً تلقائياً.");
+    reply = handoff("مراجعة طلب الشراكة والإدراج والإعلان والعقد وشروط التعاون", isFrench
+      ? "Votre demande de partenariat ou d’inscription a été transmise pour examen administratif. L’inscription initiale est gratuite; aucune publication ni approbation n’est automatique."
+      : isEnglish
+      ? "Your partnership or provider-listing inquiry requires management review. Initial registration is free; publication and approval are not automatic."
+      : "الإدراج والتسجيل الأولي مجانيان، ويخضع نشر المركز لمراجعة الإدارة وموافقتها. التواصل لا يعني قبولاً أو اعتماداً تلقائياً.");
   } else if ((has(homeRequest) || (has(careNeed) && has(careTopic) && (has(careAvailability) || /الضنيه|الضنية|طرابلس|زغرتا|الكوره|الكورة|البترون|بيروت/.test(m)))) && !/اريد العمل|أريد العمل|ابحث عن عمل|أبحث عن عمل|اريد وظيفة|أريد وظيفة|employment|job seeker/.test(m)) {
     category = "home_care_request";
     audience = "customer";
