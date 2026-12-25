@@ -114,10 +114,10 @@ function localizeReply(reply, language) {
     "تم استلام هذه الرسالة سابقاً.":"duplicate_ignored"
   };
   if (exact[reply]) return dict[exact[reply]] || reply;
-  const centerPrefix = "هذه المراكز المعتمدة المتاحة للخدمة وفق البيانات المنشورة:\\n";
+  const centerPrefix = "هذه المراكز المعتمدة المتاحة للخدمة وفق البيانات المنشورة:\n";
   const updatedPrefix = "تحدّثت قائمة المراكز المعتمدة لهذه الخدمة:\\n";
-  if (reply.startsWith(centerPrefix)) return dict.choose_center + reply.slice(centerPrefix.length).replace(/\\nاكتب رقم المركز الذي تختاره\\.$/, dict.choose_prompt);
-  if (reply.startsWith(updatedPrefix)) return dict.choose_updated + reply.slice(updatedPrefix.length).replace(/\\\\nاكتب رقم المركز الذي تختاره\\.$/, dict.choose_updated_prompt);
+  if (reply.startsWith(centerPrefix)) return dict.choose_center + reply.slice(centerPrefix.length).replace(/\nاكتب رقم المركز الذي تختاره\.$/, dict.choose_prompt);
+  if (reply.startsWith(updatedPrefix)) return dict.choose_updated + reply.slice(updatedPrefix.length).replace(/\\nاكتب رقم المركز الذي تختاره\.$/, dict.choose_updated_prompt);
   if (reply.startsWith("اكتمل جمع المعلومات. اضغط الرابط لفتح واتساب RAFIQ، ثم اضغط إرسال بنفسك لإيصال الطلب إلى الإدارة:\\n")) {
     const prefix = "اكتمل جمع المعلومات. اضغط الرابط لفتح واتساب RAFIQ، ثم اضغط إرسال بنفسك لإيصال الطلب إلى الإدارة:\\n";
     const lead = language === "en"
