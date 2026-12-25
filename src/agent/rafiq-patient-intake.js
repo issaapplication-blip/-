@@ -31,10 +31,10 @@ function specialtyLabel(value) {
 }
 function requestedServiceItems(detail) {
   const value = clean(detail)
-    .replace(/^(اريد|احتاج|بدي|i need|i want)\\s+/, "")
-    .replace(/^(فحوصات|فحص|تحاليل|تحليل|الخدمة|نوع التصوير)\\s+/, "");
-  return value.split(/[,،;\\n]+|\\s+(?:و|and)\\s+/).map(x =>
-    x.replace(/^(فحص|تحليل)\\s+/, "").trim()
+    .replace(/^(اريد|احتاج|بدي|i need|i want)\s+/, "")
+    .replace(/^(فحوصات|فحص|تحاليل|تحليل|الخدمة|نوع التصوير)\s+/, "");
+  return value.split(/[,،;\n]+|\s+(?:و|and)\s+/).map(x =>
+    x.replace(/^(فحص|تحليل)\s+/, "").trim()
   ).filter(Boolean);
 }
 function serviceMatches(center, specialty, detail) {
