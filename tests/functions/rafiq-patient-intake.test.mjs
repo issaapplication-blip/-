@@ -173,3 +173,36 @@ test("does not translate a medical service into an unapproved price catalogue al
  assert.equal(next.needs_center_catalog,true);
  assert.deepEqual(next.center_choices,[]);
 });
+
+
+test("asks English-specific imaging details after collecting identity fields",()=>{
+ let s=processPatientIntake({message:"I need an MRI scan",language:"en",now_iso:now}).session;
+ s=processPatientIntake({session:s,message:"Jane Smith",now_iso:now}).session;
+ s=processPatientIntake({session:s,message:"41",now_iso:now}).session;
+ const r=processPatientIntake({session:s,message:"Beirut",now_iso:now});
+ assert.equal(r.session.current_field,"service_details");
+ assert.match(r.reply,/imaging examination/i);
+});
+test("asks French-specific laboratory details after collecting identity fields",()=>{
+ let s=processPatientIntake({message:"Je voudrais une prise de sang",language:"fr",now_iso:now}).session;
+ s=processPatientIntake({session:s,message:"Jean Dupont",now_iso:now}).session;
+ s=processPatientIntake({session:s,message:"41",now_iso:now}).session;
+ const r=processPatientIntake({session:s,message:"Beyrouth",now_iso:now});
+ assert.equal(r.session.current_field,"service_details");
+ assert.match(r.reply,/examens de laboratoire/i);
+});
+test("detects French language when no language hint is supplied",()=>{
+ const r=processPatientIntake({message:"Je cherche des séances de kinésithérapie",now_iso:now});
+ assert.equal(r.session.language,"fr");
+ assert.match(r.reply,/nom complet/i);
+});
+test("localizes emergency safety response in French",()=>{
+ const r=processPatientIntake({message:"J'ai une douleur thoracique et une difficulté à respirer",language:"fr"});
+ assert.equal(r.action,"emergency_redirect");
+ assert.match(r.reply,/urgence/i);
+});
+test("localizes emergency safety response in English",()=>{
+ const r=processPatientIntake({message:"I have severe chest pain and cannot breathe",language:"en"});
+ assert.equal(r.action,"emergency_redirect");
+ assert.match(r.reply,/emergency medical services/i);
+});
