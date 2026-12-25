@@ -28,6 +28,15 @@
 9. Verify free-tier quota and expected write volume before any new patient-data persistence.
 10. Require explicit production-change authorization before DDL, RLS/policy changes, workflow/function edits, or deployment.
 
+## Bilingual English/French QA cases
+- Start an intake in English and French for each of the four specialties; verify the first question and every subsequent question remain in the selected language.
+- Recognize common laboratory panels, analytes and acronyms (CBC/FBC, CMP/BMP, LFT/RFT, HbA1c, TSH, CRP, coagulation, cultures, urine/stool tests) in English and French.
+- Recognize X-ray/radiography, ultrasound/échographie, Doppler, CT/scanner, MRI/IRM, mammography/mammographie, DEXA, PET-CT/TEP-TDM and functional diagnostics without making clinical modality recommendations.
+- Recognize physiotherapy/kinésithérapie, neurological, orthopedic, post-operative, pediatric, geriatric, cardiorespiratory, pelvic-floor and vestibular rehabilitation requests.
+- Recognize mobility, respiratory, monitoring, hospital-bed, orthopedic and rehabilitation equipment requests in both languages.
+- Verify French and English emergency phrases stop intake and produce the localized emergency redirect.
+- Verify medical terminology synonyms do not become pricing aliases and cannot cause a price match unless explicitly approved in that center's catalogue.
+
 ## Synthetic QA cases
 - Collect each mandatory field one by one; ensure already-provided values are not asked again.
 - Lab request with multiple test names and center-specific price.
