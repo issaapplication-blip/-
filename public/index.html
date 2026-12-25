@@ -32,6 +32,33 @@
 @media(max-width:720px){.service-category-grid{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;padding:0 0 10px;scrollbar-width:thin}.service-category-grid>.service{flex:0 0 min(78vw,270px);scroll-snap-align:start;margin:0}}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* RAFIQ reference hero and family membership placement — preview branch only */
+.rafiq-reference-hero{position:relative;overflow:visible;margin:18px auto 24px;padding:0;text-align:center;background:transparent;border:0;box-shadow:none}
+.rafiq-home-cover-picture{display:block;width:100%;height:auto;margin:0 auto;overflow:visible;background:transparent}
+.rafiq-home-cover-picture img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain;object-position:center;margin:0 auto}
+.rafiq-home-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:16px auto 0;padding:0 12px}
+.rafiq-home-actions .btn{min-width:160px}
+.rafiq-home-intro{max-width:900px;margin:18px auto 0;padding:18px 22px;text-align:center;background:#fff;border:1px solid #d8c28d;border-radius:18px;box-shadow:0 8px 24px rgba(20,70,50,.08)}
+.rafiq-home-intro h1{font-size:clamp(28px,5vw,48px);line-height:1.2;margin:0 0 8px;color:#087f58}
+.rafiq-home-intro .goldline{font-size:clamp(18px,3vw,26px);font-weight:900;color:#956b30;margin:8px 0 14px}
+.rafiq-home-intro p{max-width:760px;margin:8px auto;line-height:1.9;color:#17251f;font-size:clamp(14px,1.9vw,18px)}
+.member-card-reference{max-width:980px;margin:18px auto 20px;padding:10px;border:2px solid #d5b65e;border-radius:18px;background:#fff;box-shadow:0 10px 25px #5b481a20}
+.member-card-reference img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;object-position:center}
+.member-card-reference figcaption{padding:9px 8px 2px;text-align:center;color:#59675f;font-size:12px;line-height:1.7}
+.rafiq-membership-ad{border:3px solid #b88a22!important;background:linear-gradient(135deg,#fffdf4,#fff8e6)!important;overflow:hidden}
+.rafiq-membership-ad .member-ad-head{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:15px;direction:ltr}
+.rafiq-membership-ad .member-ad-head img{width:100px;height:auto;object-fit:contain}
+.rafiq-membership-ad .member-ad-head h2{direction:rtl;text-align:center;color:#075e43;margin:0;font-size:clamp(25px,4vw,36px)}
+.rafiq-membership-ad .member-card-preview{max-width:680px;margin:18px auto;padding:24px;border:2px solid #d5b65e;border-radius:20px;background:linear-gradient(135deg,#f6e4ad,#d7b34f);text-align:center;box-shadow:0 10px 25px #5b481a20}
+.rafiq-membership-ad .member-card-preview .blank-name{height:38px;max-width:320px;margin:14px auto;background:#fff;border:2px solid #b88a22;border-radius:9px}
+.rafiq-membership-ad .member-card-preview .qr-placeholder{width:138px;height:138px;margin:14px auto;background:repeating-conic-gradient(#202020 0 25%,#fff 0 50%) 50%/13px 13px;border:8px solid #fff;outline:2px solid #087f58;border-radius:8px}
+.rafiq-membership-ad .member-card-preview .qr-caption{font-size:12px;color:#4f5d52}
+.rafiq-membership-ad .member-ad-copy{max-width:850px;margin:12px auto;text-align:center;line-height:1.9}
+.rafiq-membership-ad .member-ad-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:15px}
+@media(max-width:720px){.rafiq-home-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:12px;padding:0 8px}.rafiq-home-actions .btn{width:100%;min-width:0}.rafiq-home-intro{padding:15px 13px;border-radius:15px}.rafiq-membership-ad .member-ad-head{grid-template-columns:72px 1fr;gap:8px}.rafiq-membership-ad .member-ad-head img{width:72px}.member-card-reference{padding:6px;border-radius:14px}.member-card-reference img{max-height:none}}
+@media(min-width:1100px){.rafiq-home-actions{gap:14px;margin-top:20px}}
+
 </style>
 <meta name="apple-mobile-web-app-title" content="رفيق">
 </head>
@@ -62,21 +89,25 @@
 </details>
 </header>
 
-<section class="card hero" id="home">
-<img class="hero-logo" src="/assets/rafig-logo.png?v=20261004" alt="RAFIQ | رفيق — الشعار الرسمي" width="512" height="512" fetchpriority="high" decoding="async">
-<h1 style="margin:2px 0 0;color:var(--green)">رفيق | RAFIQ</h1>
-<p class="tagline">نصل بالحب والأمان لرعاية العائلة</p>
-<div class="welcome" id="dailyWelcome" aria-live="polite" data-i18n="home.welcome"></div>
-<p class="lead"><strong>دليل RAFIQ للمراكز والخدمات الطبية في لبنان</strong> يعرّفك بالمستشفيات، والمختبرات، ومراكز الأشعة والتصوير، والعلاج الفيزيائي، وموردي المعدات الطبية. لكل فئة صفحة مستقلة؛ وتُضاف بيانات الجهات والإعلانات بعد التحقق وموافقة الإدارة.</p>
-<div class="actions">
-<a class="btn whatsapp" href="https://wa.me/96181506299" target="_blank" rel="noopener">💬 واتساب RAFIQ</a>
-<button class="btn install" id="rafig-install-app" data-rafiq-install type="button" aria-label="تثبيت تطبيق رفيق">📲 تثبيت تطبيق رفيق</button>
-<a class="btn alt explore-link" href="/services.html">استكشف الخدمات</a>
-<a class="btn alt" href="/map.html">🗺️ استكشف خريطة لبنان</a>
-
-</div>
-<p id="installHint" class="small install-hint" hidden></p>
-<figure class="home-feature-figure"><img class="home-feature-image" src="https://images.pexels.com/photos/16364307/pexels-photo-16364307.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="خدمات ودليل RAFIQ الطبي" width="1600" height="900" fetchpriority="high" decoding="async"><figcaption><strong>رفيق | RAFIQ 🇱🇧</strong><span>دليل المراكز الطبية المعتمدة وخدماتها، مع معلومات واضحة وتواصل مباشر مع الجهة المقدمة للخدمة.</span></figcaption></figure>
+<section class="rafiq-reference-hero" id="home" aria-label="الواجهة الرئيسية لمنصة رفيق">
+  <picture class="rafiq-home-cover-picture">
+    <source media="(max-width: 600px)" srcset="/assets/1797542058625.jpg?v=20261218-mobile-cover">
+    <source media="(max-width: 1024px)" srcset="/assets/1797542040381.jpg?v=20261218-tablet-cover">
+    <img src="/assets/1797542068539.jpg?v=20261218-desktop-cover" alt="واجهة منصة رفيق بالصورة الأصلية والشعار داخل المربع الأبيض" fetchpriority="high" decoding="async">
+  </picture>
+  <div class="rafiq-home-actions" aria-label="روابط وإجراءات RAFIQ">
+    <a class="btn whatsapp" href="https://wa.me/96181506299" target="_blank" rel="noopener">💬 واتساب RAFIQ</a>
+    <button class="btn install" id="rafig-install-app" data-rafiq-install type="button" aria-label="تثبيت تطبيق رفيق">📲 تثبيت تطبيق رفيق</button>
+    <a class="btn alt explore-link" href="/services.html">استكشف الخدمات</a>
+    <a class="btn alt" href="/map.html">🗺️ استكشف خريطة لبنان</a>
+  </div>
+  <div class="rafiq-home-intro">
+    <h1>رفيق | RAFIQ</h1>
+    <p class="goldline">نصل بالحب والأمان لرعاية العائلة</p>
+    <p><strong>منصة معلوماتية وإعلانية للجهات الصحية في لبنان.</strong></p>
+    <p>دليل RAFIQ للمستشفيات والمختبرات ومراكز الأشعة والتصوير والعلاج الفيزيائي وموردي المعدات الطبية. تُنشر بيانات الجهات والعروض بعد التحقق وموافقة الإدارة.</p>
+    <p id="installHint" class="small install-hint" hidden></p>
+  </div>
 </section>
 
 <section class="card clinical-feature" id="clinical-studies-feature" aria-labelledby="clinical-feature-title">
@@ -115,6 +146,23 @@
 <article class="card service"><div class="service-body"><h3>مراكز العلاج الفيزيائي</h3><p>صفحة مراكز العلاج والتأهيل الفيزيائي والخدمات التي تم التحقق منها.</p><a class="btn alt" href="/physiotherapy.html">عرض الفئة</a></div></article>
 <article class="card service"><div class="service-body"><h3>بيع وتأجير المعدات الطبية</h3><p>صفحة موردي المعدات الطبية وخدمات البيع والتأجير بعد مراجعة بيانات الجهات والعروض.</p><a class="btn alt" href="/medical-equipment.html">عرض الفئة</a></div></article>
 </div>
+</section>
+
+<section class="card rafiq-membership-ad" id="rafiq-family-membership" aria-labelledby="rafiq-family-membership-title">
+  <div class="member-ad-head">
+    <img src="/assets/rafig-logo.png?v=20261005-logo" alt="شعار RAFIQ | رفيق" width="100" height="100">
+    <h2 id="rafiq-family-membership-title">عضوية رفيق العائلية السنوية</h2>
+  </div>
+  <figure class="member-card-reference">
+    <img src="/assets/1797537132635.jpg?v=20261217-family-card" alt="الصورة المرجعية لبطاقة عضوية رفيق العائلية بوجهيها" loading="lazy" decoding="async">
+    <figcaption>الصورة التعريفية لبطاقة رفيق العائلية — لا تُستخدم بيانات QR الظاهرة في الصورة للتحقق أو الاسترداد.</figcaption>
+  </figure>
+  <p class="member-ad-copy">عضوية عائلية سنوية تتيح الاستفادة من الخصومات والمزايا المتفق عليها لدى المراكز الشريكة المعتمدة، وفق شروط كل مركز.</p>
+  <div class="member-ad-actions">
+    <a class="btn" href="/services.html">استعراض خدمات RAFIQ</a>
+    <a class="btn alt" href="/faq.html">تفاصيل العضوية</a>
+  </div>
+  <p class="small" style="text-align:center;margin:12px 0 0">عرض تعريفي فقط؛ لا توجد بيانات عضو أو QR فعلي في هذه الصفحة.</p>
 </section>
 
 <section class="card" id="cv-service" style="border:3px solid #b88a22;background:linear-gradient(135deg,#fffdf4,#fff8e6);padding:28px 20px">
