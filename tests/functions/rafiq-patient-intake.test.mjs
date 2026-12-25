@@ -116,3 +116,12 @@ test("multi-service requests are sent for manager line-item review, never partia
  assert.equal(r.manager_report.pricing.status,"multiple_service_lines_require_manager_review");
  assert.equal(r.manager_report.pricing.proposed_final_price,undefined);
 });
+
+test("does not price a near-match service name without an explicit catalogue alias",()=>{
+ const near=[{...centers[0],services:[{...centers[0].services[0],name:"CBC + ESR"}]}];
+ let s=processPatientIntake({message:"أريد فحص CBC في مختبر",now_iso:now,approved_centers:near}).session;
+ for(const v of ["محمد","35","طرابلس"]) s=processPatientIntake({session:s,message:v,now_iso:now,approved_centers:near}).session;
+ const r=processPatientIntake({session:s,message:"CBC",now_iso:now,approved_centers:near});
+ assert.equal(r.needs_center_catalog,true);
+ assert.deepEqual(r.center_choices,[]);
+});
