@@ -8,7 +8,7 @@ interface PagesContext { request: Request; env?: PagesEnv; }
 const MAX_BODY_BYTES = 4096;
 const MAX_MESSAGE_CHARS = 400;
 const ALLOWED_PAGE_HOST = "rafiq-lebanon.pages.dev";
-const WORKERS_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const WORKERS_AI_MODEL = "@cf/zai-org/glm-4.7-flash";
 
 const json = (status: number, body: Record<string, unknown>, origin?: string): Response => {
   const headers = new Headers({
@@ -40,6 +40,10 @@ const medicalAdvicePattern = /(?:دواء|جرعة|تشخيص|أعراض|علا�
 const privateDataPattern = /(?:اسمي|الاسم\s*(?:الكامل)?|عمري|تاريخ\s*الميلاد|عنواني|رقم\s*(?:هاتفي|الهاتف)|هاتف|بريدي\s*الإلكتروني|(?:^|\s)(?:أنا|i\s+am|i'm)\s+|my\s+name|my\s+age|date\s+of\s+birth|my\s+address|phone\s+number|email\s+me|patient\s+(?:name|record)|medical\s+history|my\s+prescription|attached\s+file|\b\d{1,3}\s*(?:سنة|سنوات|years?\s+old)\b)/i;
 const phonePattern = /(?:\+?961[\s().-]*0?[\s().-]*[1-9](?:[\s().-]*\d){6,7}|\b(?:\+?\d[\d\s().-]{7,}\d)\b)/;
 const emailPattern = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
+const normalizeDigits = (value: string): string => value.replace(/[٠-٩۰-۹]/g, (digit) => {
+  const code = digit.charCodeAt(0);
+  return String(code >= 0x06f0 ? code - 0x06f0 : code - 0x0660);
+});
 
 type Reply = { reply: string; url?: string; label?: string };
 
@@ -149,7 +153,8 @@ export const onRequestPost = async ({ request, env }: PagesContext): Promise<Res
   if (!message || message.length > MAX_MESSAGE_CHARS) {
     return json(400, { ok: false, error: "invalid_message", maxLength: MAX_MESSAGE_CHARS }, origin ?? undefined);
   }
-  if (phonePattern.test(message) || emailPattern.test(message) || privateDataPattern.test(message)) {
+  const privacyCheckMessage = normalizeDigits(message);
+  if (phonePattern.test(privacyCheckMessage) || emailPattern.test(privacyCheckMessage) || privateDataPattern.test(privacyCheckMessage)) {
     return json(200, { ok: true, reply: privacyFallback, model: "rafiq-privacy-guard" }, origin ?? undefined);
   }
   const deterministic = answer(message);
