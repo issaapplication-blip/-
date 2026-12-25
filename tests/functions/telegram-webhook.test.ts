@@ -112,7 +112,7 @@ test("general policy questions are answered without unnecessary manager escalati
   expect(matcher).not.toContain("|قديش|");
   expect(matcher).not.toContain("|خصم|");
   expect(matcher).not.toContain("|حجز|");
-  expect(source).toContain('String(chatId) + "\\n"');
+  expect(source).toContain("const handoffReply");
 });
 
 test("Telegram reports remain customer-initiated WhatsApp handoff with no automatic manager forwarding", () => {
