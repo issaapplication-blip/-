@@ -213,7 +213,8 @@ export function processPatientIntake(input = {}) {
   }
   const offer = matchingOffer(center,session.specialty,session.fields.service_details);
   const quote = requestedServiceItems(session.fields.service_details).length > 1
-    ? {status:"multiple_service_lines_require_manager_review"}\n    : calculateInternalQuote(offer,nowIso);
+    ? {status:"multiple_service_lines_require_manager_review"}
+    : calculateInternalQuote(offer,nowIso);
   session.status = "intake_complete";
   session.current_field = null;
   const report = managerReport(session,center,quote);
