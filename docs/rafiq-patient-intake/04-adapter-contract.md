@@ -36,11 +36,11 @@ This module is an isolated deterministic state machine. It is not connected to p
 }
 ```
 
-The customer must never be allowed to supply or override `session`, `approved_centers`, prices, discounts, approval flags, or manager decisions. The adapter must load these from trusted server-side sources.
+The customer must never be allowed to supply or override `session`, `approved_centers`, prices, discounts, approval flags, or manager decisions. The adapter must load these from trusted server-side sources. For WhatsApp, the preferred design is one Kapso workflow execution using `wait_for_response` nodes; the session object can remain in `vars.patient_intake_session` for that execution, avoiding new Supabase writes. Kapso documents that variables persist throughout one execution and a wait step can pause for up to 7 days. This still stores the execution context on Kapso; confirm data-retention and privacy terms before production. Do not assume variables persist across separate executions.
 
 ## Output handling
 - `handled:false`: let the existing non-patient informational assistant handle the message.
-- `action:ask_next_field`, `choose_center`, or `validation_retry`: send only `reply` to the customer and persist the returned session in the approved server-side session store.
+- `action:ask_next_field`, `choose_center`, or `validation_retry`: send only `reply` to the customer and keep the returned session in the same waiting Kapso execution's `vars.patient_intake_session`; do not write it to Supabase for this WhatsApp flow.
 - `action:manager_review_required`: send `manager_report` only to manager WhatsApp +96170600157 through the existing RAFIQ sender. The customer receives only the fixed receipt acknowledgement.
 - `action:customer_initiated_whatsapp_link`: Telegram sends the prepared wa.me link to the customer; do not call any manager-notification API. The customer must press Send.
 - Never send `manager_report`, internal pricing, or the proposed price to the customer.
