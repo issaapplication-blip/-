@@ -126,3 +126,14 @@ test("Telegram assistant supports safe manager escalation and direct WhatsApp co
   expect(source).toContain('افهم اللهجة اللبنانية');
   expect(source).not.toContain('api.whatsapp.com');
 });
+
+
+test("Telegram directory assistant recognizes English and French medical service terminology", () => {
+  expect(source).toContain('function detectLanguage(text: string): "ar" | "en" | "fr"');
+  for (const term of ["CBC", "NFS", "HbA1c", "TSH", "radiographie", "échographie", "scanner", "IRM", "mammographie", "kinésithérapie", "rééducation", "fauteuil roulant", "déambulateur", "oxygen concentrator", "wheelchair"]) {
+    expect(source.toLowerCase()).toContain(term.toLowerCase());
+  }
+  expect(source).toContain("Reply in the user's language: English, French, or Arabic");
+  expect(source).toContain("do not diagnose");
+  expect(source).toContain("do not interpret");
+});
