@@ -32,6 +32,7 @@ This is a training specification and safe response corpus. It is not yet loaded 
 
 ## Center and pricing rules
 - Use only the selected center's own price for the exact requested service.
+- لا تعتمد مطابقة تقريبية لاسم الفحص أو الخدمة. يجب أن يطابق الاسم بنداً معتمداً في كتالوج المركز أو اسماً بديلاً وافقت عليه الإدارة.
 - Use only an approved, published, currently valid discount that applies to that center, service, and branch.
 - Calculate the proposed total internally and show the calculation in the manager report.
 - If price, currency, discount, dates, or service match is missing, mark «يحتاج مراجعة المدير» and do not invent a value.
