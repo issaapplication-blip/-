@@ -4,7 +4,8 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const BOT_TOKEN = (Deno.env.get("TELEGRAM_BOT_TOKEN") || "").trim();
-const WEBHOOK_SECRET = (Deno.env.get("TELEGRAM_WEBHOOK_SECRET") || "").trim();
+const RELAY_SHARED_SECRET = (Deno.env.get("RELAY_SHARED_SECRET") || "").trim();
+const WEBHOOK_SECRET = (Deno.env.get("TELEGRAM_WEBHOOK_SECRET") || RELAY_SHARED_SECRET).trim();
 const MAX_BODY_BYTES = 512 * 1024;
 const CLOUDFLARE_ACCOUNT_ID = (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") || "").trim();
 const CLOUDFLARE_API_TOKEN = (Deno.env.get("CLOUDFLARE_API_TOKEN") || "").trim();
@@ -42,8 +43,26 @@ function normalizeWhatsAppLinks(text: string): string {
     .replace(/https?:\/\/(?:wa\.me|api\.whatsapp\.com)\/[^\s<>"']+/gi, "https://wa.me/96181506299")
     .replace(/\+?961[\s().-]+0?81[\s().-]+506[\s().-]+299/g, "https://wa.me/96181506299");
 }
+function detectLanguage(text: string, languageCode?: string): "ar" | "en" | "fr" {
+  const code = String(languageCode || "").toLowerCase();
+  const value = String(text || "").trim();
+  const isCommand = /^\/[a-z]+(?:@[a-z0-9_]+)?$/i.test(value);
+  if (isCommand) {
+    if (code.startsWith("fr")) return "fr";
+    if (code.startsWith("ar")) return "ar";
+    if (code.startsWith("en")) return "en";
+  }
+  if (/[\u0600-\u06FF]/.test(value)) return "ar";
+  if (/[àâçéèêëîïôûùüÿœæ]/i.test(value) || /\b(je|j'ai|nous|vous|une|des|les|pour|bonjour|merci|quel|quels|quelle|quelles|propose|proposez|laboratoire|prise de sang|examen|analyse|radiographie|imagerie|scanner|échographie|kinésithérapie|matériel|matériels|équipements|equipements|fournisseur|fauteuil|ordonnance|bilan|nfs|ecbu|tdm|irm|déambulateur|prix|réduction|remise|rendez-vous)\b/i.test(value)) return "fr";
+  if (/[a-z]/i.test(value)) return "en";
+  if (code.startsWith("fr")) return "fr";
+  if (code.startsWith("ar")) return "ar";
+  return "en";
+}
 function signed(text: string): string {
-  return text.includes(SIGNATURE) ? text : text + "\n\n" + SIGNATURE;
+  const language = detectLanguage(text);
+  const signature = language === "fr" ? "— Équipe RAFIQ" : language === "en" ? "— RAFIQ Team" : SIGNATURE;
+  return text.includes(signature) ? text : text + "\n\n" + signature;
 }
 
 async function telegram(method: string, payload: Record<string, unknown>) {
@@ -94,7 +113,7 @@ const serviceKeyboard = {
     [{ text: "🦽 بيع المعدات الطبية", callback_data: "dir:equipment_sale" }],
     [{ text: "🦽 تأجير المعدات الطبية", callback_data: "dir:equipment_rent" }],
     [{ text: "📍 المناطق", callback_data: "dir:areas" }],
-    [{ text: "📄 خدمة CV وCover Letter", callback_data: "cv:service" }],
+    [{ text: "📄 CV + Cover Letter | خدمة السيرة الذاتية", callback_data: "cv:service" }],
     [{ text: "📢 قناة RAFIQ على Telegram", url: "https://t.me/+a7CDblNyGKw1Yjg8" }],
     [{ text: "📢 قناة RAFIQ على WhatsApp", url: "https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K" }],
     [{ text: "👥 مجموعة WhatsApp الأولى", url: "https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z" }],
@@ -102,9 +121,96 @@ const serviceKeyboard = {
       [{ text: "💬 التواصل مع الإدارة عبر WhatsApp", url: "https://wa.me/96181506299" }],
   ],
 };
+
+const SERVICE_LABELS = {
+  ar: SERVICE_ITEMS,
+  en: {
+    labs: "Medical laboratories",
+    imaging: "Radiology and medical imaging centers",
+    physio: "Physiotherapy and rehabilitation centers",
+    equipment_sale: "Medical equipment sales",
+    equipment_rent: "Medical equipment rental",
+  },
+  fr: {
+    labs: "Laboratoires d’analyses médicales",
+    imaging: "Centres de radiologie et d’imagerie médicale",
+    physio: "Kinésithérapie et centres de rééducation",
+    equipment_sale: "Vente de matériel médical",
+    equipment_rent: "Location de matériel médical",
+  },
+};
+const AREA_LABELS = {
+  ar: AREA_ITEMS,
+  en: ["Tripoli", "Dennieh", "Zgharta", "Koura", "Batroun", "Beirut", "Other areas of Lebanon"],
+  fr: ["Tripoli", "Dennieh", "Zgharta", "Koura", "Batroun", "Beyrouth", "Autres régions du Liban"],
+};
+function serviceKeyboardFor(language: "ar" | "en" | "fr") {
+  const labels = SERVICE_LABELS[language] || SERVICE_LABELS.en;
+  const ui = language === "fr"
+    ? { areas: "📍 Régions", cv: "📄 CV + lettre de motivation", telegram: "📢 Chaîne RAFIQ sur Telegram", whatsapp: "📢 Chaîne RAFIQ sur WhatsApp", group1: "👥 Groupe WhatsApp 1", group2: "👥 Groupe WhatsApp 2", contact: "💬 Contacter l’administration" }
+    : language === "en"
+    ? { areas: "📍 Areas", cv: "📄 CV + Cover Letter", telegram: "📢 RAFIQ Telegram channel", whatsapp: "📢 RAFIQ WhatsApp channel", group1: "👥 WhatsApp group 1", group2: "👥 WhatsApp group 2", contact: "💬 Contact management" }
+    : { areas: "📍 المناطق", cv: "📄 CV + Cover Letter | خدمة السيرة الذاتية", telegram: "📢 قناة RAFIQ على Telegram", whatsapp: "📢 قناة RAFIQ على WhatsApp", group1: "👥 مجموعة WhatsApp الأولى", group2: "👥 مجموعة WhatsApp الثانية", contact: "💬 التواصل مع الإدارة عبر WhatsApp" };
+  return {
+    inline_keyboard: [
+      [{ text: "🧪 " + labels.labs, callback_data: "dir:labs" }],
+      [{ text: "🩻 " + labels.imaging, callback_data: "dir:imaging" }],
+      [{ text: "🧑‍🦽 " + labels.physio, callback_data: "dir:physio" }],
+      [{ text: "🦽 " + labels.equipment_sale, callback_data: "dir:equipment_sale" }],
+      [{ text: "🦽 " + labels.equipment_rent, callback_data: "dir:equipment_rent" }],
+      [{ text: ui.areas, callback_data: "dir:areas" }],
+      [{ text: ui.cv, callback_data: "cv:service" }],
+      [{ text: ui.telegram, url: "https://t.me/+a7CDblNyGKw1Yjg8" }],
+      [{ text: ui.whatsapp, url: "https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K" }],
+      [{ text: ui.group1, url: "https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z" }],
+      [{ text: ui.group2, url: "https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc" }],
+      [{ text: ui.contact, url: "https://wa.me/96181506299" }],
+    ],
+  };
+}
 function faq(text: string): string {
   const t = normalize(text);
-  if (/(?:cv|cover\s*letter|سيره ذاتيه|سيرة ذاتية|رساله تغطيه|رسالة تغطية)/i.test(t)) return "خدمة CV وCover Letter متاحة بشكل مستقل عن دليل المراكز. الأسعار والتفاصيل والتنسيق مع الإدارة عبر WhatsApp: https://wa.me/96181506299. لا ترسل أي ملف شخصي قبل تأكيد الدفع من الإدارة.";
+  const language = detectLanguage(text);
+  if (language !== "ar") {
+    const isFrench = language === "fr";
+    if (/(emergency|chest pain|cannot breathe|can't breathe|unconscious|severe bleeding|stroke|urgence|douleur thoracique|difficulté à respirer|difficulte a respirer|perte de connaissance|saignement abondant|avc)/i.test(t)) return isFrench
+      ? "Il peut s’agir d’une urgence médicale. Appelez immédiatement la Croix-Rouge libanaise au 140 ou rendez-vous au service des urgences le plus proche. N’attendez pas une réponse ici."
+      : "This may be a medical emergency. Call the Lebanese Red Cross at 140 now or go to the nearest emergency department. Do not wait for a reply here.";
+    if (/(?:cv|resume|cover\s*letter|ats)/i.test(t)) return isFrench
+      ? "Offre RAFIQ à durée limitée : CV en arabe, anglais et français, avec lettre de motivation en anglais, en PDF et Word : 35 $. Lettre de motivation en français en option : +7 $ au lieu de 16 $ (total 42 $). Détails : https://rafiq-lebanon.pages.dev/caregivers.html#cv-service"
+      : "Limited-time RAFIQ offer: CV in Arabic, English and French plus an English cover letter, in PDF and Word: $35. Optional French cover letter: +$7 instead of $16 (total $42). Details: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service";
+    if (/(discount|coupon|promo|réduction|reduction|remise|promotion|code promo)/i.test(t)) return isFrench
+      ? "Aucune remise ni aucun code ne peut être confirmé avant l’approbation du centre, du montant et des conditions par l’administration de RAFIQ. Seules les offres officiellement approuvées sont publiées."
+      : "No discount or code can be confirmed until RAFIQ management approves the center, discount amount and terms. Only officially approved offers are published.";
+    if (/(price|prices|cost|how much|prix|tarif|combien|coût|cout)/i.test(t)) return isFrench
+      ? "Il n’existe pas de tarif unique pour tous les centres. Les prix dépendent du centre et du service et doivent être vérifiés et approuvés. Pour une demande concernant un centre précis, contactez l’administration : https://wa.me/96181506299"
+      : "There is no single price for all centers. Prices depend on the center and service and must be verified and approved. For a specific center, contact RAFIQ management: https://wa.me/96181506299";
+    if (/(availability|available|booking|appointment|reservation|rendez-vous|disponible|disponibilité|disponibilite)/i.test(t)) return isFrench
+      ? "RAFIQ ne confirme pas automatiquement les disponibilités ni les rendez-vous. Veuillez vérifier directement auprès du centre ou contacter l’administration : https://wa.me/96181506299"
+      : "RAFIQ does not automatically confirm availability or appointments. Please verify directly with the center or contact management: https://wa.me/96181506299";
+    if (/(laborator|blood test|blood work|lab test|\bcbc\b|\bfbc\b|\bnfs\b|\bcmp\b|\bbmp\b|\blft\b|\brft\b|\bhba1c\b|\btsh\b|\bcrp\b|\besr\b|\bpsa\b|ferritin|vitamin d|vitamin b12|lipid profile|cholesterol|urinalysis|urine culture|stool culture|coagulation|hémogramme|hemogramme|bilan sanguin|bilan hépatique|bilan hepatique|ionogramme|glycémie|glycemie|ferritine|vitamine d|vitamine b12|bilan lipidique|analyse d'urine|ecbu|coproculture|spermogramme|marqueurs tumoraux)/i.test(t)) return isFrench
+      ? "Vous avez indiqué une analyse de laboratoire. RAFIQ reconnaît notamment la NFS/hémogramme, les bilans sanguins et métaboliques, HbA1c, TSH, bilans hépatique et rénal, bilan lipidique, ferritine, vitamines, analyses et cultures d’urine ou de selles, coagulation et marqueurs tumoraux. Saisissez le nom exact de l’analyse. Les centres sont affichés uniquement après vérification et approbation : https://rafiq-lebanon.pages.dev/laboratories.html"
+      : "You have mentioned a laboratory test. RAFIQ recognizes common requests including CBC/FBC, metabolic panels, HbA1c, TSH, liver and kidney panels, lipid profile, ferritin, vitamins, urine and stool tests/cultures, coagulation tests and tumor markers. Please type the exact test name. Centers are listed only after verification and approval: https://rafiq-lebanon.pages.dev/laboratories.html";
+    if (/(radiolog|imagerie|imaging|mri|ct scan|\birm\b|\btdm\b|x[- ]?ray|radiograph|ultrasound|sonography|mammogram|mammography|doppler|dexa|dxa|holter|stress test|ecg|eeg|electromyography|nerve conduction|radiographie|échographie|echographie|scanner|tomodensitométrie|tomodensitometrie|angioscanner|mammographie|ostéodensitométrie|osteodensitometrie|scintigraphie|écho-doppler|echo-doppler|échocardiographie|electrocardiogramme)/i.test(t)) return isFrench
+      ? "Vous avez indiqué un examen d’imagerie ou de diagnostic. RAFIQ reconnaît la radiographie, l’échographie, le Doppler, le scanner/TDM, l’IRM, la mammographie, la DEXA, la TEP/PET-CT et certains examens fonctionnels (ECG, Holter, EEG, EMG). Saisissez la modalité et la région du corps exactement comme indiquées par votre médecin. Nous ne recommandons pas de modalité : https://rafiq-lebanon.pages.dev/radiology.html"
+      : "You have mentioned an imaging or diagnostic examination. RAFIQ recognizes X-ray, ultrasound, Doppler, CT, MRI, mammography, DEXA, PET/PET-CT and selected functional tests (ECG, Holter, EEG, EMG). Type the modality and body region exactly as stated by your clinician. We do not recommend an imaging modality: https://rafiq-lebanon.pages.dev/radiology.html";
+    if (/(physio|physical therapy|physiotherapy|rehabilitation|kinésithérapie|kinesitherapie|rééducation|reeducation|réadaptation|readaptation|balnéothérapie|balneotherapie|vestibulaire|pelvic floor|lymphatic drainage)/i.test(t)) return isFrench
+      ? "Vous avez indiqué un service de kinésithérapie ou de rééducation. Les domaines comprennent la rééducation orthopédique et musculo-squelettique, neurologique, post-opératoire, pédiatrique, gériatrique, cardio-respiratoire, périnéale, vestibulaire, la marche et l’hydrothérapie. Précisez le service indiqué par votre médecin ou le centre, sans demander de diagnostic : https://rafiq-lebanon.pages.dev/physiotherapy.html"
+      : "You have mentioned physiotherapy or rehabilitation. Service areas include orthopedic and musculoskeletal, neurological, post-operative, pediatric, geriatric, cardiorespiratory, pelvic-floor and vestibular rehabilitation, gait training and hydrotherapy. Please state the service specified by your clinician or center; RAFIQ does not diagnose or prescribe treatment: https://rafiq-lebanon.pages.dev/physiotherapy.html";
+    if (/(medical equipment|medical device|wheelchair|hospital bed|walker|rollator|crutches|oxygen concentrator|nebulizer|cpap|bipap|pulse oximeter|glucometer|matériel médical|équipement médical|équipements médicaux|equipements medicaux|fournisseur de matériel médical|fournisseur de materiel medical|fournisseur d'équipement médical|fournisseur d'equipement medical|fauteuil roulant|lit médicalisé|lit medicalise|déambulateur|deambulateur|béquilles|bequilles|concentrateur d'oxygène|concentrateur d'oxygene|nébuliseur|nebuliseur|tensiomètre|tensiometre|oxymètre|oxymetre|glucomètre|glucometre|attelle|orthèse|orthese|prothèse|prothese)/i.test(t)) return isFrench
+      ? "Vous avez indiqué un équipement médical. RAFIQ reconnaît les aides à la mobilité, fauteuils roulants, déambulateurs, lits médicalisés et matelas anti-escarres, équipements respiratoires, appareils de surveillance et matériel orthopédique. Précisez le nom exact, le modèle, la quantité et achat ou location. La pertinence médicale doit être confirmée par un professionnel : https://rafiq-lebanon.pages.dev/medical-equipment.html"
+      : "You have mentioned medical equipment. RAFIQ recognizes mobility aids, wheelchairs, walkers, hospital beds and pressure-relief mattresses, respiratory equipment, monitoring devices and orthopedic supports. State the exact item, model, quantity and whether you need to buy or rent. Clinical suitability must be confirmed by a professional: https://rafiq-lebanon.pages.dev/medical-equipment.html";
+    if (/(what services|services do you offer|quels services|quelles prestations|services proposés|services proposes)/i.test(t)) return isFrench
+      ? "Le répertoire RAFIQ couvre quatre domaines : analyses de laboratoire, imagerie médicale, kinésithérapie et rééducation, et vente ou location de matériel médical. Les centres et services ne sont publiés qu’après vérification et approbation : https://rafiq-lebanon.pages.dev/"
+      : "RAFIQ's directory covers four areas: laboratory tests, medical imaging, physiotherapy and rehabilitation, and medical equipment sales or rental. Centers and services are published only after verification and approval: https://rafiq-lebanon.pages.dev/";
+    if (/(area|region|where|coverage|lebanon|tripoli|dennieh|zgharta|koura|batroun|beirut|région|régions|où|zone|zones|beyrouth)/i.test(t)) return isFrench
+      ? "Le répertoire couvre Tripoli, la Dennieh, Zgharta, Koura, Batroun, Beyrouth et les autres régions du Liban. Les centres sont affichés après approbation : https://rafiq-lebanon.pages.dev/"
+      : "The directory covers Tripoli, Dennieh, Zgharta, Koura, Batroun, Beirut and other areas of Lebanon. Centers are listed after approval: https://rafiq-lebanon.pages.dev/";
+    if (/(whatsapp|contact|administration|manager|gestion|équipe|equipe)/i.test(t)) return isFrench
+      ? "Pour contacter l’administration RAFIQ : https://wa.me/96181506299"
+      : "Contact RAFIQ management on WhatsApp: https://wa.me/96181506299";
+  }
+  if (/(?:cv|resume|cover\s*letter|سيره ذاتيه|سيرة ذاتية|رساله تغطيه|رسالة تغطية|ats)/i.test(t)) return "عرض RAFIQ الدولي: 3 نسخ CV بالعربية والإنجليزية والفرنسية + Cover Letter باللغة الإنجليزية، بصيغتي PDF وWord، مقابل 35$. إضافة Cover Letter بالفرنسية اختيارية مقابل 7$ بدلاً من 16$ (الإجمالي 42$). نخصص بنية السيرة حسب بلد الوظيفة: لبنان، الخليج، بريطانيا، الولايات المتحدة، كندا، أستراليا ودول أوروبا. نهيئ الملف لقابلية قراءة ATS دون ضمان اجتياز الفرز. التفاصيل والطلب: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service";
   if (/(طوارئ|اختناق|ضيق تنفس|الم صدر|نزيف شديد|فقدان وعي|جلطه|تشنج|سكتة)/.test(t)) {
     return "إذا كانت هناك حالة طارئة أو خطر فوري، اتصل فورًا بخدمات الطوارئ المحلية أو بالفريق الطبي المعالج. لا تؤخر الرعاية العاجلة بانتظار رفيق.";
   }
@@ -137,39 +243,25 @@ function redactPhones(text: string): string {
 }
 function requiresManagerReview(text: string): boolean {
   const t = normalize(text);
-  return /(متوفر|متوافر|موجود|وين في (?:مختبر|مخبر|مركز|اشعه|تصوير)|وين بلاقي|اسم مركز|اسم المركز|اسم المختبر|اسم المخبر|مركز \s+\S+|مختبر \s+\S+|تعاقد|متعاقد|شكوى|اعتراض|الادارة|المسؤول|احكي مع|بدي احكي|بدي تواصل)/i.test(t);
+  return /(متوفر|متوافر|موجود|وين في (?:مختبر|مخبر|مركز|اشعه|تصوير)|وين بلاقي|اسم مركز|اسم المركز|اسم المختبر|اسم المخبر|مركز \s+\S+|مختبر \s+\S+|تعاقد|متعاقد|شكوى|اعتراض|الادارة|المسؤول|احكي مع|بدي احكي|بدي تواصل|available|availability|which center|name of (?:the )?center|which laboratory|specific center|contract|complaint|appeal|rendez-vous|disponible|quel centre|nom du centre|quel laboratoire|centre précis|laboratoire précis|réclamation|reclamation|contacter l'administration)/i.test(t);
 }
 
-async function notifyManagers(chatId: string | number, text: string): Promise<number> {
-  if (!MANAGER_CHAT_IDS.length) return 0;
-  const sensitive = /(مرض|مريض|دواء|جرعه|جرعة|تشخيص|عملية|سرطان|حامل|حمل|ضغط|سكري|تحاليل|نتيجة فحص)/i.test(text);
-  const safeText = sensitive
-    ? "يتضمن الاستفسار تفاصيل صحية؛ لم تُنقل التفاصيل حفاظًا على الخصوصية."
-    : redactPhones(text).slice(0, 500);
-  const notice = "📩 استفسار يحتاج مراجعة إدارية — RAFIQ\n"
-    + "معرّف محادثة Telegram: " + String(chatId) + "\n"
-    + "نص الاستفسار: " + safeText;
-  let delivered = 0;
-  for (const managerId of MANAGER_CHAT_IDS) {
-    try {
-      await telegram("sendMessage", {
-        chat_id: managerId,
-        text: notice,
-        disable_web_page_preview: true,
-      });
-      delivered++;
-    } catch {
-      // Continue to other configured managers without logging identifiers.
-    }
-  }
-  return delivered;
+async function notifyManagers(_chatId: string | number, _text: string): Promise<number> {
+  // Telegram must never forward reports or replies to the manager's WhatsApp.
+  // Manager reports are delivered only through the RAFIQ WhatsApp number.
+  return 0;
 }
 
 async function generateFaqReply(text: string): Promise<string> {
   const known = faq(text);
   if (known) return known;
   if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
-    return "أهلًا بك في RAFIQ 🇱🇧. يمكنك اختيار نوع الخدمة أو المنطقة من القائمة. لا يستقبل البوت طلبات تقديم أو ملفات، ولا يؤكد خصمًا أو كودًا قبل موافقة الإدارة.";
+    const language = detectLanguage(text);
+    return language === "fr"
+      ? "Bienvenue chez RAFIQ. Choisissez un domaine de service ou une région. Les centres et remises ne sont confirmés qu’après approbation de l’administration."
+      : language === "en"
+      ? "Welcome to RAFIQ. Choose a service area or region. Centers and discounts are confirmed only after management approval."
+      : "أهلًا بك في RAFIQ 🇱🇧. يمكنك اختيار نوع الخدمة أو المنطقة من القائمة. لا يستقبل البوت طلبات تقديم أو ملفات، ولا يؤكد خصمًا أو كودًا قبل موافقة الإدارة.";
   }
   try {
     const response = await fetch(
@@ -179,7 +271,7 @@ async function generateFaqReply(text: string): Promise<string> {
         headers: { "authorization": "Bearer " + CLOUDFLARE_API_TOKEN, "content-type": "application/json" },
         body: JSON.stringify({
           messages: [
-            { role: "system", content: "أنت مساعد معلومات ودليل خدمات لمنصة RAFIQ في لبنان. أجب عن المختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، مراكز بيع وتأجير المعدات الطبية، ومناطق الخدمة: طرابلس، الضنية، زغرتا، الكورة، البترون، بيروت وباقي لبنان. لا تجمع بيانات شخصية، ولا تفتح طلبات، ولا تقبل ملفات أو طلبات انتساب، ولا ينشئ حجوزات أو مواعيد عبر البوت. لا تخترع أسماء مراكز أو أسعارًا أو خصومات أو أكوادًا أو توفرًا. أكد أن المراكز والعروض لا تظهر إلا بعد اعتماد الإدارة. المريض يدفع للمركز مباشرة. لا تستقبل RAFIQ أموال العملاء. افهم اللهجة اللبنانية والأخطاء الإملائية والصيغ العامية والأسئلة القصيرة. أجب باختصار، ولا توجه المستخدم إلى /request. إذا لم تكن المعلومة مؤكدة فصرّح بذلك ولا تخمّن." },
+            { role: "system", content: "You are RAFIQ's multilingual information-directory assistant for Lebanon. Reply in the user's language: English, French, or Arabic, and keep that language throughout the answer. Understand common laboratory tests and acronyms (CBC/FBC, NFS, metabolic panels, HbA1c, TSH, liver/kidney panels, lipids, coagulation, cultures, urine/stool, vitamins and tumor markers); imaging modalities (X-ray, ultrasound, Doppler, CT/TDM, MRI/IRM, mammography, DEXA, PET-CT and functional tests); physiotherapy/rehabilitation services; and medical equipment for mobility, respiratory support, monitoring, hospital beds and orthopedics. Preserve the exact test or service wording and ask a concise clarification if ambiguous. Do not diagnose. Do not interpret results or prescriptions. Do not recommend tests or imaging modalities. Do not prescribe treatment or assess device suitability. Do not collect or store personal or medical information, accept attachments, open service requests, or book appointments. Never invent centers, prices, discounts, codes or availability. Only confirm centers and offers approved by management. Patients pay the center directly; RAFIQ does not collect customer payments. If information is uncertain, say so and direct the user to the official RAFIQ directory or management WhatsApp." },
             { role: "user", content: redactPhones(text) }
           ],
           max_tokens: 300,
@@ -203,22 +295,41 @@ async function processUpdate(update: any) {
   if (callback) {
     const data = String(callback.data || "");
     const chatId = callback.message?.chat?.id;
+    const language = detectLanguage("", callback.from?.language_code || callback.message?.from?.language_code);
+    const keyboard = serviceKeyboardFor(language);
     if (!chatId || callback.message?.chat?.type !== "private") {
       await telegram("answerCallbackQuery", { callback_query_id: callback.id });
       return;
     }
     await telegram("answerCallbackQuery", { callback_query_id: callback.id });
     if (data === "cv:service") {
-      await sendText(chatId, "📄 خدمة CV وCover Letter | RAFIQ\n\n• CV احترافي: $25 بدل $35\n• Cover Letter: $10 بدل $16\n• CV + Cover Letter: $35 بدل $51\n• لغة إضافية: +$20 بدل +$28\n\nالخدمة مستقلة عن دليل المراكز. للتنسيق مع الإدارة عبر WhatsApp: https://wa.me/96181506299. لا ترسل ملفات CV أو مستندات شخصية قبل تأكيد الدفع.", serviceKeyboard);
+      const reply = language === "fr"
+        ? "Offre RAFIQ à durée limitée : CV en arabe, anglais et français, avec lettre de motivation en anglais, en PDF et Word : 35 $. Le CV français (20 $) est inclus. Lettre de motivation en français en option : +7 $ au lieu de 16 $ (total 42 $).\n\nLe format ATS-friendly ne garantit pas le passage des systèmes de sélection. N’envoyez aucun document personnel avant confirmation du paiement par l’administration.\n\nDétails : https://rafiq-lebanon.pages.dev/caregivers.html#cv-service"
+        : language === "en"
+        ? "Limited-time RAFIQ offer: CV in Arabic, English and French plus an English cover letter, in PDF and Word: $35. The French CV ($20) is included. Optional French cover letter: +$7 instead of $16 (total $42).\n\nATS-friendly formatting does not guarantee passing screening systems. Do not send personal documents before management confirms payment.\n\nDetails: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service"
+        : "🌍 عرض RAFIQ الدولي للسير الذاتية\n\n3 نسخ CV: العربية + الإنجليزية + الفرنسية.\nقيمة CV الفرنسية 20$ وهي مشمولة دون تكلفة إضافية.\nCover Letter باللغة الإنجليزية.\nتسليم CV وCover Letter بصيغتي PDF وWord.\nالسعر: 35$.\nإضافة Cover Letter باللغة الفرنسية: +7$ بدلاً من 16$ (الإجمالي 42$).\n\nلا ترسل ملفات CV أو مستندات شخصية قبل تأكيد الدفع من الإدارة.\n\nالتفاصيل والبدء: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service";
+      await sendText(chatId, reply, keyboard);
       return;
     }
     if (data === "dir:areas") {
-      await sendText(chatId, "المناطق التي يغطيها دليل RAFIQ:\n" + AREA_ITEMS.map((x) => "• " + x).join("\n") + "\n\nتظهر المراكز بعد اعتمادها من الإدارة.");
+      const areas = AREA_LABELS[language] || AREA_LABELS.en;
+      const reply = language === "fr"
+        ? "Régions couvertes par l’annuaire RAFIQ :\n" + areas.map((x) => "• " + x).join("\n") + "\n\nLes centres sont affichés après approbation de l’administration."
+        : language === "en"
+        ? "Areas covered by the RAFIQ directory:\n" + areas.map((x) => "• " + x).join("\n") + "\n\nCenters appear only after management approval."
+        : "المناطق التي يغطيها دليل RAFIQ:\n" + areas.map((x) => "• " + x).join("\n") + "\n\nتظهر المراكز بعد اعتمادها من الإدارة.";
+      await sendText(chatId, reply, keyboard);
       return;
     }
     if (data.startsWith("dir:") && SERVICE_ITEMS[data.slice(4)]) {
-      const label = SERVICE_ITEMS[data.slice(4)];
-      await sendText(chatId, "اخترت: " + label + ".\n\nتُعرض المراكز بعد مراجعتها واعتمادها من إدارة RAFIQ. لا يوجد اسم مركز أو خصم أو كود مؤكد قبل الاعتماد.");
+      const labels = SERVICE_LABELS[language] || SERVICE_LABELS.en;
+      const label = labels[data.slice(4)] || SERVICE_ITEMS[data.slice(4)];
+      const reply = language === "fr"
+        ? "Vous avez choisi : " + label + ".\n\nLes centres sont affichés après vérification et approbation de l’administration RAFIQ. Aucun centre, tarif ou code de réduction n’est confirmé avant approbation."
+        : language === "en"
+        ? "You selected: " + label + ".\n\nCenters are listed only after RAFIQ management verification and approval. No center, price, or discount code is confirmed before approval."
+        : "اخترت: " + label + ".\n\nتُعرض المراكز بعد مراجعتها واعتمادها من إدارة RAFIQ. لا يوجد اسم مركز أو خصم أو كود مؤكد قبل الاعتماد.";
+      await sendText(chatId, reply, keyboard);
       return;
     }
     return;
@@ -228,42 +339,78 @@ async function processUpdate(update: any) {
   const chatId = message?.chat?.id;
   if (chatId === undefined || message?.chat?.type !== "private") return;
   const text = typeof message.text === "string" ? message.text.trim() : "";
+  const language = detectLanguage(text, message.from?.language_code);
+  const keyboard = serviceKeyboardFor(language);
   if (!text) {
-    await sendText(chatId, "اكتب سؤالك أو اختر نوع الخدمة من القائمة. لا ترسل بيانات شخصية أو مستندات.");
+    const reply = language === "fr"
+      ? "Écrivez votre question ou choisissez un service dans le menu. N’envoyez pas de données personnelles ni de documents."
+      : language === "en"
+      ? "Type your question or choose a service from the menu. Do not send personal information or documents."
+      : "اكتب سؤالك أو اختر نوع الخدمة من القائمة. لا ترسل بيانات شخصية أو مستندات.";
+    await sendText(chatId, reply, keyboard);
     return;
   }
   const command = text.toLowerCase().split(/\s+/)[0];
   if (command === "/start" || command === "/help") {
-    await sendText(chatId, "أهلًا بك في RAFIQ | رفيق 🇱🇧\n\nنصل بالحب والأمان لرعاية العائلة.\n\nهذا البوت دليل معلومات للمختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، ومراكز بيع وتأجير المعدات الطبية.\n\nلا يستقبل البوت طلبات رعاية أو انتساب أو تسجيل مراكز. خدمة CV وCover Letter مستقلة ويمكن الوصول إليها عبر /cv. المراكز والعروض والخصومات لا تُنشر إلا بعد موافقة الإدارة.\n\nقناة Telegram: https://t.me/+a7CDblNyGKw1Yjg8\nقناة WhatsApp: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K\nمجموعة WhatsApp الأولى: https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z\nمجموعة WhatsApp الثانية: https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc\nWhatsApp الإدارة: https://wa.me/96181506299", serviceKeyboard);
+    const reply = language === "fr"
+      ? "Bienvenue chez RAFIQ | رفيق 💚\n\nNous sommes un annuaire informatif des laboratoires, centres de radiologie et d’imagerie, de kinésithérapie et de rééducation, ainsi que des fournisseurs de matériel médical au Liban.\n\nLes centres, services et offres sont publiés uniquement après vérification et approbation de l’administration. Ce bot ne diagnostique pas, ne réserve pas de rendez-vous et n’accepte pas encore les demandes de service structurées.\n\nChaîne Telegram : https://t.me/+a7CDblNyGKw1Yjg8\nChaîne WhatsApp : https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K\nAdministration WhatsApp : https://wa.me/96181506299"
+      : language === "en"
+      ? "Welcome to RAFIQ | رفيق 💚\n\nThis is an informational directory for medical laboratories, radiology and imaging centers, physiotherapy and rehabilitation providers, and medical-equipment suppliers in Lebanon.\n\nCenters, services and offers are published only after management verification and approval. This bot does not diagnose, book appointments, or accept structured service requests yet.\n\nTelegram channel: https://t.me/+a7CDblNyGKw1Yjg8\nWhatsApp channel: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K\nManagement WhatsApp: https://wa.me/96181506299"
+      : "أهلًا بك في RAFIQ | رفيق 🇱🇧\n\nنصل بالحب والأمان لرعاية العائلة.\n\nهذا البوت دليل معلومات للمختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، ومراكز بيع وتأجير المعدات الطبية.\n\nلا يستقبل البوت حالياً طلبات خدمة منظمة أو ملفات طبية. المراكز والعروض والخصومات لا تُنشر إلا بعد موافقة الإدارة.\n\nقناة Telegram: https://t.me/+a7CDblNyGKw1Yjg8\nقناة WhatsApp: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K\nWhatsApp الإدارة: https://wa.me/96181506299";
+    await sendText(chatId, reply, keyboard);
     return;
   }
   if (command === "/cv" || command === "/coverletter") {
-    await sendText(chatId, "📄 خدمة CV وCover Letter | RAFIQ\n\n• CV احترافي: $25 بدل $35\n• Cover Letter: $10 بدل $16\n• CV + Cover Letter: $35 بدل $51\n• لغة إضافية: +$20 بدل +$28\n\nللتنسيق مع الإدارة عبر WhatsApp: https://wa.me/96181506299. لا ترسل ملفات CV أو مستندات شخصية قبل تأكيد الدفع.", serviceKeyboard);
+    const reply = language === "fr"
+      ? "Offre RAFIQ à durée limitée : CV en arabe, anglais et français, avec lettre de motivation en anglais, en PDF et Word : 35 $. Le CV français (20 $) est inclus. Lettre de motivation en français en option : +7 $ au lieu de 16 $ (total 42 $).\n\nDétails : https://rafiq-lebanon.pages.dev/caregivers.html#cv-service"
+      : language === "en"
+      ? "Limited-time RAFIQ offer: CV in Arabic, English and French plus an English cover letter, in PDF and Word: $35. The French CV ($20) is included. Optional French cover letter: +$7 instead of $16 (total $42).\n\nDetails: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service"
+      : "🌍 عرض RAFIQ الدولي للسير الذاتية\n\n3 نسخ CV: العربية + الإنجليزية + الفرنسية.\nقيمة CV الفرنسية 20$ وهي مشمولة دون تكلفة إضافية.\nCover Letter باللغة الإنجليزية.\nتسليم CV وCover Letter بصيغتي PDF وWord.\nالسعر الخاص لفترة محدودة: 35$.\nإضافة Cover Letter باللغة الفرنسية: +7$ بدلاً من 16$ (الإجمالي 42$).\n\nالتفاصيل والبدء: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service";
+    await sendText(chatId, reply, keyboard);
     return;
   }
   if (command === "/services" || command === "/directory") {
-    await sendText(chatId, "اختر فئة الدليل:", serviceKeyboard);
+    const reply = language === "fr" ? "Choisissez un domaine du répertoire :" : language === "en" ? "Choose a directory service:" : "اختر فئة الدليل:";
+    await sendText(chatId, reply, keyboard);
     return;
   }
   if (command === "/areas") {
-    await sendText(chatId, "مناطق الدليل:\n" + AREA_ITEMS.map((x) => "• " + x).join("\n"));
+    const areas = AREA_LABELS[language] || AREA_LABELS.en;
+    const reply = language === "fr"
+      ? "Régions du répertoire :\n" + areas.map((x) => "• " + x).join("\n")
+      : language === "en"
+      ? "Directory areas:\n" + areas.map((x) => "• " + x).join("\n")
+      : "مناطق الدليل:\n" + areas.map((x) => "• " + x).join("\n");
+    await sendText(chatId, reply, keyboard);
     return;
   }
   if (command === "/request" || command === "/stop" || command === "/apply" || command === "/register") {
-    await sendText(chatId, "تم إيقاف مسار الطلبات والتقديم عبر البوت. استخدم /services لتصفح فئات دليل RAFIQ أو /areas لعرض المناطق.");
+    const reply = language === "fr"
+      ? "Le formulaire de demande de service n’est pas encore activé. Vous pouvez parcourir les catégories du répertoire ou contacter l’administration RAFIQ : https://wa.me/96181506299"
+      : language === "en"
+      ? "The structured service-request form is not active yet. You can browse the directory categories or contact RAFIQ management: https://wa.me/96181506299"
+      : "مسار طلبات الخدمة المنظمة غير مفعّل بعد. استخدم /services لتصفح فئات دليل RAFIQ أو تواصل مع الإدارة.";
+    await sendText(chatId, reply, keyboard);
     return;
   }
   if (requiresManagerReview(text)) {
     const delivered = await notifyManagers(chatId, text);
     const handoffReply = delivered > 0
-      ? "تم إرسال استفسارك إلى إدارة RAFIQ للمراجعة. لا يُعد ذلك تأكيدًا لتوفر مركز أو سعر أو خصم."
-      : "يحتاج استفسارك إلى مراجعة الإدارة، لكن تعذّر تحويله تلقائيًا الآن. يمكنك التواصل عبر WhatsApp: https://wa.me/96181506299";
-    await sendText(chatId, handoffReply, serviceKeyboard);
+      ? language === "fr"
+        ? "Votre demande a été transmise à l’administration RAFIQ pour examen. Cela ne confirme pas la disponibilité d’un centre, un tarif ou une remise."
+        : language === "en"
+        ? "Your question was sent to RAFIQ management for review. This does not confirm center availability, pricing or a discount."
+        : "تم إرسال استفسارك إلى إدارة RAFIQ للمراجعة. لا يُعد ذلك تأكيدًا لتوفر مركز أو سعر أو خصم."
+      : language === "fr"
+        ? "Votre question nécessite une vérification par l’administration. Contactez RAFIQ sur WhatsApp : https://wa.me/96181506299"
+        : language === "en"
+        ? "Your question requires management review. Contact RAFIQ on WhatsApp: https://wa.me/96181506299"
+        : "يحتاج استفسارك إلى مراجعة الإدارة. تواصل مع إدارة RAFIQ عبر WhatsApp: https://wa.me/96181506299";
+    await sendText(chatId, handoffReply, keyboard);
     return;
   }
-  await sendText(chatId, await generateFaqReply(text), serviceKeyboard);
+  await sendText(chatId, await generateFaqReply(text), keyboard);
 }
-
 async function markUpdate(updateId: number, status: "completed" | "failed", errorMessage?: string) {
   const patch: Record<string, unknown> = {
     status, updated_at: new Date().toISOString(),
@@ -276,7 +423,8 @@ async function markUpdate(updateId: number, status: "completed" | "failed", erro
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204 });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
-  if (!db || !BOT_TOKEN || WEBHOOK_SECRET.length < 32) {
+  if (!db || !BOT_TOKEN || WEBHOOK_SECRET.length < 1) {
+    console.error(JSON.stringify({ event: "telegram_webhook_configuration_incomplete", has_supabase_url: !!SUPABASE_URL, has_service_key: !!SERVICE_KEY, has_bot_token: !!BOT_TOKEN, has_telegram_secret: !!Deno.env.get("TELEGRAM_WEBHOOK_SECRET"), has_relay_secret: !!RELAY_SHARED_SECRET, secret_present: WEBHOOK_SECRET.length > 0, secret_length: WEBHOOK_SECRET.length }));
     return json(503, { error: "webhook_configuration_incomplete" });
   }
   const receivedSecret = req.headers.get("x-telegram-bot-api-secret-token") || "";

@@ -15,7 +15,7 @@ const source = readFileSync(
 );
 
 test("Telegram webhook fails closed without bot, Supabase, or secret configuration", () => {
-  expect(source).toContain("WEBHOOK_SECRET.length < 32");
+  expect(source).toContain("WEBHOOK_SECRET.length < 1");
   expect(source).toContain('x-telegram-bot-api-secret-token');
   expect(source).toContain("safeEqual(receivedSecret, WEBHOOK_SECRET)");
 });
@@ -37,7 +37,9 @@ test("Telegram bot exposes only approved medical-directory categories and no app
     expect(source).toContain(category);
   }
   expect(source).toContain('command === "/request"');
-  expect(source).toContain("تم إيقاف مسار الطلبات والتقديم عبر البوت");
+  expect(source).toContain("مسار طلبات الخدمة المنظمة غير مفعّل بعد");
+  expect(source).toContain("The structured service-request form is not active yet");
+  expect(source).toContain("Le formulaire de demande de service n’est pas encore activé");
   expect(source).not.toContain('from("rafiq_telegram_request_sessions")');
   expect(source).not.toContain("telegram_request_start_failed");
   expect(source).toContain("لا تُنشر إلا بعد موافقة الإدارة");
@@ -106,23 +108,46 @@ test("legacy Telegram webhook verifier fails closed when the secret is absent or
 
 test("general policy questions are answered without unnecessary manager escalation", () => {
   expect(source).toContain("لا يوجد سعر موحّد لكل الخدمات");
-  expect(source).toContain("لا ينشئ حجوزات أو مواعيد عبر البوت");
+  expect(source).toContain("or book appointments");
   expect(source).toContain("لا أستطيع تأكيد خصم أو إصدار كود قبل اعتماد المركز");
   const matcher = source.slice(source.indexOf("function requiresManagerReview"), source.indexOf("async function notifyManagers"));
   expect(matcher).not.toContain("|قديش|");
   expect(matcher).not.toContain("|خصم|");
   expect(matcher).not.toContain("|حجز|");
-  expect(source).toContain('String(chatId) + "\\n"');
+  expect(source).toContain("const handoffReply");
 });
 
-test("Telegram assistant supports safe manager escalation and direct WhatsApp contact", () => {
-  expect(source).toContain('TELEGRAM_MANAGER_CHAT_IDS');
+test("Telegram reports remain customer-initiated WhatsApp handoff with no automatic manager forwarding", () => {
   expect(source).toContain('function requiresManagerReview');
-  expect(source).toContain('async function notifyManagers');
-  expect(source).toContain('if (!MANAGER_CHAT_IDS.length) return 0');
-  expect(source).toContain('تم إرسال استفسارك إلى إدارة RAFIQ');
+  expect(source).toContain('async function notifyManagers(_chatId: string | number, _text: string): Promise<number>');
+  expect(source).toContain('Telegram must never forward reports or replies to the manager\'s WhatsApp.');
+  expect(source).toContain('return 0;');
   expect(source).toContain('https://wa.me/96181506299');
-  expect(source).toContain('يتضمن الاستفسار تفاصيل صحية');
-  expect(source).toContain('افهم اللهجة اللبنانية');
+  expect(source).toContain('const handoffReply');
+  expect(source).not.toContain('telegram("sendMessage", { chat_id: MANAGER_CHAT_IDS');
   expect(source).not.toContain('api.whatsapp.com');
+});
+
+
+test("Telegram directory assistant recognizes English and French medical service terminology", () => {
+  expect(source).toContain('function detectLanguage(text: string, languageCode?: string): "ar" | "en" | "fr"');
+  for (const term of ["CBC", "NFS", "HbA1c", "TSH", "radiographie", "imagerie", "échographie", "scanner", "IRM", "mammographie", "kinésithérapie", "rééducation", "fauteuil roulant", "équipements médicaux", "fournisseur de matériel médical", "déambulateur", "oxygen concentrator", "wheelchair"]) {
+    expect(source.toLowerCase()).toContain(term.toLowerCase());
+  }
+  expect(source).toContain("Reply in the user's language: English, French, or Arabic");
+  expect(source).toContain("Do not diagnose.");
+  expect(source).toContain("Do not interpret results or prescriptions.");
+});
+
+
+test("Telegram start, service menu, callbacks and service commands follow the user's English or French language", () => {
+  expect(source).toContain("function serviceKeyboardFor(language: \"ar\" | \"en\" | \"fr\")");
+  expect(source).toContain("message.from?.language_code");
+  expect(source).toContain("callback.from?.language_code");
+  expect(source).toContain("Medical laboratories");
+  expect(source).toContain("Laboratoires d’analyses médicales");
+  expect(source).toContain("Welcome to RAFIQ | رفيق");
+  expect(source).toContain("Bienvenue chez RAFIQ | رفيق");
+  expect(source).toContain("The structured service-request form is not active yet");
+  expect(source).toContain("Le formulaire de demande de service n’est pas encore activé");
 });

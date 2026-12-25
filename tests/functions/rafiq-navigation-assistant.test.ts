@@ -28,7 +28,7 @@ test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
   expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
   expect(worker).toContain('var CACHE = "rafig-v108-20261213"');
 });
-test("four specialty application forms are hosted on their own dedicated pages", () => {
+test("four specialty application forms remain on dedicated pages and separate from public directory pages", () => {
   for (const route of ["join-laboratory.html","join-radiology.html","join-physiotherapy.html","join-medical-equipment.html"]) {
     const page = read("public/" + route);
     expect(page).toContain('id="rafigPartnerApplication"');
@@ -39,7 +39,7 @@ test("four specialty application forms are hosted on their own dedicated pages",
     const page = read("public/" + route);
     expect(page).not.toContain('id="rafigPartnerApplication"');
     expect(page).not.toContain("rafiq-partner-application.js");
-    expect(page).toContain(joinRoute);
+    expect(page).not.toContain(joinRoute);
     expect(page).toContain('data-rafiq-install');
     expect(page).toContain('rel="manifest"');
   }
@@ -68,11 +68,11 @@ test("new partner registration and admin review scripts are syntactically valid"
   expect(() => new Function(inlineAdminScript)).not.toThrow();
 });
 
-test("public directory pages link only to their matching dedicated application form", () => {
+test("public directory pages keep institution application links off public pages", () => {
   const routes = [["laboratories.html","/join-laboratory.html"],["radiology.html","/join-radiology.html"],["physiotherapy.html","/join-physiotherapy.html"],["medical-equipment.html","/join-medical-equipment.html"]];
   for (const [pageName, joinRoute] of routes) {
     const page = read("public/" + pageName);
-    expect(page).toContain(joinRoute);
+    expect(page).not.toContain(joinRoute);
     for (const otherRoute of routes.map(x=>x[1]).filter(x=>x!==joinRoute)) expect(page).not.toContain(otherRoute);
     expect(page).not.toContain('id="rafigPartnerApplication"');
     expect(page).toContain('data-rafiq-install');

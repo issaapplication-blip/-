@@ -77,7 +77,7 @@ describe("RAFIQ current product scope", () => {
     expect(telegramSource).not.toContain("telegramSendContactRequest");
   });
 
-  test("WhatsApp inbound is forwarded to Telegram only with no automated replies", () => {
+  test("legacy Cloudflare relay source has no automated reply path; live Kapso workflow is managed separately", () => {
     const kapsoStart = telegramSource.indexOf("const processKapsoMessageCore=");
     const metaStart = telegramSource.indexOf("const processMetaMessageCore=");
     const metaEnd = telegramSource.indexOf("const processMetaMessage=", metaStart);
@@ -131,7 +131,7 @@ describe("RAFIQ current product scope", () => {
       expect(applicationPage).toContain("لا يعني الموافقة أو النشر");
       expect(servicePage).not.toContain('id="rafigPartnerApplication"');
       expect(servicePage).not.toContain("rafiq-partner-application.js");
-      expect(servicePage).toContain("/" + joinPath);
+      expect(servicePage).not.toContain("/" + joinPath);
       expect(servicePage).toContain('data-rafiq-install');
       expect(servicePage).toContain('rel="manifest"');
       expect(servicePage).toContain("/install-app.js?v=98");
