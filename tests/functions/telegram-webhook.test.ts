@@ -128,7 +128,7 @@ test("Telegram reports remain customer-initiated WhatsApp handoff with no automa
 
 
 test("Telegram directory assistant recognizes English and French medical service terminology", () => {
-  expect(source).toContain('function detectLanguage(text: string): "ar" | "en" | "fr"');
+  expect(source).toContain('function detectLanguage(text: string, languageCode?: string): "ar" | "en" | "fr"');
   for (const term of ["CBC", "NFS", "HbA1c", "TSH", "radiographie", "échographie", "scanner", "IRM", "mammographie", "kinésithérapie", "rééducation", "fauteuil roulant", "déambulateur", "oxygen concentrator", "wheelchair"]) {
     expect(source.toLowerCase()).toContain(term.toLowerCase());
   }
