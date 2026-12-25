@@ -18,7 +18,7 @@ test("public assistant uses Workers AI only for safe, general RAFIQ questions", 
       AI: {
         run: async (model, input) => {
           calls++;
-          expect(model).toBe("@cf/meta/llama-3.1-8b-instruct");
+          expect(model).toBe("@cf/zai-org/glm-4.7-flash");
           expect(input).toHaveProperty("messages");
           return { response: "رفيق دليل معلومات للمراكز المعتمدة. https://untrusted.example" };
         },
@@ -41,6 +41,9 @@ test("public assistant blocks personal identifiers before any model call", async
     "أنا محمد عيسى، ما هدف منصة RAFIQ؟",
     "I am John Smith. What is RAFIQ?",
     "I am 42 years old. What is RAFIQ?",
+    "اتصلوا بي على +٩٦١ ٧٠ ٦٠٠ ١٥٧، ما خدمات RAFIQ؟",
+    "اتصلوا بي على ۰۷۰۶۰۰۱۵۷، ما خدمات RAFIQ؟",
+    "عمري ٤٢ سنة، ما خدمات RAFIQ؟",
   ]) {
     let calls = 0;
     const response = await onRequestPost({
