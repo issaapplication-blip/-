@@ -11,6 +11,10 @@ test("live Kapso reply source supports Arabic, English and French", () => {
   expect(source).toContain("Pour un suivi direct");
   expect(source).toContain("This may be a medical emergency");
   expect(source).toContain("Bienvenue chez RAFIQ");
+  expect(source).toContain("Bienvenue dans la communauté RAFIQ");
+  expect(source).toContain("Welcome to the RAFIQ community");
+  expect(source).toContain("Votre demande de partenariat ou d’inscription");
+  expect(source).toContain("rejoindre\\\\s+");
 });
 
 test("live Kapso reply source recognizes laboratory, imaging, rehabilitation and equipment terminology", () => {
