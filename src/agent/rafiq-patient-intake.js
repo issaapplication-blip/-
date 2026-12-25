@@ -85,8 +85,8 @@ function normalizeLanguage(value) {
 }
 function detectLanguage(message) {
   const m = String(message || "").toLowerCase();
-  if (/[àâçéèêëîïôûùüÿœæ]/i.test(m) || /\\b(je|j'ai|nous|voudrais|cherche|besoin|prise de sang|échographie|radiographie|kinésithérapie|matériel médical)\\b/i.test(m)) return "fr";
-  if (/\\b(i need|i want|looking for|blood test|laboratory|lab test|scan|x-ray|ultrasound|physiotherapy|wheelchair|medical equipment)\\b/i.test(m)) return "en";
+  if (/[àâçéèêëîïôûùüÿœæ]/i.test(m) || /\b(je|j'ai|nous|voudrais|cherche|besoin|prise de sang|échographie|radiographie|kinésithérapie|matériel médical)\b/i.test(m)) return "fr";
+  if (/\b(i need|i want|looking for|blood test|laboratory|lab test|scan|x-ray|ultrasound|physiotherapy|wheelchair|medical equipment)\b/i.test(m)) return "en";
   return "ar";
 }
 function questionFor(field, language, specialty) {
@@ -106,25 +106,26 @@ function localizeReply(reply, language) {
     "يرجى تحديد منطقة السكن.":"area_invalid",
     "يرجى توضيح الخدمة المطلوبة باختصار.":"details_invalid",
     "لم تصلني حالياً قائمة مراكز معتمدة ومنشورة تطابق هذه الخدمة. لن أخمّن أسماء المراكز أو الخصومات. يمكن للإدارة مراجعة طلبك عند اكتمال بيانات المراكز.":"no_centers",
-    "هذه المراكز المعتمدة المتاحة للخدمة وفق البيانات المنشورة:\\n":"choose_center",
-    "\\nاكتب رقم المركز الذي تختاره.":"choose_prompt",
-    "تحدّثت قائمة المراكز المعتمدة لهذه الخدمة:\\\\n":"choose_updated",
-    "\\\\nاكتب رقم المركز الذي تختاره.":"choose_updated_prompt",
     "لا توجد قائمة مراكز معتمدة مطابقة متاحة للتحقق من اختيارك. يرجى الانتظار حتى تُحدّث الإدارة دليل المراكز.":"center_unavailable",
     "اختر رقماً من قائمة المراكز المعروضة أو اكتب اسم مركز وارد فيها.":"choose_invalid",
     "يرجى إدخال رقم هاتف صحيح للتواصل.":"phone_invalid",
     "تعذّر التحقق من استمرار اعتماد المركز أو مطابقة الخدمة. لن أرسل سعراً أو رمزاً قبل مراجعة الإدارة.":"center_changed",
-    "وصل طلبك، وسيُرسل إلى الإدارة للمراجعة. يرجى الانتظار حتى يصلك الرد بعد مراجعة التفاصيل.":"acknowledgment"
+    "وصل طلبك، وسيُرسل إلى الإدارة للمراجعة. يرجى الانتظار حتى يصلك الرد بعد مراجعة التفاصيل.":"acknowledgment",
+    "تم استلام هذه الرسالة سابقاً.":"duplicate_ignored"
   };
-  if (exact[reply]) return dict[exact[reply]];
-  let result = reply;
-  for (const [ar,key] of Object.entries(exact)) {
-    if (key === "choose_center" && result.startsWith(ar)) result = dict.choose_center + result.slice(ar.length);
-    if (key === "choose_updated" && result.startsWith(ar)) result = dict.choose_updated + result.slice(ar.length);
-    if (key === "choose_prompt" && result.endsWith(ar)) result = result.slice(0,-ar.length) + dict.choose_prompt;
-    if (key === "choose_updated_prompt" && result.endsWith(ar)) result = result.slice(0,-ar.length) + dict.choose_updated_prompt;
+  if (exact[reply]) return dict[exact[reply]] || reply;
+  const centerPrefix = "هذه المراكز المعتمدة المتاحة للخدمة وفق البيانات المنشورة:\\n";
+  const updatedPrefix = "تحدّثت قائمة المراكز المعتمدة لهذه الخدمة:\\\\n";
+  if (reply.startsWith(centerPrefix)) return dict.choose_center + reply.slice(centerPrefix.length).replace(/\\nاكتب رقم المركز الذي تختاره\\.$/, dict.choose_prompt);
+  if (reply.startsWith(updatedPrefix)) return dict.choose_updated + reply.slice(updatedPrefix.length).replace(/\\\\nاكتب رقم المركز الذي تختاره\\.$/, dict.choose_updated_prompt);
+  if (reply.startsWith("اكتمل جمع المعلومات. اضغط الرابط لفتح واتساب RAFIQ، ثم اضغط إرسال بنفسك لإيصال الطلب إلى الإدارة:\\n")) {
+    const prefix = "اكتمل جمع المعلومات. اضغط الرابط لفتح واتساب RAFIQ، ثم اضغط إرسال بنفسك لإيصال الطلب إلى الإدارة:\\n";
+    const lead = language === "en"
+      ? "The information has been collected. Open WhatsApp using this link, then press Send yourself to submit the request to the administration:\\n"
+      : "Les informations ont été recueillies. Ouvrez WhatsApp avec ce lien, puis appuyez vous-même sur Envoyer pour transmettre la demande à l’administration :\\n";
+    return lead + reply.slice(prefix.length);
   }
-  return result;
+  return reply;
 }
 const ATTACHMENT = /(?:image|photo|picture|document|file|audio|video) attached|صورة مرفقة|ملف مرفق|مرفق صورة|مرفق ملف|image jointe|photo jointe|document joint|fichier joint|ordonnance en pièce jointe/i;
 const EMERGENCY = /طوارئ|اسعاف|إسعاف|اختناق|ضيق تنفس|نزيف شديد|فقدان وعي|جلطة|سكتة|ألم شديد في الصدر|emergency|chest pain|can't breathe|cannot breathe|unconscious|severe bleeding|stroke|urgence|douleur thoracique|difficulté à respirer|difficulte a respirer|saignement abondant|perte de connaissance|accident vasculaire cérébral|avc/i;
@@ -135,8 +136,8 @@ function clean(value) {
 }
 function specialtyOf(message) {
   const m = clean(message);
-  if (/مختبر|مختبرات|مخبري|تحاليل|تحليل|فحص دم|laborator|blood test|lab test|complete blood count|\\bcbc\\b|\\bfbc\\b|prise de sang|analyse sanguine|laboratoire|bilan sanguin/.test(m)) return "laboratory";
-  if (/اشعه|اشعة|تصوير|رنين|طبقي|ايكو|تخطيط قلب|تخطيط دماغ|radiolog|imaging|\\bmri\\b|\\bct scan\\b|\\bct\\b|ultrasound|sonograph|x-ray|xray|mammogra|pet-?ct|\\bdexa\\b|\\becg\\b|\\becho\\b|\\beeg\\b|\\birm\\b|scanner|échograph|echograph|radiographie|mammographie|tomodensitométrie|tep-?scan/.test(m)) return "radiology";
+  if (/مختبر|مختبرات|مخبري|تحاليل|تحليل|فحص دم|laborator|blood test|lab test|complete blood count|\bcbc\b|\bfbc\b|prise de sang|analyse sanguine|laboratoire|bilan sanguin/.test(m)) return "laboratory";
+  if (/اشعه|اشعة|تصوير|رنين|طبقي|ايكو|تخطيط قلب|تخطيط دماغ|radiolog|imaging|\bmri\b|\bct scan\b|\bct\b|ultrasound|sonograph|x-ray|xray|mammogra|pet-?ct|\bdexa\b|\becg\b|\becho\b|\beeg\b|\birm\b|scanner|échograph|echograph|radiographie|mammographie|tomodensitométrie|tep-?scan/.test(m)) return "radiology";
   if (/علاج فيزيائي|علاج طبيعي|فيزيو|علاج حركي|physio|physical therapy|physiotherapy|rehabilitation|rééducation|kinesither|kinésithér|réadaptation/.test(m)) return "physiotherapy";
   if (/معدات طبيه|معدات طبية|كرسي متحرك|سرير طبي|جهاز طبي|medical equipment|wheelchair|hospital bed|mobility aid|medical device|matériel médical|équipement médical|fauteuil roulant|lit médical|déambulateur|béquille/.test(m)) return "medical_equipment";
   return null;
@@ -319,7 +320,7 @@ export function processPatientIntake(input = {}) {
     session.fields.selected_center = selected;
     if (!input.customer_phone && !session.fields.contact_phone) {
       session.current_field = "contact_phone";
-      return response(session,{reply:QUESTIONS.contact_phone,action:"ask_next_field"});
+      return response(session,{reply:questionFor("contact_phone",session.language,session.specialty),action:"ask_next_field"});
     }
   } else if (field === "contact_phone") {
     if (!/^\+?[0-9 ()-]{7,20}$/.test(message)) return response(session,{reply:"يرجى إدخال رقم هاتف صحيح للتواصل.",action:"validation_retry"});
