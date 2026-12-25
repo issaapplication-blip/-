@@ -37,7 +37,9 @@ test("Telegram bot exposes only approved medical-directory categories and no app
     expect(source).toContain(category);
   }
   expect(source).toContain('command === "/request"');
-  expect(source).toContain("تم إيقاف مسار الطلبات والتقديم عبر البوت");
+  expect(source).toContain("مسار طلبات الخدمة المنظمة غير مفعّل بعد");
+  expect(source).toContain("The structured service-request form is not active yet");
+  expect(source).toContain("Le formulaire de demande de service n’est pas encore activé");
   expect(source).not.toContain('from("rafiq_telegram_request_sessions")');
   expect(source).not.toContain("telegram_request_start_failed");
   expect(source).toContain("لا تُنشر إلا بعد موافقة الإدارة");
