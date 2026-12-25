@@ -68,5 +68,5 @@ test("expired offer cannot be used to show discount or calculate quote",()=>{
  const r=processPatientIntake({message:"أريد فحص CBC في مختبر",approved_centers:expired,now_iso:now});
  let s=r.session; for(const v of ["محمد","35","طرابلس"]) s=processPatientIntake({session:s,message:v,approved_centers:expired,now_iso:now}).session;
  const next=processPatientIntake({session:s,message:"CBC",approved_centers:expired,now_iso:now});
- assert.equal(next.center_choices.length,0); assert.equal(next.needs_center_catalog,true);
+ assert.deepEqual(next.center_choices,[]); assert.equal(next.needs_center_catalog,true);
 });
