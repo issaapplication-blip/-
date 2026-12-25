@@ -18,7 +18,7 @@ test("public assistant uses Workers AI only for safe, general RAFIQ questions", 
       AI: {
         run: async (model, input) => {
           calls++;
-          expect(model).toBe("@cf/zai-org/glm-4.7-flash");
+          expect(model).toBe("@cf/meta/llama-3.1-8b-instruct-fp8-fast");
           expect(input).toHaveProperty("messages");
           return { response: "رفيق دليل معلومات للمراكز المعتمدة. https://untrusted.example" };
         },
