@@ -97,3 +97,22 @@ test("releases center choices when the approved catalogue becomes available late
  const selected=processPatientIntake({session:list.session,message:"1",now_iso:now,approved_centers:centers,customer_phone:"+96170000000"});
  assert.equal(selected.action,"manager_review_required");
 });
+
+test("does not list a center that matches only part of a multi-test laboratory request",()=>{
+ let s=processPatientIntake({message:"أريد فحص CBC في مختبر",now_iso:now,approved_centers:centers}).session;
+ for(const v of ["محمد","35","طرابلس"]) s=processPatientIntake({session:s,message:v,now_iso:now,approved_centers:centers}).session;
+ const r=processPatientIntake({session:s,message:"CBC و Vitamin D",now_iso:now,approved_centers:centers});
+ assert.equal(r.needs_center_catalog,true);
+ assert.deepEqual(r.center_choices,[]);
+});
+test("multi-service requests are sent for manager line-item review, never partially auto-priced",()=>{
+ const both=[{...centers[0],services:[...centers[0].services,{specialty:"laboratory",name:"Vitamin D",approved:true,published:true,base_price:15,currency:"USD",discount_type:"percentage",discount_value:5,public_discount_label:"خصم 5%"}]}];
+ let s=processPatientIntake({message:"أريد فحص CBC في مختبر",now_iso:now,approved_centers:both}).session;
+ for(const v of ["محمد","35","طرابلس"]) s=processPatientIntake({session:s,message:v,now_iso:now,approved_centers:both}).session;
+ let r=processPatientIntake({session:s,message:"CBC و Vitamin D",now_iso:now,approved_centers:both});
+ assert.equal(r.action,"choose_center");
+ r=processPatientIntake({session:r.session,message:"1",now_iso:now,approved_centers:both,customer_phone:"+96170000000"});
+ assert.equal(r.action,"manager_review_required");
+ assert.equal(r.manager_report.pricing.status,"missing_or_unverified");
+ assert.equal(r.manager_report.pricing.proposed_final_price,undefined);
+});
