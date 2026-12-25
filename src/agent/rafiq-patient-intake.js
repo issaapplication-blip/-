@@ -11,7 +11,122 @@ const QUESTIONS = {
   selected_center: "أي مركز معتمد تختار من الخيارات المعروضة؟",
   contact_phone: "ما رقم الهاتف المناسب للتواصل معك؟"
 };
-const ATTACHMENT = /(?:image|photo|picture|document|file|audio|video) attached|صورة مرفقة|ملف مرفق|مرفق صورة|مرفق ملف/i;
+const LOCALIZED_QUESTIONS = {
+  en: {
+    full_name:"What is your full name?", age:"How old are you?", area:"Which area do you live in?",
+    service_details:{
+      laboratory:"Which laboratory tests do you need? Please type the test names only; do not send images or files.",
+      radiology:"Which imaging examination and body area did the clinician request? Type the wording; do not send a prescription image.",
+      physiotherapy:"What type of physiotherapy or rehabilitation service are you looking for? You do not need to send medical reports.",
+      medical_equipment:"Which medical device or equipment do you need? Do you want to buy or rent it?"
+    },
+    selected_center:"Which approved center would you like to choose from the list?",
+    contact_phone:"What phone number can we use to contact you?"
+  },
+  fr: {
+    full_name:"Quel est votre nom complet ?", age:"Quel âge avez-vous ?", area:"Dans quelle région habitez-vous ?",
+    service_details:{
+      laboratory:"Quels examens de laboratoire souhaitez-vous effectuer ? Saisissez uniquement leurs noms ; n’envoyez ni images ni fichiers.",
+      radiology:"Quel examen d’imagerie et quelle région du corps le médecin a-t-il demandés ? Saisissez le libellé ; n’envoyez pas de photo de l’ordonnance.",
+      physiotherapy:"Quel type de séance de kinésithérapie ou de rééducation recherchez-vous ? Il n’est pas nécessaire d’envoyer un dossier médical.",
+      medical_equipment:"Quel appareil ou matériel médical recherchez-vous ? Souhaitez-vous l’acheter ou le louer ?"
+    },
+    selected_center:"Quel centre agréé choisissez-vous dans la liste ?",
+    contact_phone:"Quel numéro de téléphone pouvons-nous utiliser pour vous contacter ?"
+  }
+};
+const REPLIES = {
+  en: {
+    attachment:"Please do not send medical images, prescriptions, reports, or files. Type the examination or service name only. Attachments are not processed or stored.",
+    emergency:"This may be an emergency. Call emergency medical services at 140 in Lebanon or go to the nearest emergency department now. Do not wait for a reply here.",
+    closed:"Your request is under review or has been closed. Please do not create a duplicate request; wait for the administration's response.",
+    full_name_invalid:"Please enter your full name clearly.",
+    age_invalid:"Please enter your age using digits only.",
+    area_invalid:"Please specify your area of residence.",
+    details_invalid:"Please briefly describe the service you need.",
+    no_centers:"No approved and published centers matching this service are currently available in the directory. I will not guess provider names or discounts. The administration can review the request once center information is available.",
+    choose_center:"These approved centers are listed for this service:",
+    choose_prompt:"\nEnter the number of the center you choose.",
+    choose_updated:"The approved center list for this service has been updated:",
+    choose_updated_prompt:"\nEnter the number of the center you choose.",
+    center_unavailable:"There is no verified approved-center list available to validate your choice. Please wait until the administration updates the directory.",
+    choose_invalid:"Choose a number from the displayed center list or type the name of a center shown there.",
+    phone_invalid:"Please enter a valid contact phone number.",
+    center_changed:"We could not verify that the center is still approved or that the service still matches. No price or barcode will be sent before administrative review.",
+    acknowledgment:"Your request has been received and will be sent to the administration for review. Please wait for a response after the details have been checked.",
+    manager:"The request requires administrative review before a final price or barcode can be issued.",
+    medical_interpretation:"I cannot interpret prescriptions or diagnose medical conditions. Type the examination or service exactly as provided by your clinician, and I can help route the request."
+  },
+  fr: {
+    attachment:"Veuillez ne pas envoyer d’images médicales, d’ordonnances, de comptes rendus ni de fichiers. Saisissez uniquement le nom de l’examen ou du service. Les pièces jointes ne sont ni traitées ni conservées.",
+    emergency:"Il peut s’agir d’une urgence. Appelez immédiatement les services d’urgence médicale au 140 au Liban ou rendez-vous au service d’urgence le plus proche. N’attendez pas une réponse ici.",
+    closed:"Votre demande est en cours d’examen ou a été clôturée. Ne créez pas de demande en double ; veuillez attendre la réponse de l’administration.",
+    full_name_invalid:"Veuillez saisir clairement votre nom complet.",
+    age_invalid:"Veuillez saisir votre âge en chiffres uniquement.",
+    area_invalid:"Veuillez préciser votre région de résidence.",
+    details_invalid:"Veuillez décrire brièvement le service souhaité.",
+    no_centers:"Aucun centre agréé et publié correspondant à ce service n’est actuellement disponible dans l’annuaire. Je ne vais pas inventer de noms de centres ni de réductions. L’administration pourra examiner la demande lorsque les informations des centres seront disponibles.",
+    choose_center:"Voici les centres agréés répertoriés pour ce service :",
+    choose_prompt:"\nSaisissez le numéro du centre choisi.",
+    choose_updated:"La liste des centres agréés pour ce service a été mise à jour :",
+    choose_updated_prompt:"\nSaisissez le numéro du centre choisi.",
+    center_unavailable:"Aucune liste vérifiée de centres agréés n’est disponible pour valider votre choix. Veuillez attendre la mise à jour de l’annuaire par l’administration.",
+    choose_invalid:"Choisissez un numéro dans la liste affichée ou saisissez le nom d’un centre qui y figure.",
+    phone_invalid:"Veuillez saisir un numéro de téléphone valide.",
+    center_changed:"Nous n’avons pas pu vérifier que le centre est toujours agréé ou que le service correspond toujours. Aucun prix ni code-barres ne sera envoyé avant l’examen administratif.",
+    acknowledgment:"Votre demande a été reçue et sera transmise à l’administration pour examen. Veuillez attendre une réponse après vérification des informations.",
+    manager:"La demande doit être examinée par l’administration avant l’émission d’un prix définitif ou d’un code-barres.",
+    medical_interpretation:"Je ne peux pas interpréter une ordonnance ni établir un diagnostic. Saisissez le nom de l’examen ou du service exactement comme indiqué par votre médecin afin que je puisse orienter votre demande."
+  }
+};
+function normalizeLanguage(value) {
+  const v = String(value || "").toLowerCase().split(/[-_]/)[0];
+  return ["en","fr","ar"].includes(v) ? v : null;
+}
+function detectLanguage(message) {
+  const m = String(message || "").toLowerCase();
+  if (/[àâçéèêëîïôûùüÿœæ]/i.test(m) || /\\b(je|j'ai|nous|voudrais|cherche|besoin|prise de sang|échographie|radiographie|kinésithérapie|matériel médical)\\b/i.test(m)) return "fr";
+  if (/\\b(i need|i want|looking for|blood test|laboratory|lab test|scan|x-ray|ultrasound|physiotherapy|wheelchair|medical equipment)\\b/i.test(m)) return "en";
+  return "ar";
+}
+function questionFor(field, language, specialty) {
+  const q = LOCALIZED_QUESTIONS[language];
+  if (!q) return typeof QUESTIONS[field] === "object" ? QUESTIONS[field][specialty] : QUESTIONS[field];
+  return typeof q[field] === "object" ? q[field][specialty] : q[field];
+}
+function localizeReply(reply, language) {
+  const dict = REPLIES[language];
+  if (!dict || typeof reply !== "string") return reply;
+  const exact = {
+    "من فضلك لا ترسل صوراً أو ملفات طبية أو مستندات. اكتب اسم الفحص أو نوع الخدمة نصاً فقط؛ لن نعالج المرفقات أو نحفظها.":"attachment",
+    "قد تكون هذه حالة طارئة. اتصل فوراً بالإسعاف 140 أو توجّه إلى أقرب قسم طوارئ. لا تنتظر الرد هنا.":"emergency",
+    "طلبك قيد المراجعة أو أُغلق. لا تنشئ طلباً مكرراً؛ يرجى انتظار رد الإدارة.":"closed",
+    "يرجى كتابة الاسم الكامل بوضوح.":"full_name_invalid",
+    "يرجى إدخال العمر بالأرقام فقط.":"age_invalid",
+    "يرجى تحديد منطقة السكن.":"area_invalid",
+    "يرجى توضيح الخدمة المطلوبة باختصار.":"details_invalid",
+    "لم تصلني حالياً قائمة مراكز معتمدة ومنشورة تطابق هذه الخدمة. لن أخمّن أسماء المراكز أو الخصومات. يمكن للإدارة مراجعة طلبك عند اكتمال بيانات المراكز.":"no_centers",
+    "هذه المراكز المعتمدة المتاحة للخدمة وفق البيانات المنشورة:\\n":"choose_center",
+    "\\nاكتب رقم المركز الذي تختاره.":"choose_prompt",
+    "تحدّثت قائمة المراكز المعتمدة لهذه الخدمة:\\\\n":"choose_updated",
+    "\\\\nاكتب رقم المركز الذي تختاره.":"choose_updated_prompt",
+    "لا توجد قائمة مراكز معتمدة مطابقة متاحة للتحقق من اختيارك. يرجى الانتظار حتى تُحدّث الإدارة دليل المراكز.":"center_unavailable",
+    "اختر رقماً من قائمة المراكز المعروضة أو اكتب اسم مركز وارد فيها.":"choose_invalid",
+    "يرجى إدخال رقم هاتف صحيح للتواصل.":"phone_invalid",
+    "تعذّر التحقق من استمرار اعتماد المركز أو مطابقة الخدمة. لن أرسل سعراً أو رمزاً قبل مراجعة الإدارة.":"center_changed",
+    "وصل طلبك، وسيُرسل إلى الإدارة للمراجعة. يرجى الانتظار حتى يصلك الرد بعد مراجعة التفاصيل.":"acknowledgment"
+  };
+  if (exact[reply]) return dict[exact[reply]];
+  let result = reply;
+  for (const [ar,key] of Object.entries(exact)) {
+    if (key === "choose_center" && result.startsWith(ar)) result = dict.choose_center + result.slice(ar.length);
+    if (key === "choose_updated" && result.startsWith(ar)) result = dict.choose_updated + result.slice(ar.length);
+    if (key === "choose_prompt" && result.endsWith(ar)) result = result.slice(0,-ar.length) + dict.choose_prompt;
+    if (key === "choose_updated_prompt" && result.endsWith(ar)) result = result.slice(0,-ar.length) + dict.choose_updated_prompt;
+  }
+  return result;
+}
+const ATTACHMENT = /(?:image|photo|picture|document|file|audio|video) attached|صورة مرفقة|ملف مرفق|مرفق صورة|مرفق ملف|image jointe|photo jointe|document joint|fichier joint|ordonnance en pièce jointe/i;
 const EMERGENCY = /طوارئ|اسعاف|إسعاف|اختناق|ضيق تنفس|نزيف شديد|فقدان وعي|جلطة|سكتة|ألم شديد في الصدر|emergency|chest pain|can't breathe|cannot breathe|unconscious|severe bleeding|stroke/i;
 
 function clean(value) {
@@ -20,14 +135,19 @@ function clean(value) {
 }
 function specialtyOf(message) {
   const m = clean(message);
-  if (/مختبر|مختبرات|مخبري|تحاليل|تحليل|فحص دم|laborator|blood test|lab test/.test(m)) return "laboratory";
-  if (/اشعه|اشعة|تصوير|رنين|طبقي|ايكو|تخطيط قلب|تخطيط دماغ|radiolog|imaging|mri|ct scan|echo|ecg|eeg/.test(m)) return "radiology";
-  if (/علاج فيزيائي|علاج طبيعي|فيزيو|علاج حركي|physio|physical therapy/.test(m)) return "physiotherapy";
-  if (/معدات طبيه|معدات طبية|كرسي متحرك|سرير طبي|جهاز طبي|medical equipment|wheelchair|hospital bed/.test(m)) return "medical_equipment";
+  if (/مختبر|مختبرات|مخبري|تحاليل|تحليل|فحص دم|laborator|blood test|lab test|complete blood count|\\bcbc\\b|\\bfbc\\b|prise de sang|analyse sanguine|laboratoire|bilan sanguin/.test(m)) return "laboratory";
+  if (/اشعه|اشعة|تصوير|رنين|طبقي|ايكو|تخطيط قلب|تخطيط دماغ|radiolog|imaging|\\bmri\\b|\\bct scan\\b|\\bct\\b|ultrasound|sonograph|x-ray|xray|mammogra|pet-?ct|\\bdexa\\b|\\becg\\b|\\becho\\b|\\beeg\\b|\\birm\\b|scanner|échograph|echograph|radiographie|mammographie|tomodensitométrie|tep-?scan/.test(m)) return "radiology";
+  if (/علاج فيزيائي|علاج طبيعي|فيزيو|علاج حركي|physio|physical therapy|physiotherapy|rehabilitation|rééducation|kinesither|kinésithér|réadaptation/.test(m)) return "physiotherapy";
+  if (/معدات طبيه|معدات طبية|كرسي متحرك|سرير طبي|جهاز طبي|medical equipment|wheelchair|hospital bed|mobility aid|medical device|matériel médical|équipement médical|fauteuil roulant|lit médical|déambulateur|béquille/.test(m)) return "medical_equipment";
   return null;
 }
-function specialtyLabel(value) {
-  return ({laboratory:"مختبرات",radiology:"تصوير طبي",physiotherapy:"علاج فيزيائي",medical_equipment:"معدات طبية"})[value] || value;
+function specialtyLabel(value, language = "ar") {
+  const labels = {
+    en:{laboratory:"Laboratory tests",radiology:"Medical imaging",physiotherapy:"Physiotherapy and rehabilitation",medical_equipment:"Medical equipment"},
+    fr:{laboratory:"Analyses de laboratoire",radiology:"Imagerie médicale",physiotherapy:"Kinésithérapie et rééducation",medical_equipment:"Matériel médical"},
+    ar:{laboratory:"مختبرات",radiology:"تصوير طبي",physiotherapy:"علاج فيزيائي",medical_equipment:"معدات طبية"}
+  };
+  return labels[language]?.[value] || labels.ar[value] || value;
 }
 function requestedServiceItems(detail) {
   const value = clean(detail)
@@ -101,11 +221,12 @@ function calculateInternalQuote(offer, nowIso) {
     discount_value:offer.discount_value ?? 0,currency:offer.currency,proposed_final_price:Number(final.toFixed(2))};
 }
 function response(session, extra = {}) {
+  const language = session?.language || "ar";
+  if (typeof extra.reply === "string") extra.reply = localizeReply(extra.reply, language);
   return {handled:true, session, ...extra};
 }
 function currentQuestion(session) {
-  const q = QUESTIONS[session.current_field];
-  return typeof q === "object" ? q[session.specialty] : q;
+  return questionFor(session.current_field, session.language || "ar", session.specialty);
 }
 function managerReport(session, center, quote) {
   return {
@@ -116,7 +237,7 @@ function managerReport(session, center, quote) {
     area: session.fields.area,
     contact_phone: session.fields.contact_phone || null,
     specialty: session.specialty,
-    specialty_label: specialtyLabel(session.specialty),
+    specialty_label: specialtyLabel(session.specialty,"ar"),
     service_details: session.fields.service_details,
     selected_center: {id:center.id, name:center.name},
     pricing: quote,
@@ -132,6 +253,8 @@ export function processPatientIntake(input = {}) {
   const centers = Array.isArray(input.approved_centers) ? input.approved_centers : [];
   let session = input.session && typeof input.session === "object"
     ? structuredClone(input.session) : null;
+  const language = normalizeLanguage(input.language) || normalizeLanguage(session?.language) || detectLanguage(message);
+  if (session) session.language = language;
 
   if (ATTACHMENT.test(message) || input.has_attachment === true) {
     return response(session, {reply:"من فضلك لا ترسل صوراً أو ملفات طبية أو مستندات. اكتب اسم الفحص أو نوع الخدمة نصاً فقط؛ لن نعالج المرفقات أو نحفظها.", action:"text_only_required"});
@@ -143,8 +266,8 @@ export function processPatientIntake(input = {}) {
   if (!session || session.status === "idle" || session.status === "cancelled") {
     const specialty = specialtyOf(message);
     if (!specialty) return {handled:false, reason:"not_a_patient_service_intake"};
-    session = {status:"collecting",channel,specialty,current_field:"full_name",fields:{},available_centers:[],request_id:input.request_id || null,processed_message_ids:[]};
-    return response(session, {reply:QUESTIONS.full_name, action:"ask_next_field"});
+    session = {status:"collecting",channel,language,specialty,current_field:"full_name",fields:{},available_centers:[],request_id:input.request_id || null,processed_message_ids:[]};
+    return response(session, {reply:questionFor("full_name",language,specialty), action:"ask_next_field"});
   }
 
   if (session.status !== "collecting") return response(session, {reply:"طلبك قيد المراجعة أو أُغلق. لا تنشئ طلباً مكرراً؛ يرجى انتظار رد الإدارة.", action:"no_op"});
