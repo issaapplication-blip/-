@@ -77,9 +77,9 @@ table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px;bord
 <div class="grid">
 <div><label>المؤسسة</label><select id="cPartner"></select></div>
 <div><label>الاتفاق والخدمة</label><select id="cOffer"></select></div>
-<div><label>مرجع العميل (لا تستخدم الاسم الكامل)</label><input id="cReference" placeholder="مثال: RF-2026-000123"></div>
+<div><label>مرجع العميل (لا تستخدم الاسم الكامل)</label><input id="cReference" readonly aria-readonly="true" placeholder="سيُنشأ مرجع آمن غير شخصي عند الإصدار"></div>
 
-<div><label>انتهاء الصلاحية</label><input id="cExpiry" type="date"></div>
+<div><label>انتهاء الصلاحية</label><select id="cExpiry"><option value="1">24 ساعة</option><option value="3">3 أيام</option><option value="7" selected>7 أيام</option><option value="14">14 يوماً</option><option value="30">30 يوماً</option></select></div>
 </div>
 <div class="actions"><button class="btn gold" id="issueCoupon">إنشاء الكود والباركود</button></div>
 <div id="issuedBox" class="hidden qrbox"><strong id="issuedTitle"></strong><canvas id="qrCanvas"></canvas><code id="issuedToken"></code><a id="qrLink" class="btn alt" target="_blank" rel="noopener">فتح صفحة المركز</a><button class="btn" id="copyQrLink">نسخ رابط الباركود</button><p class="muted">هذا رمز سري لمرة واحدة. لا تشاركه إلا مع العميل المحال إلى المؤسسة المحددة. لن يظهر الرمز الخام مرة أخرى بعد مغادرة هذه الشاشة.</p></div>
@@ -219,10 +219,20 @@ $('addOffer').onclick=async()=>{
  const {error}=await db.from('rafiq_partner_offers').insert(row);if(error){message('فشل حفظ الاتفاق: '+error.message,true);return;}message('تم تسجيل اتفاق الخصم وتفعيله.');await loadAll();
 };
 $('cPartner').onchange=()=>{const pid=$('cPartner').value;options('cOffer',offers.filter(x=>x.partner_id===pid&&x.is_active),x=>x.title+' — '+x.service_label);};
+function createRafiqCustomerReference(){
+  const now=new Date();
+  const date=String(now.getFullYear())+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');
+  const bytes=crypto.getRandomValues(new Uint8Array(4));
+  const suffix=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  return 'RFQ-'+date+'-'+suffix;
+}
 $('issueCoupon').onclick=async()=>{
- const partnerId=$('cPartner').value,offerId=$('cOffer').value,ref=$('cReference').value.trim()||('RF-'+new Date().getFullYear()+'-'+crypto.randomUUID().slice(0,8).toUpperCase());
+ const partnerId=$('cPartner').value,offerId=$('cOffer').value,ref=createRafiqCustomerReference();
  if(!partnerId||!offerId){message('اختر المؤسسة والاتفاق.',true);return;}
- const expiry=$('cExpiry').value?new Date($('cExpiry').value+'T23:59:59').toISOString():new Date(Date.now()+7*86400000).toISOString();
+ if(!window.QRCode){message('تعذر تحميل مولّد QR. لم يتم إصدار أي قسيمة.',true);return;}
+ const days=Number($('cExpiry').value||7);
+ const expiry=new Date(Date.now()+days*86400000).toISOString();
+ $('cReference').value=ref;
  const {data,error}=await db.rpc('rafiq_issue_partner_coupon',{p_partner_id:partnerId,p_offer_id:offerId,p_customer_reference:ref,p_expires_at:expiry});
  if(error){message('تعذر إصدار الكود: '+error.message,true);return;}
  const url=location.origin+'/partner-portal.html#'+data.token;
