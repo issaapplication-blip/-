@@ -1,0 +1,80 @@
+import { expect, test } from "bun:test";
+import { onRequestPost } from "../../functions/api/agent/chat";
+
+const requestFor = (message: string) => new Request("https://rafiq-lebanon.pages.dev/api/agent/chat", {
+  method: "POST",
+  headers: {
+    "content-type": "application/json",
+    origin: "https://rafiq-lebanon.pages.dev",
+  },
+  body: JSON.stringify({ message }),
+});
+
+test("public assistant uses Workers AI only for safe, general RAFIQ questions", async () => {
+  let calls = 0;
+  const response = await onRequestPost({
+    request: requestFor("ما الهدف من منصة RAFIQ؟"),
+    env: {
+      AI: {
+        run: async (model, input) => {
+          calls++;
+          expect(model).toBe("@cf/meta/llama-3.1-8b-instruct");
+          expect(input).toHaveProperty("messages");
+          return { response: "رفيق دليل معلومات للمراكز المعتمدة. https://untrusted.example" };
+        },
+      },
+    },
+  });
+  const body = await response.json() as Record<string, unknown>;
+  expect(response.status).toBe(200);
+  expect(calls).toBe(1);
+  expect(body.model).toBe("cloudflare-workers-ai");
+  expect(body.reply).toBe("رفيق دليل معلومات للمراكز المعتمدة.");
+});
+
+test("public assistant blocks personal identifiers before any model call", async () => {
+  for (const message of [
+    "اسمي محمد، ما هدف منصة RAFIQ؟",
+    "اتصلوا بي على +961 70 600 157",
+    "راسلوني على test@example.com",
+    "عمري 42 سنة، ما خدمات RAFIQ؟",
+  ]) {
+    let calls = 0;
+    const response = await onRequestPost({
+      request: requestFor(message),
+      env: { AI: { run: async () => { calls++; return { response: "must not run" }; } } },
+    });
+    const body = await response.json() as Record<string, unknown>;
+    expect(response.status).toBe(200);
+    expect(calls).toBe(0);
+    expect(body.model).toBe("rafiq-privacy-guard");
+  }
+});
+
+test("emergency and medical-advice questions never reach Workers AI", async () => {
+  for (const message of ["ألم صدر شديد", "ما جرعة الدواء؟"]) {
+    let calls = 0;
+    const response = await onRequestPost({
+      request: requestFor(message),
+      env: { AI: { run: async () => { calls++; return { response: "must not run" }; } } },
+    });
+    const body = await response.json() as Record<string, unknown>;
+    expect(response.status).toBe(200);
+    expect(calls).toBe(0);
+    expect(body.model).toBe("rafiq-guided-free");
+  }
+});
+
+test("public assistant keeps deterministic fallback when Workers AI is not configured or fails", async () => {
+  const response = await onRequestPost({ request: requestFor("ما الهدف من منصة RAFIQ؟") });
+  const body = await response.json() as Record<string, unknown>;
+  expect(body.model).toBe("rafiq-guided-free");
+
+  const failed = await onRequestPost({
+    request: requestFor("ما الهدف من منصة RAFIQ؟"),
+    env: { AI: { run: async () => { throw new Error("offline"); } } },
+  });
+  const failedBody = await failed.json() as Record<string, unknown>;
+  expect(failedBody.model).toBe("rafiq-guided-free");
+  expect(failedBody.reply).toBeTruthy();
+});
