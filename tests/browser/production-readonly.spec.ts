@@ -192,8 +192,10 @@ test("production uses only the canonical RAFIQ logo asset", async ({ request }) 
   const logo = await request.get(ORIGIN + "/assets/rafiq/logo-rafiq.png");
   expect(logo.status()).toBe(200);
   expect(logo.headers()["content-type"] || "").toMatch(/image\/png/i);
-  const retired = await request.get(ORIGIN + "/assets/rafig-logo.png");
-  expect(retired.status()).toBe(404);
+  const retired = await request.get(ORIGIN + "/assets/rafig-logo.png", { maxRedirects: 0 });
+  expect(retired.status()).toBe(301);
+  const legacyTarget = new URL(retired.headers()["location"] || "", ORIGIN);
+  expect(legacyTarget.pathname).toBe("/assets/rafiq/logo-rafiq.png");
 });
 
 test("production security headers protect public and private RAFIQ pages", async ({ request }) => {
