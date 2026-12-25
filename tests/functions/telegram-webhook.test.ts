@@ -115,15 +115,14 @@ test("general policy questions are answered without unnecessary manager escalati
   expect(source).toContain('String(chatId) + "\\n"');
 });
 
-test("Telegram assistant supports safe manager escalation and direct WhatsApp contact", () => {
-  expect(source).toContain('TELEGRAM_MANAGER_CHAT_IDS');
+test("Telegram reports remain customer-initiated WhatsApp handoff with no automatic manager forwarding", () => {
   expect(source).toContain('function requiresManagerReview');
-  expect(source).toContain('async function notifyManagers');
-  expect(source).toContain('if (!MANAGER_CHAT_IDS.length) return 0');
-  expect(source).toContain('تم إرسال استفسارك إلى إدارة RAFIQ');
+  expect(source).toContain('async function notifyManagers(_chatId: string | number, _text: string): Promise<number>');
+  expect(source).toContain('Telegram must never forward reports or replies to the manager\'s WhatsApp.');
+  expect(source).toContain('return 0;');
   expect(source).toContain('https://wa.me/96181506299');
-  expect(source).toContain('يتضمن الاستفسار تفاصيل صحية');
-  expect(source).toContain('افهم اللهجة اللبنانية');
+  expect(source).toContain('const handoffReply');
+  expect(source).not.toContain('telegram("sendMessage", { chat_id: MANAGER_CHAT_IDS');
   expect(source).not.toContain('api.whatsapp.com');
 });
 
