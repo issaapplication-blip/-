@@ -12,6 +12,8 @@
 - Existing WhatsApp workflow is active and uses an institution-classifier webhook, free-reply function, decision router, customer reply, manager notification for institution messages, and handoff. It is not yet a complete patient intake state machine.
 - Existing WhatsApp free-reply function is deployed and currently classifies/responds to one message at a time; it has no verified durable multi-turn patient intake.
 - No Meta Agent is registered in the connected Kapso project. Therefore Meta Agent knowledge/FAQ training cannot be published against an agent ID at this time.
+
+- The current prototype's quote calculation is tested for one exact catalogue service line. Multi-test/multi-service line-item matching, per-line discounts, and same-currency total aggregation are not yet implemented; combined requests must remain manager-review-only and must never receive a partial automated quote.
 - Telegram webhook code currently disables automatic manager forwarding. Preserve this behavior.
 
 ## Required engineering work before production enablement
