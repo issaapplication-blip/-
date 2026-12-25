@@ -43,9 +43,20 @@ function normalizeWhatsAppLinks(text: string): string {
     .replace(/https?:\/\/(?:wa\.me|api\.whatsapp\.com)\/[^\s<>"']+/gi, "https://wa.me/96181506299")
     .replace(/\+?961[\s().-]+0?81[\s().-]+506[\s().-]+299/g, "https://wa.me/96181506299");
 }
-function detectLanguage(text: string): "ar" | "en" | "fr" {
-  if (/[\u0600-\u06FF]/.test(text)) return "ar";
-  if (/[àâçéèêëîïôûùüÿœæ]/i.test(text) || /\b(je|j'ai|nous|vous|une|des|les|pour|bonjour|merci|quel|quels|quelle|quelles|propose|proposez|laboratoire|prise de sang|radiographie|scanner|échographie|kinésithérapie|matériel|fauteuil|ordonnance|bilan|nfs|ecbu|tdm|irm|déambulateur|prix)\b/i.test(text)) return "fr";
+function detectLanguage(text: string, languageCode?: string): "ar" | "en" | "fr" {
+  const code = String(languageCode || "").toLowerCase();
+  const value = String(text || "").trim();
+  const isCommand = /^\/[a-z]+(?:@[a-z0-9_]+)?$/i.test(value);
+  if (isCommand) {
+    if (code.startsWith("fr")) return "fr";
+    if (code.startsWith("ar")) return "ar";
+    if (code.startsWith("en")) return "en";
+  }
+  if (/[\u0600-\u06FF]/.test(value)) return "ar";
+  if (/[àâçéèêëîïôûùüÿœæ]/i.test(value) || /\b(je|j'ai|nous|vous|une|des|les|pour|bonjour|merci|quel|quels|quelle|quelles|propose|proposez|laboratoire|prise de sang|examen|analyse|radiographie|scanner|échographie|kinésithérapie|matériel|fauteuil|ordonnance|bilan|nfs|ecbu|tdm|irm|déambulateur|prix|réduction|remise|rendez-vous)\b/i.test(value)) return "fr";
+  if (/[a-z]/i.test(value)) return "en";
+  if (code.startsWith("fr")) return "fr";
+  if (code.startsWith("ar")) return "ar";
   return "en";
 }
 function signed(text: string): string {
@@ -110,6 +121,53 @@ const serviceKeyboard = {
       [{ text: "💬 التواصل مع الإدارة عبر WhatsApp", url: "https://wa.me/96181506299" }],
   ],
 };
+
+const SERVICE_LABELS = {
+  ar: SERVICE_ITEMS,
+  en: {
+    labs: "Medical laboratories",
+    imaging: "Radiology and medical imaging centers",
+    physio: "Physiotherapy and rehabilitation centers",
+    equipment_sale: "Medical equipment sales",
+    equipment_rent: "Medical equipment rental",
+  },
+  fr: {
+    labs: "Laboratoires d’analyses médicales",
+    imaging: "Centres de radiologie et d’imagerie médicale",
+    physio: "Kinésithérapie et centres de rééducation",
+    equipment_sale: "Vente de matériel médical",
+    equipment_rent: "Location de matériel médical",
+  },
+};
+const AREA_LABELS = {
+  ar: AREA_ITEMS,
+  en: ["Tripoli", "Dennieh", "Zgharta", "Koura", "Batroun", "Beirut", "Other areas of Lebanon"],
+  fr: ["Tripoli", "Dennieh", "Zgharta", "Koura", "Batroun", "Beyrouth", "Autres régions du Liban"],
+};
+function serviceKeyboardFor(language: "ar" | "en" | "fr") {
+  const labels = SERVICE_LABELS[language] || SERVICE_LABELS.en;
+  const ui = language === "fr"
+    ? { areas: "📍 Régions", cv: "📄 CV + lettre de motivation", telegram: "📢 Chaîne RAFIQ sur Telegram", whatsapp: "📢 Chaîne RAFIQ sur WhatsApp", group1: "👥 Groupe WhatsApp 1", group2: "👥 Groupe WhatsApp 2", contact: "💬 Contacter l’administration" }
+    : language === "en"
+    ? { areas: "📍 Areas", cv: "📄 CV + Cover Letter", telegram: "📢 RAFIQ Telegram channel", whatsapp: "📢 RAFIQ WhatsApp channel", group1: "👥 WhatsApp group 1", group2: "👥 WhatsApp group 2", contact: "💬 Contact management" }
+    : { areas: "📍 المناطق", cv: "📄 CV + Cover Letter | خدمة السيرة الذاتية", telegram: "📢 قناة RAFIQ على Telegram", whatsapp: "📢 قناة RAFIQ على WhatsApp", group1: "👥 مجموعة WhatsApp الأولى", group2: "👥 مجموعة WhatsApp الثانية", contact: "💬 التواصل مع الإدارة عبر WhatsApp" };
+  return {
+    inline_keyboard: [
+      [{ text: "🧪 " + labels.labs, callback_data: "dir:labs" }],
+      [{ text: "🩻 " + labels.imaging, callback_data: "dir:imaging" }],
+      [{ text: "🧑‍🦽 " + labels.physio, callback_data: "dir:physio" }],
+      [{ text: "🦽 " + labels.equipment_sale, callback_data: "dir:equipment_sale" }],
+      [{ text: "🦽 " + labels.equipment_rent, callback_data: "dir:equipment_rent" }],
+      [{ text: ui.areas, callback_data: "dir:areas" }],
+      [{ text: ui.cv, callback_data: "cv:service" }],
+      [{ text: ui.telegram, url: "https://t.me/+a7CDblNyGKw1Yjg8" }],
+      [{ text: ui.whatsapp, url: "https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K" }],
+      [{ text: ui.group1, url: "https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z" }],
+      [{ text: ui.group2, url: "https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc" }],
+      [{ text: ui.contact, url: "https://wa.me/96181506299" }],
+    ],
+  };
+}
 function faq(text: string): string {
   const t = normalize(text);
   const language = detectLanguage(text);
@@ -237,22 +295,41 @@ async function processUpdate(update: any) {
   if (callback) {
     const data = String(callback.data || "");
     const chatId = callback.message?.chat?.id;
+    const language = detectLanguage("", callback.from?.language_code || callback.message?.from?.language_code);
+    const keyboard = serviceKeyboardFor(language);
     if (!chatId || callback.message?.chat?.type !== "private") {
       await telegram("answerCallbackQuery", { callback_query_id: callback.id });
       return;
     }
     await telegram("answerCallbackQuery", { callback_query_id: callback.id });
     if (data === "cv:service") {
-      await sendText(chatId, "🌍 عرض RAFIQ الدولي للسير الذاتية\n\n3 نسخ CV: العربية + الإنجليزية + الفرنسية.\nقيمة CV الفرنسية 20$ وهي مشمولة دون تكلفة إضافية.\nCover Letter باللغة الإنجليزية.\nتسليم CV وCover Letter بصيغتي PDF وWord.\nالسعر: 35$.\nإضافة Cover Letter باللغة الفرنسية: +7$ بدلاً من 16$ (الإجمالي 42$).\n\nنخصص بنية CV حسب بلد الوظيفة: لبنان، الخليج، بريطانيا، الولايات المتحدة، كندا، أستراليا ودول أوروبا. تنسيق ATS-friendly لا يضمن اجتياز أنظمة الفرز.\\nلا ترسل ملفات CV أو مستندات شخصية قبل تأكيد الدفع من الإدارة.\n\nالتفاصيل والبدء: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service", serviceKeyboard);
+      const reply = language === "fr"
+        ? "Offre RAFIQ à durée limitée : CV en arabe, anglais et français, avec lettre de motivation en anglais, en PDF et Word : 35 $. Le CV français (20 $) est inclus. Lettre de motivation en français en option : +7 $ au lieu de 16 $ (total 42 $).\n\nLe format ATS-friendly ne garantit pas le passage des systèmes de sélection. N’envoyez aucun document personnel avant confirmation du paiement par l’administration.\n\nDétails : https://rafiq-lebanon.pages.dev/caregivers.html#cv-service"
+        : language === "en"
+        ? "Limited-time RAFIQ offer: CV in Arabic, English and French plus an English cover letter, in PDF and Word: $35. The French CV ($20) is included. Optional French cover letter: +$7 instead of $16 (total $42).\n\nATS-friendly formatting does not guarantee passing screening systems. Do not send personal documents before management confirms payment.\n\nDetails: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service"
+        : "🌍 عرض RAFIQ الدولي للسير الذاتية\n\n3 نسخ CV: العربية + الإنجليزية + الفرنسية.\nقيمة CV الفرنسية 20$ وهي مشمولة دون تكلفة إضافية.\nCover Letter باللغة الإنجليزية.\nتسليم CV وCover Letter بصيغتي PDF وWord.\nالسعر: 35$.\nإضافة Cover Letter باللغة الفرنسية: +7$ بدلاً من 16$ (الإجمالي 42$).\n\nلا ترسل ملفات CV أو مستندات شخصية قبل تأكيد الدفع من الإدارة.\n\nالتفاصيل والبدء: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service";
+      await sendText(chatId, reply, keyboard);
       return;
     }
     if (data === "dir:areas") {
-      await sendText(chatId, "المناطق التي يغطيها دليل RAFIQ:\n" + AREA_ITEMS.map((x) => "• " + x).join("\n") + "\n\nتظهر المراكز بعد اعتمادها من الإدارة.");
+      const areas = AREA_LABELS[language] || AREA_LABELS.en;
+      const reply = language === "fr"
+        ? "Régions couvertes par l’annuaire RAFIQ :\n" + areas.map((x) => "• " + x).join("\n") + "\n\nLes centres sont affichés après approbation de l’administration."
+        : language === "en"
+        ? "Areas covered by the RAFIQ directory:\n" + areas.map((x) => "• " + x).join("\n") + "\n\nCenters appear only after management approval."
+        : "المناطق التي يغطيها دليل RAFIQ:\n" + areas.map((x) => "• " + x).join("\n") + "\n\nتظهر المراكز بعد اعتمادها من الإدارة.";
+      await sendText(chatId, reply, keyboard);
       return;
     }
     if (data.startsWith("dir:") && SERVICE_ITEMS[data.slice(4)]) {
-      const label = SERVICE_ITEMS[data.slice(4)];
-      await sendText(chatId, "اخترت: " + label + ".\n\nتُعرض المراكز بعد مراجعتها واعتمادها من إدارة RAFIQ. لا يوجد اسم مركز أو خصم أو كود مؤكد قبل الاعتماد.");
+      const labels = SERVICE_LABELS[language] || SERVICE_LABELS.en;
+      const label = labels[data.slice(4)] || SERVICE_ITEMS[data.slice(4)];
+      const reply = language === "fr"
+        ? "Vous avez choisi : " + label + ".\n\nLes centres sont affichés après vérification et approbation de l’administration RAFIQ. Aucun centre, tarif ou code de réduction n’est confirmé avant approbation."
+        : language === "en"
+        ? "You selected: " + label + ".\n\nCenters are listed only after RAFIQ management verification and approval. No center, price, or discount code is confirmed before approval."
+        : "اخترت: " + label + ".\n\nتُعرض المراكز بعد مراجعتها واعتمادها من إدارة RAFIQ. لا يوجد اسم مركز أو خصم أو كود مؤكد قبل الاعتماد.";
+      await sendText(chatId, reply, keyboard);
       return;
     }
     return;
@@ -262,42 +339,78 @@ async function processUpdate(update: any) {
   const chatId = message?.chat?.id;
   if (chatId === undefined || message?.chat?.type !== "private") return;
   const text = typeof message.text === "string" ? message.text.trim() : "";
+  const language = detectLanguage(text, message.from?.language_code);
+  const keyboard = serviceKeyboardFor(language);
   if (!text) {
-    await sendText(chatId, "اكتب سؤالك أو اختر نوع الخدمة من القائمة. لا ترسل بيانات شخصية أو مستندات.");
+    const reply = language === "fr"
+      ? "Écrivez votre question ou choisissez un service dans le menu. N’envoyez pas de données personnelles ni de documents."
+      : language === "en"
+      ? "Type your question or choose a service from the menu. Do not send personal information or documents."
+      : "اكتب سؤالك أو اختر نوع الخدمة من القائمة. لا ترسل بيانات شخصية أو مستندات.";
+    await sendText(chatId, reply, keyboard);
     return;
   }
   const command = text.toLowerCase().split(/\s+/)[0];
   if (command === "/start" || command === "/help") {
-    await sendText(chatId, "أهلًا بك في RAFIQ | رفيق 🇱🇧\n\nنصل بالحب والأمان لرعاية العائلة.\n\nهذا البوت دليل معلومات للمختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، ومراكز بيع وتأجير المعدات الطبية.\n\nلا يستقبل البوت طلبات رعاية أو انتساب أو تسجيل مراكز. خدمة CV وCover Letter مستقلة ويمكن الوصول إليها عبر /cv. المراكز والعروض والخصومات لا تُنشر إلا بعد موافقة الإدارة.\n\nقناة Telegram: https://t.me/+a7CDblNyGKw1Yjg8\nقناة WhatsApp: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K\nمجموعة WhatsApp الأولى: https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z\nمجموعة WhatsApp الثانية: https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc\nWhatsApp الإدارة: https://wa.me/96181506299", serviceKeyboard);
+    const reply = language === "fr"
+      ? "Bienvenue chez RAFIQ | رفيق 💚\n\nNous sommes un annuaire informatif des laboratoires, centres de radiologie et d’imagerie, de kinésithérapie et de rééducation, ainsi que des fournisseurs de matériel médical au Liban.\n\nLes centres, services et offres sont publiés uniquement après vérification et approbation de l’administration. Ce bot ne diagnostique pas, ne réserve pas de rendez-vous et n’accepte pas encore les demandes de service structurées.\n\nChaîne Telegram : https://t.me/+a7CDblNyGKw1Yjg8\nChaîne WhatsApp : https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K\nAdministration WhatsApp : https://wa.me/96181506299"
+      : language === "en"
+      ? "Welcome to RAFIQ | رفيق 💚\n\nThis is an informational directory for medical laboratories, radiology and imaging centers, physiotherapy and rehabilitation providers, and medical-equipment suppliers in Lebanon.\n\nCenters, services and offers are published only after management verification and approval. This bot does not diagnose, book appointments, or accept structured service requests yet.\n\nTelegram channel: https://t.me/+a7CDblNyGKw1Yjg8\nWhatsApp channel: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K\nManagement WhatsApp: https://wa.me/96181506299"
+      : "أهلًا بك في RAFIQ | رفيق 🇱🇧\n\nنصل بالحب والأمان لرعاية العائلة.\n\nهذا البوت دليل معلومات للمختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، ومراكز بيع وتأجير المعدات الطبية.\n\nلا يستقبل البوت حالياً طلبات خدمة منظمة أو ملفات طبية. المراكز والعروض والخصومات لا تُنشر إلا بعد موافقة الإدارة.\n\nقناة Telegram: https://t.me/+a7CDblNyGKw1Yjg8\nقناة WhatsApp: https://whatsapp.com/channel/0029Vb90gxSC6Zvj6gjLWs1K\nWhatsApp الإدارة: https://wa.me/96181506299";
+    await sendText(chatId, reply, keyboard);
     return;
   }
   if (command === "/cv" || command === "/coverletter") {
-    await sendText(chatId, "🌍 عرض RAFIQ الدولي للسير الذاتية\n\n3 نسخ CV: العربية + الإنجليزية + الفرنسية.\nقيمة CV الفرنسية 20$ وهي مشمولة دون تكلفة إضافية.\nCover Letter باللغة الإنجليزية.\nتسليم CV وCover Letter بصيغتي PDF وWord.\nالسعر الخاص لفترة محدودة: 35$.\nإضافة Cover Letter باللغة الفرنسية: +7$ بدلاً من 16$ (الإجمالي 42$).\n\nنخصص بنية CV حسب بلد الوظيفة: لبنان، الخليج، بريطانيا، الولايات المتحدة، كندا، أستراليا ودول أوروبا. تنسيق ATS-friendly لا يضمن اجتياز أنظمة الفرز.\n\nالتفاصيل والبدء: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service", serviceKeyboard);
+    const reply = language === "fr"
+      ? "Offre RAFIQ à durée limitée : CV en arabe, anglais et français, avec lettre de motivation en anglais, en PDF et Word : 35 $. Le CV français (20 $) est inclus. Lettre de motivation en français en option : +7 $ au lieu de 16 $ (total 42 $).\n\nDétails : https://rafiq-lebanon.pages.dev/caregivers.html#cv-service"
+      : language === "en"
+      ? "Limited-time RAFIQ offer: CV in Arabic, English and French plus an English cover letter, in PDF and Word: $35. The French CV ($20) is included. Optional French cover letter: +$7 instead of $16 (total $42).\n\nDetails: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service"
+      : "🌍 عرض RAFIQ الدولي للسير الذاتية\n\n3 نسخ CV: العربية + الإنجليزية + الفرنسية.\nقيمة CV الفرنسية 20$ وهي مشمولة دون تكلفة إضافية.\nCover Letter باللغة الإنجليزية.\nتسليم CV وCover Letter بصيغتي PDF وWord.\nالسعر الخاص لفترة محدودة: 35$.\nإضافة Cover Letter باللغة الفرنسية: +7$ بدلاً من 16$ (الإجمالي 42$).\n\nالتفاصيل والبدء: https://rafiq-lebanon.pages.dev/caregivers.html#cv-service";
+    await sendText(chatId, reply, keyboard);
     return;
   }
   if (command === "/services" || command === "/directory") {
-    await sendText(chatId, "اختر فئة الدليل:", serviceKeyboard);
+    const reply = language === "fr" ? "Choisissez un domaine du répertoire :" : language === "en" ? "Choose a directory service:" : "اختر فئة الدليل:";
+    await sendText(chatId, reply, keyboard);
     return;
   }
   if (command === "/areas") {
-    await sendText(chatId, "مناطق الدليل:\n" + AREA_ITEMS.map((x) => "• " + x).join("\n"));
+    const areas = AREA_LABELS[language] || AREA_LABELS.en;
+    const reply = language === "fr"
+      ? "Régions du répertoire :\n" + areas.map((x) => "• " + x).join("\n")
+      : language === "en"
+      ? "Directory areas:\n" + areas.map((x) => "• " + x).join("\n")
+      : "مناطق الدليل:\n" + areas.map((x) => "• " + x).join("\n");
+    await sendText(chatId, reply, keyboard);
     return;
   }
   if (command === "/request" || command === "/stop" || command === "/apply" || command === "/register") {
-    await sendText(chatId, "تم إيقاف مسار الطلبات والتقديم عبر البوت. استخدم /services لتصفح فئات دليل RAFIQ أو /areas لعرض المناطق.");
+    const reply = language === "fr"
+      ? "Le formulaire de demande de service n’est pas encore activé. Vous pouvez parcourir les catégories du répertoire ou contacter l’administration RAFIQ : https://wa.me/96181506299"
+      : language === "en"
+      ? "The structured service-request form is not active yet. You can browse the directory categories or contact RAFIQ management: https://wa.me/96181506299"
+      : "مسار طلبات الخدمة المنظمة غير مفعّل بعد. استخدم /services لتصفح فئات دليل RAFIQ أو تواصل مع الإدارة.";
+    await sendText(chatId, reply, keyboard);
     return;
   }
   if (requiresManagerReview(text)) {
     const delivered = await notifyManagers(chatId, text);
     const handoffReply = delivered > 0
-      ? "تم إرسال استفسارك إلى إدارة RAFIQ للمراجعة. لا يُعد ذلك تأكيدًا لتوفر مركز أو سعر أو خصم."
-      : "يحتاج استفسارك إلى مراجعة الإدارة. تواصل مع إدارة RAFIQ عبر WhatsApp: https://wa.me/96181506299";
-    await sendText(chatId, handoffReply, serviceKeyboard);
+      ? language === "fr"
+        ? "Votre demande a été transmise à l’administration RAFIQ pour examen. Cela ne confirme pas la disponibilité d’un centre, un tarif ou une remise."
+        : language === "en"
+        ? "Your question was sent to RAFIQ management for review. This does not confirm center availability, pricing or a discount."
+        : "تم إرسال استفسارك إلى إدارة RAFIQ للمراجعة. لا يُعد ذلك تأكيدًا لتوفر مركز أو سعر أو خصم."
+      : language === "fr"
+        ? "Votre question nécessite une vérification par l’administration. Contactez RAFIQ sur WhatsApp : https://wa.me/96181506299"
+        : language === "en"
+        ? "Your question requires management review. Contact RAFIQ on WhatsApp: https://wa.me/96181506299"
+        : "يحتاج استفسارك إلى مراجعة الإدارة. تواصل مع إدارة RAFIQ عبر WhatsApp: https://wa.me/96181506299";
+    await sendText(chatId, handoffReply, keyboard);
     return;
   }
-  await sendText(chatId, await generateFaqReply(text), serviceKeyboard);
+  await sendText(chatId, await generateFaqReply(text), keyboard);
 }
-
 async function markUpdate(updateId: number, status: "completed" | "failed", errorMessage?: string) {
   const patch: Record<string, unknown> = {
     status, updated_at: new Date().toISOString(),
