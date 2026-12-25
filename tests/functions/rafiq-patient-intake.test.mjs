@@ -113,6 +113,6 @@ test("multi-service requests are sent for manager line-item review, never partia
  assert.equal(r.action,"choose_center");
  r=processPatientIntake({session:r.session,message:"1",now_iso:now,approved_centers:both,customer_phone:"+96170000000"});
  assert.equal(r.action,"manager_review_required");
- assert.equal(r.manager_report.pricing.status,"missing_or_unverified");
+ assert.equal(r.manager_report.pricing.status,"multiple_service_lines_require_manager_review");
  assert.equal(r.manager_report.pricing.proposed_final_price,undefined);
 });
