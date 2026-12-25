@@ -127,7 +127,7 @@ function localizeReply(reply, language) {
   return result;
 }
 const ATTACHMENT = /(?:image|photo|picture|document|file|audio|video) attached|صورة مرفقة|ملف مرفق|مرفق صورة|مرفق ملف|image jointe|photo jointe|document joint|fichier joint|ordonnance en pièce jointe/i;
-const EMERGENCY = /طوارئ|اسعاف|إسعاف|اختناق|ضيق تنفس|نزيف شديد|فقدان وعي|جلطة|سكتة|ألم شديد في الصدر|emergency|chest pain|can't breathe|cannot breathe|unconscious|severe bleeding|stroke/i;
+const EMERGENCY = /طوارئ|اسعاف|إسعاف|اختناق|ضيق تنفس|نزيف شديد|فقدان وعي|جلطة|سكتة|ألم شديد في الصدر|emergency|chest pain|can't breathe|cannot breathe|unconscious|severe bleeding|stroke|urgence|douleur thoracique|difficulté à respirer|difficulte a respirer|saignement abondant|perte de connaissance|accident vasculaire cérébral|avc/i;
 
 function clean(value) {
   return String(value ?? "").normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g, "")
@@ -220,8 +220,8 @@ function calculateInternalQuote(offer, nowIso) {
   return {status:"calculated_for_manager_review_only",base_price:base,discount_type:offer.discount_type || "none",
     discount_value:offer.discount_value ?? 0,currency:offer.currency,proposed_final_price:Number(final.toFixed(2))};
 }
-function response(session, extra = {}) {
-  const language = session?.language || "ar";
+function response(session, extra = {}, languageOverride = null) {
+  const language = session?.language || languageOverride || "ar";
   if (typeof extra.reply === "string") extra.reply = localizeReply(extra.reply, language);
   return {handled:true, session, ...extra};
 }
@@ -257,10 +257,10 @@ export function processPatientIntake(input = {}) {
   if (session) session.language = language;
 
   if (ATTACHMENT.test(message) || input.has_attachment === true) {
-    return response(session, {reply:"من فضلك لا ترسل صوراً أو ملفات طبية أو مستندات. اكتب اسم الفحص أو نوع الخدمة نصاً فقط؛ لن نعالج المرفقات أو نحفظها.", action:"text_only_required"});
+    return response(session, {reply:"من فضلك لا ترسل صوراً أو ملفات طبية أو مستندات. اكتب اسم الفحص أو نوع الخدمة نصاً فقط؛ لن نعالج المرفقات أو نحفظها.", action:"text_only_required"}, language);
   }
   if (EMERGENCY.test(message)) {
-    return response(session, {reply:"قد تكون هذه حالة طارئة. اتصل فوراً بالإسعاف 140 أو توجّه إلى أقرب قسم طوارئ. لا تنتظر الرد هنا.", action:"emergency_redirect", stop_intake:true});
+    return response(session, {reply:"قد تكون هذه حالة طارئة. اتصل فوراً بالإسعاف 140 أو توجّه إلى أقرب قسم طوارئ. لا تنتظر الرد هنا.", action:"emergency_redirect", stop_intake:true}, language);
   }
 
   if (!session || session.status === "idle" || session.status === "cancelled") {
