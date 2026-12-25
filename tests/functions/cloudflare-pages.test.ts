@@ -85,6 +85,19 @@ test("public guide assistant runs on Cloudflare without paid AI, database access
   expect(webAgent).not.toContain("GEMINI_API_KEY");
   expect(webAgent).not.toContain("api.telegram.org");
   expect(webAgent).not.toContain("api.whatsapp.com");
+  expect(webAgent).toContain("env.AI.run(WORKERS_AI_MODEL");
+  expect(webAgent).toContain("@cf/meta/llama-3.1-8b-instruct");
+  expect(webAgent).toContain("privateDataPattern");
+  expect(webAgent).toContain("phonePattern");
+  expect(webAgent).toContain("emailPattern");
+  expect(webAgent).toContain("rafiq-privacy-guard");
+  expect(webAgent).toContain("cloudflare-workers-ai");
+  expect(webAgent).toContain("medicalAdvicePattern");
+  expect(webAgent).toContain("emergencyPattern");
+  expect(webAgent).not.toContain("api.openai.com");
+  expect(webAgent).not.toContain("generativelanguage.googleapis.com");
+  expect(webAgent).not.toContain("localStorage");
+  expect(webAgent).not.toContain("sessionStorage");
 });
 
 
