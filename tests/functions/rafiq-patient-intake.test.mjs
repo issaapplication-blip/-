@@ -70,3 +70,18 @@ test("expired offer cannot be used to show discount or calculate quote",()=>{
  const next=processPatientIntake({session:s,message:"CBC",approved_centers:expired,now_iso:now});
  assert.deepEqual(next.center_choices,[]); assert.equal(next.needs_center_catalog,true);
 });
+
+for (const [message,specialty,expected] of [
+ ["أريد أشعة MRI","radiology",/نوع التصوير/],
+ ["أريد علاج فيزيائي","physiotherapy",/نوع جلسات/],
+ ["أريد معدات طبية","medical_equipment",/اسم الجهاز/],
+ ["أريد فحص مخبري","laboratory",/أسماء الفحوصات/]
+]) {
+ test("collects specialty-specific details for "+specialty,()=>{
+  let s=processPatientIntake({message,now_iso:now}).session;
+  for (const value of ["ليلى","42","بيروت"]) s=processPatientIntake({session:s,message:value,now_iso:now}).session;
+  const r=processPatientIntake({session:s,message:"متابعة",now_iso:now});
+  assert.equal(r.session.current_field,"service_details");
+  assert.match(r.reply,expected);
+ });
+}
