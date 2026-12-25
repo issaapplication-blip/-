@@ -29,14 +29,25 @@ function specialtyOf(message) {
 function specialtyLabel(value) {
   return ({laboratory:"مختبرات",radiology:"تصوير طبي",physiotherapy:"علاج فيزيائي",medical_equipment:"معدات طبية"})[value] || value;
 }
+function requestedServiceItems(detail) {
+  const value = clean(detail)
+    .replace(/^(اريد|احتاج|بدي|i need|i want)\\s+/, "")
+    .replace(/^(فحوصات|فحص|تحاليل|تحليل|الخدمة|نوع التصوير)\\s+/, "");
+  return value.split(/[,،;\\n]+|\\s+(?:و|and)\\s+/).map(x =>
+    x.replace(/^(فحص|تحليل)\\s+/, "").trim()
+  ).filter(Boolean);
+}
 function serviceMatches(center, specialty, detail) {
   if (!Array.isArray(center.services)) return false;
-  const needle = clean(detail);
-  return center.services.some(s => {
-    if (typeof s === "string") return clean(s).includes(needle) || needle.includes(clean(s));
-    return s && s.specialty === specialty &&
-      (clean(s.name || s.service_name).includes(needle) || needle.includes(clean(s.name || s.service_name)));
-  });
+  const items = requestedServiceItems(detail);
+  if (!items.length) return false;
+  return items.every(item => center.services.some(s => {
+    if (typeof s === "string") return clean(s) === item || clean(s).includes(item) || item.includes(clean(s));
+    if (!s || s.specialty !== specialty) return false;
+    const name = clean(s.name || s.service_name);
+    const aliases = Array.isArray(s.aliases) ? s.aliases.map(clean) : [];
+    return name === item || name.includes(item) || item.includes(name) || aliases.includes(item);
+  }));
 }
 function isCenterEligible(center, specialty, detail, nowIso) {
   if (!center || center.approved !== true || center.published !== true || center.active === false) return false;
@@ -49,10 +60,16 @@ function isCenterEligible(center, specialty, detail, nowIso) {
   return true;
 }
 function matchingOffer(center, specialty, detail) {
+  const items = requestedServiceItems(detail);
+  if (items.length !== 1) return null;
   const offers = Array.isArray(center.services) ? center.services : [];
-  const needle = clean(detail);
-  return offers.find(s => typeof s === "object" && s && s.specialty === specialty &&
-    (clean(s.name || s.service_name).includes(needle) || needle.includes(clean(s.name || s.service_name)))) || null;
+  const needle = items[0];
+  return offers.find(s => {
+    if (typeof s !== "object" || !s || s.specialty !== specialty) return false;
+    const name = clean(s.name || s.service_name);
+    const aliases = Array.isArray(s.aliases) ? s.aliases.map(clean) : [];
+    return name === needle || name.includes(needle) || needle.includes(name) || aliases.includes(needle);
+  }) || null;
 }
 function visibleDiscount(center, specialty, detail, nowIso) {
   const offer = matchingOffer(center, specialty, detail);
