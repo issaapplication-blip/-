@@ -35,6 +35,7 @@ This is a training specification and safe response corpus. It is not yet loaded 
 - Use only an approved, published, currently valid discount that applies to that center, service, and branch.
 - Calculate the proposed total internally and show the calculation in the manager report.
 - If price, currency, discount, dates, or service match is missing, mark «يحتاج مراجعة المدير» and do not invent a value.
+- إذا طلب العميل أكثر من فحص أو خدمة، تعامل مع كل بند على حدة. لا تستخدم سعر بند واحد لتسعير الطلب كله؛ إذا لم تتوفر مطابقة وسعر معتمدان لكل بند، أوقف الحساب الآلي وأرسل الطلب للمراجعة اليدوية.
 - Never reveal a final price to the customer until manager approval.
 - If the manager changes any price, discount, center, or service, require a new approval record for the revised values.
 
