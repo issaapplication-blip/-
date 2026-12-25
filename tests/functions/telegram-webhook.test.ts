@@ -136,3 +136,16 @@ test("Telegram directory assistant recognizes English and French medical service
   expect(source).toContain("Do not diagnose.");
   expect(source).toContain("Do not interpret results or prescriptions.");
 });
+
+
+test("Telegram start, service menu, callbacks and service commands follow the user's English or French language", () => {
+  expect(source).toContain("function serviceKeyboardFor(language: \"ar\" | \"en\" | \"fr\")");
+  expect(source).toContain("message.from?.language_code");
+  expect(source).toContain("callback.from?.language_code");
+  expect(source).toContain("Medical laboratories");
+  expect(source).toContain("Laboratoires d’analyses médicales");
+  expect(source).toContain("Welcome to RAFIQ | رفيق");
+  expect(source).toContain("Bienvenue chez RAFIQ | رفيق");
+  expect(source).toContain("The structured service-request form is not active yet");
+  expect(source).toContain("Le formulaire de demande de service n’est pas encore activé");
+});
