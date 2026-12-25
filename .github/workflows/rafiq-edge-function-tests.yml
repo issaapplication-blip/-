@@ -3,6 +3,8 @@ name: RAFIQ edge function unit tests
 on:
   pull_request:
     paths:
+      - 'supabase/config.toml'
+      - 'supabase/functions/kapso-telegram-relay/**'
       - 'supabase/functions/rafiq-agent/**'
       - 'supabase/functions/public-application-intake/**'
       - 'supabase/functions/public-application-upload/**'
