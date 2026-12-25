@@ -38,6 +38,9 @@ test("public assistant blocks personal identifiers before any model call", async
     "اتصلوا بي على +961 70 600 157",
     "راسلوني على test@example.com",
     "عمري 42 سنة، ما خدمات RAFIQ؟",
+    "أنا محمد عيسى، ما هدف منصة RAFIQ؟",
+    "I am John Smith. What is RAFIQ?",
+    "I am 42 years old. What is RAFIQ?",
   ]) {
     let calls = 0;
     const response = await onRequestPost({
