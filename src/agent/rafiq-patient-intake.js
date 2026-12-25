@@ -42,11 +42,11 @@ function serviceMatches(center, specialty, detail) {
   const items = requestedServiceItems(detail);
   if (!items.length) return false;
   return items.every(item => center.services.some(s => {
-    if (typeof s === "string") return clean(s) === item || clean(s).includes(item) || item.includes(clean(s));
+    if (typeof s === "string") return clean(s) === item;
     if (!s || s.specialty !== specialty) return false;
     const name = clean(s.name || s.service_name);
     const aliases = Array.isArray(s.aliases) ? s.aliases.map(clean) : [];
-    return name === item || name.includes(item) || item.includes(name) || aliases.includes(item);
+    return name === item || aliases.includes(item);
   }));
 }
 function isCenterEligible(center, specialty, detail, nowIso) {
@@ -68,7 +68,7 @@ function matchingOffer(center, specialty, detail) {
     if (typeof s !== "object" || !s || s.specialty !== specialty) return false;
     const name = clean(s.name || s.service_name);
     const aliases = Array.isArray(s.aliases) ? s.aliases.map(clean) : [];
-    return name === needle || name.includes(needle) || needle.includes(name) || aliases.includes(needle);
+    return name === needle || aliases.includes(needle);
   }) || null;
 }
 function visibleDiscount(center, specialty, detail, nowIso) {
