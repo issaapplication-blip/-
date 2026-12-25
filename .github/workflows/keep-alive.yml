@@ -15,12 +15,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Check RAFIQ WhatsApp relay Worker health
+      - name: Check RAFIQ WhatsApp relay health when a production URL is configured
         shell: bash
         env:
-          RELAY_HEALTH_URL: https://rafiq-wa-telegram-relay.httpsgithubcomissaapplication-blip-pull82.workers.dev/health
+          RELAY_HEALTH_URL: ${{ vars.RAFIQ_RELAY_HEALTH_URL }}
         run: |
           set -Eeuo pipefail
+          if [[ -z "${RELAY_HEALTH_URL//[[:space:]]/}" ]]; then
+            echo "::notice::Skipped: no verified production RAFIQ_RELAY_HEALTH_URL is configured. Preview Worker URLs are not accepted as production health checks."
+            exit 0
+          fi
+          RELAY_HEALTH_URL="$(python3 -c 'import os; print(os.environ["RELAY_HEALTH_URL"].strip())')"
+          export RELAY_HEALTH_URL
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit
+          u = urlsplit(os.environ["RELAY_HEALTH_URL"])
+          if u.scheme != "https" or not u.netloc or u.username or u.password or u.fragment:
+              raise SystemExit("RAFIQ_RELAY_HEALTH_URL must be a valid HTTPS URL without credentials or fragment")
+          if "workers.dev" in u.netloc.lower() and "httpsgithubcomissaapplication-blip-pull82" in u.netloc.lower():
+              raise SystemExit("Refusing to treat the pull-request preview Worker URL as production.")
+          if "onrender.com" in u.netloc.lower():
+              raise SystemExit("Render is retired for RAFIQ; refusing to check a Render URL.")
+          PY
           curl --silent --show-error --fail --output /tmp/rafiq-relay-health.json --max-time 15 "$RELAY_HEALTH_URL"
           python3 - <<'PY'
           import json
@@ -29,10 +46,10 @@ jobs:
           if payload.get("service") != "rafiq-wa-telegram-relay":
               raise SystemExit("Unexpected RAFIQ relay health service.")
           if payload.get("status") != "ready":
-              raise SystemExit("RAFIQ WhatsApp relay is not ready; check existing Cloudflare secret bindings.")
+              raise SystemExit("RAFIQ WhatsApp relay is not ready.")
           if payload.get("relay") != "inbound_whatsapp_to_telegram_only":
-              raise SystemExit("Unexpected relay mode; refusing to treat the Worker as healthy.")
-          print("RAFIQ WhatsApp relay health: ready; inbound-only relay mode confirmed.")
+              raise SystemExit("Unexpected relay mode.")
+          print("RAFIQ production WhatsApp relay health: ready; inbound-only mode confirmed.")
           PY
       - name: Check configured deployment health URL
         shell: bash
