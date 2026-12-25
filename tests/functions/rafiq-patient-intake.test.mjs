@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { processPatientIntake } from "../src/agent/rafiq-patient-intake.js";
+import { processPatientIntake } from "../../src/agent/rafiq-patient-intake.js";
 
 const now = "2026-12-25T10:00:00Z";
 const centers = [
