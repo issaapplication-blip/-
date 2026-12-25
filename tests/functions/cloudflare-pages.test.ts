@@ -87,7 +87,7 @@ test("public guide assistant uses optional free Cloudflare AI without database a
   expect(webAgent).not.toContain("api.telegram.org");
   expect(webAgent).not.toContain("api.whatsapp.com");
   expect(webAgent).toContain("env.AI.run(WORKERS_AI_MODEL");
-  expect(webAgent).toContain("@cf/zai-org/glm-4.7-flash");
+  expect(webAgent).toContain("@cf/meta/llama-3.1-8b-instruct-fp8-fast");
   expect(wrangler).toContain("[ai]");
   expect(wrangler).toContain('binding = "AI"');
   expect(webAgent).toContain("privateDataPattern");
