@@ -37,7 +37,7 @@ const trustedOrigin = (value: string | null): string | null | false => {
 
 const emergencyPattern = /(?:طوارئ|طارئ|ضيق\s*نفس\s*شديد|صعوبة\s*تنفس|ألم\s*صدر|وجع\s*صدر|نزيف\s*شديد|فقدان\s*الوعي|إغماء|تشنج|اختناق|سكتة|emergency|severe\s+breathing|chest\s+pain|unconscious|stroke)/i;
 const medicalAdvicePattern = /(?:دواء|جرعة|تشخيص|أعراض|علاج\s+مرض|medicine|medication|dosage|diagnos|symptom|نتيجة\s*(?:ال)?فحص|تحليل\s*(?:ال)?نتيجة|prescription|test\s+result)/i;
-const privateDataPattern = /(?:اسمي|الاسم\s*(?:الكامل)?|عمري|تاريخ\s*الميلاد|عنواني|رقم\s*(?:هاتفي|الهاتف)|هاتف|بريدي\s*الإلكتروني|my\s+name|my\s+age|date\s+of\s+birth|my\s+address|phone\s+number|email\s+me|patient\s+(?:name|record)|medical\s+history|my\s+prescription|attached\s+file)/i;
+const privateDataPattern = /(?:اسمي|الاسم\s*(?:الكامل)?|عمري|تاريخ\s*الميلاد|عنواني|رقم\s*(?:هاتفي|الهاتف)|هاتف|بريدي\s*الإلكتروني|(?:^|\s)(?:أنا|i\s+am|i'm)\s+|my\s+name|my\s+age|date\s+of\s+birth|my\s+address|phone\s+number|email\s+me|patient\s+(?:name|record)|medical\s+history|my\s+prescription|attached\s+file|\b\d{1,3}\s*(?:سنة|سنوات|years?\s+old)\b)/i;
 const phonePattern = /(?:\+?961[\s().-]*0?[\s().-]*[1-9](?:[\s().-]*\d){6,7}|\b(?:\+?\d[\d\s().-]{7,}\d)\b)/;
 const emailPattern = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 
