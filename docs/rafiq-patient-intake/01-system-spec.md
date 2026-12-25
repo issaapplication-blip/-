@@ -1,8 +1,8 @@
 # RAFIQ Patient Intake, Center Pricing & Manager Approval
 
-Status: preparation specification only. No production schema, workflow, secrets, URLs, or published agent were changed.
+Status: the medical-service intake workflow remains a preparation specification and is not live. On 2026-12-25, the English/French/Arabic language-recognition layer was deployed to the existing WhatsApp and Telegram directory assistants. No patient intake session storage, manager-approval workflow, price catalogue, QR issuance, or patient-data persistence was deployed.
 
-## Fixed invariants
+## Owner-approved scope\nThe owner explicitly approved a separate patient-service inquiry flow limited to laboratories, radiology/imaging, physiotherapy, and medical equipment. This does not authorize home-care/caregiver requests, nursing intake, diagnosis, bookings, or admissions. The live bilingual language layer is separate from this not-yet-live intake workflow.\n\n## Fixed invariants
 - Production site remains https://rafiq-lebanon.pages.dev/.
 - Keep all existing public routes, admin paths, partner portal routes, WhatsApp number connections, Worker secrets, and Telegram webhook configuration unchanged.
 - No Render fallback.
