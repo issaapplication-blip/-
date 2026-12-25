@@ -212,7 +212,8 @@ export function processPatientIntake(input = {}) {
     return response(session,{reply:"تعذّر التحقق من استمرار اعتماد المركز أو مطابقة الخدمة. لن أرسل سعراً أو رمزاً قبل مراجعة الإدارة.",action:"center_verification_blocked",manager_review_required:true});
   }
   const offer = matchingOffer(center,session.specialty,session.fields.service_details);
-  const quote = requestedServiceItems(session.fields.service_details).length > 1\n    ? {status:"multiple_service_lines_require_manager_review"}\n    : calculateInternalQuote(offer,nowIso);
+  const quote = requestedServiceItems(session.fields.service_details).length > 1
+    ? {status:"multiple_service_lines_require_manager_review"}\n    : calculateInternalQuote(offer,nowIso);
   session.status = "intake_complete";
   session.current_field = null;
   const report = managerReport(session,center,quote);
