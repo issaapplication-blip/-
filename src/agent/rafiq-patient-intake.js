@@ -85,8 +85,8 @@ function normalizeLanguage(value) {
 }
 function detectLanguage(message) {
   const m = String(message || "").toLowerCase();
-  if (/[\\u0600-\\u06ff]/.test(m)) return "ar";
-  if (/[àâçéèêëîïôûùüÿœæ]/i.test(m) || /\\b(je|j'ai|nous|vous|voudrais|cherche|besoin|bonjour|merci|une|des|les|du|de la|prise de sang|examen|laboratoire|scanner|échographie|radiographie|kinésithérapie|matériel médical|fauteuil roulant|ordonnance|bilan)\\b/i.test(m)) return "fr";
+  if (/[\u0600-\u06ff]/.test(m)) return "ar";
+  if (/[àâçéèêëîïôûùüÿœæ]/i.test(m) || /\b(je|j'ai|nous|vous|voudrais|cherche|besoin|bonjour|merci|une|des|les|du|de la|prise de sang|examen|laboratoire|scanner|échographie|radiographie|kinésithérapie|matériel médical|fauteuil roulant|ordonnance|bilan)\b/i.test(m)) return "fr";
   return "en";
 }
 function questionFor(field, language, specialty) {
