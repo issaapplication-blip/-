@@ -1059,6 +1059,7 @@ $('offerRows').addEventListener('click',async e=>{
 $('issueCoupon').onclick=async()=>{
   const partnerId=$('couponPartner').value,offerId=$('couponOffer').value;
   if(!partnerId||!offerId){showMsg('اختر مركزاً وعرضاً نشطاً أولاً.');return;}
+  if(!window.QRCode){showMsg('تعذر تحميل مولّد QR. لم يتم إصدار أي قسيمة.');return;}
   const reference=createRafiqCustomerReference();
   $('couponReference').value=reference;
   const days=Number($('couponExpiry').value);
