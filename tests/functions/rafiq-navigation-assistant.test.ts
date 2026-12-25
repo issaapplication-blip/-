@@ -68,11 +68,11 @@ test("new partner registration and admin review scripts are syntactically valid"
   expect(() => new Function(inlineAdminScript)).not.toThrow();
 });
 
-test("public directory pages do not expose institution-application links", () => {
+test("public directory pages keep institution application links off public pages", () => {
   const routes = [["laboratories.html","/join-laboratory.html"],["radiology.html","/join-radiology.html"],["physiotherapy.html","/join-physiotherapy.html"],["medical-equipment.html","/join-medical-equipment.html"]];
   for (const [pageName, joinRoute] of routes) {
     const page = read("public/" + pageName);
-    expect(page).toContain(joinRoute);
+    expect(page).not.toContain(joinRoute);
     for (const otherRoute of routes.map(x=>x[1]).filter(x=>x!==joinRoute)) expect(page).not.toContain(otherRoute);
     expect(page).not.toContain('id="rafigPartnerApplication"');
     expect(page).toContain('data-rafiq-install');
