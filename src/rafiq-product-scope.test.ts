@@ -131,7 +131,7 @@ describe("RAFIQ current product scope", () => {
       expect(applicationPage).toContain("لا يعني الموافقة أو النشر");
       expect(servicePage).not.toContain('id="rafigPartnerApplication"');
       expect(servicePage).not.toContain("rafiq-partner-application.js");
-      expect(servicePage).toContain("/" + joinPath);
+      expect(servicePage).not.toContain("/" + joinPath);
       expect(servicePage).toContain('data-rafiq-install');
       expect(servicePage).toContain('rel="manifest"');
       expect(servicePage).toContain("/install-app.js?v=98");
