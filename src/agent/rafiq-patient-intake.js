@@ -1,4 +1,3 @@
-const SPECIALTIES = ["laboratory", "radiology", "physiotherapy", "medical_equipment"];
 const QUESTIONS = {
   full_name: "ما اسمك الكامل؟",
   age: "كم عمرك؟",
@@ -21,8 +20,8 @@ function clean(value) {
 }
 function specialtyOf(message) {
   const m = clean(message);
-  if (/مختبر|مختبرات|تحاليل|تحليل|فحص دم|laborator|blood test|lab test/.test(m)) return "laboratory";
-  if (/اشعه|تصوير|رنين|طبقي|ايكو|تخطيط قلب|تخطيط دماغ|radiolog|imaging|mri|ct scan|echo|ecg|eeg/.test(m)) return "radiology";
+  if (/مختبر|مختبرات|مخبري|تحاليل|تحليل|فحص دم|laborator|blood test|lab test/.test(m)) return "laboratory";
+  if (/اشعه|اشعة|تصوير|رنين|طبقي|ايكو|تخطيط قلب|تخطيط دماغ|radiolog|imaging|mri|ct scan|echo|ecg|eeg/.test(m)) return "radiology";
   if (/علاج فيزيائي|علاج طبيعي|فيزيو|علاج حركي|physio|physical therapy/.test(m)) return "physiotherapy";
   if (/معدات طبيه|معدات طبية|كرسي متحرك|سرير طبي|جهاز طبي|medical equipment|wheelchair|hospital bed/.test(m)) return "medical_equipment";
   return null;
@@ -161,7 +160,7 @@ export function processPatientIntake(input = {}) {
     session.available_centers = eligible.map(c => ({id:String(c.id),name:String(c.name),discount_label:visibleDiscount(c,session.specialty,message,nowIso)}));
     session.current_field = "selected_center";
     if (!eligible.length) {
-      return response(session,{reply:"لم تصلني حالياً قائمة مراكز معتمدة ومنشورة تطابق هذه الخدمة. لن أخمّن أسماء المراكز أو الخصومات. يمكن للإدارة مراجعة طلبك عند اكتمال بيانات المراكز.",action:"center_catalog_unavailable",needs_center_catalog:true});
+      return response(session,{reply:"لم تصلني حالياً قائمة مراكز معتمدة ومنشورة تطابق هذه الخدمة. لن أخمّن أسماء المراكز أو الخصومات. يمكن للإدارة مراجعة طلبك عند اكتمال بيانات المراكز.",action:"center_catalog_unavailable",needs_center_catalog:true,center_choices:[]});
     }
     const choices = eligible.map((c,i) => (i+1)+". "+c.name+(visibleDiscount(c,session.specialty,message,nowIso) ? " — "+visibleDiscount(c,session.specialty,message,nowIso) : "")).join("\n");
     return response(session,{reply:"هذه المراكز المعتمدة المتاحة للخدمة وفق البيانات المنشورة:\n"+choices+"\nاكتب رقم المركز الذي تختاره.",action:"choose_center",center_choices:session.available_centers});
