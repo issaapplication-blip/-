@@ -94,6 +94,7 @@ const isPublicDirectoryQuestion = (message: string): boolean =>
   /(?:rafiq|رفيق|خدمات|دليل|مركز|مراكز|مختبر|تحاليل|أشعة|تصوير|علاج\s*فيزيائي|معدات|مناطق|تغطية|لبنان|laborator|imaging|radiolog|physio|medical\s+equipment|directory|service|region|coverage|centre|laboratoire|imagerie|kinésithérapie|matériel)/i.test(message);
 
 const privacyFallback = "لحماية الخصوصية، لا ترسل اسمك أو رقم هاتفك أو عنوانك أو عمرك أو وصفة/نتيجة طبية إلى مساعد الموقع. يمكنني إرشادك إلى دليل الخدمات العامة فقط؛ ولأي طلب يحتاج بيانات شخصية، تواصل مع الإدارة عبر القنوات الرسمية.";
+const unsupportedClaimPattern = /(?:تقييمات?|نجوم|مراجعات المستخدمين|ضمان|مضمون|متاح(?:ة)? الآن|متوفر(?:ة)? الآن|user reviews|ratings?|stars|guaranteed|real[-\\s]?time availability)/i;
 
 const generatePublicReply = async (env: PagesEnv | undefined, message: string): Promise<string | null> => {
   if (!env?.AI || !isPublicDirectoryQuestion(message)) return null;
@@ -110,7 +111,7 @@ const generatePublicReply = async (env: PagesEnv | undefined, message: string): 
       temperature: 0
     }) as { response?: unknown };
     const text = typeof result?.response === "string" ? result.response.trim() : "";
-    if (!text) return null;
+    if (!text || unsupportedClaimPattern.test(text)) return null;
     return text.replace(/https?:\/\/\S+/gi, "").slice(0, 1400).trim() || null;
   } catch {
     return null;
