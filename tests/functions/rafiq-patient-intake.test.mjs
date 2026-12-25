@@ -1,0 +1,72 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { processPatientIntake } from "../src/agent/rafiq-patient-intake.js";
+
+const now = "2026-12-25T10:00:00Z";
+const centers = [
+  {id:"lab-a",name:"مختبر ألف",approved:true,published:true,active:true,specialty:"laboratory",
+   services:[{specialty:"laboratory",name:"CBC",approved:true,published:true,base_price:20,currency:"USD",discount_type:"percentage",discount_value:10,public_discount_label:"خصم 10%",valid_from:"2026-01-01T00:00:00Z",valid_until:"2027-01-01T00:00:00Z"}]},
+  {id:"lab-b",name:"مختبر باء",approved:true,published:true,active:true,specialty:"laboratory",
+   services:[{specialty:"laboratory",name:"CBC",approved:true,published:true,base_price:25,currency:"USD",discount_type:"fixed",discount_value:3,public_discount_label:"حسم 3$"}]},
+  {id:"lab-hidden",name:"مختبر غير منشور",approved:true,published:false,active:true,specialty:"laboratory",
+   services:[{specialty:"laboratory",name:"CBC",approved:true,published:true,base_price:10,currency:"USD",discount_type:"none"}]}
+];
+function start() { return processPatientIntake({message:"أريد فحص CBC في مختبر",channel:"whatsapp",now_iso:now,approved_centers:centers}); }
+function turn(session,message,extra={}) { return processPatientIntake({session,message,channel:"whatsapp",now_iso:now,approved_centers:centers,...extra}); }
+
+test("recognizes supported service and asks one question at a time",()=>{
+ const r=start(); assert.equal(r.session.current_field,"full_name"); assert.match(r.reply,/اسمك الكامل/);
+});
+test("does not intercept unrelated messages",()=>assert.equal(processPatientIntake({message:"مرحبا"}).handled,false));
+test("rejects image or medical file attachments without retaining them",()=>{
+ const r=processPatientIntake({message:"Image attached (prescription) [Size: 1MB] URL: https://x.test/a"}); assert.equal(r.action,"text_only_required"); assert.equal(r.session,null);
+});
+test("emergency overrides intake",()=>assert.equal(processPatientIntake({message:"ضيق تنفس"}).action,"emergency_redirect"));
+test("validates age and proceeds through fields",()=>{
+ let s=start().session; s=turn(s,"محمد").session; assert.equal(s.current_field,"age");
+ const bad=turn(s,"صفر",{}); assert.equal(bad.action,"validation_retry");
+ s=turn(s,"35").session; s=turn(s,"طرابلس").session; assert.equal(s.current_field,"service_details");
+});
+test("shows only approved published matching centers and their public discount labels",()=>{
+ let s=start().session; s=turn(s,"محمد").session; s=turn(s,"35").session; s=turn(s,"طرابلس").session;
+ const r=turn(s,"CBC"); assert.equal(r.action,"choose_center"); assert.equal(r.center_choices.length,2);
+ assert.match(r.reply,/خصم 10%/); assert.doesNotMatch(r.reply,/مختبر غير منشور/);
+});
+test("center selection creates manager-only proposed quote; does not expose final price",()=>{
+ let s=start().session; for (const v of ["محمد","35","طرابلس"]) s=turn(s,v).session;
+ let r=turn(s,"CBC"); s=r.session; r=turn(s,"1",{customer_phone:"+96170000000"});
+ assert.equal(r.action,"manager_review_required"); assert.equal(r.manager_report.pricing.proposed_final_price,18);
+ assert.equal(r.final_price_disclosed,false); assert.equal(r.barcode_issued,false);
+ assert.equal(r.manager_report.selected_center.id,"lab-a");
+});
+test("a different center uses its own price and discount",()=>{
+ let s=start().session; for (const v of ["محمد","35","طرابلس"]) s=turn(s,v).session;
+ let r=turn(s,"CBC"); r=turn(r.session,"2",{customer_phone:"+96170000000"});
+ assert.equal(r.manager_report.pricing.proposed_final_price,22);
+ assert.equal(r.manager_report.selected_center.id,"lab-b");
+});
+test("missing center catalogue blocks rather than inventing a provider",()=>{
+ let s=start().session; for (const v of ["محمد","35","طرابلس"]) s=turn(s,v).session;
+ const r=processPatientIntake({session:s,message:"CBC",now_iso:now,approved_centers:[]});
+ assert.equal(r.needs_center_catalog,true); assert.equal(r.session.status,"collecting");
+});
+test("telegram produces customer-initiated wa.me link and never auto-forwards",()=>{
+ let r=processPatientIntake({message:"أريد فحص CBC في مختبر",channel:"telegram",now_iso:now,approved_centers:centers});
+ let s=r.session; for (const v of ["محمد","35","طرابلس","CBC"]) s=processPatientIntake({session:s,message:v,channel:"telegram",now_iso:now,approved_centers:centers}).session;
+ const result=processPatientIntake({session:s,message:"1",channel:"telegram",now_iso:now,approved_centers:centers,customer_phone:"+96170000000"});
+ assert.equal(result.action,"customer_initiated_whatsapp_link");
+ assert.equal(result.automatic_forward,false);
+ assert.match(result.reply,/wa.me\/96181506299\?text=/);
+});
+test("duplicate message IDs are ignored",()=>{
+ let s=start().session; let r=processPatientIntake({session:s,message:"محمد",message_id:"m1",now_iso:now,approved_centers:centers});
+ r=processPatientIntake({session:r.session,message:"اسم آخر",message_id:"m1",now_iso:now,approved_centers:centers});
+ assert.equal(r.action,"duplicate_ignored"); assert.equal(r.session.fields.full_name,"محمد");
+});
+test("expired offer cannot be used to show discount or calculate quote",()=>{
+ const expired=[{...centers[0],services:[{...centers[0].services[0],valid_until:"2026-01-01T00:00:00Z"}]}];
+ const r=processPatientIntake({message:"أريد فحص CBC في مختبر",approved_centers:expired,now_iso:now});
+ let s=r.session; for(const v of ["محمد","35","طرابلس"]) s=processPatientIntake({session:s,message:v,approved_centers:expired,now_iso:now}).session;
+ const next=processPatientIntake({session:s,message:"CBC",approved_centers:expired,now_iso:now});
+ assert.equal(next.center_choices.length,0); assert.equal(next.needs_center_catalog,true);
+});
