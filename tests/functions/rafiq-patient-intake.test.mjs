@@ -79,8 +79,9 @@ for (const [message,specialty,expected] of [
 ]) {
  test("collects specialty-specific details for "+specialty,()=>{
   let s=processPatientIntake({message,now_iso:now}).session;
-  for (const value of ["ليلى","42","بيروت"]) s=processPatientIntake({session:s,message:value,now_iso:now}).session;
-  const r=processPatientIntake({session:s,message:"متابعة",now_iso:now});
+  s=processPatientIntake({session:s,message:"ليلى",now_iso:now}).session;
+  s=processPatientIntake({session:s,message:"42",now_iso:now}).session;
+  const r=processPatientIntake({session:s,message:"بيروت",now_iso:now});
   assert.equal(r.session.current_field,"service_details");
   assert.match(r.reply,expected);
  });
