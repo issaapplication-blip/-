@@ -115,7 +115,7 @@ function localizeReply(reply, language) {
   };
   if (exact[reply]) return dict[exact[reply]] || reply;
   const centerPrefix = "هذه المراكز المعتمدة المتاحة للخدمة وفق البيانات المنشورة:\\n";
-  const updatedPrefix = "تحدّثت قائمة المراكز المعتمدة لهذه الخدمة:\\\\n";
+  const updatedPrefix = "تحدّثت قائمة المراكز المعتمدة لهذه الخدمة:\\n";
   if (reply.startsWith(centerPrefix)) return dict.choose_center + reply.slice(centerPrefix.length).replace(/\\nاكتب رقم المركز الذي تختاره\\.$/, dict.choose_prompt);
   if (reply.startsWith(updatedPrefix)) return dict.choose_updated + reply.slice(updatedPrefix.length).replace(/\\\\nاكتب رقم المركز الذي تختاره\\.$/, dict.choose_updated_prompt);
   if (reply.startsWith("اكتمل جمع المعلومات. اضغط الرابط لفتح واتساب RAFIQ، ثم اضغط إرسال بنفسك لإيصال الطلب إلى الإدارة:\\n")) {
@@ -136,10 +136,10 @@ function clean(value) {
 }
 function specialtyOf(message) {
   const m = clean(message);
-  if (/مختبر|مختبرات|مخبري|تحاليل|تحليل|فحص دم|laborator|blood test|lab test|complete blood count|\bcbc\b|\bfbc\b|prise de sang|analyse sanguine|laboratoire|bilan sanguin/.test(m)) return "laboratory";
+  if (/مختبر|مختبرات|مخبري|تحاليل|تحليل|فحص دم|laborator|blood test|blood work|bloodwork|lab test|complete blood count|\bcbc\b|\bfbc\b|prise de sang|analyse sanguine|analyse de sang|laboratoire|bilan sanguin|\bhba1c\b|\ba1c\b|\blft\b|\brft\b|\bbmp\b|\bcmp\b|\btsh\b|\bft4\b|\bft3\b|\bcrp\b|\besr\b|ferritin|vitamin d|vitamin b12|lipid profile|cholesterol|triglycerides|urinalysis|urine culture|coproculture|hémogramme|hemogramme|bilan hépatique|bilan hepatique|ionogramme|ferritine|vitamine d|vitamine b12|glycémie|glycemie/.test(m)) return "laboratory";
   if (/اشعه|اشعة|تصوير|رنين|طبقي|ايكو|تخطيط قلب|تخطيط دماغ|radiolog|imaging|\bmri\b|\bct scan\b|\bct\b|ultrasound|sonograph|x-ray|xray|mammogra|pet-?ct|\bdexa\b|\becg\b|\becho\b|\beeg\b|\birm\b|scanner|échograph|echograph|radiographie|mammographie|tomodensitométrie|tep-?scan/.test(m)) return "radiology";
   if (/علاج فيزيائي|علاج طبيعي|فيزيو|علاج حركي|physio|physical therapy|physiotherapy|rehabilitation|rééducation|kinesither|kinésithér|réadaptation/.test(m)) return "physiotherapy";
-  if (/معدات طبيه|معدات طبية|كرسي متحرك|سرير طبي|جهاز طبي|medical equipment|wheelchair|hospital bed|mobility aid|medical device|matériel médical|équipement médical|fauteuil roulant|lit médical|déambulateur|béquille/.test(m)) return "medical_equipment";
+  if (/معدات طبيه|معدات طبية|كرسي متحرك|سرير طبي|جهاز طبي|medical equipment|wheelchair|hospital bed|mobility aid|medical device|walking frame|rollator|crutches|oxygen concentrator|nebulizer|matériel médical|équipement médical|fauteuil roulant|lit médical|déambulateur|béquille|concentrateur d'oxygène|nébuliseur/.test(m)) return "medical_equipment";
   return null;
 }
 function specialtyLabel(value, language = "ar") {
