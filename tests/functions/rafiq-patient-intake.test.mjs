@@ -86,3 +86,14 @@ for (const [message,specialty,expected] of [
   assert.match(r.reply,expected);
  });
 }
+
+test("releases center choices when the approved catalogue becomes available later",()=>{
+ let s=processPatientIntake({message:"أريد فحص CBC في مختبر",channel:"whatsapp",now_iso:now,approved_centers:[]}).session;
+ for(const v of ["محمد","35","طرابلس"]) s=processPatientIntake({session:s,message:v,now_iso:now,approved_centers:[]}).session;
+ s=processPatientIntake({session:s,message:"CBC",now_iso:now,approved_centers:[]}).session;
+ const list=processPatientIntake({session:s,message:"هل ظهرت المراكز؟",now_iso:now,approved_centers:centers});
+ assert.equal(list.action,"choose_center");
+ assert.equal(list.center_choices.length,2);
+ const selected=processPatientIntake({session:list.session,message:"1",now_iso:now,approved_centers:centers,customer_phone:"+96170000000"});
+ assert.equal(selected.action,"manager_review_required");
+});
