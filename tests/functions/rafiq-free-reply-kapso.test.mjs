@@ -20,9 +20,9 @@ test("live Kapso reply source supports Arabic, English and French", () => {
 test("live Kapso reply source recognizes laboratory, imaging, rehabilitation and equipment terminology", () => {
   for (const term of [
     "hba1c", "nfs", "ferritin", "bilan lipidique", "urine culture",
-    "radiographie", "echographie", "mammographie", "tomodensitometrie",
+    "radiographie", "imagerie", "echographie", "mammographie", "tomodensitometrie",
     "kinésithérapie", "rééducation orthopédique", "vestibular rehabilitation",
-    "fauteuil roulant", "oxygen concentrator", "pulse oximeter", "déambulateur"
+    "fauteuil roulant", "équipements médicaux", "fournisseur de matériel médical", "oxygen concentrator", "pulse oximeter", "déambulateur"
   ]) {
     expect(source.toLowerCase()).toContain(term.toLowerCase());
   }
