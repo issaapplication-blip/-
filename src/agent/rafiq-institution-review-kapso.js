@@ -1,6 +1,6 @@
 // Source mirror of the live Kapso institution classifier used by the active WhatsApp workflow.
 // Kapso function ID: fa6e677b-d0b4-469a-8203-7488b30bd0a9
-// Live Kapso lock version: 23; keep synchronized with the deployed function.
+// Live Kapso lock version: 25; keep synchronized with the deployed function.
 // This function classifies inbound context only. The workflow sends manager notifications; this code does not send messages.
 async function handler(request, env) {
   if (request.method !== "POST") {
@@ -71,9 +71,9 @@ async function handler(request, env) {
   const invitationPattern = /دعوه للتعاون|اعلان مجاني|اعلان مجاني لمختبر|صفحه تعريفيه|التعاون مع منصه|free listing|free basic profile|partnership invitation|cooperation proposal|invitation to collaborate/i;
   const invitationExists = invitationPattern.test(prior);
   const labPattern = /مختبر|مختبرات|تحاليل|تحليل|فحص دم|laborator|laboratoire|medical lab|lab lacam|medical analysis|blood test|blood work|\bcbc\b|\bfbc\b|\bnfs\b|\bhba1c\b|\btsh\b|bilan sanguin|prise de sang|hémogramme|hemogramme|analyse de laboratoire/i;
-  const radiologyPattern = /تصوير|اشعه|رنين|طبقي|ايكو|radiolog|imaging|mri|ct scan|medical imaging|radiographie|échographie|echographie|scanner|\birm\b|\btdm\b|mammographie|doppler/i;
+  const radiologyPattern = /تصوير|اشعه|رنين|طبقي|ايكو|radiolog|imagerie|imaging|mri|ct scan|medical imaging|radiographie|échographie|echographie|scanner|\birm\b|\btdm\b|mammographie|doppler/i;
   const physioPattern = /علاج طبيعي|علاج فيزيائي|physio|physical therapy|physiotherapy|kinésithérapie|kinesitherapie|rééducation|reeducation|réadaptation|readaptation/i;
-  const equipmentPattern = /معدات طبيه|معدات|كرسي متحرك|سرير طبي|medical equipment|wheelchair|hospital bed|matériel médical|équipement médical|fauteuil roulant|déambulateur|deambulateur|concentrateur d'oxygène|concentrateur d'oxygene/i;
+  const equipmentPattern = /معدات طبيه|معدات|كرسي متحرك|سرير طبي|medical equipment|wheelchair|hospital bed|matériel médical|équipement médical|équipements médicaux|equipements medicaux|fournisseur de matériel médical|fournisseur de materiel medical|fournisseur d'équipement médical|fournisseur d'equipement medical|fauteuil roulant|déambulateur|deambulateur|concentrateur d'oxygène|concentrateur d'oxygene/i;
   const matchedTypes = [
     labPattern.test(combined) ? "laboratory" : null,
     radiologyPattern.test(combined) ? "radiology_center" : null,
@@ -98,7 +98,7 @@ async function handler(request, env) {
   const customerInformationQuestion =
     /هل يوجد لديكم|هل عندكم|عندكم مختبر|وين في مختبر|اين يوجد مختبر|أين يوجد مختبر|ابحث عن مختبر|بدي مختبر|اريد مختبر|أريد مختبر|مختبر في طرابلس|مختبرات في طرابلس|هل يوجد.*(مختبر|تصوير|اشعه|علاج فيزيائي|معدات)|where can i find|do you have.*(lab|laboratory|imaging|radiology)|i am looking for a lab|i need a lab|looking for a center|where is a laboratory|je cherche un laboratoire|je cherche un centre|je voudrais trouver|où trouver un laboratoire|ou trouver un laboratoire|avez-vous un laboratoire|avez vous un laboratoire|y a-t-il un laboratoire|je cherche une radiographie|je veux faire une prise de sang/i.test(n);
   const explicitInstitutionClaim =
-    /we are a lab|we are a laboratory|our laboratory|our lab|we are a (?:radiology|imaging|physiotherapy) center|our center|our medical center|we provide medical equipment|nous sommes un laboratoire|notre laboratoire|nous sommes un centre|notre centre médical|notre centre medical|nous souhaitons collaborer|nous voulons collaborer|nous souhaitons rejoindre rafiq|rejoindre rafiq|نحن مختبر|مختبرنا|نحن مركز|مركزنا|نرغب بالتعاون|نريد الانضمام|نحن مركز تصوير|مركز التصوير لدينا/i.test(n);
+    /we are a lab|we are a laboratory|our laboratory|our lab|we are a (?:radiology|imaging|physiotherapy) center|our center|our medical center|we provide medical equipment|we are a medical equipment supplier|our equipment company|fournisseur de matériel médical|fournisseur de materiel medical|nous sommes un fournisseur|nous sommes un laboratoire|notre laboratoire|nous sommes un centre|notre centre médical|notre centre medical|nous souhaitons collaborer|nous voulons collaborer|nous souhaitons rejoindre rafiq|rejoindre rafiq|نحن مختبر|مختبرنا|نحن مركز|مركزنا|نرغب بالتعاون|نريد الانضمام|نحن مركز تصوير|مركز التصوير لدينا/i.test(n);
   const verifiedInstitutionIdentity =
     knownInstitutionPhones.has(normalizedPhone) || knownInstitutionName ||
     Boolean(body.organization_name || body.institution_name || body.organization_type || body.institution_type);
