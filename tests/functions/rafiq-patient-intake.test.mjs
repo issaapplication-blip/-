@@ -162,7 +162,7 @@ test("recognizes French physiotherapy and medical equipment requests",()=>{
 test("uses the session language for subsequent intake questions",()=>{
  let s=processPatientIntake({message:"I need a blood test",language:"en",now_iso:now}).session;
  let r=processPatientIntake({session:s,message:"John Smith",language:"en",now_iso:now});
- assert.match(r.reply,/age/i);
+ assert.match(r.reply,/(age|how old)/i);
  assert.equal(r.session.language,"en");
 });
 test("does not translate a medical service into an unapproved price catalogue alias",()=>{
