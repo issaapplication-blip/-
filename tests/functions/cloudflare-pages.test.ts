@@ -707,15 +707,25 @@ test("RAFIQ core page translations cover manager, partner, application, director
     const entry = i18n.slice(entryStart, i18n.indexOf("\n", entryStart));
     for (const language of ["en:", "fr:", "it:", "de:", "es:"]) expect(entry, source + " " + language).toContain(language);
   }
-  for (const page of [
-    "public/admin.html", "public/agent.html", "public/allergen-safety.html",
-    "public/partner-portal.html", "public/partner-management.html",
-    "public/join-laboratory.html", "public/join-radiology.html",
-    "public/join-physiotherapy.html", "public/join-medical-equipment.html",
-    "public/medical-equipment.html", "public/radiology.html",
-    "public/physiotherapy.html", "public/index.html", "public/services.html"
-  ]) {
+  const pageCopy = [
+    ["public/admin.html", "ملف خدمة CV & Cover Letter"],
+    ["public/agent.html", "مساعد رفيق الإرشادي"],
+    ["public/allergen-safety.html", "مساعد سلامة الغذاء والحساسية"],
+    ["public/partner-portal.html", "إنشاء حساب الموظف"],
+    ["public/partner-management.html", "تسجيل اتفاق خصم للمؤسسة"],
+    ["public/join-laboratory.html", "تقديم طلب إدراج مختبر طبي"],
+    ["public/join-radiology.html", "تقديم طلب إدراج مركز أشعة وتصوير طبي"],
+    ["public/join-physiotherapy.html", "تقديم طلب إدراج مركز علاج فيزيائي"],
+    ["public/join-medical-equipment.html", "تقديم طلب إدراج جهة معدات طبية"],
+    ["public/medical-equipment.html", "بيع وتأجير المعدات الطبية"],
+    ["public/radiology.html", "مراكز الأشعة والتصوير الطبي"],
+    ["public/physiotherapy.html", "العلاج الفيزيائي وإعادة التأهيل الحركي"],
+    ["public/index.html", "المكتبة الطبية والعلمية"],
+    ["public/services.html", "دليل المراكز والخدمات الطبية المعتمدة"]
+  ];
+  for (const [page, source] of pageCopy) {
     const html = read(page);
-    expect(html, page).toContain("RAFIQ");
+    expect(html, page + " source copy").toContain(source);
+    expect(i18n, page + " translation key").toContain(JSON.stringify(source) + ": {en:");
   }
 });
