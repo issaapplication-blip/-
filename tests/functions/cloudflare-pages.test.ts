@@ -255,7 +255,7 @@ test("Lebanon regions directory localizes generated district and locality labels
 
 
 test("all six locale bundles have complete matching key coverage and synchronous language switching", () => {
-  const keys = (code: string) => new Set([...read("public/js/locales/" + code + ".js").matchAll(/^\\s*(['"])(.*?)\\1\\s*:/gm)].map(match => match[2]));
+  const keys = (code: string) => new Set([...read("public/js/locales/" + code + ".js").matchAll(/^\s*(['"])(.*?)\1\s*:/gm)].map(match => match[2]));
   const base = keys("ar");
   expect(base.size).toBe(433);
   for (const language of ["en","fr","it","de","es"]) {
