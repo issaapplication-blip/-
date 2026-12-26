@@ -1,0 +1,110 @@
+name: RAFIQ Snyk and Aikido security scans
+
+on:
+  push:
+    branches:
+      - ui-rafiq-global-header-and-s
+      - "security/**"
+  pull_request:
+    branches:
+      - ui-rafiq-global-header-and-s
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rafiq-third-party-security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    name: Check optional scanner credentials
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      snyk_configured: ${{ steps.check.outputs.snyk_configured }}
+      aikido_configured: ${{ steps.check.outputs.aikido_configured }}
+    steps:
+      - name: Check whether scanner tokens are configured
+        id: check
+        shell: bash
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          AIKIDO_CLIENT_API_KEY: ${{ secrets.AIKIDO_CLIENT_API_KEY }}
+        run: |
+          if [[ -n "$SNYK_TOKEN" ]]; then
+            echo "snyk_configured=true" >> "$GITHUB_OUTPUT"
+            echo "- Snyk: configured" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "snyk_configured=false" >> "$GITHUB_OUTPUT"
+            echo "- Snyk: not run; add repository secret SNYK_TOKEN" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ -n "$AIKIDO_CLIENT_API_KEY" ]]; then
+            echo "aikido_configured=true" >> "$GITHUB_OUTPUT"
+            echo "- Aikido: configured" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "aikido_configured=false" >> "$GITHUB_OUTPUT"
+            echo "- Aikido: not run; add repository secret AIKIDO_CLIENT_API_KEY" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  snyk:
+    name: Snyk Code and Secrets
+    needs: preflight
+    if: needs.preflight.outputs.snyk_configured == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Install pinned Snyk CLI
+        run: npm install --global snyk@1.1310.0
+      - name: Verify Snyk CLI
+        run: snyk --version
+      - name: Scan application code
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk code test --severity-threshold=high
+      - name: Scan repository for exposed secrets
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk secrets test
+
+  aikido:
+    name: Aikido SAST, SCA, IaC and Secrets
+    needs: preflight
+    if: needs.preflight.outputs.aikido_configured == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Install pinned Aikido CI client
+        run: npm install --global @aikidosec/ci-api-client@1.0.28
+      - name: Scan pull request changes
+        if: github.event_name == 'pull_request'
+        env:
+          AIKIDO_CLIENT_API_KEY: ${{ secrets.AIKIDO_CLIENT_API_KEY }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: aikido-api-client scan "$GITHUB_REPOSITORY" "$BASE_SHA" "$HEAD_SHA" --apikey "$AIKIDO_CLIENT_API_KEY"
+      - name: Scan branch or release commit
+        if: github.event_name != 'pull_request'
+        env:
+          AIKIDO_CLIENT_API_KEY: ${{ secrets.AIKIDO_CLIENT_API_KEY }}
+        run: >-
+          aikido-api-client scan-release "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          --apikey "$AIKIDO_CLIENT_API_KEY"
+          --fail-on-sast-scan
+          --fail-on-iac-scan
+          --fail-on-secrets-scan
+
