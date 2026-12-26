@@ -42,6 +42,7 @@ async function process(p,e){
  }catch(err){await e.REPLY_MAP.delete(seen);console.error(JSON.stringify({event:"rafiq_processing_failed",type:err?.name||"Error"}));}
 }
 async function advance(s,x,type,media,e){
+ if(s.status==="awaiting_customer_choice"){await chooseCenter(s,x,e);return;}
  if(s.status==="pending_manager_retry"){await report(s,e);return;}
  if(/^(إلغاء|الغاء|cancel|stop)$/i.test(x)){await e.REPLY_MAP.delete("active:"+s.customer_phone);await e.REPLY_MAP.delete("request:"+s.request_id);await send(e,s.customer_phone,"تم إلغاء الطلب. يمكنك بدء طلب جديد في أي وقت.");return;}
  if(/(كم السعر|السعر|price|how much|prix|tarif)/i.test(x)){await send(e,s.customer_phone,"لا نعلن أي سعر قبل موافقة المدير. أكمل البيانات المطلوبة أولاً.");await send(e,s.customer_phone,prompt(s));return;}
@@ -58,44 +59,4 @@ async function advance(s,x,type,media,e){
 }
 async function report(s,e){
  const cat={laboratory:"مختبرات / Laboratory",radiology:"أشعة وتصوير / Radiology",physiotherapy:"علاج فيزيائي / Physiotherapy",equipment:"معدات طبية / Medical equipment"};
- const msg=["RAFIQ | طلب جديد للمراجعة الإدارية","رقم الطلب: "+s.request_id,"الاسم الكامل: "+s.full_name,"العمر: "+s.age,"منطقة السكن: "+s.area,"الاختصاص: "+cat[s.category],"تفاصيل الخدمة: "+s.service_details,"توجد روشتة: "+(s.prescription==="yes"?"نعم":"لا"),"تفاصيل الروشتة: "+(s.prescription_type||"غير متوفر"),"صورة مرفقة: "+(s.prescription_image_received?"نعم (لم يتم تخزين الصورة)":"لا"),"رقم العميل: +"+s.customer_phone,"\nللموافقة أرسل رسالة واحدة:","APPROVE "+s.request_id,"PRICE: ...","DISCOUNT: ...","CENTER: ...","ADDRESS: ...","QR_URL: https://... (رابط صورة QR عامة)","للرفض: REJECT "+s.request_id+" ثم REASON: ..."].join("\n").slice(0,3900);
- try{await send(e,MANAGER,msg);}catch{s.status="pending_manager_retry";await e.REPLY_MAP.put("active:"+s.customer_phone,JSON.stringify(s),{expirationTtl:TTL});await send(e,s.customer_phone,"طلبك محفوظ مؤقتاً لكن تعذر إيصال التقرير للمدير. أرسل رسالة قصيرة لإعادة المحاولة. رقم الطلب: "+s.request_id);return;}
- s.status="pending_manager";await e.REPLY_MAP.put("request:"+s.request_id,JSON.stringify(s),{expirationTtl:TTL});await e.REPLY_MAP.delete("active:"+s.customer_phone);
- try{await send(e,s.customer_phone,"اكتملت بيانات طلبك وأُرسل إلى المدير. لن يصلك سعر أو مركز قبل موافقته. رقم الطلب: "+s.request_id);}catch{console.error(JSON.stringify({event:"customer_ack_failed",request_id:s.request_id}));}
-}
-async function manager(x,e){
- const a=x.match(/^(?:APPROVE|موافقة)\s+(RFQ-[A-Z0-9]{6})\b/i),r=x.match(/^(?:REJECT|رفض)\s+(RFQ-[A-Z0-9]{6})\b/i);if(!a&&!r)return;
- const id=(a||r)[1].toUpperCase(),s=parse(await e.REPLY_MAP.get("request:"+id));
- if(!s||!(s.status==="pending_manager"||(a&&s.status==="approved_delivery_pending"))){await send(e,MANAGER,"الطلب "+id+" غير موجود أو سبق اتخاذ قرار بشأنه.");return;}
- if(r){s.status="rejected";await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});await send(e,s.customer_phone,"بعد مراجعة الإدارة، لم تتم الموافقة على الطلب حالياً. تواصل مع RAFIQ: https://wa.me/96181506299");return;}
- const price=field(x,"PRICE|السعر"),discount=field(x,"DISCOUNT|الخصم"),center=field(x,"CENTER|المركز"),address=field(x,"ADDRESS|العنوان"),qr=field(x,"QR_URL|QR|رابط QR|رابط الباركود");
- let u;try{u=new URL(qr);}catch{}
- if(!price||!discount||!center||!address||!u||u.protocol!=="https:"){await send(e,MANAGER,"أكمل الموافقة برسالة واحدة: APPROVE "+id+" ثم PRICE: ... / DISCOUNT: ... / CENTER: ... / ADDRESS: ... / QR_URL: https://...");return;}
- if(s.status!=="approved_delivery_pending"){
-  let h;try{h=await fetch(u,{method:"HEAD",redirect:"follow"});}catch{}
-  if(!h?.ok||!/^image\/(png|jpeg|webp|gif)/i.test(h.headers.get("content-type")||"")){await send(e,MANAGER,"رابط QR يجب أن يعيد صورة عامة PNG/JPEG/WEBP/GIF عبر HTTPS.");return;}
-  s.status="approved_delivery_pending";s.approval={price,discount,center,address,qr_url:u.toString()};await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});
- }
- const final="تمت الموافقة على طلبك من إدارة RAFIQ.\nالسعر المعتمد: "+s.approval.price+"\nالخصم: "+s.approval.discount+"\nالمركز: "+s.approval.center+"\nالعنوان: "+s.approval.address+"\nرقم الطلب: "+id;
- try{await send(e,s.customer_phone,final);try{await image(e,s.customer_phone,s.approval.qr_url,"RAFIQ | "+s.approval.center+" | "+id);}catch{await send(e,s.customer_phone,"رابط رمز QR المعتمد: "+s.approval.qr_url);}s.status="approved";await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});await send(e,MANAGER,"تم إرسال الموافقة ورمز QR أو رابطه للعميل: "+id);}
- catch{await send(e,MANAGER,"تعذر إكمال الإرسال للطلب "+id+". أعد إرسال رسالة الموافقة بعد التأكد من نافذة WhatsApp.");}
-}
-function prompt(s){
- const d={name:"اكتب الاسم الكامل كما تود تسجيله:",age:"ما عمرك؟ اكتب العمر بالأرقام فقط:",area:"ما منطقة السكن أو البلدة:",details:s.category==="laboratory"?"اذكر أسماء الفحوصات المخبرية المطلوبة (CBC أو TSH مثلاً):":s.category==="radiology"?"ما نوع التصوير المطلوب (MRI أو CT أو X-ray أو Ultrasound)؟":s.category==="physiotherapy"?"ما نوع العلاج الفيزيائي أو التأهيل المطلوب؟":"ما المعدة الطبية المطلوبة؟ شراء أم استئجار؟",prescription:"هل توجد روشتة أو وصفة طبية؟ أجب بنعم أو لا.",prescription_type:"اكتب نوع الروشتة أو الفحص المذكور فيها. يمكنك إرفاق صورة؛ لن نخزنها أو نفسرها."};
- const en={name:"Please enter your full name:",age:"What is your age?",area:"What is your residence area or town?",details:"Describe the exact service or test required:",prescription:"Do you have a prescription? Reply yes or no.",prescription_type:"Describe the prescription or requested exam. You may attach an image; it will not be stored or interpreted."};
- const fr={name:"Veuillez indiquer votre nom complet :",age:"Quel âge avez-vous ?",area:"Quelle est votre région ou ville de résidence ?",details:"Décrivez le service ou l'examen demandé :",prescription:"Avez-vous une ordonnance ? Répondez oui ou non.",prescription_type:"Décrivez l'ordonnance ou l'examen demandé. Vous pouvez joindre une image ; elle ne sera ni stockée ni interprétée."};
- return (s.language==="fr"?fr:s.language==="en"?en:d)[s.step]||d.name;
-}
-function category(x){const t=norm(x);if(/مختبر|تحاليل|تحليل|فحص دم|\bcbc\b|\btsh\b|laborator|blood test|lab test|analyse/.test(t))return"laboratory";if(/اشعه|تصوير|رنين|طبقي|\bmri\b|\birm\b|\bct\b|x[- ]?ray|radiolog|imagerie|scanner|radiographie|ultrasound/.test(t))return"radiology";if(/علاج فيزيائي|علاج طبيعي|فيزيو|physio|physical therapy|kinesitherapie|reeducation/.test(t))return"physiotherapy";if(/معدات طبيه|معدات طبية|كرسي متحرك|سرير طبي|جهاز طبي|medical equipment|wheelchair|hospital bed|matériel médical/.test(t))return"equipment";return null;}
-function explicit(x){return /(اريد|بدي|احتاج|عايز|ارغب|طلب|احجز|حجز|need|want|looking for|book|appointment|i'd like|je veux|je cherche|j'ai besoin)/i.test(norm(x));}
-function norm(x){return String(x||"").normalize("NFKC").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/\s+/g," ").trim();}
-function language(x){if(/[\u0600-\u06FF]/.test(x||""))return"ar";if(/[àâçéèêëîïôûùüÿœæ]/i.test(x||"")||/\b(je|j'ai|nous|vous|bonjour|merci|laboratoire|ordonnance|prix|tarif)\b/i.test(x||""))return"fr";return"en";}
-function field(x,k){for(const key of k.split("|")){const m=x.match(new RegExp("(?:^|\\n)\\s*"+key+"\\s*[:：=]\\s*(.+)","i"));if(m)return m[1].trim().split(/\n/)[0].slice(0,500);}return"";}
-function fallback(l){return l==="fr"?"Votre message a été reçu. Contactez RAFIQ : https://wa.me/96181506299":l==="en"?"Your message was received. Contact RAFIQ: https://wa.me/96181506299":"وصل استفسارك. تواصل مع RAFIQ: https://wa.me/96181506299";}
-function digits(x){return String(x||"").replace(/\D/g,"");}
-function parse(x){try{return x?JSON.parse(x):null;}catch{return null;}}
-function rid(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",b=crypto.getRandomValues(new Uint8Array(6));return"RFQ-"+Array.from(b,x=>a[x%a.length]).join("");}
-async function call(e,id,b){const r=await fetch("https://api.kapso.ai/platform/v1/functions/"+id+"/invoke",{method:"POST",headers:{"content-type":"application/json","X-API-Key":e.KAPSO_API_KEY},body:JSON.stringify(b)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error("kapso_function_"+r.status);return j?.data?.response||j?.response||j?.data||j;}
-async function send(e,to,text){const r=await fetch("https://api.kapso.ai/meta/whatsapp/"+PID+"/messages",{method:"POST",headers:{"content-type":"application/json","X-API-Key":e.KAPSO_API_KEY},body:JSON.stringify({messaging_product:"whatsapp",recipient_type:"individual",to:digits(to),type:"text",text:{preview_url:false,body:text}})}),j=await r.json().catch(()=>({}));if(!r.ok||j.error||j.success===false)throw Error("whatsapp_send_"+r.status);return j;}
-async function image(e,to,link,caption){const r=await fetch("https://api.kapso.ai/meta/whatsapp/"+PID+"/messages",{method:"POST",headers:{"content-type":"application/json","X-API-Key":e.KAPSO_API_KEY},body:JSON.stringify({messaging_product:"whatsapp",recipient_type:"individual",to:digits(to),type:"image",image:{link,caption}})}),j=await r.json().catch(()=>({}));if(!r.ok||j.error||j.success===false)throw Error("whatsapp_image_"+r.status);return j;}
-async function verify(raw,sig,secret){if(!/^[a-f0-9]{64}$/i.test(sig))return false;const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]),d=new Uint8Array(await crypto.subtle.sign("HMAC",k,raw));let diff=0;for(let i=0;i<d.length;i++){const h=d[i].toString(16).padStart(2,"0");diff|=h.charCodeAt(0)^sig.toLowerCase().charCodeAt(i*2);diff|=h.charCodeAt(1)^sig.toLowerCase().charCodeAt(i*2+1);}return diff===0;}
+ const msg=["RAFIQ | طلب جديد للمراجعة الإدارية","رقم الطلب: "+s.request_id,"الاسم الكامل: "+s.full_name,"العمر: "+s.age,"منطقة السكن: "+s.area,"الاختصاص: "+cat[s.category],"تفاصيل الخدمة: "+s.service_details,"توجد روشتة: "+(s.prescription==="yes"?"نعم":"لا"),"تفاصيل الروشتة: "+(s.prescription_type||"غير متوفر"),"صورة مرفقة: "+(s.prescription_image_received?"نعم (لم يتم تخزين الصورة)":"لا"),"رقم العميل: +"+s.customer_phone,"\nللموافقة أرسل رسالة واحدة:","APPROVE "+s.request_id,"OPTIONS:","1|اسم المركز|الخصم المعتمد|السعر النهائي المعتمد|العنوان الكامل|رابط صورة QR HTTPS","2|اسم مركز آخر|الخصم المعتمد|السعر النهائي المعتمد|العنوان الكامل|رابط صورة QR HTTPS","للرفض: REJECT "+s.request_id+" ثم سبب الرفض"
