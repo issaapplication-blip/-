@@ -274,6 +274,10 @@ test("all six locale bundles have complete matching key coverage and synchronous
   expect(read("public/js/rafiq-approved-offers.js")).toContain("es: {loading:");
   expect(read("public/js/rafiq-clinical-studies.js")).toContain("es: {");
   expect(read("public/js/rafiq-research-library.js")).toContain("es: {");
+  expect(read("public/js/rafiq-navigation-assistant.js")).toContain('es:{open:"Asistente RAFIQ"');
+  expect(read("public/js/rafiq-approved-offers.js")).toContain('addEventListener("rafiq:i18n",run)');
+  expect(read("public/js/rafiq-clinical-studies.js")).toContain('addEventListener("rafiq:i18n", applyLanguage)');
+  expect(read("public/js/rafiq-research-library.js")).toContain('addEventListener("rafiq:i18n", applyLanguage)');
 });
 
 test("public language engine parses as valid JavaScript", () => {
