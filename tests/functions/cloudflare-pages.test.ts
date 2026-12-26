@@ -666,3 +666,53 @@ test("research library is accessible from the three-dot homepage menu and cached
   expect(serviceWorker).toContain('"/js/rafiq-research-library.js?v=1"');
   expect(serviceWorker).toContain('rafig-v109-20261226');
 });
+
+
+test("RAFIQ core page translations cover manager, partner, application, directory and guidance copy in all six languages", () => {
+  const i18n = read("public/i18n.js");
+  const requiredCopy = [
+    "دخول المدير",
+    "ملف خدمة CV & Cover Letter",
+    "عرض المعلّقة فقط",
+    "الملفات الحديثة",
+    "بوابة المراكز المتعاقدة",
+    "تحديث الأجهزة المرتبطة",
+    "إنشاء حساب الموظف",
+    "إشراف مدير RAFIQ على المراكز",
+    "حالة التعاقد",
+    "العروض النشطة",
+    "قراءة QR الخاص بإحالة العميل",
+    "قيمة الخدمة الفعلية قبل الخصم",
+    "تأكيد إتمام المعاملة",
+    "الاتفاقات والأسعار المعتمدة",
+    "تقديم طلب إدراج مختبر طبي",
+    "تقديم طلب إدراج مركز أشعة وتصوير طبي",
+    "تقديم طلب إدراج مركز علاج فيزيائي",
+    "تقديم طلب إدراج جهة معدات طبية",
+    "إرسال الطلب لا يعني الموافقة أو النشر. يصل الطلب إلى ملف طلبات هذا الاختصاص في لوحة إدارة RAFIQ، وتراجعه الإدارة قبل إنشاء ملف المركز. ولا يُنشر أي مركز إلا بعد التحقق واستكمال المتطلبات والعقد وتفعيل النشر من الإدارة.",
+    "استكشف معلومات الفئة",
+    "مراكز الأشعة والتصوير الطبي",
+    "العلاج الفيزيائي وإعادة التأهيل الحركي",
+    "مساعد رفيق الإرشادي",
+    "مساعد سلامة الغذاء والحساسية",
+    "هذه الأداة لا تفحص العبوات تلقائياً ولا تتحقق من الموردين، ولا تمنح شهادة بأن الطعام آمن. النتيجة تعتمد حصراً على المعلومات التي تدخلها. عند وجود حساسية شديدة أو شك في التلوث التبادلي، لا تعتمد على هذه المقارنة وحدها واطلب تأكيداً مباشراً من الجهة المسؤولة.",
+    "المكتبة الطبية والعلمية",
+    "الدراسات السريرية",
+    "البحث في الدليل",
+    "الإعلانات والعروض والخصومات"
+  ];
+  for (const source of requiredCopy) {
+    expect(i18n, source).toContain(JSON.stringify(source) + ": {en:");
+  }
+  for (const page of [
+    "public/admin.html", "public/agent.html", "public/allergen-safety.html",
+    "public/partner-portal.html", "public/partner-management.html",
+    "public/join-laboratory.html", "public/join-radiology.html",
+    "public/join-physiotherapy.html", "public/join-medical-equipment.html",
+    "public/medical-equipment.html", "public/radiology.html",
+    "public/physiotherapy.html", "public/index.html", "public/services.html"
+  ]) {
+    const html = read(page);
+    expect(html, page).toContain("RAFIQ");
+  }
+});
