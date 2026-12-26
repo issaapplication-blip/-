@@ -16,9 +16,10 @@ The existing production Worker also retains legacy secret bindings (`TELEGRAM_BO
 - Collects the customer's full name, age, residence area, requested category/service details, and prescription presence/type.
 - Retains request state in the existing Cloudflare KV with a seven-day TTL. It does not write patient requests to Supabase and does not store prescription images.
 - Sends completed request reports only to the manager WhatsApp number `+96170600157`.
-- Does not disclose prices before management approval. The manager approves up to five center options in one message; each option includes its discount, final price, full address, and a public HTTPS QR image URL. The customer chooses one approved center, then receives only that center's details and QR.
+- The manager supplies each center's base price, discount percentage, currency, full address, and manager-authorized QR image URL. The Worker calculates the final price (zero decimals for LBP, two for other currencies) and sends the calculation to the manager only.
+- The manager must send `APPROVE RFQ-...` after reviewing the calculation. Only then are the approved center options, discounts, final prices, and addresses sent to the customer. The customer chooses one center and receives only that center's QR.
 - The `/telegram-report` endpoint returns HTTP 410. The Worker makes no Telegram API calls.
-- General informational replies use the existing Kapso FAQ function. The Kapso escalation router hands customer messages to this Worker and preserves the institution-review path, preventing duplicate automatic replies from the workflow.
+- General informational replies use the existing Kapso FAQ function. The Kapso escalation router hands customer messages to this Worker and preserves the institution-review path, preventing duplicate workflow replies.
 
 ## Testing policy
 
