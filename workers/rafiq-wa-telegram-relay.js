@@ -2,7 +2,7 @@ const PID="1324609540731383",MANAGER="96170600157",TTL=604800,SEEN=86400;
 const FAQ="4c97dfc0-6981-4505-804e-49d5bfd6e6a0",REVIEW="fa6e677b-d0b4-469a-8203-7488b30bd0a9";
 export default {async fetch(req,env,ctx){
  const u=new URL(req.url);
- if(req.method==="GET"&&u.pathname==="/health")return Response.json({service:"rafiq-wa-telegram-relay",status:env.KAPSO_API_KEY&&env.KAPSO_WEBHOOK_SECRET&&env.REPLY_MAP?"ready":"needs_configuration",workflow:"whatsapp_intake_manager_approval",manager_reports:"whatsapp_only",manager_phone:"+96170600157",telegram_reporting:false,patient_data_storage:"cloudflare_kv_ttl_7_days_no_media"},{headers:{"cache-control":"no-store"}});
+ if(req.method==="GET"&&u.pathname==="/health")return Response.json({service:"rafiq-wa-telegram-relay",status:"ok"},{headers:{"cache-control":"no-store"}});
  if(u.pathname==="/telegram-report")return Response.json({ok:false,error:"telegram_reporting_disabled"},{status:410});
  if(req.method!=="POST")return new Response("method_not_allowed",{status:405});
  if(u.pathname!=="/")return new Response("not_found",{status:404});
