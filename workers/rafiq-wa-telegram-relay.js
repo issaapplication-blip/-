@@ -1,4 +1,4 @@
-const PID="1324609540731383",MANAGER="96170600157",TTL=604800,SEEN=86400;
+const PID="1324609540731383",MANAGER="96170600157",TTL=2592000,SEEN=86400;
 const FAQ="4c97dfc0-6981-4505-804e-49d5bfd6e6a0",REVIEW="fa6e677b-d0b4-469a-8203-7488b30bd0a9";
 export default {async fetch(req,env,ctx){
  const u=new URL(req.url);
@@ -15,7 +15,9 @@ export default {async fetch(req,env,ctx){
  const accepted=ps.filter(p=>(p.phone_number_id||p.conversation?.phone_number_id)===PID&&p.message?.kapso?.direction==="inbound").length;
  ctx.waitUntil(Promise.all(ps.slice(0,50).map(p=>process(p,env).catch(()=>null))));
  return Response.json({ok:true,accepted,processing:"background"});
-}};
+ },
+ async scheduled(controller,env,ctx){ctx.waitUntil(sendDueFollowups(env));}
+};
 async function process(p,e){
  if((p.phone_number_id||p.conversation?.phone_number_id)!==PID)return;
  const m=p.message||{};if(m.kapso?.direction!=="inbound")return;
@@ -27,13 +29,14 @@ async function process(p,e){
   const type=String(m.type||"text").toLowerCase(),media=m.kapso?.has_media===true||["image","document","video","audio"].includes(type);
   const lang=language(txt),name=String(c.contact_name||c.username||"").slice(0,100);
   if(phone===MANAGER){await manager(txt,e);await e.REPLY_MAP.put(seen,"done",{expirationTtl:SEEN});return;}
+  if(await captureFeedback(phone,txt,e)){await e.REPLY_MAP.put(seen,"done",{expirationTtl:SEEN});return;}
   const rawState=await e.REPLY_MAP.get("active:"+phone);
   if(rawState){const s=parse(rawState);if(s){s.last_customer_message_at=new Date().toISOString();await advance(s,txt,type,media,e);}await e.REPLY_MAP.put(seen,"done",{expirationTtl:SEEN});return;}
   const rev=await call(e,REVIEW,{direction:"inbound",message:txt,phone_number:"+"+phone,contact_name:name,message_type:type,conversation_id:String(c.id||""),source:"kapso_whatsapp_webhook"});
   if(rev?.record?.route_to_admin===true){await e.REPLY_MAP.put(seen,"done",{expirationTtl:SEEN});return;}
   const cat=category(txt);
   if(cat&&explicit(txt)){
-   const s={request_id:rid(),customer_phone:phone,language:lang,category:cat,step:"name",full_name:"",age:"",area:"",service_details:"",prescription:"",prescription_type:"",prescription_image_received:false,status:"collecting",created_at:new Date().toISOString(),last_customer_message_at:new Date().toISOString()};
+   const s={request_id:rid(),customer_phone:phone,language:lang,category:cat,step:"consent",consent:false,full_name:"",age:"",area:"",service_details:"",prescription:"",prescription_type:"",prescription_image_received:false,status:"collecting",created_at:new Date().toISOString(),last_customer_message_at:new Date().toISOString()};
    await e.REPLY_MAP.put("active:"+phone,JSON.stringify(s),{expirationTtl:TTL});await send(e,phone,prompt(s));await e.REPLY_MAP.put(seen,"done",{expirationTtl:SEEN});return;
   }
   const f=await call(e,FAQ,{message:txt||(media?"وصلني مرفق.":"")});
@@ -45,6 +48,7 @@ async function advance(s,x,type,media,e){
  if(s.status==="awaiting_customer_choice"){await chooseCenter(s,x,e);return;}
  if(s.status==="pending_manager_retry"){await report(s,e);return;}
  if(/^(إلغاء|الغاء|cancel|stop)$/i.test(x)){await e.REPLY_MAP.delete("active:"+s.customer_phone);await e.REPLY_MAP.delete("request:"+s.request_id);await send(e,s.customer_phone,"تم إلغاء الطلب. يمكنك بدء طلب جديد في أي وقت.");return;}
+ if(s.step==="consent"){if(/^(نعم|موافق|موافقة|yes|oui|agree)$/i.test(x)){s.consent=true;s.step="name";}else if(/^(لا|كلا|no|non|رفض)$/i.test(x)){await e.REPLY_MAP.delete("active:"+s.customer_phone);await send(e,s.customer_phone,"لن نجمع بيانات الطلب دون موافقتك. يمكنك التواصل مع RAFIQ عند الحاجة: https://wa.me/96181506299");return;}else{await send(e,s.customer_phone,prompt(s));return;}}
  if(/(كم السعر|السعر|price|how much|prix|tarif)/i.test(x)){await send(e,s.customer_phone,"لا نعلن أي سعر قبل موافقة المدير. أكمل البيانات المطلوبة أولاً.");await send(e,s.customer_phone,prompt(s));return;}
  if(media&&type==="image")s.prescription_image_received=true;
  if(!x&&media){await send(e,s.customer_phone,"وصلت الصورة. اكتب الإجابة المطلوبة أيضاً. لا نفسر الوصفات أو النتائج الطبية.");return;}
@@ -65,10 +69,17 @@ async function report(s,e){
  try{await send(e,s.customer_phone,"اكتملت بيانات طلبك وأُرسل إلى المدير. لن يصلك سعر أو مركز قبل موافقته. رقم الطلب: "+s.request_id);}catch{console.error(JSON.stringify({event:"customer_ack_failed",request_id:s.request_id}));}
 }
 async function manager(x,e){
- const a=x.match(/^APPROVE\s+(RFQ-[A-Z0-9]{6})\b/i),v=x.match(/^REVIEW\s+(RFQ-[A-Z0-9]{6})\b/i),r=x.match(/^(?:REJECT|رفض)\s+(RFQ-[A-Z0-9]{6})\b/i),rs=x.match(/^RESEND\s+(RFQ-[A-Z0-9]{6})\b/i);
- if(!a&&!v&&!r&&!rs)return;
- const id=(a||v||r||rs)[1].toUpperCase(),s=parse(await e.REPLY_MAP.get("request:"+id));
+ const done=x.match(/^COMPLETE\s+(RFQ-[A-Z0-9]{6})\b/i),a=x.match(/^APPROVE\s+(RFQ-[A-Z0-9]{6})\b/i),v=x.match(/^REVIEW\s+(RFQ-[A-Z0-9]{6})\b/i),r=x.match(/^(?:REJECT|رفض)\s+(RFQ-[A-Z0-9]{6})\b/i),rs=x.match(/^RESEND\s+(RFQ-[A-Z0-9]{6})\b/i);
+ if(!done&&!a&&!v&&!r&&!rs)return;
+ const id=(done||a||v||r||rs)[1].toUpperCase(),s=parse(await e.REPLY_MAP.get("request:"+id));
  if(!s){await send(e,MANAGER,"الطلب "+id+" غير موجود أو انتهت صلاحيته.");return;}
+ if(done){
+  if(s.status!=="approved"){await send(e,MANAGER,"لا يمكن تسجيل اكتمال الخدمة قبل اعتماد المركز للطلب "+id+".");return;}
+  s.status="service_completed";s.service_completed_at=new Date().toISOString();s.followup_due_at=new Date(Date.now()+72*60*60*1000).toISOString();
+  await savePatientService(s,e);await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});
+  await send(e,s.customer_phone,"سجّلنا اكتمال الخدمة عبر RAFIQ. بعد 72 ساعة سنرسل إليك رسالة قصيرة لمعرفة مدى رضاك عن الخدمة والمركز، وأي اقتراحات أو ملاحظات. يمكنك إيقاف المتابعة بكتابة STOP.");
+  await send(e,MANAGER,"تم تسجيل اكتمال الخدمة للطلب "+id+". ستُرسل متابعة الرضا بعد 72 ساعة.");return;
+ }
  if(r){
   if(!["pending_manager","awaiting_manager_confirmation","awaiting_customer_choice"].includes(s.status)){await send(e,MANAGER,"لا يمكن رفض الطلب "+id+" في حالته الحالية.");return;}
   s.status="rejected";await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});await e.REPLY_MAP.delete("active:"+s.customer_phone);
@@ -111,6 +122,38 @@ export function calculateFinalPrice(base,discount,currency){
  const amount=Math.round((base*(1-discount/100)+Number.EPSILON)*scale)/scale;
  return amount.toFixed(digits)+" "+currency;
 }
+async function patientKey(phone){const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(phone)));return "patient:"+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");}
+async function savePatientService(s,e){
+ const key=await patientKey(s.customer_phone),p=parse(await e.REPLY_MAP.get(key))||{phone:s.customer_phone,full_name:s.full_name,area:s.area,services:[],created_at:new Date().toISOString()};
+ p.full_name=s.full_name||p.full_name;p.area=s.area||p.area;p.updated_at=new Date().toISOString();
+ const record={request_id:s.request_id,category:s.category,center:s.selected_center||"",completed_at:s.service_completed_at,followup_due_at:s.followup_due_at,followup_sent_at:null,feedback_text:null,feedback_received_at:null,status:"followup_scheduled"};
+ const prior=p.services.find(x=>x.request_id===s.request_id);if(prior)Object.assign(prior,record);else p.services.push(record);
+ p.services=p.services.slice(-30);await e.REPLY_MAP.put(key,JSON.stringify(p),{expirationTtl:TTL});
+}
+async function captureFeedback(phone,text,e){
+ const key=await patientKey(phone),p=parse(await e.REPLY_MAP.get(key));if(!p?.services?.length)return false;
+ const item=p.services.filter(x=>x.status==="awaiting_feedback").sort((a,b)=>String(a.followup_sent_at).localeCompare(String(b.followup_sent_at)))[0];if(!item)return false;
+ item.feedback_text=String(text||"").slice(0,1000);item.feedback_received_at=new Date().toISOString();item.status="feedback_received";p.updated_at=new Date().toISOString();
+ await e.REPLY_MAP.put(key,JSON.stringify(p),{expirationTtl:TTL});
+ await send(e,phone,"شكراً لمشاركتك رأيك مع RAFIQ. تم تسجيل ملاحظتك لمراجعة جودة الخدمة والمركز. لن نطلب منك أي تفاصيل طبية.");
+ await send(e,MANAGER,["RAFIQ | متابعة رضا مريض","رقم الطلب: "+item.request_id,"الاختصاص: "+item.category,"المركز: "+(item.center||"غير محدد"),"رقم العميل: +"+phone,"ملاحظة/تقييم العميل: "+item.feedback_text].join("\n").slice(0,3500));return true;
+}
+async function sendDueFollowups(e){
+ let cursor,scanned=0;
+ do{
+  const page=await e.REPLY_MAP.list({prefix:"patient:",cursor,limit:100});cursor=page.cursor;
+  for(const entry of page.keys||[]){
+   const p=parse(await e.REPLY_MAP.get(entry.name));if(!p?.services)continue;let changed=false;
+   for(const item of p.services){
+    if(item.status!=="followup_scheduled"||!item.followup_due_at||Date.parse(item.followup_due_at)>Date.now())continue;
+    await send(e,p.phone,"مرحباً "+(p.full_name||"بك")+"، نتابع معك بعد الخدمة التي حصلت عليها عبر RAFIQ لدى "+(item.center||"المركز المتعاون")+". ما مدى رضاك عن الخدمة؟ هل واجهت أي مشكلة مع المركز، أو لديك اقتراح لتحسين الخدمة أو إضافة اختصاص جديد؟ اكتب تقييمك وملاحظتك باختصار. لا ترسل نتائج أو معلومات طبية.");
+    item.followup_sent_at=new Date().toISOString();item.status="awaiting_feedback";changed=true;
+   }
+   if(changed){p.updated_at=new Date().toISOString();await e.REPLY_MAP.put(entry.name,JSON.stringify(p),{expirationTtl:TTL});}
+   scanned++;
+  }
+ }while(cursor&&scanned<1000);
+}
 async function deliverChoices(s,e){
  const rows=s.options.map(o=>o.number+". "+o.center+" | الخصم المعتمد: "+o.discount_percent+"% | السعر النهائي المعتمد: "+o.final_price+" | العنوان: "+o.address);
  await send(e,s.customer_phone,"اعتمدت إدارة RAFIQ الخيارات التالية لطلبك "+s.request_id+":\n\n"+rows.join("\n\n")+"\n\nاختر المركز بإرسال رقمه فقط (1 إلى "+s.options.length+"). الأسعار والخصومات أعلاه معتمدة من الإدارة.");
@@ -129,9 +172,9 @@ async function chooseCenter(s,x,e){
  await send(e,MANAGER,"اختار العميل المركز رقم "+chosen.number+" ("+chosen.center+") للطلب "+s.request_id+". تم إرسال السعر المعتمد والعنوان ورمز QR أو رابطه.");
 }
 function prompt(s){
- const d={name:"اكتب الاسم الكامل كما تود تسجيله:",age:"ما عمرك؟ اكتب العمر بالأرقام فقط:",area:"ما منطقة السكن أو البلدة:",details:s.category==="laboratory"?"اذكر أسماء الفحوصات المخبرية المطلوبة (CBC أو TSH مثلاً):":s.category==="radiology"?"ما نوع التصوير المطلوب (MRI أو CT أو X-ray أو Ultrasound)؟":s.category==="physiotherapy"?"ما نوع العلاج الفيزيائي أو التأهيل المطلوب؟":"ما المعدة الطبية المطلوبة؟ شراء أم استئجار؟",prescription:"هل توجد روشتة أو وصفة طبية؟ أجب بنعم أو لا.",prescription_type:"اكتب نوع الروشتة أو الفحص المذكور فيها. يمكنك إرفاق صورة؛ لن نخزنها أو نفسرها."};
- const en={name:"Please enter your full name:",age:"What is your age?",area:"What is your residence area or town?",details:"Describe the exact service or test required:",prescription:"Do you have a prescription? Reply yes or no.",prescription_type:"Describe the prescription or requested exam. You may attach an image; it will not be stored or interpreted."};
- const fr={name:"Veuillez indiquer votre nom complet :",age:"Quel âge avez-vous ?",area:"Quelle est votre région ou ville de résidence ?",details:"Décrivez le service ou l'examen demandé :",prescription:"Avez-vous une ordonnance ? Répondez oui ou non.",prescription_type:"Décrivez l'ordonnance ou l'examen demandé. Vous pouvez joindre une image ; elle ne sera ni stockée ni interprétée."};
+ const d={consent:"قبل المتابعة، هل توافق على استخدام بيانات التواصل والطلب الأساسية لمتابعة الخدمة والرضا لمدة 30 يوماً، مع حذفها تلقائياً؟ أجب نعم أو لا.",name:"اكتب الاسم الكامل كما تود تسجيله:",age:"ما عمرك؟ اكتب العمر بالأرقام فقط:",area:"ما منطقة السكن أو البلدة:",details:s.category==="laboratory"?"اذكر أسماء الفحوصات المخبرية المطلوبة (CBC أو TSH مثلاً):":s.category==="radiology"?"ما نوع التصوير المطلوب (MRI أو CT أو X-ray أو Ultrasound)؟":s.category==="physiotherapy"?"ما نوع العلاج الفيزيائي أو التأهيل المطلوب؟":"ما المعدة الطبية المطلوبة؟ شراء أم استئجار؟",prescription:"هل توجد روشتة أو وصفة طبية؟ أجب بنعم أو لا.",prescription_type:"اكتب نوع الروشتة أو الفحص المذكور فيها. يمكنك إرفاق صورة؛ لن نخزنها أو نفسرها."};
+ const en={consent:"Before we continue, do you agree to use your basic contact and service-request details for service and satisfaction follow-up for 30 days, with automatic deletion? Reply yes or no.",name:"Please enter your full name:",age:"What is your age?",area:"What is your residence area or town?",details:"Describe the exact service or test required:",prescription:"Do you have a prescription? Reply yes or no.",prescription_type:"Describe the prescription or requested exam. You may attach an image; it will not be stored or interpreted."};
+ const fr={consent:"Avant de continuer, acceptez-vous l’utilisation de vos coordonnées et des informations essentielles de votre demande pour le suivi du service et de votre satisfaction pendant 30 jours, avec suppression automatique ? Répondez oui ou non.",name:"Veuillez indiquer votre nom complet :",age:"Quel âge avez-vous ?",area:"Quelle est votre région ou ville de résidence ?",details:"Décrivez le service ou l'examen demandé :",prescription:"Avez-vous une ordonnance ? Répondez oui ou non.",prescription_type:"Décrivez l'ordonnance ou l'examen demandé. Vous pouvez joindre une image ; elle ne sera ni stockée ni interprétée."};
  return (s.language==="fr"?fr:s.language==="en"?en:d)[s.step]||d.name;
 }
 export function parseAge(value){const normalized=String(value||"").trim().replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));if(!/^\d{1,3}$/.test(normalized))return null;const age=Number(normalized);return Number.isInteger(age)&&age>=0&&age<=120?age:null;}
