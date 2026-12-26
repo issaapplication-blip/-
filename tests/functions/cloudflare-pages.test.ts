@@ -45,7 +45,7 @@ test("interactive Lebanon map is linked from the homepage, included in the Pages
   expect(mapPage).toContain('title="خريطة تفاعلية للبنان من OpenStreetMap"');
   expect(mapPage).toContain('href="/regions.html"');
   expect(serviceWorker).toContain('"/map.html"');
-  expect(serviceWorker).toContain('rafig-v108-20261213');
+  expect(serviceWorker).toContain('rafig-v109-20261226');
   expect(serviceWorker).toContain('"/hospitals.html"');
 });
 
@@ -188,7 +188,7 @@ const currentPublicCopyKeys = [
 ];
 
 test("current RAFIQ homepage copy has non-empty translations in all five supported languages", () => {
-  for (const language of ["ar", "en", "fr", "it", "de"]) {
+  for (const language of ["ar", "en", "fr", "it", "de", "es"]) {
     const bundle = read(`public/js/locales/${language}.js`);
     for (const key of currentPublicCopyKeys) {
       expect(bundle).toContain(JSON.stringify(key));
@@ -214,7 +214,7 @@ const directoryPages = [
   "public/patient-care.html"
 ];
 
-test("public directory and information pages load the refreshed five-language engine", () => {
+test("public directory and information pages load the refreshed six-language engine", () => {
   const v8Pages = ["public/index.html","public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"];
   for (const path of v8Pages) expect(read(path)).toContain("/i18n.js?v=8");
   for (const path of directoryPages.filter(path => path !== "public/regions.html" && !v8Pages.includes(path))) {
@@ -223,7 +223,7 @@ test("public directory and information pages load the refreshed five-language en
   expect(read("public/regions.html")).toContain("/i18n.js?v=7");
 });
 
-test("directory, category, FAQ, guide, and CV copy has explicit English, French, Italian, and German translations", () => {
+test("directory, category, FAQ, guide, and CV copy has explicit English, French, Italian, German, and Spanish translations", () => {
   for (const source of [
     "دليل المراكز والخدمات الطبية المعتمدة",
     "منصة RAFIQ معلوماتية وإعلانية. تعرض المراكز والخدمات التي راجعتها الإدارة واعتمدت بياناتها فقط.",
@@ -239,7 +239,7 @@ test("directory, category, FAQ, guide, and CV copy has explicit English, French,
     expect(start).toBeGreaterThanOrEqual(0);
     const end = directoryI18n.indexOf("}", start);
     const translation = directoryI18n.slice(start, end);
-    for (const language of ["en", "fr", "it", "de"]) {
+    for (const language of ["en", "fr", "it", "de", "es"]) {
       expect(translation).toContain(language + ":");
     }
   }
@@ -251,6 +251,27 @@ test("Lebanon regions directory localizes generated district and locality labels
     expect(regions).toContain(language + ":{districts:");
   }
   expect(regions).toContain("document.addEventListener('rafiq:i18n',render)");
+});
+
+
+test("all six locale bundles have complete matching key coverage and synchronous language switching", () => {
+  const keys = (code: string) => new Set([...read("public/js/locales/" + code + ".js").matchAll(/^\\s*(['"])(.*?)\\1\\s*:/gm)].map(match => match[2]));
+  const base = keys("ar");
+  expect(base.size).toBe(433);
+  for (const language of ["en","fr","it","de","es"]) {
+    const translated = keys(language);
+    expect(translated.size).toBe(base.size);
+    for (const key of base) expect(translated.has(key)).toBe(true);
+  }
+  expect(directoryI18n).toContain("Promise.all(LANGS.map");
+  expect(directoryI18n).toContain("if (ready && hasCompleteBundle(code)) return run();");
+  expect(directoryI18n).toContain("observe(document.body, { childList: true, characterData: true, subtree: true })");
+  expect(read("src/index.ts")).toContain('/js/locales/es.js');
+  for (const language of ["ar","en","fr","it","de","es"]) expect(read("public/sw.js")).toContain('/js/locales/' + language + '.js?v=73');
+  expect(read("public/regions.html")).toContain("es:{districts:");
+  expect(read("public/js/rafiq-approved-offers.js")).toContain("es: {loading:");
+  expect(read("public/js/rafiq-clinical-studies.js")).toContain("es: {");
+  expect(read("public/js/rafiq-research-library.js")).toContain("es: {");
 });
 
 test("public language engine parses as valid JavaScript", () => {
@@ -268,7 +289,7 @@ test("shared language engine creates the RAFIQ topbar with left menu and right l
     expect(read(path)).toContain("/i18n.js");
   }
   expect(adminHtml).toContain('data-rafiq-internal');
-  expect(adminHtml).toContain('/i18n.js?v=8');
+  expect(adminHtml).toContain('/i18n.js?v=9');
   expect(adminHtml).toContain('<header class="topbar" aria-label="شريط RAFIQ الرئيسي"></header>');
 });
 
@@ -427,7 +448,7 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(homepage).toContain('href="https://rafiq-lebanon.pages.dev/"');
   expect(homepage).toContain('/install-app.js?v=92');
   expect(homepage).toContain('/install-pwa.js?v=92');
-  expect(serviceWorker).toContain('rafig-v108-20261213');
+  expect(serviceWorker).toContain('rafig-v109-20261226');
   expect(read("public/install-app.js")).toContain('/sw.js?v=108');
   expect(read("public/robots.txt")).toContain('Sitemap: https://rafiq-lebanon.pages.dev/sitemap.xml');
   expect(sitemap).toContain('https://rafiq-lebanon.pages.dev/');
@@ -554,7 +575,7 @@ test("ClinicalTrials page is public, Lebanon-filtered, linked, and included in t
   expect(navigation).toContain("clinical-studies.html");
   expect(serviceWorker).toContain('"/clinical-studies.html"');
   expect(serviceWorker).toContain('"/js/rafiq-clinical-studies.js"');
-  expect(serviceWorker).toContain("rafig-v108-20261213");
+  expect(serviceWorker).toContain("rafig-v109-20261226");
 });
 
 test("openFDA lookup stays in the private admin equipment file and its script is not service-worker cached", () => {
@@ -637,5 +658,5 @@ test("research library is accessible from the three-dot homepage menu and cached
   expect(homepage).toContain('<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>');
   expect(serviceWorker).toContain('"/research-library.html"');
   expect(serviceWorker).toContain('"/js/rafiq-research-library.js?v=1"');
-  expect(serviceWorker).toContain('rafig-v108-20261213');
+  expect(serviceWorker).toContain('rafig-v109-20261226');
 });
