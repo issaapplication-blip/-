@@ -27,7 +27,8 @@ const RAFIQ_I18N = (function () {
     { code: 'en', label: 'English',  flag: '🇬🇧', dir: 'ltr' },
     { code: 'fr', label: 'Français', flag: '🇫🇷', dir: 'ltr' },
     { code: 'it', label: 'Italiano', flag: '🇮🇹', dir: 'ltr' },
-    { code: 'de', label: 'Deutsch', flag: '🇩🇪', dir: 'ltr' }
+    { code: 'de', label: 'Deutsch', flag: '🇩🇪', dir: 'ltr' },
+    { code: 'es', label: 'Español', flag: '🇪🇸', dir: 'ltr' }
   ];
 
   var DEFAULT = 'ar';
@@ -163,6 +164,62 @@ const RAFIQ_I18N = (function () {
      directory model. Keys are matched against the original Arabic text so
      older pages remain compatible without changing their content structure. */
   var extraTranslations = {
+    'لوحة خدمات RAFIQ': {en:'RAFIQ Services Dashboard',fr:'Tableau des services RAFIQ',it:'Pannello dei servizi RAFIQ',de:'RAFIQ-Serviceübersicht',es:'Panel de servicios de RAFIQ'},
+    'المدير:': {en:'Manager:',fr:'Directeur :',it:'Responsabile:',de:'Leitung:',es:'Administrador:'},
+    'اتصال حي': {en:'Live connection',fr:'Connexion en direct',it:'Connessione attiva',de:'Live-Verbindung',es:'Conexión activa'},
+    'بوابة المراكز والإشراف': {en:'Partner & supervisor portal',fr:'Portail des partenaires et de supervision',it:'Portale partner e supervisione',de:'Partner- und Aufsichtsportal',es:'Portal de centros y supervisión'},
+    'التقارير': {en:'Reports',fr:'Rapports',it:'Rapporti',de:'Berichte',es:'Informes'},
+    'تثبيت لوحة المدير': {en:'Install manager dashboard',fr:'Installer le tableau de bord',it:'Installa il pannello di gestione',de:'Verwaltungsübersicht installieren',es:'Instalar panel de administración'},
+    'تحديث': {en:'Refresh',fr:'Actualiser',it:'Aggiorna',de:'Aktualisieren',es:'Actualizar'},
+    'تسجيل الخروج': {en:'Sign out',fr:'Se déconnecter',it:'Esci',de:'Abmelden',es:'Cerrar sesión'},
+    'إنشاء CV & Cover Letter': {en:'Create CV & Cover Letter',fr:'Créer un CV et une lettre de motivation',it:'Crea CV e lettera di presentazione',de:'Lebenslauf und Anschreiben erstellen',es:'Crear CV y carta de presentación'},
+    'فتح الملف الخاص بالخدمة': {en:'Open service file',fr:'Ouvrir le dossier du service',it:'Apri il fascicolo del servizio',de:'Serviceakte öffnen',es:'Abrir expediente del servicio'},
+    'تجهيز رسائل المختبرات عبر واتساب': {en:'Prepare laboratory WhatsApp messages',fr:'Préparer les messages WhatsApp des laboratoires',it:'Prepara i messaggi WhatsApp dei laboratori',de:'WhatsApp-Nachrichten für Labore vorbereiten',es:'Preparar mensajes de WhatsApp para laboratorios'},
+    'رسائل فردية باسم كل مختبر مع متابعة التواصل': {en:'Individual messages for each laboratory with communication tracking',fr:'Messages individuels pour chaque laboratoire avec suivi des échanges',it:'Messaggi individuali per ogni laboratorio con monitoraggio dei contatti',de:'Individuelle Nachrichten für jedes Labor mit Kontaktverfolgung',es:'Mensajes individuales para cada laboratorio con seguimiento'},
+    'المختبرات': {en:'Laboratories',fr:'Laboratoires',it:'Laboratori',de:'Labore',es:'Laboratorios'},
+    'مركز': {en:'centres',fr:'centres',it:'centri',de:'Zentren',es:'centros'},
+    'Medical imaging centres': {en:'Medical imaging centres',fr:'Centres d’imagerie médicale',it:'Centri di diagnostica per immagini',de:'Medizinische Bildgebungszentren',es:'Centros de diagnóstico por imágenes'},
+    'مراكز العلاج الفيزيائي': {en:'Physiotherapy centres',fr:'Centres de physiothérapie',it:'Centri di fisioterapia',de:'Physiotherapiezentren',es:'Centros de fisioterapia'},
+    'بيع وتأجير المعدات الطبية': {en:'Medical equipment sales and rental',fr:'Vente et location de matériel médical',it:'Vendita e noleggio di attrezzature mediche',de:'Verkauf und Vermietung medizinischer Geräte',es:'Venta y alquiler de equipos médicos'},
+    'طلبات انتساب المؤسسات الصحية': {en:'Healthcare institution applications',fr:'Demandes d’adhésion des établissements de santé',it:'Richieste di adesione delle strutture sanitarie',de:'Aufnahmeanträge von Gesundheitseinrichtungen',es:'Solicitudes de adhesión de centros sanitarios'},
+    'كل طلب جديد يظهر هنا مباشرة. راجع البيانات ثم اختر وضع قيد المراجعة أو الموافقة أو الرفض.': {en:'Each new application appears here. Review the details, then mark it under review, approve it, or reject it.',fr:'Chaque nouvelle demande apparaît ici. Vérifiez les informations, puis choisissez « En cours d’examen », « Approuver » ou « Refuser ».',it:'Ogni nuova richiesta appare qui. Controlla i dati, quindi seleziona in revisione, approva o rifiuta.',de:'Jeder neue Antrag erscheint hier. Prüfen Sie die Angaben und setzen Sie ihn auf „In Prüfung“, genehmigen oder lehnen Sie ihn ab.',es:'Cada nueva solicitud aparece aquí. Revise los datos y seleccione en revisión, aprobar o rechazar.'},
+    'تحديث الطلبات': {en:'Refresh applications',fr:'Actualiser les demandes',it:'Aggiorna richieste',de:'Anträge aktualisieren',es:'Actualizar solicitudes'},
+    'طلب قيد المتابعة من أصل': {en:'applications under review out of',fr:'demandes en cours sur',it:'richieste in esame su',de:'Anträge in Bearbeitung von',es:'solicitudes en seguimiento de'},
+    'لديك 1 إشعاراً غير مقروء بشأن طلبات انتساب جديدة.': {en:'You have 1 unread notification about new institution applications.',fr:'Vous avez 1 notification non lue concernant de nouvelles demandes d’établissements.',it:'Hai 1 notifica non letta relativa a nuove richieste di adesione.',de:'Sie haben 1 ungelesene Benachrichtigung zu neuen Einrichtungsanträgen.',es:'Tiene 1 notificación sin leer sobre nuevas solicitudes de centros.'},
+    'وصل طلب انتساب جديد:': {en:'A new application was received:',fr:'Une nouvelle demande a été reçue :',it:'È stata ricevuta una nuova richiesta:',de:'Ein neuer Antrag ist eingegangen:',es:'Se recibió una nueva solicitud:'},
+    'العلاج الفيزيائي': {en:'Physiotherapy',fr:'Physiothérapie',it:'Fisioterapia',de:'Physiotherapie',es:'Fisioterapia'},
+    'افتح صندوق طلبات الانتساب في لوحة المدير للمراجعة والموافقة أو الرفض.': {en:'Open the applications inbox in the manager dashboard to review, approve, or reject it.',fr:'Ouvrez la boîte de réception des demandes dans le tableau de bord pour examiner, approuver ou refuser.',it:'Apri la casella delle richieste nel pannello per esaminare, approvare o rifiutare.',de:'Öffnen Sie den Antragseingang im Verwaltungsbereich, um den Antrag zu prüfen, zu genehmigen oder abzulehnen.',es:'Abra la bandeja de solicitudes del panel para revisar, aprobar o rechazar.'},
+    'مراكز الأشعة والتصوير الطبي': {en:'Radiology and medical imaging centres',fr:'Centres de radiologie et d’imagerie médicale',it:'Centri di radiologia e diagnostica per immagini',de:'Radiologie- und Bildgebungszentren',es:'Centros de radiología e imagen médica'},
+    'جميع الخدمات': {en:'All services',fr:'Tous les services',it:'Tutti i servizi',de:'Alle Dienste',es:'Todos los servicios'},
+    'الأشعة': {en:'Radiology',fr:'Radiologie',it:'Radiologia',de:'Radiologie',es:'Radiología'},
+    'كل الحالات': {en:'All statuses',fr:'Tous les statuts',it:'Tutti gli stati',de:'Alle Status',es:'Todos los estados'},
+    'جديد': {en:'New',fr:'Nouveau',it:'Nuovo',de:'Neu',es:'Nuevo'},
+    'قيد المراجعة': {en:'Under review',fr:'En cours d’examen',it:'In revisione',de:'In Prüfung',es:'En revisión'},
+    'تمت الموافقة': {en:'Approved',fr:'Approuvé',it:'Approvato',de:'Genehmigt',es:'Aprobado'},
+    'رفض': {en:'Rejected',fr:'Refusé',it:'Rifiutato',de:'Abgelehnt',es:'Rechazado'},
+    'No partner applications have been registered yet. Laboratory, radiology, physiotherapy and medical equipment applications will appear here when submitted.': {en:'No partner applications have been registered yet. Laboratory, radiology, physiotherapy and medical equipment applications will appear here when submitted.',fr:'Aucune demande de partenaire n’a encore été enregistrée. Les demandes des laboratoires, centres de radiologie, de physiothérapie et d’équipements médicaux apparaîtront ici après leur envoi.',it:'Non è ancora stata registrata alcuna richiesta di adesione. Le richieste di laboratori, radiologia, fisioterapia e attrezzature mediche appariranno qui dopo l’invio.',de:'Es wurden noch keine Partneranträge registriert. Anträge von Laboren, Radiologie-, Physiotherapie- und Medizintechnikzentren erscheinen nach dem Absenden hier.',es:'Aún no se han registrado solicitudes de centros asociados. Las solicitudes de laboratorios, radiología, fisioterapia y equipos médicos aparecerán aquí al enviarse.'},
+    'تحديد إشعارات الانتساب كمقروءة': {en:'Mark application notifications as read',fr:'Marquer les notifications de demande comme lues',it:'Segna come lette le notifiche delle richieste',de:'Antragsbenachrichtigungen als gelesen markieren',es:'Marcar como leídas las notificaciones de solicitudes'},
+    'الأجهزة المعتمدة للمدير': {en:'Manager’s trusted devices',fr:'Appareils approuvés du directeur',it:'Dispositivi autorizzati del responsabile',de:'Freigegebene Geräte der Leitung',es:'Dispositivos autorizados del administrador'},
+    'يسمح النظام بجهازين فقط: الهاتف والكمبيوتر. اعتماد الكمبيوتر يتم من الهاتف المسجّل، ولا يُستخدم QR.': {en:'The system allows only two devices: one phone and one computer. A computer is approved from the registered phone; QR is not used.',fr:'Le système autorise uniquement deux appareils : un téléphone et un ordinateur. L’ordinateur est approuvé depuis le téléphone enregistré ; aucun QR n’est utilisé.',it:'Il sistema consente solo due dispositivi: un telefono e un computer. Il computer viene autorizzato dal telefono registrato; non si usa il QR.',de:'Das System erlaubt nur zwei Geräte: ein Telefon und einen Computer. Der Computer wird über das registrierte Telefon freigegeben; QR wird nicht verwendet.',es:'El sistema permite solo dos dispositivos: un teléfono y un ordenador. El ordenador se autoriza desde el teléfono registrado; no se utiliza QR.'},
+    'الأجهزة النشطة:': {en:'Active devices:',fr:'Appareils actifs :',it:'Dispositivi attivi:',de:'Aktive Geräte:',es:'Dispositivos activos:'},
+    'من': {en:'of',fr:'sur',it:'di',de:'von',es:'de'},
+    'آخر استخدام:': {en:'Last used:',fr:'Dernière utilisation :',it:'Ultimo utilizzo:',de:'Zuletzt verwendet:',es:'Último uso:'},
+    'هذا الجهاز': {en:'This device',fr:'Cet appareil',it:'Questo dispositivo',de:'Dieses Gerät',es:'Este dispositivo'},
+    'إلغاء الاعتماد': {en:'Revoke access',fr:'Révoquer l’accès',it:'Revoca autorizzazione',de:'Freigabe widerrufen',es:'Revocar autorización'},
+    'طلبات اعتماد جديدة': {en:'New device approval requests',fr:'Nouvelles demandes d’approbation d’appareil',it:'Nuove richieste di autorizzazione dispositivo',de:'Neue Gerätefreigabeanträge',es:'Nuevas solicitudes de autorización de dispositivos'},
+    'طلب اعتماد:': {en:'Approval request:',fr:'Demande d’approbation :',it:'Richiesta di autorizzazione:',de:'Freigabeantrag:',es:'Solicitud de autorización:'},
+    'الموافقة على الجهاز': {en:'Approve device',fr:'Approuver l’appareil',it:'Approva dispositivo',de:'Gerät genehmigen',es:'Aprobar dispositivo'},
+    'آخر تحديث:': {en:'Last updated:',fr:'Dernière mise à jour :',it:'Ultimo aggiornamento:',de:'Zuletzt aktualisiert:',es:'Última actualización:'},
+    'مؤشرات المنصة المسجّلة': {en:'Recorded platform metrics',fr:'Indicateurs enregistrés de la plateforme',it:'Metriche registrate della piattaforma',de:'Erfasste Plattformkennzahlen',es:'Métricas registradas de la plataforma'},
+    'عمليات تثبيت التطبيق المسجّلة': {en:'Recorded app installations',fr:'Installations de l’application enregistrées',it:'Installazioni registrate dell’app',de:'Erfasste App-Installationen',es:'Instalaciones registradas de la aplicación'},
+    'طلبات CV وCover Letter': {en:'CV and cover letter requests',fr:'Demandes de CV et lettres de motivation',it:'Richieste di CV e lettere di presentazione',de:'Lebenslauf- und Anschreibenanfragen',es:'Solicitudes de CV y cartas de presentación'},
+    'ملفات CV المقدّمة': {en:'Submitted CV files',fr:'Fichiers CV soumis',it:'File CV inviati',de:'Eingereichte Lebenslaufdateien',es:'Archivos de CV enviados'},
+    'عمليات تثبيت خلال 7 أيام': {en:'Installations in the last 7 days',fr:'Installations au cours des 7 derniers jours',it:'Installazioni negli ultimi 7 giorni',de:'Installationen in den letzten 7 Tagen',es:'Instalaciones en los últimos 7 días'},
+    'تثبيتات أجهزة الهاتف/اللوحي': {en:'Phone/tablet installations',fr:'Installations sur téléphone/tablette',it:'Installazioni su telefono/tablet',de:'Installationen auf Telefon/Tablet',es:'Instalaciones en teléfono/tableta'},
+    'تثبيتات أجهزة الكمبيوتر': {en:'Computer installations',fr:'Installations sur ordinateur',it:'Installazioni su computer',de:'Computerinstallationen',es:'Instalaciones en ordenador'},
+    'أجهزة مراكز مرتبطة (حد أقصى جهازان لكل مركز)': {en:'Linked centre devices (maximum two per centre)',fr:'Appareils liés aux centres (deux maximum par centre)',it:'Dispositivi collegati ai centri (massimo due per centro)',de:'Verknüpfte Zentrumsgeräte (maximal zwei je Zentrum)',es:'Dispositivos vinculados a centros (máximo dos por centro)'},
+    'تعذر تحميل تفاصيل نشاط التثبيت.': {en:'Unable to load installation activity details.',fr:'Impossible de charger les détails de l’activité d’installation.',it:'Impossibile caricare i dettagli dell’attività di installazione.',de:'Details zur Installationsaktivität konnten nicht geladen werden.',es:'No se pudieron cargar los detalles de actividad de instalación.'},
+    'تعرض المؤشرات عمليات التثبيت المسجّلة فقط، لا عدد المستخدمين الفريدين. لا تُعرض نسبة مئوية دون مقام موثوق لعدد الزوار. بيانات التثبيت والأجهزة لا تظهر إلا في لوحة الإدارة.': {en:'Metrics show recorded installations only, not unique users. No percentage is shown without a reliable visitor denominator. Installation and device data are visible only in the admin dashboard.',fr:'Les indicateurs affichent uniquement les installations enregistrées, et non les utilisateurs uniques. Aucun pourcentage n’est présenté sans dénominateur fiable du nombre de visiteurs. Les données d’installation et d’appareils ne sont visibles que dans le tableau de bord administratif.',it:'Le metriche mostrano solo le installazioni registrate, non gli utenti unici. Non viene mostrata alcuna percentuale senza un denominatore affidabile di visitatori. I dati di installazione e dei dispositivi sono visibili solo nel pannello amministrativo.',de:'Die Kennzahlen zeigen nur erfasste Installationen, nicht eindeutige Nutzer. Ohne verlässliche Besucherzahl wird kein Prozentsatz angezeigt. Installations- und Gerätedaten sind nur im Verwaltungsbereich sichtbar.',es:'Las métricas muestran solo instalaciones registradas, no usuarios únicos. No se muestra ningún porcentaje sin un denominador fiable de visitantes. Los datos de instalaciones y dispositivos solo son visibles en el panel de administración.'},
     'دليل المراكز والخدمات الطبية المعتمدة': {
       en:'Directory of approved medical centres and services',
       fr:'Annuaire des centres et services médicaux agréés',
@@ -742,7 +799,25 @@ if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
 
 /* Start automatically on every public page. */
 (function () {
-  function boot() { try { RAFIQ_I18N.start(); } catch (e) { console.error('RAFIQ i18n boot failed', e); } }
+  function boot() {
+    try {
+      RAFIQ_I18N.start().then(function () {
+        // The private manager dashboard renders many sections asynchronously.
+        // Re-translate only newly rendered dashboard content after each update.
+        if (!document.body || !document.body.hasAttribute('data-rafiq-internal') || !window.MutationObserver) return;
+        var root = document.querySelector('main') || document.body;
+        var queued = false;
+        new MutationObserver(function (records) {
+          if (queued || !records.some(function (record) { return record.addedNodes && record.addedNodes.length; })) return;
+          queued = true;
+          window.setTimeout(function () {
+            queued = false;
+            RAFIQ_I18N.apply(RAFIQ_I18N.current, { silent: true });
+          }, 0);
+        }).observe(root, { childList: true, subtree: true });
+      });
+    } catch (e) { console.error('RAFIQ i18n boot failed', e); }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
 })();
