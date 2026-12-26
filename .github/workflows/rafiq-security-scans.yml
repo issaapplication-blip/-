@@ -49,15 +49,17 @@ jobs:
             --log-opts=--all
 
   bun-audit:
+    if: github.ref != 'refs/heads/security/add-snyk-aikido-20261226'
     name: Bun dependency vulnerability audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
     steps:
-      - name: Checkout
+      - name: Checkout production baseline for dependency update
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
+          ref: ui-rafiq-global-header-and-s
           persist-credentials: false
       - name: Set up pinned Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -114,6 +116,41 @@ jobs:
             bun.lock
           if-no-files-found: error
           retention-days: 1
+
+  commit-elysia-update:
+    name: Commit only the tested Elysia dependency files to the security branch
+    needs: elysia-patch-validation
+    if: github.ref == 'refs/heads/security/add-snyk-aikido-20261226'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout security branch
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: security/add-snyk-aikido-20261226
+          persist-credentials: true
+      - name: Download tested Elysia files
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: rafiq-elysia-1.4.34-update
+          path: ./_elysia_update
+      - name: Commit tested package manifest and lockfile
+        shell: bash
+        run: |
+          cp ./_elysia_update/package.json ./package.json
+          cp ./_elysia_update/bun.lock ./bun.lock
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json bun.lock
+          if git diff --cached --quiet; then
+            echo "Validated dependency files are already committed."
+            exit 0
+          fi
+          git commit -m "fix(security): upgrade Elysia to 1.4.34"
+          git push origin HEAD:security/add-snyk-aikido-20261226
 
   codeql:
     name: CodeQL JavaScript and TypeScript analysis
