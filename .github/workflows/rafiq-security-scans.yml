@@ -66,6 +66,55 @@ jobs:
       - name: Audit dependencies in bun.lock
         run: bun audit --audit-level=high
 
+  elysia-patch-validation:
+    name: Validate Elysia 1.4.34 patch (isolated branch)
+    if: github.ref == 'refs/heads/security/add-snyk-aikido-20261226'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Set up pinned Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.10
+      - name: Update only Elysia to patched stable version
+        run: bun add elysia@1.4.34 --exact
+      - name: Verify frozen lockfile
+        run: bun install --frozen-lockfile
+      - name: Audit updated dependency tree
+        run: bun audit --audit-level=high
+      - name: Run repository tests
+        run: bun test
+      - name: Smoke-test Elysia server without external credentials
+        shell: bash
+        run: |
+          PORT=7860 HOST=127.0.0.1 bun run src/index.ts > /tmp/rafiq-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:7860/api/status > /tmp/rafiq-status.json; then
+              cat /tmp/rafiq-status.json
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/rafiq-server.log
+          exit 1
+      - name: Upload tested dependency files (no source commit)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rafiq-elysia-1.4.34-update
+          path: |
+            package.json
+            bun.lock
+          if-no-files-found: error
+          retention-days: 1
+
   codeql:
     name: CodeQL JavaScript and TypeScript analysis
     runs-on: ubuntu-latest
