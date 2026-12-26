@@ -903,7 +903,7 @@ const RAFIQ_I18N = (function () {
     get ready() { return ready; },
     get coverage() { return { expected: bundleExpectedKeys, loaded: bundleCounts }; },
     get detected() { return detected; },
-    version: '3'
+    version: '4'
   };
 })();
 
