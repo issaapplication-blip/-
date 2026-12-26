@@ -59,34 +59,58 @@ async function advance(s,x,type,media,e){
 }
 async function report(s,e){
  const cat={laboratory:"مختبرات / Laboratory",radiology:"أشعة وتصوير / Radiology",physiotherapy:"علاج فيزيائي / Physiotherapy",equipment:"معدات طبية / Medical equipment"};
- const msg=["RAFIQ | طلب جديد للمراجعة الإدارية","رقم الطلب: "+s.request_id,"الاسم الكامل: "+s.full_name,"العمر: "+s.age,"منطقة السكن: "+s.area,"الاختصاص: "+cat[s.category],"تفاصيل الخدمة: "+s.service_details,"توجد روشتة: "+(s.prescription==="yes"?"نعم":"لا"),"تفاصيل الروشتة: "+(s.prescription_type||"غير متوفر"),"صورة مرفقة: "+(s.prescription_image_received?"نعم (لم يتم تخزين الصورة)":"لا"),"رقم العميل: +"+s.customer_phone,"\nللموافقة أرسل رسالة واحدة:","APPROVE "+s.request_id,"OPTIONS:","1|اسم المركز|الخصم المعتمد|السعر النهائي المعتمد|العنوان الكامل|رابط صورة QR HTTPS","2|اسم مركز آخر|الخصم المعتمد|السعر النهائي المعتمد|العنوان الكامل|رابط صورة QR HTTPS","للرفض: REJECT "+s.request_id+" ثم سبب الرفض"].join("\n").slice(0,3900);
+ const msg=["RAFIQ | طلب جديد للمراجعة الإدارية","رقم الطلب: "+s.request_id,"الاسم الكامل: "+s.full_name,"العمر: "+s.age,"منطقة السكن: "+s.area,"الاختصاص: "+cat[s.category],"تفاصيل الخدمة: "+s.service_details,"توجد روشتة: "+(s.prescription==="yes"?"نعم":"لا"),"تفاصيل الروشتة: "+(s.prescription_type||"غير متوفر"),"صورة مرفقة: "+(s.prescription_image_received?"نعم (لم يتم تخزين الصورة)":"لا"),"رقم العميل: +"+s.customer_phone,"\nلمراجعة السعر أرسل رسالة واحدة:","REVIEW "+s.request_id,"OPTIONS:","1|اسم المركز|السعر الأساسي|نسبة الخصم|العملة USD أو LBP|العنوان الكامل|رابط صورة QR HTTPS","2|اسم مركز آخر|السعر الأساسي|نسبة الخصم|العملة USD أو LBP|العنوان الكامل|رابط صورة QR HTTPS","بعد مراجعة الحساب أرسل APPROVE "+s.request_id+" أو REJECT "+s.request_id].join("\n").slice(0,3900);
  try{await send(e,MANAGER,msg);}catch{s.status="pending_manager_retry";await e.REPLY_MAP.put("active:"+s.customer_phone,JSON.stringify(s),{expirationTtl:TTL});await send(e,s.customer_phone,"طلبك محفوظ مؤقتاً لكن تعذر إيصال التقرير للمدير. أرسل رسالة قصيرة لإعادة المحاولة. رقم الطلب: "+s.request_id);return;}
  s.status="pending_manager";await e.REPLY_MAP.put("request:"+s.request_id,JSON.stringify(s),{expirationTtl:TTL});await e.REPLY_MAP.delete("active:"+s.customer_phone);
  try{await send(e,s.customer_phone,"اكتملت بيانات طلبك وأُرسل إلى المدير. لن يصلك سعر أو مركز قبل موافقته. رقم الطلب: "+s.request_id);}catch{console.error(JSON.stringify({event:"customer_ack_failed",request_id:s.request_id}));}
 }
 async function manager(x,e){
- const a=x.match(/^(?:APPROVE|موافقة)\s+(RFQ-[A-Z0-9]{6})\b/i),r=x.match(/^(?:REJECT|رفض)\s+(RFQ-[A-Z0-9]{6})\b/i);if(!a&&!r)return;
- const id=(a||r)[1].toUpperCase(),s=parse(await e.REPLY_MAP.get("request:"+id));
- if(!s||s.status!=="pending_manager"){await send(e,MANAGER,"الطلب "+id+" غير موجود أو سبق اتخاذ قرار بشأنه.");return;}
- if(r){s.status="rejected";await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});await e.REPLY_MAP.delete("active:"+s.customer_phone);await send(e,s.customer_phone,"بعد مراجعة الإدارة، لم تتم الموافقة على الطلب حالياً. تواصل مع RAFIQ: https://wa.me/96181506299");await send(e,MANAGER,"تم تسجيل رفض الطلب "+id+".");return;}
- const section=x.split(/(?:^|\n)\s*OPTIONS\s*:\s*/i)[1]||"";
- const rows=section.split(/\r?\n/).map(z=>z.trim()).filter(Boolean),options=[];
- for(const row of rows){const p=row.split("|").map(z=>z.trim());if(p.length!==6)continue;
-  const n=Number(p[0]),center=p[1],discount=p[2],price=p[3],address=p[4],qr=p[5];let u;try{u=new URL(qr);}catch{}
-  if(!Number.isInteger(n)||n<1||!center||!discount||!price||!address||!u||u.protocol!=="https:")continue;
-  options.push({number:n,center:center.slice(0,150),discount:discount.slice(0,80),price:price.slice(0,80),address:address.slice(0,300),qr_url:u.toString()});
+ const a=x.match(/^APPROVE\s+(RFQ-[A-Z0-9]{6})\b/i),v=x.match(/^REVIEW\s+(RFQ-[A-Z0-9]{6})\b/i),r=x.match(/^(?:REJECT|رفض)\s+(RFQ-[A-Z0-9]{6})\b/i);
+ if(!a&&!v&&!r)return;
+ const id=(a||v||r)[1].toUpperCase(),s=parse(await e.REPLY_MAP.get("request:"+id));
+ if(!s){await send(e,MANAGER,"الطلب "+id+" غير موجود أو انتهت صلاحيته.");return;}
+ if(r){
+  if(!["pending_manager","awaiting_manager_confirmation","awaiting_customer_choice"].includes(s.status)){await send(e,MANAGER,"لا يمكن رفض الطلب "+id+" في حالته الحالية.");return;}
+  s.status="rejected";await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});await e.REPLY_MAP.delete("active:"+s.customer_phone);
+  await send(e,s.customer_phone,"بعد مراجعة الإدارة، لم تتم الموافقة على الطلب حالياً. تواصل مع RAFIQ: https://wa.me/96181506299");await send(e,MANAGER,"تم تسجيل رفض الطلب "+id+".");return;
  }
- if(options.length<1||options.length>5||new Set(options.map(o=>o.number)).size!==options.length){await send(e,MANAGER,"لم تُعتمد الخيارات. أرسل APPROVE "+id+" ثم OPTIONS: وبعدها سطر لكل مركز: الرقم|اسم المركز|الخصم المعتمد|السعر النهائي المعتمد|العنوان الكامل|رابط صورة QR HTTPS عام. من 1 إلى 5 مراكز.");return;}
- for(const o of options){let h;try{h=await fetch(o.qr_url,{method:"HEAD",redirect:"follow"});}catch{}
-  if(!h?.ok||!/^image\/(png|jpeg|webp|gif)/i.test(h.headers.get("content-type")||"")){await send(e,MANAGER,"تعذر التحقق من صورة QR للمركز "+o.center+" في الطلب "+id+". لم يتم إرسال الخيارات.");return;}
+ if(v){
+  if(s.status!=="pending_manager"){await send(e,MANAGER,"الطلب "+id+" ليس بانتظار مراجعة الأسعار.");return;}
+  const section=x.split(/(?:^|\n)\s*OPTIONS\s*:\s*/i)[1]||"",rows=section.split(/\r?\n/).map(z=>z.trim()).filter(Boolean),options=[];
+  for(const row of rows){
+   const p=row.split("|").map(z=>z.trim());if(p.length!==7)continue;
+   const n=Number(p[0]),center=p[1],base=Number(p[2]),discount=Number(p[3]),currency=p[4].toUpperCase(),address=p[5],qr=p[6];let u;try{u=new URL(qr);}catch{}
+   if(!Number.isInteger(n)||n<1||!center||!Number.isFinite(base)||base<=0||!Number.isFinite(discount)||discount<0||discount>100||!/^[A-Z]{3}$/.test(currency)||!address||!u||u.protocol!=="https:")continue;
+   options.push({number:n,center:center.slice(0,150),base_price:base,discount_percent:discount,currency,final_price:calculateFinalPrice(base,discount,currency),address:address.slice(0,300),qr_url:u.toString()});
+  }
+  if(options.length<1||options.length>5||new Set(options.map(o=>o.number)).size!==options.length||options.some((o,i)=>o.number!==i+1)){
+   await send(e,MANAGER,"بيانات الخيارات غير مكتملة. أرسل REVIEW "+id+" ثم OPTIONS: وبعدها سطر لكل مركز: الرقم|اسم المركز|السعر الأساسي رقم فقط|نسبة الخصم رقم من 0 إلى 100|العملة (USD أو LBP أو EUR)|العنوان الكامل|رابط صورة QR HTTPS. من 1 إلى 5 مراكز بأرقام متسلسلة.");return;
+  }
+  for(const o of options){let h;try{h=await fetch(o.qr_url,{method:"HEAD",redirect:"follow"});}catch{}
+   if(!h?.ok||!/^image\/(png|jpeg|webp|gif)/i.test(h.headers.get("content-type")||"")){await send(e,MANAGER,"تعذر التحقق من صورة QR للمركز "+o.center+" في الطلب "+id+". لم يتم اعتماد الحساب.");return;}
+  }
+  s.status="awaiting_manager_confirmation";s.options=options;s.calculated_at=new Date().toISOString();
+  await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});
+  const summary=options.map(o=>o.number+". "+o.center+" | الأساسي: "+o.base_price+" "+o.currency+" | الخصم: "+o.discount_percent+"% | النهائي المحسوب: "+o.final_price+" | "+o.address);
+  await send(e,MANAGER,"RAFIQ | مراجعة الحساب قبل إظهاره للعميل\nالطلب: "+id+"\n\n"+summary.join("\n\n")+"\n\nلم يُرسل أي سعر للعميل بعد. راجع الحساب ثم أرسل APPROVE "+id+" للموافقة النهائية أو REJECT "+id+" للرفض.");
+  return;
  }
- s.status="awaiting_customer_choice";s.options=options;s.options_approved_at=new Date().toISOString();
- await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});await e.REPLY_MAP.put("active:"+s.customer_phone,JSON.stringify(s),{expirationTtl:TTL});
- try{await deliverChoices(s,e);await send(e,MANAGER,"تم إرسال قائمة المراكز والخصومات المعتمدة للعميل لاختيار مركز واحد. الطلب: "+id);}
- catch{await send(e,MANAGER,"حُفظت الخيارات المعتمدة للطلب "+id+" لكن تعذر إرسالها للعميل. راجع محادثة WhatsApp. الطلب: "+id);}
+ if(a){
+  if(s.status!=="awaiting_manager_confirmation"){await send(e,MANAGER,"الطلب "+id+" لا يملك خيارات محسوبة بانتظار موافقتك النهائية. أرسل REVIEW أولاً.");return;}
+  s.status="awaiting_customer_choice";s.options_approved_at=new Date().toISOString();
+  await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});
+  await e.REPLY_MAP.put("active:"+s.customer_phone,JSON.stringify(s),{expirationTtl:TTL});
+  try{await deliverChoices(s,e);await send(e,MANAGER,"تم اعتماد الحساب وإرسال المراكز والخصومات والأسعار المعتمدة للعميل ليختار مركزاً واحداً. الطلب: "+id);}
+  catch{await send(e,MANAGER,"تم حفظ الموافقة للطلب "+id+" لكن تعذر إرسال قائمة المراكز للعميل. أعد المحاولة بعد مراجعة المحادثة.");}
+ }
+}
+function calculateFinalPrice(base,discount,currency){
+ const digits=currency==="LBP"?0:2,scale=10**digits;
+ const amount=Math.round((base*(1-discount/100)+Number.EPSILON)*scale)/scale;
+ return amount.toFixed(digits)+" "+currency;
 }
 async function deliverChoices(s,e){
- const rows=s.options.map(o=>o.number+". "+o.center+" | الخصم: "+o.discount+" | السعر المعتمد: "+o.price+" | العنوان: "+o.address);
+ const rows=s.options.map(o=>o.number+". "+o.center+" | الخصم المعتمد: "+o.discount_percent+"% | السعر النهائي المعتمد: "+o.final_price+" | العنوان: "+o.address);
  await send(e,s.customer_phone,"اعتمدت إدارة RAFIQ الخيارات التالية لطلبك "+s.request_id+":\n\n"+rows.join("\n\n")+"\n\nاختر المركز بإرسال رقمه فقط (1 إلى "+s.options.length+"). الأسعار والخصومات أعلاه معتمدة من الإدارة.");
 }
 async function chooseCenter(s,x,e){
@@ -95,7 +119,7 @@ async function chooseCenter(s,x,e){
  let chosen=null;if(/^\d{1,2}$/.test(t))chosen=s.options.find(o=>o.number===Number(t));
  if(!chosen)chosen=s.options.find(o=>o.center.toLowerCase()===t.toLowerCase());
  if(!chosen){await deliverChoices(s,e);return;}
- const msg="تم اختيار المركز المعتمد لطلبك "+s.request_id+":\n"+chosen.center+"\nالسعر النهائي المعتمد: "+chosen.price+"\nالخصم المعتمد: "+chosen.discount+"\nالعنوان الكامل: "+chosen.address+"\nأرفقنا رمز QR المعتمد من المركز. تحقق من اسم المركز والعنوان قبل الدفع.";
+ const msg="تم اختيار المركز المعتمد لطلبك "+s.request_id+":\n"+chosen.center+"\nالسعر النهائي المعتمد: "+chosen.final_price+"\nالخصم المعتمد: "+chosen.discount_percent+"%"+"\nالعنوان الكامل: "+chosen.address+"\nأرفقنا رمز QR المعتمد من المركز. تحقق من اسم المركز والعنوان قبل الدفع.";
  await send(e,s.customer_phone,msg);
  try{await image(e,s.customer_phone,chosen.qr_url,"RAFIQ | "+chosen.center+" | "+s.request_id);}catch{await send(e,s.customer_phone,"تعذر عرض صورة QR كمرفق. رابط QR المعتمد: "+chosen.qr_url);}
  s.status="approved";s.selected_option=chosen.number;s.selected_center=chosen.center;s.selected_at=new Date().toISOString();
