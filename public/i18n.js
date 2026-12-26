@@ -419,7 +419,7 @@ const RAFIQ_I18N = (function () {
         changed = true;
       }
     });
-    var countMatch = normalized.match(/^(\\d+)\\s*طلب قيد المتابعة من أصل\\s*(\\d+)$/);
+    var countMatch = normalized.match(/^(\d+)\s*طلب قيد المتابعة من أصل\s*(\d+)$/);
     if (countMatch) {
       var countLabels = {
         en: countMatch[1] + ' applications under review out of ' + countMatch[2],
