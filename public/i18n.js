@@ -405,6 +405,7 @@ const RAFIQ_I18N = (function () {
 
   if (extraTranslations['واتساب الإدارة']) extraTranslations['واتساب الإدارة'].es = 'WhatsApp de la administración';
 
+  if (extraTranslations['WhatsApp الإدارة']) extraTranslations['WhatsApp الإدارة'].es = 'WhatsApp de la administración';
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
