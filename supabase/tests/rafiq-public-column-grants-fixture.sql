@@ -204,7 +204,7 @@ CREATE POLICY rafiq_offers_public_read ON public.rafiq_partner_offers FOR SELECT
       SELECT 1 FROM public.rafiq_partners p
       WHERE p.id=partner_id AND p.contract_status='active' AND p.publication_status='published'
     ));
-CREATE POLICY pharmacies_public_read ON public.rafiq_pharmacies FOR SELECT TO anon,authenticated
+CREATE POLICY "Public can read published verified RAFIQ pharmacies" ON public.rafiq_pharmacies FOR SELECT TO anon,authenticated
   USING (verification_status='verified' AND publication_status='published');
 CREATE POLICY "Public can read verified marketed RAFIQ medication catalog" ON public.rafiq_medication_catalog FOR SELECT TO anon,authenticated
   USING (publication_status='published' AND market_status='marketed'
