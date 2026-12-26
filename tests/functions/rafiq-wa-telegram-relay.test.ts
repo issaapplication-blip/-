@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { calculateFinalPrice } from "../../workers/rafiq-wa-telegram-relay.js";
+import { calculateFinalPrice, category, explicit } from "../../workers/rafiq-wa-telegram-relay.js";
 
 const source = readFileSync(
   resolve(import.meta.dir, "../../workers/rafiq-wa-telegram-relay.js"),
@@ -58,6 +58,16 @@ test("Worker calculates final center prices from manager-provided base price and
   expect(source).toContain("awaiting_manager_confirmation");
 });
 
+
+
+test("Arabic, English, and French service requests are classified into the four approved categories", () => {
+  expect(category("أريد تصوير MRI في طرابلس")).toBe("radiology");
+  expect(category("I need a CBC blood test")).toBe("laboratory");
+  expect(category("بدي علاج فيزيائي في طرابلس")).toBe("physiotherapy");
+  expect(category("Je cherche du matériel médical")).toBe("equipment");
+  expect(explicit("I need an MRI")).toBe(true);
+  expect(explicit("Je cherche une analyse de sang")).toBe(true);
+});
 
 test("Final price calculation applies discounts and currency precision", () => {
   expect(calculateFinalPrice(100, 15, "USD")).toBe("85.00 USD");
