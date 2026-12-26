@@ -194,6 +194,8 @@ CREATE POLICY rafiq_partner_ads_public_read ON public.rafiq_partner_ads FOR SELE
       WHERE p.id=partner_id AND p.category=rafiq_partner_ads.category
         AND p.contract_status='active' AND p.publication_status='published'
     )));
+CREATE POLICY rafiq_partner_ads_admin_all ON public.rafiq_partner_ads FOR ALL TO authenticated
+  USING (public.is_admin()) WITH CHECK (public.is_admin());
 CREATE POLICY rafiq_offers_public_read ON public.rafiq_partner_offers FOR SELECT TO anon,authenticated
   USING (is_active AND (starts_at IS NULL OR starts_at<=now())
     AND (ends_at IS NULL OR ends_at>=now())
@@ -206,6 +208,8 @@ CREATE POLICY pharmacies_public_read ON public.rafiq_pharmacies FOR SELECT TO an
 CREATE POLICY "Public can read verified marketed RAFIQ medication catalog" ON public.rafiq_medication_catalog FOR SELECT TO anon,authenticated
   USING (publication_status='published' AND market_status='marketed'
     AND registration_verified_at IS NOT NULL AND nullif(btrim(registration_number),'') IS NOT NULL);
+CREATE POLICY "Admins can review published marketed RAFIQ medication catalog" ON public.rafiq_medication_catalog FOR SELECT TO authenticated
+  USING (public.is_admin() AND publication_status='published' AND market_status='marketed');
 CREATE POLICY "Public can read approved current verified RAFIQ availability" ON public.rafiq_pharmacy_availability_reports FOR SELECT TO anon,authenticated
   USING (approval_status='approved' AND valid_until>now()
     AND EXISTS (
