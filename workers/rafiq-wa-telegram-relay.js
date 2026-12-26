@@ -89,12 +89,15 @@ async function manager(x,e){
   for(const o of options){let h;try{h=await fetch(o.qr_url,{method:"HEAD",redirect:"follow"});}catch{}
    if(!h?.ok||!/^image\/(png|jpeg|webp|gif)/i.test(h.headers.get("content-type")||"")){await send(e,MANAGER,"تعذر التحقق من صورة QR للمركز "+o.center+" في الطلب "+id+". لم يتم اعتماد الحساب.");return;}
   }
-  s.status="awaiting_manager_confirmation";s.options=options;s.calculated_at=new Date().toISOString();
+  s.status="pending_manager";s.options=options;s.calculated_at=new Date().toISOString();
   await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});
   const summary=options.map(o=>o.number+". "+o.center+" | الأساسي: "+o.base_price+" "+o.currency+" | الخصم: "+o.discount_percent+"% | النهائي المحسوب: "+o.final_price+" | "+o.address);
-  await send(e,MANAGER,"RAFIQ | مراجعة الحساب قبل إظهاره للعميل\nالطلب: "+id+"\n\n"+summary.join("\n\n")+"\n\nلم يُرسل أي سعر للعميل بعد. راجع الحساب ثم أرسل APPROVE "+id+" للموافقة النهائية أو REJECT "+id+" للرفض.");
+  try{await send(e,MANAGER,"RAFIQ | مراجعة الحساب قبل إظهاره للعميل\nالطلب: "+id+"\n\n"+summary.join("\n\n")+"\n\nلم يُرسل أي سعر للعميل بعد. راجع الحساب ثم أرسل APPROVE "+id+" للموافقة النهائية أو REJECT "+id+" للرفض.");}catch{return;}
+  s.status="awaiting_manager_confirmation";await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});
   return;
  }
+ const rs=x.match(/^RESEND\\s+(RFQ-[A-Z0-9]{6})\\b/i);
+ if(rs&&s.status==="awaiting_customer_choice"){await deliverChoices(s,e);await send(e,MANAGER,"أُعيد إرسال خيارات المركز للعميل: "+id);return;}
  if(a){
   if(s.status!=="awaiting_manager_confirmation"){await send(e,MANAGER,"الطلب "+id+" لا يملك خيارات محسوبة بانتظار موافقتك النهائية. أرسل REVIEW أولاً.");return;}
   s.status="awaiting_customer_choice";s.options_approved_at=new Date().toISOString();
