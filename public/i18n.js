@@ -401,10 +401,36 @@ const RAFIQ_I18N = (function () {
   function translateSource(text, lang) {
     var normalized = normalizeSource(text);
     if (!normalized) return null;
+    var targetLang = lang || current;
     var direct = extraTranslations[normalized];
-    if (direct && direct[lang || current]) return direct[lang || current];
+    if (direct && direct[targetLang]) return direct[targetLang];
     var key = sourceToKey[normalized];
-    return key ? translate(key, lang) : null;
+    if (key) return translate(key, targetLang);
+
+    // Translate known phrases inside dynamic notices that also contain
+    // names, counts, dates, or other runtime values.
+    var partial = normalized;
+    var changed = false;
+    Object.keys(extraTranslations).sort(function (a, b) { return b.length - a.length; }).forEach(function (source) {
+      if (source.length < 5 || partial.indexOf(source) === -1) return;
+      var translated = extraTranslations[source] && extraTranslations[source][targetLang];
+      if (translated) {
+        partial = partial.split(source).join(translated);
+        changed = true;
+      }
+    });
+    var countMatch = normalized.match(/^(\\d+)\\s*طلب قيد المتابعة من أصل\\s*(\\d+)$/);
+    if (countMatch) {
+      var countLabels = {
+        en: countMatch[1] + ' applications under review out of ' + countMatch[2],
+        fr: countMatch[1] + ' demandes en cours sur ' + countMatch[2],
+        it: countMatch[1] + ' richieste in esame su ' + countMatch[2],
+        de: countMatch[1] + ' Anträge in Bearbeitung von ' + countMatch[2],
+        es: countMatch[1] + ' solicitudes en revisión de ' + countMatch[2]
+      };
+      if (countLabels[targetLang]) return countLabels[targetLang];
+    }
+    return changed ? partial : null;
   }
 
   function translateLegacyPage(lang) {
