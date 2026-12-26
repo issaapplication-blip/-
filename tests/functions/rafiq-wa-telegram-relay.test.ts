@@ -49,12 +49,20 @@ test("Manager reporting is restricted to the configured WhatsApp manager number"
   expect(source).toContain('if(u.pathname==="/telegram-report")return Response.json({ok:false,error:"telegram_reporting_disabled"},{status:410})');
 });
 
-test("No price is disclosed until the manager approves center options", () => {
-  expect(source).toContain("لا نعلن أي سعر قبل موافقة المدير");
-  expect(source).toContain("async function manager(x,e)");
+test("Worker calculates final center prices from manager-provided base price and discount", () => {
+  expect(source).toContain("function calculateFinalPrice(base,discount,currency)");
+  expect(source).toContain("base*(1-discount/100)");
+  expect(source).toContain('currency==="LBP"?0:2');
+  expect(source).toContain("final_price:calculateFinalPrice(base,discount,currency)");
+  expect(source).toContain("awaiting_manager_confirmation");
+});
+
+test("No price or center options reach the customer before final manager approval", () => {
+  expect(source).toContain("REVIEW "+ " +id");
+  expect(source).toContain("APPROVE "+ " +id");
   expect(source).toContain('s.status="awaiting_customer_choice"');
-  expect(source).toContain("الخصم المعتمد");
-  expect(source).toContain("السعر النهائي المعتمد");
+  expect(source).toContain("النهائي المحسوب");
+  expect(source).toContain("لا نعلن أي سعر قبل موافقة المدير");
 });
 
 test("Customer selects one manager-approved center and receives its approved details and QR", () => {
@@ -62,6 +70,7 @@ test("Customer selects one manager-approved center and receives its approved det
   expect(source).toContain("s.options.find(o=>o.number===Number(t))");
   expect(source).toContain("s.selected_center=chosen.center");
   expect(source).toContain("chosen.address");
+  expect(source).toContain("chosen.final_price");
   expect(source).toContain("chosen.qr_url");
   expect(source).toContain('await image(e,s.customer_phone,chosen.qr_url');
 });
@@ -70,8 +79,9 @@ test("QR options must be HTTPS image URLs and manager-only approved", () => {
   expect(source).toContain('u.protocol!=="https:"');
   expect(source).toContain("method:\"HEAD\"");
   expect(source).toContain("/^image\\/(png|jpeg|webp|gif)/i");
-  expect(source).toContain("APPROVE");
+  expect(source).toContain("REVIEW");
   expect(source).toContain("OPTIONS");
+  expect(source).toContain("APPROVE");
 });
 
 test("No external WhatsApp or Telegram message is sent by tests", () => {
