@@ -58,8 +58,8 @@ test("Worker calculates final center prices from manager-provided base price and
 });
 
 test("No price or center options reach the customer before final manager approval", () => {
-  expect(source).toContain("REVIEW "+ " +id");
-  expect(source).toContain("APPROVE "+ " +id");
+  expect(source).toContain('"REVIEW "+id');
+  expect(source).toContain('"APPROVE "+id');
   expect(source).toContain('s.status="awaiting_customer_choice"');
   expect(source).toContain("النهائي المحسوب");
   expect(source).toContain("لا نعلن أي سعر قبل موافقة المدير");
