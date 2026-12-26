@@ -78,7 +78,7 @@ jobs:
   aikido:
     name: Aikido SAST, SCA, IaC and Secrets
     needs: preflight
-    if: needs.preflight.outputs.aikido_configured == 'true' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/ui-rafiq-global-header-and-s')
+    if: needs.preflight.outputs.aikido_configured == 'true' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/ui-rafiq-global-header-and-s' || startsWith(github.ref, 'refs/heads/security/'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
