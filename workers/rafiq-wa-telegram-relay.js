@@ -69,7 +69,7 @@ async function manager(x,e){
  if(r){s.status="rejected";await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});await send(e,s.customer_phone,"بعد مراجعة الإدارة، لم تتم الموافقة على الطلب حالياً. تواصل مع RAFIQ: https://wa.me/96181506299");return;}
  const price=field(x,"PRICE|السعر"),discount=field(x,"DISCOUNT|الخصم"),center=field(x,"CENTER|المركز"),address=field(x,"ADDRESS|العنوان"),qr=field(x,"QR_URL|QR|رابط QR|رابط الباركود");
  let u;try{u=new URL(qr);}catch{}
- if(!price||!discount||!center||!address||!u||u.protocol!=="https:"){await send(e,MANAGER,"أكمل الموافقة برسالة واحدة: APPROVE "+id ثم "PRICE: ... / DISCOUNT: ... / CENTER: ... / ADDRESS: ... / QR_URL: https://...");return;}
+ if(!price||!discount||!center||!address||!u||u.protocol!=="https:"){await send(e,MANAGER,"أكمل الموافقة برسالة واحدة: APPROVE "+id+" ثم PRICE: ... / DISCOUNT: ... / CENTER: ... / ADDRESS: ... / QR_URL: https://...");return;}
  if(s.status!=="approved_delivery_pending"){
   let h;try{h=await fetch(u,{method:"HEAD",redirect:"follow"});}catch{}
   if(!h?.ok||!/^image\/(png|jpeg|webp|gif)/i.test(h.headers.get("content-type")||"")){await send(e,MANAGER,"رابط QR يجب أن يعيد صورة عامة PNG/JPEG/WEBP/GIF عبر HTTPS.");return;}
