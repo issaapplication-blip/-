@@ -14,6 +14,8 @@ test("Worker requires the live Kapso API, webhook signature, and existing KV bin
   expect(source).toContain("env.REPLY_MAP");
   expect(source).toContain('status:env.KAPSO_API_KEY&&env.KAPSO_WEBHOOK_SECRET&&env.REPLY_MAP?"ready":"needs_configuration"');
   expect(source).not.toContain("env.TELEGRAM_BOT_TOKEN");
+  expect(source).toContain('status:"ok"');
+  expect(source).not.toContain('manager_phone:"+96170600157"');
 });
 
 test("Webhook signature is verified against the raw body before JSON parsing", () => {
