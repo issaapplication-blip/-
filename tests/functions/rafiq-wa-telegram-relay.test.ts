@@ -111,6 +111,7 @@ test("QR options must be HTTPS image URLs and manager-only approved", () => {
   expect(source).toContain("REVIEW");
   expect(source).toContain("OPTIONS");
   expect(source).toContain("APPROVE");
+  expect(source).toContain("RESEND");
 });
 
 test("No external WhatsApp or Telegram message is sent by tests", () => {
