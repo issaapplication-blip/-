@@ -28,7 +28,9 @@ CREATE TABLE public.profiles (
 );
 INSERT INTO public.profiles (id, role, status, display_name) VALUES
   ('90000000-0000-4000-8000-000000000001','family','active','Owner test account'),
-  ('90000000-0000-4000-8000-000000000002','family','active','Other test account');
+  ('90000000-0000-4000-8000-000000000002','family','active','Other test account'),
+  ('90000000-0000-4000-8000-000000000003','admin','active','Admin test account'),
+  ('90000000-0000-4000-8000-000000000004','partner','active','Partner test account');
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, UPDATE ON public.profiles TO authenticated;
 CREATE POLICY profiles_select_own ON public.profiles FOR SELECT TO authenticated
@@ -50,6 +52,16 @@ CREATE POLICY profiles_update_safe ON public.profiles FOR UPDATE TO authenticate
     AND status=(SELECT public.current_app_status())
   );
 
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $function$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE id=(SELECT auth.uid()) AND role='admin' AND status='active'
+  )
+$function$;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
+
 CREATE TABLE public.rafiq_partners (
   id uuid PRIMARY KEY, category text NOT NULL, name text NOT NULL,
   description text, region text, address text, public_phone text,
@@ -62,6 +74,22 @@ CREATE TABLE public.rafiq_partners (
   created_by uuid, created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(), slug text
 );
+
+CREATE TABLE public.rafiq_partner_users (
+  user_id uuid NOT NULL, partner_id uuid NOT NULL, is_active boolean NOT NULL DEFAULT true,
+  PRIMARY KEY (user_id,partner_id)
+);
+CREATE SCHEMA private;
+CREATE OR REPLACE FUNCTION private.is_partner_user(p_partner_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $function$
+  SELECT EXISTS (
+    SELECT 1 FROM public.rafiq_partner_users pu
+    WHERE pu.partner_id=p_partner_id AND pu.user_id=(SELECT auth.uid()) AND pu.is_active
+  )
+$function$;
+GRANT USAGE ON SCHEMA private TO authenticated;
+GRANT EXECUTE ON FUNCTION private.is_partner_user(uuid) TO authenticated;
 
 CREATE TABLE public.rafiq_partner_ads (
   id uuid PRIMARY KEY, partner_id uuid, category text NOT NULL,
@@ -112,13 +140,36 @@ CREATE TABLE public.rafiq_gsdp_warehouses (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-GRANT ALL ON TABLE public.rafiq_partners, public.rafiq_partner_ads,
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.rafiq_partners, public.rafiq_partner_users, public.rafiq_partner_ads,
   public.rafiq_partner_offers, public.rafiq_pharmacies,
-  public.rafiq_pharmacy_availability_reports, public.rafiq_gsdp_warehouses
-  TO anon, authenticated;
-GRANT ALL ON TABLE public.rafiq_medication_catalog TO authenticated;
-GRANT SELECT (id, publication_status, market_status, registration_verified_at, registration_number)
-  ON TABLE public.rafiq_medication_catalog TO anon;
+  public.rafiq_pharmacy_availability_reports, public.rafiq_gsdp_warehouses,
+  public.rafiq_medication_catalog TO authenticated;
+
+GRANT SELECT (
+  id,category,name,description,region,address,public_phone,public_whatsapp,website,
+  services,logo_url,contract_status,publication_status
+) ON TABLE public.rafiq_partners TO anon;
+GRANT SELECT (
+  id,partner_id,category,advertiser_name,title,description,image_url,contact_phone,
+  contact_whatsapp,website_url,starts_at,ends_at,status,created_at
+) ON TABLE public.rafiq_partner_ads TO anon;
+GRANT SELECT (
+  partner_id,title,service_label,agreed_discount_percent,customer_discount_percent,
+  currency,terms,price_details,starts_at,ends_at,is_active
+) ON TABLE public.rafiq_partner_offers TO anon;
+GRANT SELECT (
+  id,name,governorate,district,locality,address,public_phone,verification_status,publication_status
+) ON TABLE public.rafiq_pharmacies TO anon;
+GRANT SELECT (
+  id,pharmacy_id,medication_id,status,report_channel,approval_status,reported_at,valid_until
+) ON TABLE public.rafiq_pharmacy_availability_reports TO anon;
+GRANT SELECT (
+  company_name,facility_address,certification_date,certification_expires_on,publication_status
+) ON TABLE public.rafiq_gsdp_warehouses TO anon;
+GRANT SELECT (
+  id,publication_status,market_status,registration_verified_at,registration_number
+) ON TABLE public.rafiq_medication_catalog TO anon;
 
 ALTER TABLE public.rafiq_partners ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.rafiq_partner_ads ENABLE ROW LEVEL SECURITY;
@@ -128,9 +179,14 @@ ALTER TABLE public.rafiq_medication_catalog ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.rafiq_pharmacy_availability_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.rafiq_gsdp_warehouses ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY partners_public_read ON public.rafiq_partners FOR SELECT TO anon
+CREATE POLICY rafiq_partners_public_read ON public.rafiq_partners FOR SELECT TO anon,authenticated
   USING (contract_status='active' AND publication_status='published');
-CREATE POLICY ads_public_read ON public.rafiq_partner_ads FOR SELECT TO anon
+CREATE POLICY rafiq_partners_staff_read ON public.rafiq_partners FOR SELECT TO authenticated
+  USING (private.is_partner_user(id));
+CREATE POLICY rafiq_partners_admin_all ON public.rafiq_partners FOR ALL TO authenticated
+  USING (public.is_admin()) WITH CHECK (public.is_admin());
+
+CREATE POLICY rafiq_partner_ads_public_read ON public.rafiq_partner_ads FOR SELECT TO anon,authenticated
   USING (status='approved' AND (starts_at IS NULL OR starts_at<=now())
     AND (ends_at IS NULL OR ends_at>=now())
     AND (partner_id IS NULL OR EXISTS (
@@ -138,19 +194,19 @@ CREATE POLICY ads_public_read ON public.rafiq_partner_ads FOR SELECT TO anon
       WHERE p.id=partner_id AND p.category=rafiq_partner_ads.category
         AND p.contract_status='active' AND p.publication_status='published'
     )));
-CREATE POLICY offers_public_read ON public.rafiq_partner_offers FOR SELECT TO anon
+CREATE POLICY rafiq_offers_public_read ON public.rafiq_partner_offers FOR SELECT TO anon,authenticated
   USING (is_active AND (starts_at IS NULL OR starts_at<=now())
     AND (ends_at IS NULL OR ends_at>=now())
     AND EXISTS (
       SELECT 1 FROM public.rafiq_partners p
       WHERE p.id=partner_id AND p.contract_status='active' AND p.publication_status='published'
     ));
-CREATE POLICY pharmacies_public_read ON public.rafiq_pharmacies FOR SELECT TO anon
+CREATE POLICY pharmacies_public_read ON public.rafiq_pharmacies FOR SELECT TO anon,authenticated
   USING (verification_status='verified' AND publication_status='published');
-CREATE POLICY medications_public_read ON public.rafiq_medication_catalog FOR SELECT TO anon
+CREATE POLICY "Public can read verified marketed RAFIQ medication catalog" ON public.rafiq_medication_catalog FOR SELECT TO anon,authenticated
   USING (publication_status='published' AND market_status='marketed'
     AND registration_verified_at IS NOT NULL AND nullif(btrim(registration_number),'') IS NOT NULL);
-CREATE POLICY availability_public_read ON public.rafiq_pharmacy_availability_reports FOR SELECT TO anon
+CREATE POLICY "Public can read approved current verified RAFIQ availability" ON public.rafiq_pharmacy_availability_reports FOR SELECT TO anon,authenticated
   USING (approval_status='approved' AND valid_until>now()
     AND EXISTS (
       SELECT 1 FROM public.rafiq_pharmacies p
@@ -162,7 +218,7 @@ CREATE POLICY availability_public_read ON public.rafiq_pharmacy_availability_rep
         AND m.market_status='marketed' AND m.registration_verified_at IS NOT NULL
         AND nullif(btrim(m.registration_number),'') IS NOT NULL
     ));
-CREATE POLICY warehouses_public_read ON public.rafiq_gsdp_warehouses FOR SELECT TO anon
+CREATE POLICY "Public can read current published GSDP warehouses" ON public.rafiq_gsdp_warehouses FOR SELECT TO anon,authenticated
   USING (publication_status='published' AND certification_expires_on>=CURRENT_DATE);
 
 INSERT INTO public.rafiq_partners (
@@ -173,7 +229,12 @@ INSERT INTO public.rafiq_partners (
   ('20000000-0000-4000-8000-000000000001','laboratory','Published Test Partner','Public description','North','Public address','111','222','https://example.test',ARRAY['Lab'],
    'active','published','Private Billing Contact','billing@example.invalid','333','weekly','15:00','Asia/Beirut','10000000-0000-4000-8000-000000000001','published-test'),
   ('20000000-0000-4000-8000-000000000002','laboratory','Draft Test Partner','Private draft','North','Private address',null,null,null,ARRAY[]::text[],
-   'pending','draft','Draft Contact','draft@example.invalid','444','monthly','16:00','Asia/Beirut','10000000-0000-4000-8000-000000000002','draft-test');
+   'pending','draft','Draft Contact','draft@example.invalid','444','monthly','16:00','Asia/Beirut','10000000-0000-4000-8000-000000000002','draft-test'),
+  ('20000000-0000-4000-8000-000000000003','radiology_center','Second Published Partner','Public description','South','Public address 2','444','555','https://example2.test',ARRAY['Imaging'],
+   'active','published','Second Private Billing','second-billing@example.invalid','666','monthly','16:00','Asia/Beirut','10000000-0000-4000-8000-000000000003','second-published');
+
+INSERT INTO public.rafiq_partner_users(user_id,partner_id,is_active)
+VALUES ('90000000-0000-4000-8000-000000000004','20000000-0000-4000-8000-000000000001',true);
 
 INSERT INTO public.rafiq_partner_ads (
   id,partner_id,category,advertiser_name,title,description,image_url,contact_phone,
@@ -189,7 +250,11 @@ INSERT INTO public.rafiq_partner_offers (
   ('40000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001',
    'Public Offer','Lab service',25,10,17.5,'USD','Public terms','Public price details',
    now()-interval '1 day',now()+interval '1 day',true,
-   '10000000-0000-4000-8000-000000000001',now(),'10000000-0000-4000-8000-000000000001');
+   '10000000-0000-4000-8000-000000000001',now(),'10000000-0000-4000-8000-000000000001'),
+  ('40000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000003',
+   'Second Public Offer','Imaging service',20,8,12.5,'USD','Public terms 2','Public price details 2',
+   now()-interval '1 day',now()+interval '1 day',true,
+   '10000000-0000-4000-8000-000000000003',now(),'10000000-0000-4000-8000-000000000003');
 
 INSERT INTO public.rafiq_pharmacies (
   id,name,governorate,district,locality,address,public_phone,website,

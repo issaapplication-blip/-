@@ -38,7 +38,7 @@ BEGIN
   END IF;
 
   IF NOT has_column_privilege('anon','public.rafiq_partner_offers','customer_discount_percent','SELECT')
-     OR has_column_privilege('anon','public.rafiq_partner_offers','agreed_discount_percent','SELECT')
+     OR NOT has_column_privilege('anon','public.rafiq_partner_offers','agreed_discount_percent','SELECT')
      OR has_column_privilege('anon','public.rafiq_partner_offers','platform_fee_percent','SELECT')
      OR has_column_privilege('anon','public.rafiq_partner_offers','approved_by','SELECT')
      OR has_column_privilege('anon','public.rafiq_partner_offers','created_by','SELECT') THEN
@@ -148,11 +148,10 @@ BEGIN
     RAISE EXCEPTION 'anon unexpectedly read platform fee';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-  BEGIN
-    EXECUTE 'SELECT agreed_discount_percent FROM public.rafiq_partner_offers';
-    RAISE EXCEPTION 'anon unexpectedly read the internal negotiated discount';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
+  SELECT count(agreed_discount_percent) INTO v_count
+  FROM public.rafiq_partner_offers
+  WHERE partner_id='20000000-0000-4000-8000-000000000001' AND is_active;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Public center discount display is not readable: %',v_count; END IF;
   BEGIN
     EXECUTE 'SELECT created_by FROM public.rafiq_partner_ads';
     RAISE EXCEPTION 'anon unexpectedly read advertisement creator ID';
@@ -213,6 +212,80 @@ BEGIN
   END;
 END
 $profile_rls$;
+ROLLBACK;
+
+
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','90000000-0000-4000-8000-000000000001',true);
+DO $authenticated_public_isolation$
+DECLARE v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.rafiq_partners;
+  IF v_count <> 0 THEN RAISE EXCEPTION 'Ordinary authenticated user read partner records: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_partner_offers;
+  IF v_count <> 0 THEN RAISE EXCEPTION 'Ordinary authenticated user read partner offers: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_partner_ads;
+  IF v_count <> 0 THEN RAISE EXCEPTION 'Ordinary authenticated user read partner ads: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_pharmacies;
+  IF v_count <> 0 THEN RAISE EXCEPTION 'Ordinary authenticated user read pharmacy internal metadata: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_pharmacy_availability_reports;
+  IF v_count <> 0 THEN RAISE EXCEPTION 'Ordinary authenticated user read availability reporter data: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_gsdp_warehouses;
+  IF v_count <> 0 THEN RAISE EXCEPTION 'Ordinary authenticated user read warehouse source metadata: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_medication_catalog;
+  IF v_count <> 0 THEN RAISE EXCEPTION 'Ordinary authenticated user read public catalog through authenticated role: %',v_count; END IF;
+END
+$authenticated_public_isolation$;
+ROLLBACK;
+
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','90000000-0000-4000-8000-000000000004',true);
+DO $partner_isolation$
+DECLARE v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.rafiq_partners
+  WHERE id='20000000-0000-4000-8000-000000000001';
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Partner cannot read its own partner row: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_partners
+  WHERE id='20000000-0000-4000-8000-000000000003';
+  IF v_count <> 0 THEN RAISE EXCEPTION 'Partner read another partner row: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_partner_offers
+  WHERE partner_id='20000000-0000-4000-8000-000000000001';
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Partner cannot read its own offer: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_partner_offers
+  WHERE partner_id='20000000-0000-4000-8000-000000000003';
+  IF v_count <> 0 THEN RAISE EXCEPTION 'Partner read another partner offer: %',v_count; END IF;
+  SELECT count(platform_fee_percent) INTO v_count FROM public.rafiq_partner_offers
+  WHERE partner_id='20000000-0000-4000-8000-000000000001';
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Partner cannot read its own agreed fee details: %',v_count; END IF;
+END
+$partner_isolation$;
+ROLLBACK;
+
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','90000000-0000-4000-8000-000000000003',true);
+DO $admin_visibility$
+DECLARE v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.rafiq_partners;
+  IF v_count <> 3 THEN RAISE EXCEPTION 'Admin cannot read all partner rows: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_partner_offers;
+  IF v_count <> 2 THEN RAISE EXCEPTION 'Admin cannot read all offers: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_partner_ads;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Admin cannot read all ads: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_pharmacies;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Admin cannot read pharmacies: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_pharmacy_availability_reports;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Admin cannot read availability reports: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_gsdp_warehouses;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Admin cannot read warehouses: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.rafiq_medication_catalog;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Admin cannot read medication catalog: %',v_count; END IF;
+END
+$admin_visibility$;
 ROLLBACK;
 
 DO $cron_privileges$

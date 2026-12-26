@@ -13,7 +13,9 @@
   if(!root||!window.supabase)return;
   const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   const link=(label,url,cls)=>{const a=make('a',cls,label);a.href=url;a.rel='noopener';if(/^https?:/.test(url))a.target='_blank';return a;};
-  const db=window.supabase.createClient(URL,KEY);
+  const db=window.supabase.createClient(URL,KEY,{
+    auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
+  });
   async function loadCategory(category){
     const section=make('section','home-partner-category');
     section.append(make('h3','home-partner-title',category.title));

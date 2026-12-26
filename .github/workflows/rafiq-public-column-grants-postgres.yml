@@ -6,9 +6,9 @@ on:
       - "security/**"
     paths:
       - 'supabase/migrations/20261220112000_restrict_public_directory_column_access.sql'
-      - 'supabase/migrations/20261226170000_restrict_partner_offer_contract_column.sql'
       - 'supabase/migrations/20261226180000_grant_profile_guard_helpers.sql'
       - 'supabase/migrations/20261226190000_restrict_pg_cron_application_access.sql'
+      - 'supabase/migrations/20261226200000_restrict_authenticated_public_directory_internal_columns.sql'
       - 'supabase/tests/rafiq-public-column-grants-fixture.sql'
       - 'supabase/tests/rafiq-public-column-grants-assertions.sql'
       - '.github/workflows/rafiq-public-column-grants-postgres.yml'
@@ -17,7 +17,6 @@ on:
       - ui-rafiq-global-header-and-s
     paths:
       - 'supabase/migrations/20261220112000_restrict_public_directory_column_access.sql'
-      - 'supabase/migrations/20261226170000_restrict_partner_offer_contract_column.sql'
       - 'supabase/migrations/20261226180000_grant_profile_guard_helpers.sql'
       - 'supabase/migrations/20261226190000_restrict_pg_cron_application_access.sql'
       - 'supabase/tests/rafiq-public-column-grants-fixture.sql'
@@ -66,10 +65,6 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261220112000_restrict_public_directory_column_access.sql
-      - name: Restrict negotiated partner discount from public role
-        env:
-          PGPASSWORD: postgres
-        run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261226170000_restrict_partner_offer_contract_column.sql
       - name: Grant authenticated execution to own-profile guard helpers
         env:
           PGPASSWORD: postgres
@@ -78,6 +73,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261226190000_restrict_pg_cron_application_access.sql
+      - name: Restrict authenticated public-directory access to partner/admin scopes
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261226200000_restrict_authenticated_public_directory_internal_columns.sql
       - name: Assert public queries work and internal columns are blocked
         env:
           PGPASSWORD: postgres

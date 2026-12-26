@@ -117,7 +117,9 @@
   async function run(){
     const heading=[...document.querySelectorAll('h2')].find(x=>x.textContent.includes('الإعلانات المعتمدة'));
     if(!heading||!window.supabase||!category)return;
-    const db=window.supabase.createClient(URL,KEY);
+    const db=window.supabase.createClient(URL,KEY,{
+      auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
+    });
     const section=heading.parentElement;
     heading.textContent='دليل الجهات والخدمات';
     const adsHeading=node('h3','directory-ads-title','الإعلانات المعتمدة لهذا الاختصاص');
