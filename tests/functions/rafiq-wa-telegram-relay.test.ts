@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { calculateFinalPrice, category, explicit } from "../../workers/rafiq-wa-telegram-relay.js";
+import { calculateFinalPrice, category, explicit, parseAge } from "../../workers/rafiq-wa-telegram-relay.js";
 
 const source = readFileSync(
   resolve(import.meta.dir, "../../workers/rafiq-wa-telegram-relay.js"),
@@ -67,6 +67,16 @@ test("Arabic, English, and French service requests are classified into the four 
   expect(category("Je cherche du matériel médical")).toBe("equipment");
   expect(explicit("I need an MRI")).toBe(true);
   expect(explicit("Je cherche une analyse de sang")).toBe(true);
+});
+
+
+test("Age input accepts Western and Arabic numerals but rejects malformed or out-of-range values", () => {
+  expect(parseAge("38")).toBe(38);
+  expect(parseAge("٣٨")).toBe(38);
+  expect(parseAge("۳۸")).toBe(38);
+  expect(parseAge("1200")).toBeNull();
+  expect(parseAge("121")).toBeNull();
+  expect(parseAge("age 38")).toBeNull();
 });
 
 test("Final price calculation applies discounts and currency precision", () => {
