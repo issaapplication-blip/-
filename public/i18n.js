@@ -1,7 +1,7 @@
 /* ==========================================================
    RAFIQ | رفيق — language engine
    ------------------------------------------------------------
-   One button at the top-left of every page, five languages.
+   One shared language selector across all RAFIQ pages, six languages.
 
    Design rules, in order of importance:
      1. Never show a blank string. Anything with no translation
@@ -17,7 +17,7 @@
 
 /* Cache-buster. install-app.js defines RAFIQ_VERSION, but the language
    engine must work on pages that never load it, so we fall back. */
-if (typeof globalThis.RAFIQ_VERSION === 'undefined') globalThis.RAFIQ_VERSION = '72';
+if (typeof globalThis.RAFIQ_VERSION === 'undefined') globalThis.RAFIQ_VERSION = '73';
 
 const RAFIQ_I18N = (function () {
   'use strict';
@@ -36,6 +36,10 @@ const RAFIQ_I18N = (function () {
   var bundles = {};      // code -> { key: text }
   var current = DEFAULT;
   var originalDocumentTitle = '';
+  var ready = false;
+  var startPromise = null;
+  var observerInstalled = false;
+  var failedBundles = Object.create(null);
 
   function langMeta(code) {
     for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === code) return LANGS[i];
@@ -90,15 +94,18 @@ const RAFIQ_I18N = (function () {
 
   function loadScript(code) {
     if (bundles[code]) return Promise.resolve(bundles[code]);
+    if (failedBundles[code]) return Promise.resolve(null);
     return new Promise(function (resolve) {
       var s = document.createElement('script');
       s.src = '/js/locales/' + code + '.js?v=' + RAFIQ_VERSION;
       s.async = true;
       s.onload = function () {
-        resolve(bundles[code] || null);
+        if (bundles[code]) resolve(bundles[code]);
+        else { failedBundles[code] = true; resolve(null); }
       };
       s.onerror = function () {
-        resolve(null);          // a missing translation is not a crash
+        failedBundles[code] = true;
+        resolve(null);
       };
       document.head.appendChild(s);
     });
@@ -121,6 +128,7 @@ const RAFIQ_I18N = (function () {
      compatible without rewriting their SEO/content structure. */
   var sourceToKey = Object.create(null);
   var originalTextNodes = new WeakMap();
+  var lastTranslatedTextNodes = new WeakMap();
   var originalAttributes = new WeakMap();
   var legacyKeys = {
     'RAFIQ | رفيق': 'home.h1',
@@ -436,7 +444,7 @@ const RAFIQ_I18N = (function () {
   function translateLegacyPage(lang) {
     rebuildSourceIndex();
     var changed = 0;
-    var root = document.querySelector('main') || document.body;
+    var root = document.body;
     if (!root) return changed;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     var node;
@@ -447,6 +455,7 @@ const RAFIQ_I18N = (function () {
       var raw = originalTextNodes.get(node);
       if (lang === DEFAULT) {
         if (node.nodeValue !== raw) { node.nodeValue = raw; changed++; }
+        lastTranslatedTextNodes.set(node, raw);
         continue;
       }
       var translated = lang === DEFAULT ? raw : (translateSource(raw, lang) || raw);
@@ -455,6 +464,7 @@ const RAFIQ_I18N = (function () {
         var trailing = raw.match(/\s*$/)?.[0] || '';
         var next = leading + translated + trailing;
         if (node.nodeValue !== next) { node.nodeValue = next; changed++; }
+        lastTranslatedTextNodes.set(node, next);
       }
     }
     return changed;
@@ -514,7 +524,7 @@ const RAFIQ_I18N = (function () {
       var el = marked[i];
       var key = el.getAttribute('data-i18n');
       var val = translate(key, code);
-      if (val !== null && val !== '') { el.textContent = val; filled++; }
+      if (val !== null && val !== '') { if (el.textContent !== val) el.textContent = val; filled++; }
       else { missing++; }
     }
 
@@ -527,14 +537,14 @@ const RAFIQ_I18N = (function () {
     var ph = document.querySelectorAll('[data-i18n-placeholder]');
     for (var j = 0; j < ph.length; j++) {
       var p = translate(ph[j].getAttribute('data-i18n-placeholder'), code);
-      if (p) ph[j].setAttribute('placeholder', p);
+      if (p && ph[j].getAttribute('placeholder') !== p) ph[j].setAttribute('placeholder', p);
     }
 
     // aria-labels
     var al = document.querySelectorAll('[data-i18n-aria]');
     for (var k = 0; k < al.length; k++) {
       var a = translate(al[k].getAttribute('data-i18n-aria'), code);
-      if (a) al[k].setAttribute('aria-label', a);
+      if (a && al[k].getAttribute('aria-label') !== a) al[k].setAttribute('aria-label', a);
     }
 
     // tell the page - and anything that renders its own text, such as the
@@ -724,7 +734,10 @@ const RAFIQ_I18N = (function () {
       b.innerHTML = '<span class="gl">' + L.flag + '</span>' +
                     '<span class="nm"></span>' +
                     '<span class="tick" aria-hidden="true">✓</span>';
+      b.disabled = true;
+      b.setAttribute('aria-disabled', 'true');
       b.addEventListener('click', function () {
+        if (!ready || !bundles[L.code]) return;
         close();
         setLanguage(L.code);
       });
@@ -769,17 +782,23 @@ const RAFIQ_I18N = (function () {
   function paintButton(btn, menu, note, code) {
     var m = langMeta(code);
     btn.querySelector('.gl').textContent = m.flag;
+    btn.setAttribute('aria-busy', String(!ready));
     var lbl = btn.querySelector('.lbl');
     // the button label is always in its own language, so it is never lost
     lbl.textContent = m.label;
     Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
       var L = langMeta(b.dataset.lang);
       b.querySelector('.nm').textContent = L.label;
+      b.disabled = !ready || !bundles[b.dataset.lang];
+      b.setAttribute('aria-disabled', String(b.disabled));
       b.setAttribute('aria-current', String(b.dataset.lang === code));
       b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
     });
+    var unavailable = LANGS.filter(function (item) { return failedBundles[item.code] || !bundles[item.code]; }).map(function (item) { return item.label; });
     var nt = translate('lang.note', code);
-    if (nt !== null) note.textContent = nt;
+    if (!ready) note.textContent = 'Loading language resources…';
+    else if (unavailable.length) note.textContent = 'Unavailable language resources: ' + unavailable.join(', ');
+    else if (nt !== null) note.textContent = nt;
   }
 
   function setLanguage(code) {
@@ -790,8 +809,37 @@ const RAFIQ_I18N = (function () {
                          w.querySelector('.note'), code);
       return r;
     };
-    if (bundles[code] || code === DEFAULT) return run();
-    return loadScript(code).then(function () { return run(); });
+    if (bundles[code]) return run();
+    return loadScript(code).then(function (bundle) {
+      if (!bundle) throw new Error('Language resources failed to load: ' + code);
+      return run();
+    });
+  }
+
+  function installLiveTranslationObserver() {
+    if (observerInstalled || !document.body || !window.MutationObserver) return;
+    observerInstalled = true;
+    var queued = false;
+    new MutationObserver(function (records) {
+      var hasAddedNodes = false;
+      records.forEach(function (record) {
+        if (record.type === 'childList' && record.addedNodes && record.addedNodes.length) hasAddedNodes = true;
+        if (record.type === 'characterData' && record.target && originalTextNodes.has(record.target)) {
+          var last = lastTranslatedTextNodes.get(record.target);
+          if (record.target.nodeValue !== last) originalTextNodes.set(record.target, record.target.nodeValue);
+        }
+      });
+      if (!hasAddedNodes && !records.some(function (record) { return record.type === 'characterData' && record.target && originalTextNodes.has(record.target) && record.target.nodeValue !== lastTranslatedTextNodes.get(record.target); })) return;
+      if (queued) return;
+      queued = true;
+      Promise.resolve().then(function () {
+        queued = false;
+        apply(current, { silent: true });
+      });
+    }).observe(document.body, { childList: true, characterData: true, subtree: true });
+    document.addEventListener('rafiq:i18n:refresh', function () {
+      apply(current, { silent: true });
+    });
   }
 
   function start() {
@@ -806,12 +854,19 @@ const RAFIQ_I18N = (function () {
       write(want);                      // and remember it from now on
     }
     buildButton();
-    return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
-      var r = setLanguage(want);
+    if (startPromise) return startPromise;
+    startPromise = Promise.all(LANGS.map(function (item) { return loadScript(item.code); })).then(function () {
+      ready = true;
+      var r = setLanguage(bundles[want] ? want : DEFAULT);
+      var bar = document.querySelector('.ra-lang');
+      if (bar) paintButton(bar.querySelector('.ra-lang-btn'), bar.querySelector('.ra-lang-menu'), bar.querySelector('.note'), current);
+      installLiveTranslationObserver();
       r.auto = auto;
       r.detected = detected;
+      r.failedLanguages = LANGS.filter(function (item) { return !bundles[item.code]; }).map(function (item) { return item.code; });
       return r;
     });
+    return startPromise;
   }
 
   return {
@@ -832,26 +887,12 @@ const RAFIQ_I18N = (function () {
 
 if (typeof globalThis !== 'undefined') globalThis.RAFIQ_I18N = RAFIQ_I18N;
 
-/* Start automatically on every public page. */
+/* Start automatically on every RAFIQ page. All locale bundles are preloaded
+   before the selector is enabled, so a language tap never waits for a network request. */
 (function () {
   function boot() {
-    try {
-      RAFIQ_I18N.start().then(function () {
-        // The private manager dashboard renders many sections asynchronously.
-        // Re-translate only newly rendered dashboard content after each update.
-        if (!document.body || !document.body.hasAttribute('data-rafiq-internal') || !window.MutationObserver) return;
-        var root = document.querySelector('main') || document.body;
-        var queued = false;
-        new MutationObserver(function (records) {
-          if (queued || !records.some(function (record) { return record.addedNodes && record.addedNodes.length; })) return;
-          queued = true;
-          window.setTimeout(function () {
-            queued = false;
-            RAFIQ_I18N.apply(RAFIQ_I18N.current, { silent: true });
-          }, 0);
-        }).observe(root, { childList: true, subtree: true });
-      });
-    } catch (e) { console.error('RAFIQ i18n boot failed', e); }
+    try { RAFIQ_I18N.start().catch(function (e) { console.error('RAFIQ i18n boot failed', e); }); }
+    catch (e) { console.error('RAFIQ i18n boot failed', e); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
