@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { calculateFinalPrice } from "../../workers/rafiq-wa-telegram-relay.js";
 
 const source = readFileSync(
   resolve(import.meta.dir, "../../workers/rafiq-wa-telegram-relay.js"),
@@ -50,11 +51,19 @@ test("Manager reporting is restricted to the configured WhatsApp manager number"
 });
 
 test("Worker calculates final center prices from manager-provided base price and discount", () => {
-  expect(source).toContain("function calculateFinalPrice(base,discount,currency)");
+  expect(source).toContain("export function calculateFinalPrice(base,discount,currency)");
   expect(source).toContain("base*(1-discount/100)");
   expect(source).toContain('currency==="LBP"?0:2');
   expect(source).toContain("final_price:calculateFinalPrice(base,discount,currency)");
   expect(source).toContain("awaiting_manager_confirmation");
+});
+
+
+test("Final price calculation applies discounts and currency precision", () => {
+  expect(calculateFinalPrice(100, 15, "USD")).toBe("85.00 USD");
+  expect(calculateFinalPrice(1000, 12.5, "EUR")).toBe("875.00 EUR");
+  expect(calculateFinalPrice(1000000, 12.5, "LBP")).toBe("875000 LBP");
+  expect(calculateFinalPrice(250, 0, "USD")).toBe("250.00 USD");
 });
 
 test("No price or center options reach the customer before final manager approval", () => {
