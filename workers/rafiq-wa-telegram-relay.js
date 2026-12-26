@@ -65,9 +65,9 @@ async function report(s,e){
  try{await send(e,s.customer_phone,"اكتملت بيانات طلبك وأُرسل إلى المدير. لن يصلك سعر أو مركز قبل موافقته. رقم الطلب: "+s.request_id);}catch{console.error(JSON.stringify({event:"customer_ack_failed",request_id:s.request_id}));}
 }
 async function manager(x,e){
- const a=x.match(/^APPROVE\s+(RFQ-[A-Z0-9]{6})\b/i),v=x.match(/^REVIEW\s+(RFQ-[A-Z0-9]{6})\b/i),r=x.match(/^(?:REJECT|رفض)\s+(RFQ-[A-Z0-9]{6})\b/i);
- if(!a&&!v&&!r)return;
- const id=(a||v||r)[1].toUpperCase(),s=parse(await e.REPLY_MAP.get("request:"+id));
+ const a=x.match(/^APPROVE\s+(RFQ-[A-Z0-9]{6})\b/i),v=x.match(/^REVIEW\s+(RFQ-[A-Z0-9]{6})\b/i),r=x.match(/^(?:REJECT|رفض)\s+(RFQ-[A-Z0-9]{6})\b/i),rs=x.match(/^RESEND\s+(RFQ-[A-Z0-9]{6})\b/i);
+ if(!a&&!v&&!r&&!rs)return;
+ const id=(a||v||r||rs)[1].toUpperCase(),s=parse(await e.REPLY_MAP.get("request:"+id));
  if(!s){await send(e,MANAGER,"الطلب "+id+" غير موجود أو انتهت صلاحيته.");return;}
  if(r){
   if(!["pending_manager","awaiting_manager_confirmation","awaiting_customer_choice"].includes(s.status)){await send(e,MANAGER,"لا يمكن رفض الطلب "+id+" في حالته الحالية.");return;}
