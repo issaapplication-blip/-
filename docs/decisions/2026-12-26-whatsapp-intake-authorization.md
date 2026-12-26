@@ -11,8 +11,9 @@ The RAFIQ owner explicitly authorized this narrowly scoped WhatsApp service-requ
 - Do not interpret prescriptions or medical results. Do not store prescription images.
 - Keep request state in the existing Cloudflare KV namespace with automatic expiry after seven days. Do not write patient-request data to Supabase.
 - Send completed request reports only to the manager WhatsApp number +96170600157.
-- Never disclose prices before management approval.
-- Management may approve up to five center options. Each approved option includes the center name, discount, final price, full address, and manager-authorized QR image URL. The customer chooses one option; the Worker sends only the selected center's details and QR.
+- Never disclose a price before management approval.
+- Management supplies each center's base price, discount percentage, currency, full address, and authorized QR image URL. The Worker calculates the final price and returns the calculation to the manager for review only.
+- The manager must explicitly approve the calculated options before any price/discount/center is disclosed to the customer. The customer then chooses one approved center and receives only that center's final price, discount, address, and QR.
 - Telegram reporting and Telegram reply relay are disabled.
 
 ## Explicit exclusions
