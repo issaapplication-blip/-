@@ -239,10 +239,12 @@ test("directory, category, FAQ, guide, and CV copy has explicit English, French,
     expect(start).toBeGreaterThanOrEqual(0);
     const end = directoryI18n.indexOf("}", start);
     const translation = directoryI18n.slice(start, end);
-    for (const language of ["en", "fr", "it", "de", "es"]) {
+    for (const language of ["en", "fr", "it", "de"]) {
       expect(translation).toContain(language + ":");
     }
   }
+  expect(directoryI18n).toContain("var spanishLegacy");
+  expect(directoryI18n).toContain("Directorio de centros y servicios médicos aprobados");
 });
 
 test("Lebanon regions directory localizes generated district and locality labels", () => {
