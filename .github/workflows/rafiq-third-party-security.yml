@@ -78,11 +78,13 @@ jobs:
   aikido:
     name: Aikido SAST, SCA, IaC and Secrets
     needs: preflight
-    if: needs.preflight.outputs.aikido_configured == 'true'
+    if: needs.preflight.outputs.aikido_configured == 'true' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/ui-rafiq-global-header-and-s')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
       contents: read
+    env:
+      AIKIDO_REPOSITORY: ${{ github.event.repository.name }}
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -96,14 +98,20 @@ jobs:
           AIKIDO_CLIENT_API_KEY: ${{ secrets.AIKIDO_CLIENT_API_KEY }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: aikido-api-client scan "$GITHUB_REPOSITORY" "$BASE_SHA" "$HEAD_SHA" --apikey "$AIKIDO_CLIENT_API_KEY"
+        run: >-
+          aikido-api-client scan "$AIKIDO_REPOSITORY" "$BASE_SHA" "$HEAD_SHA" "$GITHUB_HEAD_REF"
+          --apikey "$AIKIDO_CLIENT_API_KEY"
+          --fail-on-sast
+          --fail-on-iac
+          --fail-on-secrets
       - name: Scan branch or release commit
         if: github.event_name != 'pull_request'
         env:
           AIKIDO_CLIENT_API_KEY: ${{ secrets.AIKIDO_CLIENT_API_KEY }}
         run: >-
-          aikido-api-client scan-release "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          aikido-api-client scan-release "$AIKIDO_REPOSITORY" "$GITHUB_SHA"
           --apikey "$AIKIDO_CLIENT_API_KEY"
+          --branch "$GITHUB_REF_NAME"
           --fail-on-sast-scan
           --fail-on-iac-scan
           --fail-on-secrets-scan

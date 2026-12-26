@@ -13,7 +13,7 @@ Tokens are read only by their respective CI jobs and are never printed or commit
 
 ## Scan coverage
 
-- Snyk CLI is pinned to `1.1310.0`; it runs Snyk Code (high severity and above) and Snyk Secrets.
+- Snyk CLI is pinned to `1.1310.0`; it runs Snyk Code (high severity and above) and Snyk Secrets. Snyk Secrets must be enabled in the Snyk organization, and Workspaces must be enabled for repository scanning.
 - Aikido CI client is pinned to `1.0.28`; it runs pull-request scans and branch/release scans with SAST, SCA/dependency, IaC, and secrets checks. The Aikido dependency scanner supports the repository's `bun.lock`.
 - A token-free Bun audit job also checks `bun.lock` for high and critical advisories on the production branch, security branches, and pull requests. It uses `bun audit --audit-level=high` and does not modify the lockfile.
 - Snyk Open Source dependency scanning is intentionally not invoked here: Snyk's currently documented JavaScript lockfile support does not list Bun's `bun.lock`. Do not treat Snyk Code/Secrets as a substitute for dependency scanning. Aikido provides the Bun-lock SCA coverage in this workflow.
