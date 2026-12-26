@@ -107,7 +107,7 @@ async function manager(x,e){
   catch{await send(e,MANAGER,"تم حفظ الموافقة للطلب "+id+" لكن تعذر إرسال قائمة المراكز للعميل. أعد المحاولة بعد مراجعة المحادثة.");}
  }
 }
-function calculateFinalPrice(base,discount,currency){
+export function calculateFinalPrice(base,discount,currency){
  const digits=currency==="LBP"?0:2,scale=10**digits;
  const amount=Math.round((base*(1-discount/100)+Number.EPSILON)*scale)/scale;
  return amount.toFixed(digits)+" "+currency;
