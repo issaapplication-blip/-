@@ -5,3 +5,4 @@ compatibility_date = "2026-12-26"
 [[kv_namespaces]]
 binding = "REPLY_MAP"
 id = "3ac6bfd86f524c588456ab8316feb782"
+preview_urls = false
