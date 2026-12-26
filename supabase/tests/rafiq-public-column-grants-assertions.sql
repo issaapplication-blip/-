@@ -76,6 +76,14 @@ BEGIN
     RAISE EXCEPTION 'Anonymous execution remains on non-public calculation/trigger helpers';
   END IF;
 
+
+  IF NOT has_function_privilege('authenticated','public.current_app_role()','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.current_app_status()','EXECUTE')
+     OR has_function_privilege('anon','public.current_app_role()','EXECUTE')
+     OR has_function_privilege('anon','public.current_app_status()','EXECUTE') THEN
+    RAISE EXCEPTION 'Profile guard helper execution grants are incorrect';
+  END IF;
+
 END
 $privileges$;
 
@@ -167,5 +175,43 @@ BEGIN
   END;
 END
 $public_queries$;
+ROLLBACK;
+
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','90000000-0000-4000-8000-000000000001',true);
+DO $profile_rls$
+DECLARE
+  v_rows integer;
+BEGIN
+  SELECT count(*) INTO v_rows FROM public.profiles
+  WHERE id='90000000-0000-4000-8000-000000000002';
+  IF v_rows <> 0 THEN RAISE EXCEPTION 'User read another profile: %',v_rows; END IF;
+
+  UPDATE public.profiles SET display_name='Owner safe edit'
+  WHERE id='90000000-0000-4000-8000-000000000001';
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 1 THEN RAISE EXCEPTION 'Owner could not update a safe profile field: %',v_rows; END IF;
+
+  UPDATE public.profiles SET display_name='Cross-user edit'
+  WHERE id='90000000-0000-4000-8000-000000000002';
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 0 THEN RAISE EXCEPTION 'User updated another profile: %',v_rows; END IF;
+
+  BEGIN
+    UPDATE public.profiles SET role='admin'
+    WHERE id='90000000-0000-4000-8000-000000000001';
+    RAISE EXCEPTION 'User unexpectedly escalated profile role';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    UPDATE public.profiles SET status='active_admin'
+    WHERE id='90000000-0000-4000-8000-000000000001';
+    RAISE EXCEPTION 'User unexpectedly changed protected profile status';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END
+$profile_rls$;
 ROLLBACK;
 

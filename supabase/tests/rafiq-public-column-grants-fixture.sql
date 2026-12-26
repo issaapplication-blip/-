@@ -12,6 +12,44 @@ $roles$;
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role, supabase_admin;
 GRANT CREATE ON SCHEMA public TO supabase_admin;
 
+-- Profile guard-function fixture: mirrors the production self-update policy.
+CREATE SCHEMA IF NOT EXISTS auth;
+CREATE OR REPLACE FUNCTION auth.uid()
+RETURNS uuid LANGUAGE sql STABLE
+AS $ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $;
+GRANT USAGE ON SCHEMA auth TO authenticated;
+GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
+
+CREATE TABLE public.profiles (
+  id uuid PRIMARY KEY,
+  role text NOT NULL DEFAULT 'family',
+  status text NOT NULL DEFAULT 'active',
+  display_name text NOT NULL
+);
+INSERT INTO public.profiles (id, role, status, display_name) VALUES
+  ('90000000-0000-4000-8000-000000000001','family','active','Owner test account'),
+  ('90000000-0000-4000-8000-000000000002','family','active','Other test account');
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+GRANT SELECT, UPDATE ON public.profiles TO authenticated;
+CREATE POLICY profiles_select_own ON public.profiles FOR SELECT TO authenticated
+  USING (id=(SELECT auth.uid()));
+
+CREATE OR REPLACE FUNCTION public.current_app_role()
+RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $function$ SELECT role FROM public.profiles WHERE id=(SELECT auth.uid()) $function$;
+CREATE OR REPLACE FUNCTION public.current_app_status()
+RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $function$ SELECT status FROM public.profiles WHERE id=(SELECT auth.uid()) $function$;
+REVOKE ALL ON FUNCTION public.current_app_role() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.current_app_status() FROM PUBLIC, anon, authenticated;
+CREATE POLICY profiles_update_safe ON public.profiles FOR UPDATE TO authenticated
+  USING (id=(SELECT auth.uid()))
+  WITH CHECK (
+    id=(SELECT auth.uid())
+    AND role=(SELECT public.current_app_role())
+    AND status=(SELECT public.current_app_status())
+  );
+
 CREATE TABLE public.rafiq_partners (
   id uuid PRIMARY KEY, category text NOT NULL, name text NOT NULL,
   description text, region text, address text, public_phone text,
