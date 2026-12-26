@@ -49,7 +49,6 @@ jobs:
             --log-opts=--all
 
   bun-audit:
-    if: github.ref != 'refs/heads/security/add-snyk-aikido-20261226'
     name: Bun dependency vulnerability audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
