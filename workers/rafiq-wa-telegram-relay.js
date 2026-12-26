@@ -96,7 +96,6 @@ async function manager(x,e){
   s.status="awaiting_manager_confirmation";await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});
   return;
  }
- const rs=x.match(/^RESEND\s+(RFQ-[A-Z0-9]{6})\\b/i);
  if(rs&&s.status==="awaiting_customer_choice"){await deliverChoices(s,e);await send(e,MANAGER,"أُعيد إرسال خيارات المركز للعميل: "+id);return;}
  if(a){
   if(s.status!=="awaiting_manager_confirmation"){await send(e,MANAGER,"الطلب "+id+" لا يملك خيارات محسوبة بانتظار موافقتك النهائية. أرسل REVIEW أولاً.");return;}
@@ -135,7 +134,7 @@ function prompt(s){
  const fr={name:"Veuillez indiquer votre nom complet :",age:"Quel âge avez-vous ?",area:"Quelle est votre région ou ville de résidence ?",details:"Décrivez le service ou l'examen demandé :",prescription:"Avez-vous une ordonnance ? Répondez oui ou non.",prescription_type:"Décrivez l'ordonnance ou l'examen demandé. Vous pouvez joindre une image ; elle ne sera ni stockée ni interprétée."};
  return (s.language==="fr"?fr:s.language==="en"?en:d)[s.step]||d.name;
 }
-export export function parseAge(value){const normalized=String(value||"").trim().replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));if(!/^\d{1,3}$/.test(normalized))return null;const age=Number(normalized);return Number.isInteger(age)&&age>=0&&age<=120?age:null;}
+export function parseAge(value){const normalized=String(value||"").trim().replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));if(!/^\d{1,3}$/.test(normalized))return null;const age=Number(normalized);return Number.isInteger(age)&&age>=0&&age<=120?age:null;}
 export function category(x){const t=norm(x);if(/مختبر|تحاليل|تحليل|فحص دم|\bcbc\b|\btsh\b|laborator|blood test|lab test|analyse/.test(t))return"laboratory";if(/اشعه|تصوير|رنين|طبقي|\bmri\b|\birm\b|\bct\b|x[- ]?ray|radiolog|imagerie|scanner|radiographie|ultrasound/.test(t))return"radiology";if(/علاج فيزيائي|علاج طبيعي|فيزيو|physio|physical therapy|kinesitherapie|reeducation/.test(t))return"physiotherapy";if(/معدات طبيه|معدات طبية|كرسي متحرك|سرير طبي|جهاز طبي|medical equipment|wheelchair|hospital bed|matériel médical/.test(t))return"equipment";return null;}
 export function explicit(x){return /(اريد|بدي|احتاج|عايز|ارغب|طلب|احجز|حجز|need|want|looking for|book|appointment|i'd like|je veux|je cherche|j'ai besoin)/i.test(norm(x));}
 function norm(x){return String(x||"").normalize("NFKC").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/\s+/g," ").trim();}
