@@ -704,7 +704,7 @@ test("RAFIQ core page translations cover manager, partner, application, director
   for (const source of requiredCopy) {
     const entryStart = i18n.indexOf(JSON.stringify(source) + ": {en:");
     expect(entryStart, source).toBeGreaterThanOrEqual(0);
-    const entry = i18n.slice(entryStart, i18n.indexOf("\\n", entryStart));
+    const entry = i18n.slice(entryStart, i18n.indexOf("\n", entryStart));
     for (const language of ["en:", "fr:", "it:", "de:", "es:"]) expect(entry, source + " " + language).toContain(language);
   }
   for (const page of [
