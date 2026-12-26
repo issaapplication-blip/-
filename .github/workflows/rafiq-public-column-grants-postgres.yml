@@ -1,11 +1,21 @@
 name: RAFIQ public directory column-grants regression
 
 on:
+  push:
+    branches:
+      - "security/**"
+    paths:
+      - 'supabase/migrations/20261220112000_restrict_public_directory_column_access.sql'
+      - 'supabase/migrations/20261226170000_restrict_partner_offer_contract_column.sql'
+      - 'supabase/tests/rafiq-public-column-grants-fixture.sql'
+      - 'supabase/tests/rafiq-public-column-grants-assertions.sql'
+      - '.github/workflows/rafiq-public-column-grants-postgres.yml'
   pull_request:
     branches:
       - ui-rafiq-global-header-and-s
     paths:
       - 'supabase/migrations/20261220112000_restrict_public_directory_column_access.sql'
+      - 'supabase/migrations/20261226170000_restrict_partner_offer_contract_column.sql'
       - 'supabase/tests/rafiq-public-column-grants-fixture.sql'
       - 'supabase/tests/rafiq-public-column-grants-assertions.sql'
       - '.github/workflows/rafiq-public-column-grants-postgres.yml'
@@ -52,6 +62,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261220112000_restrict_public_directory_column_access.sql
+      - name: Restrict negotiated partner discount from public role
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261226170000_restrict_partner_offer_contract_column.sql
       - name: Assert public queries work and internal columns are blocked
         env:
           PGPASSWORD: postgres

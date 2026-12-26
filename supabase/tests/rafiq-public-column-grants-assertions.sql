@@ -38,6 +38,7 @@ BEGIN
   END IF;
 
   IF NOT has_column_privilege('anon','public.rafiq_partner_offers','customer_discount_percent','SELECT')
+     OR has_column_privilege('anon','public.rafiq_partner_offers','agreed_discount_percent','SELECT')
      OR has_column_privilege('anon','public.rafiq_partner_offers','platform_fee_percent','SELECT')
      OR has_column_privilege('anon','public.rafiq_partner_offers','approved_by','SELECT')
      OR has_column_privilege('anon','public.rafiq_partner_offers','created_by','SELECT') THEN
@@ -101,6 +102,16 @@ BEGIN
   WHERE partner_id='20000000-0000-4000-8000-000000000001' AND is_active;
   IF v_count <> 1 THEN RAISE EXCEPTION 'Public active offer query failed: %',v_count; END IF;
 
+  SELECT count(customer_discount_percent) INTO v_count
+  FROM public.rafiq_partner_offers
+  WHERE partner_id='20000000-0000-4000-8000-000000000001' AND is_active;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Public customer discount field is not readable: %',v_count; END IF;
+
+  SELECT count(price_details) INTO v_count
+  FROM public.rafiq_partner_offers
+  WHERE partner_id='20000000-0000-4000-8000-000000000001' AND is_active;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Public offer price details are not readable: %',v_count; END IF;
+
   SELECT count(r.id) INTO v_count
   FROM public.rafiq_pharmacy_availability_reports r
   JOIN public.rafiq_pharmacies p ON p.id=r.pharmacy_id
@@ -127,6 +138,11 @@ BEGIN
   BEGIN
     EXECUTE 'SELECT platform_fee_percent FROM public.rafiq_partner_offers';
     RAISE EXCEPTION 'anon unexpectedly read platform fee';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    EXECUTE 'SELECT agreed_discount_percent FROM public.rafiq_partner_offers';
+    RAISE EXCEPTION 'anon unexpectedly read the internal negotiated discount';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   BEGIN

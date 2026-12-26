@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - ui-rafiq-global-header-and-s
+      - "security/**"
   pull_request:
     branches:
       - ui-rafiq-global-header-and-s
@@ -21,7 +22,7 @@ jobs:
   secret-scan:
     name: Scan repository history for exposed secrets
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
       actions: read
@@ -35,6 +36,17 @@ jobs:
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.24.3
+      - name: Scan all reachable git history
+        shell: bash
+        run: |
+          gitleaks detect \
+            --source . \
+            --redact \
+            --exit-code=2 \
+            --report-format=sarif \
+            --report-path=full-history-results.sarif \
+            --log-opts=--all
 
   codeql:
     name: CodeQL JavaScript and TypeScript analysis
