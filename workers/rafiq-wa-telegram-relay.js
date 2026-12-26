@@ -96,7 +96,7 @@ async function manager(x,e){
   s.status="awaiting_manager_confirmation";await e.REPLY_MAP.put("request:"+id,JSON.stringify(s),{expirationTtl:TTL});
   return;
  }
- const rs=x.match(/^RESEND\\s+(RFQ-[A-Z0-9]{6})\\b/i);
+ const rs=x.match(/^RESEND\s+(RFQ-[A-Z0-9]{6})\\b/i);
  if(rs&&s.status==="awaiting_customer_choice"){await deliverChoices(s,e);await send(e,MANAGER,"أُعيد إرسال خيارات المركز للعميل: "+id);return;}
  if(a){
   if(s.status!=="awaiting_manager_confirmation"){await send(e,MANAGER,"الطلب "+id+" لا يملك خيارات محسوبة بانتظار موافقتك النهائية. أرسل REVIEW أولاً.");return;}
