@@ -8,6 +8,7 @@ on:
       - 'supabase/migrations/20261220112000_restrict_public_directory_column_access.sql'
       - 'supabase/migrations/20261226170000_restrict_partner_offer_contract_column.sql'
       - 'supabase/migrations/20261226180000_grant_profile_guard_helpers.sql'
+      - 'supabase/migrations/20261226190000_restrict_pg_cron_application_access.sql'
       - 'supabase/tests/rafiq-public-column-grants-fixture.sql'
       - 'supabase/tests/rafiq-public-column-grants-assertions.sql'
       - '.github/workflows/rafiq-public-column-grants-postgres.yml'
@@ -18,6 +19,7 @@ on:
       - 'supabase/migrations/20261220112000_restrict_public_directory_column_access.sql'
       - 'supabase/migrations/20261226170000_restrict_partner_offer_contract_column.sql'
       - 'supabase/migrations/20261226180000_grant_profile_guard_helpers.sql'
+      - 'supabase/migrations/20261226190000_restrict_pg_cron_application_access.sql'
       - 'supabase/tests/rafiq-public-column-grants-fixture.sql'
       - 'supabase/tests/rafiq-public-column-grants-assertions.sql'
       - '.github/workflows/rafiq-public-column-grants-postgres.yml'
@@ -72,6 +74,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261226180000_grant_profile_guard_helpers.sql
+      - name: Restrict pg_cron from application roles
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d rafiq_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261226190000_restrict_pg_cron_application_access.sql
       - name: Assert public queries work and internal columns are blocked
         env:
           PGPASSWORD: postgres

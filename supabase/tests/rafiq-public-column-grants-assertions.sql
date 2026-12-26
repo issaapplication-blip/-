@@ -215,3 +215,36 @@ END
 $profile_rls$;
 ROLLBACK;
 
+DO $cron_privileges$
+BEGIN
+  IF has_schema_privilege('anon','cron','USAGE')
+     OR has_schema_privilege('authenticated','cron','USAGE')
+     OR has_schema_privilege('service_role','cron','USAGE') THEN
+    RAISE EXCEPTION 'Application roles retain pg_cron schema access';
+  END IF;
+  IF has_function_privilege('anon','cron.schedule(text,text)','EXECUTE')
+     OR has_function_privilege('authenticated','cron.schedule(text,text)','EXECUTE')
+     OR has_function_privilege('service_role','cron.schedule(text,text)','EXECUTE')
+     OR has_function_privilege('anon','cron.unschedule(bigint)','EXECUTE')
+     OR has_function_privilege('authenticated','cron.unschedule(bigint)','EXECUTE')
+     OR has_function_privilege('service_role','cron.unschedule(bigint)','EXECUTE')
+     OR has_function_privilege('anon','cron.job_cache_invalidate()','EXECUTE') THEN
+    RAISE EXCEPTION 'Application roles retain pg_cron function execution';
+  END IF;
+  IF has_table_privilege('anon','cron.job','SELECT')
+     OR has_table_privilege('authenticated','cron.job','SELECT')
+     OR has_table_privilege('service_role','cron.job','SELECT')
+     OR has_table_privilege('anon','cron.job_run_details','SELECT')
+     OR has_table_privilege('anon','cron.job_run_details','DELETE') THEN
+    RAISE EXCEPTION 'Application roles retain pg_cron table access';
+  END IF;
+  IF NOT has_schema_privilege('postgres','cron','USAGE')
+     OR NOT has_function_privilege('postgres','cron.schedule(text,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Database owner lost pg_cron management access';
+  END IF;
+  IF (SELECT count(*) FROM cron.job) <> 1
+     OR (SELECT count(*) FROM cron.job_run_details) <> 1 THEN
+    RAISE EXCEPTION 'pg_cron migration changed existing job history';
+  END IF;
+END
+$cron_privileges$;

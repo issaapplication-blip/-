@@ -228,3 +228,39 @@ RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
 GRANT EXECUTE ON FUNCTION public.calculate_platform_commission(numeric,numeric,numeric) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rafig_discount_touch_updated_at() TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rafiq_validate_partner_ad() TO anon, authenticated;
+
+-- pg_cron privilege fixture: model the extension's owner-scoped job policies and PUBLIC grants.
+CREATE SCHEMA cron;
+CREATE TABLE cron.job (
+  jobid bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  username text NOT NULL
+);
+CREATE TABLE cron.job_run_details (
+  runid bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  jobid bigint NOT NULL,
+  username text NOT NULL
+);
+ALTER TABLE cron.job ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cron.job_run_details ENABLE ROW LEVEL SECURITY;
+CREATE POLICY cron_job_policy ON cron.job FOR ALL TO PUBLIC
+  USING (username = CURRENT_USER) WITH CHECK (username = CURRENT_USER);
+CREATE POLICY cron_job_run_details_policy ON cron.job_run_details FOR ALL TO PUBLIC
+  USING (username = CURRENT_USER) WITH CHECK (username = CURRENT_USER);
+INSERT INTO cron.job(username) VALUES ('postgres');
+INSERT INTO cron.job_run_details(jobid,username) VALUES (1,'postgres');
+
+CREATE FUNCTION cron.schedule(schedule text, command text)
+RETURNS bigint LANGUAGE sql AS $function$ SELECT 1::bigint $function$;
+CREATE FUNCTION cron.schedule(job_name text, schedule text, command text)
+RETURNS bigint LANGUAGE sql AS $function$ SELECT 1::bigint $function$;
+CREATE FUNCTION cron.unschedule(job_id bigint)
+RETURNS boolean LANGUAGE sql AS $function$ SELECT true $function$;
+CREATE FUNCTION cron.unschedule(job_name text)
+RETURNS boolean LANGUAGE sql AS $function$ SELECT true $function$;
+CREATE FUNCTION cron.job_cache_invalidate()
+RETURNS void LANGUAGE plpgsql AS $function$ BEGIN RETURN; END $function$;
+
+GRANT ALL ON SCHEMA cron TO PUBLIC;
+GRANT ALL ON TABLE cron.job, cron.job_run_details TO PUBLIC;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA cron TO PUBLIC;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA cron TO PUBLIC;
