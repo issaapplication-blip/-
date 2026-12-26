@@ -79,6 +79,7 @@ CREATE TABLE public.rafiq_partner_users (
   user_id uuid NOT NULL, partner_id uuid NOT NULL, is_active boolean NOT NULL DEFAULT true,
   PRIMARY KEY (user_id,partner_id)
 );
+ALTER TABLE public.rafiq_partner_users ENABLE ROW LEVEL SECURITY;
 CREATE SCHEMA private;
 CREATE OR REPLACE FUNCTION private.is_partner_user(p_partner_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
@@ -141,7 +142,7 @@ CREATE TABLE public.rafiq_gsdp_warehouses (
 );
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
-  public.rafiq_partners, public.rafiq_partner_users, public.rafiq_partner_ads,
+  public.rafiq_partners, public.rafiq_partner_ads,
   public.rafiq_partner_offers, public.rafiq_pharmacies,
   public.rafiq_pharmacy_availability_reports, public.rafiq_gsdp_warehouses,
   public.rafiq_medication_catalog TO authenticated;
