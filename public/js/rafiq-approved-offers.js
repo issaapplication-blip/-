@@ -92,5 +92,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",run,{once:true});
   else run();
+  document.addEventListener("rafiq:i18n",run);
   document.addEventListener("rafiq:i18n:refresh",run);
 })();
