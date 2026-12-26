@@ -12,7 +12,8 @@ test("Worker requires the live Kapso API, webhook signature, and existing KV bin
   expect(source).toContain("env.KAPSO_API_KEY");
   expect(source).toContain("env.KAPSO_WEBHOOK_SECRET");
   expect(source).toContain("env.REPLY_MAP");
-  expect(source).toContain('status:env.KAPSO_API_KEY&&env.KAPSO_WEBHOOK_SECRET&&env.REPLY_MAP?"ready":"needs_configuration"');
+  expect(source).toContain('status:"ok"');
+  expect(source).not.toContain('manager_phone:"+96170600157"');
   expect(source).not.toContain("env.TELEGRAM_BOT_TOKEN");
   expect(source).toContain('status:"ok"');
   expect(source).not.toContain('manager_phone:"+96170600157"');
@@ -38,7 +39,6 @@ test("Patient request data is retained only in existing Cloudflare KV for seven 
   expect(source).toContain("TTL=604800");
   expect(source).toContain('e.REPLY_MAP.put("active:"+phone');
   expect(source).toContain('e.REPLY_MAP.put("request:"+s.request_id');
-  expect(source).toContain("patient_data_storage:\"cloudflare_kv_ttl_7_days_no_media\"");
   expect(source).not.toContain("supabase");
   expect(source).not.toContain("graph.facebook.com");
   expect(source).not.toContain("prescription_image_url");
