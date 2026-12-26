@@ -40,6 +40,8 @@ const RAFIQ_I18N = (function () {
   var startPromise = null;
   var observerInstalled = false;
   var failedBundles = Object.create(null);
+  var bundleExpectedKeys = 0;
+  var bundleCounts = Object.create(null);
 
   function langMeta(code) {
     for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === code) return LANGS[i];
@@ -114,6 +116,11 @@ const RAFIQ_I18N = (function () {
   /* Register a bundle: called by every js/locales/<lang>.js file */
   function register(code, dict) {
     bundles[code] = dict || {};
+    bundleCounts[code] = Object.keys(bundles[code]).length;
+  }
+
+  function hasCompleteBundle(code) {
+    return !!bundles[code] && bundleExpectedKeys > 0 && bundleCounts[code] === bundleExpectedKeys;
   }
 
   function translate(key, lang) {
@@ -737,7 +744,7 @@ const RAFIQ_I18N = (function () {
       b.disabled = true;
       b.setAttribute('aria-disabled', 'true');
       b.addEventListener('click', function () {
-        if (!ready || !bundles[L.code]) return;
+        if (!ready || !hasCompleteBundle(L.code)) return;
         close();
         setLanguage(L.code);
       });
@@ -789,12 +796,12 @@ const RAFIQ_I18N = (function () {
     Array.prototype.forEach.call(menu.querySelectorAll('button'), function (b) {
       var L = langMeta(b.dataset.lang);
       b.querySelector('.nm').textContent = L.label;
-      b.disabled = !ready || !bundles[b.dataset.lang];
+      b.disabled = !ready || !hasCompleteBundle(b.dataset.lang);
       b.setAttribute('aria-disabled', String(b.disabled));
       b.setAttribute('aria-current', String(b.dataset.lang === code));
       b.querySelector('.tick').style.visibility = b.dataset.lang === code ? 'visible' : 'hidden';
     });
-    var unavailable = LANGS.filter(function (item) { return failedBundles[item.code] || !bundles[item.code]; }).map(function (item) { return item.label; });
+    var unavailable = LANGS.filter(function (item) { return failedBundles[item.code] || !hasCompleteBundle(item.code); }).map(function (item) { return item.label; });
     var nt = translate('lang.note', code);
     if (!ready) note.textContent = 'Loading language resources…';
     else if (unavailable.length) note.textContent = 'Unavailable language resources: ' + unavailable.join(', ');
@@ -809,9 +816,9 @@ const RAFIQ_I18N = (function () {
                          w.querySelector('.note'), code);
       return r;
     };
-    if (bundles[code]) return run();
+    if (ready && hasCompleteBundle(code)) return run();
     return loadScript(code).then(function (bundle) {
-      if (!bundle) throw new Error('Language resources failed to load: ' + code);
+      if (!bundle || !hasCompleteBundle(code)) throw new Error('Language resources are incomplete: ' + code);
       return run();
     });
   }
@@ -856,14 +863,18 @@ const RAFIQ_I18N = (function () {
     buildButton();
     if (startPromise) return startPromise;
     startPromise = Promise.all(LANGS.map(function (item) { return loadScript(item.code); })).then(function () {
+      bundleExpectedKeys = bundleCounts[DEFAULT] || 0;
+      LANGS.forEach(function (item) {
+        if (!hasCompleteBundle(item.code)) failedBundles[item.code] = true;
+      });
       ready = true;
-      var r = setLanguage(bundles[want] ? want : DEFAULT);
+      var r = setLanguage(hasCompleteBundle(want) ? want : DEFAULT);
       var bar = document.querySelector('.ra-lang');
       if (bar) paintButton(bar.querySelector('.ra-lang-btn'), bar.querySelector('.ra-lang-menu'), bar.querySelector('.note'), current);
       installLiveTranslationObserver();
       r.auto = auto;
       r.detected = detected;
-      r.failedLanguages = LANGS.filter(function (item) { return !bundles[item.code]; }).map(function (item) { return item.code; });
+      r.failedLanguages = LANGS.filter(function (item) { return !hasCompleteBundle(item.code); }).map(function (item) { return item.code; });
       return r;
     });
     return startPromise;
@@ -880,6 +891,8 @@ const RAFIQ_I18N = (function () {
     detect: detect,
     LANGS: LANGS,
     get current() { return current; },
+    get ready() { return ready; },
+    get coverage() { return { expected: bundleExpectedKeys, loaded: bundleCounts }; },
     get detected() { return detected; },
     version: '3'
   };
