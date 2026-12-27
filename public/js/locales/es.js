@@ -988,7 +988,7 @@
     "home.cv.offer.disclaimer": "Adaptamos la estructura del CV al país del puesto y a los requisitos del anuncio. Los documentos se basan únicamente en la información facilitada por el solicitante; no añadimos experiencia ni credenciales falsas. Mejorar la legibilidad para ATS no garantiza superar los filtros ni conseguir un empleo. El trabajo comienza después de la revisión de la administración y la confirmación del pago por adelantado mediante Whish Money.",
     "home.cv.cta.details": "Detalles de la oferta e iniciar solicitud",
     "home.cv.cta.telegram": "Empezar por Telegram",
-  };
+  });
 
   RAFIQ_I18N.register('es', dict);
 })();
