@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { buildWhatsAppHandoffUrl } from "./whatsapp-handoff.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -11,6 +12,7 @@ const CLOUDFLARE_ACCOUNT_ID = (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") || "").trim
 const CLOUDFLARE_API_TOKEN = (Deno.env.get("CLOUDFLARE_API_TOKEN") || "").trim();
 const CLOUDFLARE_AI_MODEL = (Deno.env.get("CLOUDFLARE_AI_MODEL") || "@cf/meta/llama-3.1-8b-instruct").trim();
 const SIGNATURE = "— فريق رفيق | RAFIQ 🇱🇧";
+const RAFIQ_WHATSAPP_HANDOFF_BASE = "https://wa.me/96181506299";
 const MANAGER_CHAT_IDS = [...new Set(
   (Deno.env.get("TELEGRAM_MANAGER_CHAT_IDS") || "")
     .split(/[\s,;]+/)
@@ -385,27 +387,24 @@ async function processUpdate(update: any) {
     return;
   }
   if (command === "/request" || command === "/stop" || command === "/apply" || command === "/register") {
+    const requestDetails = text.replace(/^\/(?:request|stop|apply|register)(?:@[a-z0-9_]+)?\s*/i, "").trim();
+    const handoffUrl = buildWhatsAppHandoffUrl(RAFIQ_WHATSAPP_HANDOFF_BASE, requestDetails, language);
     const reply = language === "fr"
-      ? "Le formulaire de demande de service n’est pas encore activé. Vous pouvez parcourir les catégories du répertoire ou contacter l’administration RAFIQ : https://wa.me/96181506299"
+      ? "Pour transmettre votre demande à l’administration RAFIQ, ouvrez WhatsApp, vérifiez le texte prérempli puis appuyez vous-même sur Envoyer. RAFIQ ne reçoit rien tant que vous n’envoyez pas le message. N’envoyez pas de dossier médical, de résultats ni de photo d’ordonnance.\n\n" + handoffUrl
       : language === "en"
-      ? "The structured service-request form is not active yet. You can browse the directory categories or contact RAFIQ management: https://wa.me/96181506299"
-      : "مسار طلبات الخدمة المنظمة غير مفعّل بعد. استخدم /services لتصفح فئات دليل RAFIQ أو تواصل مع الإدارة.";
+      ? "To send your request to RAFIQ management, open WhatsApp, review the prefilled message, and press Send yourself. RAFIQ receives nothing until you send it. Do not send medical records, test results, or prescription photos.\n\n" + handoffUrl
+      : "لإرسال طلبك إلى إدارة RAFIQ، افتح WhatsApp وراجع الرسالة المعبأة مسبقًا ثم اضغط «إرسال» بنفسك. لن يصل أي شيء إلى رفيق قبل الإرسال. لا ترسل ملفات طبية أو نتائج فحوصات أو صور وصفات.\n\n" + handoffUrl;
     await sendText(chatId, reply, keyboard);
     return;
   }
   if (requiresManagerReview(text)) {
-    const delivered = await notifyManagers(chatId, text);
-    const handoffReply = delivered > 0
-      ? language === "fr"
-        ? "Votre demande a été transmise à l’administration RAFIQ pour examen. Cela ne confirme pas la disponibilité d’un centre, un tarif ou une remise."
-        : language === "en"
-        ? "Your question was sent to RAFIQ management for review. This does not confirm center availability, pricing or a discount."
-        : "تم إرسال استفسارك إلى إدارة RAFIQ للمراجعة. لا يُعد ذلك تأكيدًا لتوفر مركز أو سعر أو خصم."
-      : language === "fr"
-        ? "Votre question nécessite une vérification par l’administration. Contactez RAFIQ sur WhatsApp : https://wa.me/96181506299"
-        : language === "en"
-        ? "Your question requires management review. Contact RAFIQ on WhatsApp: https://wa.me/96181506299"
-        : "يحتاج استفسارك إلى مراجعة الإدارة. تواصل مع إدارة RAFIQ عبر WhatsApp: https://wa.me/96181506299";
+    // No Telegram manager forwarding: the customer explicitly sends the prepared message to the existing RAFIQ WhatsApp inbox.
+    const handoffUrl = buildWhatsAppHandoffUrl(RAFIQ_WHATSAPP_HANDOFF_BASE, text, language);
+    const handoffReply = language === "fr"
+      ? "Votre demande n’a pas été envoyée automatiquement. Ouvrez WhatsApp, vérifiez le texte prérempli puis appuyez vous-même sur Envoyer pour contacter RAFIQ. Aucun centre, tarif ou remise n’est confirmé avant approbation.\n\n" + handoffUrl
+      : language === "en"
+      ? "Your request has not been sent automatically. Open WhatsApp, review the prefilled message, and press Send yourself to contact RAFIQ. No center, price, or discount is confirmed before approval.\n\n" + handoffUrl
+      : "لم يُرسل طلبك تلقائيًا. افتح WhatsApp وراجع الرسالة المعبأة مسبقًا ثم اضغط «إرسال» بنفسك للتواصل مع RAFIQ. لا يتم تأكيد مركز أو سعر أو خصم قبل موافقة الإدارة.\n\n" + handoffUrl;
     await sendText(chatId, handoffReply, keyboard);
     return;
   }
