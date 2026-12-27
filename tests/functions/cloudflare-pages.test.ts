@@ -45,7 +45,7 @@ test("interactive Lebanon map is linked from the homepage, included in the Pages
   expect(mapPage).toContain('title="خريطة تفاعلية للبنان من OpenStreetMap"');
   expect(mapPage).toContain('href="/regions.html"');
   expect(serviceWorker).toContain('"/map.html"');
-  expect(serviceWorker).toContain('rafig-v109-20261226');
+  expect(serviceWorker).toContain('rafig-v110-20261227');
   expect(serviceWorker).toContain('"/hospitals.html"');
 });
 
@@ -216,11 +216,11 @@ const directoryPages = [
 
 test("public directory and information pages load the refreshed six-language engine", () => {
   const v8Pages = ["public/index.html","public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"];
-  for (const path of v8Pages) expect(read(path)).toContain("/i18n.js?v=8");
+  for (const path of v8Pages) expect(read(path)).toContain("/i18n.js?v=11");
   for (const path of directoryPages.filter(path => path !== "public/regions.html" && !v8Pages.includes(path))) {
-    expect(read(path)).toContain("/i18n.js?v=6");
+    expect(read(path)).toContain("/i18n.js?v=11");
   }
-  expect(read("public/regions.html")).toContain("/i18n.js?v=7");
+  expect(read("public/regions.html")).toContain("/i18n.js?v=11");
 });
 
 test("directory, category, FAQ, guide, and CV copy has explicit English, French, Italian, German, and Spanish translations", () => {
@@ -268,8 +268,10 @@ test("all six locale bundles have complete matching key coverage and synchronous
   expect(directoryI18n).toContain("Promise.all(LANGS.map");
   expect(directoryI18n).toContain("if (ready && hasCompleteBundle(code)) return run();");
   expect(directoryI18n).toContain("observe(document.body, { childList: true, characterData: true, subtree: true })");
+  expect(directoryI18n).toContain("Some widgets update an existing text node in place");
+  expect(directoryI18n).toContain("if (!hasRelevantMutation || queued) return;");
   expect(read("src/index.ts")).toContain('/js/locales/es.js');
-  for (const language of ["ar","en","fr","it","de","es"]) expect(read("public/sw.js")).toContain('/js/locales/' + language + '.js?v=73');
+  for (const language of ["ar","en","fr","it","de","es"]) expect(read("public/sw.js")).toContain('/js/locales/' + language + '.js?v=74');
   expect(read("public/regions.html")).toContain("es:{districts:");
   expect(read("public/js/rafiq-approved-offers.js")).toContain("es: {loading:");
   expect(read("public/js/rafiq-clinical-studies.js")).toContain("es: {");
@@ -295,7 +297,7 @@ test("shared language engine creates the RAFIQ topbar with left menu and right l
     expect(read(path)).toContain("/i18n.js");
   }
   expect(adminHtml).toContain('data-rafiq-internal');
-  expect(adminHtml).toContain('/i18n.js?v=9');
+  expect(adminHtml).toContain('/i18n.js?v=11');
   expect(adminHtml).toContain('<header class="topbar" aria-label="شريط RAFIQ الرئيسي"></header>');
 });
 
@@ -454,7 +456,7 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(homepage).toContain('href="https://rafiq-lebanon.pages.dev/"');
   expect(homepage).toContain('/install-app.js?v=92');
   expect(homepage).toContain('/install-pwa.js?v=92');
-  expect(serviceWorker).toContain('rafig-v109-20261226');
+  expect(serviceWorker).toContain('rafig-v110-20261227');
   expect(read("public/install-app.js")).toContain('/sw.js?v=108');
   expect(read("public/robots.txt")).toContain('Sitemap: https://rafiq-lebanon.pages.dev/sitemap.xml');
   expect(sitemap).toContain('https://rafiq-lebanon.pages.dev/');
@@ -581,7 +583,7 @@ test("ClinicalTrials page is public, Lebanon-filtered, linked, and included in t
   expect(navigation).toContain("clinical-studies.html");
   expect(serviceWorker).toContain('"/clinical-studies.html"');
   expect(serviceWorker).toContain('"/js/rafiq-clinical-studies.js"');
-  expect(serviceWorker).toContain("rafig-v109-20261226");
+  expect(serviceWorker).toContain("rafig-v110-20261227");
 });
 
 test("openFDA lookup stays in the private admin equipment file and its script is not service-worker cached", () => {
@@ -664,7 +666,7 @@ test("research library is accessible from the three-dot homepage menu and cached
   expect(homepage).toContain('<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>');
   expect(serviceWorker).toContain('"/research-library.html"');
   expect(serviceWorker).toContain('"/js/rafiq-research-library.js?v=1"');
-  expect(serviceWorker).toContain('rafig-v109-20261226');
+  expect(serviceWorker).toContain('rafig-v110-20261227');
 });
 
 
@@ -727,5 +729,63 @@ test("RAFIQ core page translations cover manager, partner, application, director
     const html = read(page);
     expect(html, page + " source copy").toContain(source);
     expect(i18n, page + " translation key").toContain(JSON.stringify(source) + ": {en:");
+  }
+});
+
+
+test("all 49 published HTML routes receive the shared live language engine", () => {
+  const routes = [
+    "404.html","admin.html","agent.html","allergen-safety.html","barcode.html",
+    "batroun.html","beirut.html","caregiver-work.html","caregivers.html",
+    "clinical-studies.html","dashboard.html","dinniyeh.html","elderly-care.html",
+    "faq.html","guide-after-hospital.html","guide-caregiver-vs-nurse.html",
+    "guide-choose-caregiver.html","guide-elderly-home.html","guide.html",
+    "health-calculator.html","home-nursing.html","home-physiotherapy.html",
+    "hospitals.html","index.html","install.html","join-laboratory.html",
+    "join-medical-equipment.html","join-physiotherapy.html","join-radiology.html",
+    "koura.html","laboratories.html","lebanon.html","manager.html","map.html",
+    "medical-equipment.html","nursing-work.html","offline.html",
+    "partner-management.html","partner-portal.html","patient-care.html",
+    "physiotherapy.html","radiology.html","regions.html","research-library.html",
+    "search.html","services.html","tripoli.html","walking-challenge.html","zgharta.html"
+  ];
+  const worker = read("src/index.ts");
+  expect(routes.length).toBe(49);
+  expect(worker).toContain('const tag=\'<script src="/i18n.js?v=11" defer></script>\'');
+  for (const route of routes) {
+    const html = read("public/" + route);
+    if (["admin.html","dashboard.html","barcode.html"].includes(route)) {
+      expect(html, route).toContain('/i18n.js?v=11');
+    } else {
+      expect(html, route).toContain("</body>");
+    }
+  }
+  expect(worker).toContain("!PUBLIC_I18N_EXCLUDED.has(path)");
+});
+
+test("manager, FAQ, directory, research, and service copy is translated in every target language", () => {
+  const i18n = read("public/i18n.js");
+  const required = [
+    ["public/404.html","الصفحة غير موجودة"],
+    ["public/admin.html","لوحة مدير RAFIQ"],
+    ["public/admin.html","تظهر الملفات المرتبطة بالطلبات مع حالتها. الرفض يحفظ السجل ولا يحذف الملف."],
+    ["public/faq.html","هل يدفع العميل إلى RAFIQ؟"],
+    ["public/faq.html","لا. يدفع العميل إلى المركز مباشرة. RAFIQ لا تستلم أموال العملاء ولا تنفذ تحويلات مالية نيابة عنهم."],
+    ["public/hospitals.html","دليل أولي للمستشفيات المدرجة في دليل المنشآت الصحية لوزارة الصحة العامة اللبنانية، مع أرقام التواصل ومناطق المستشفيات."],
+    ["public/map.html","خريطة لبنان التفاعلية"],
+    ["public/medical-equipment.html","توفر المعدات وأسعارها وشروط التأجير تتغير؛ يجب تأكيدها مباشرة مع المورد. اختيار الأجهزة الطبية واستخدامها، خصوصاً أجهزة التنفس والأكسجين، يجب أن يكون وفق توجيه المختصين. RAFIQ لا يبيع المعدات ولا يضمن مخزون المورد."],
+    ["public/physiotherapy.html","لا يقدم RAFIQ تشخيصاً أو خطة علاجية ولا يضمن نتائج العلاج. تقييم الحالة ووضع الخطة ومتابعتها من مسؤولية المعالج الفيزيائي والفريق الطبي المختص."],
+    ["public/radiology.html","تختلف الخدمات والتجهيزات من مركز إلى آخر. لا تعتبر هذه الصفحة حجزاً أو إحالة طبية، ولا تغني عن طلب توجيه الطبيب بشأن نوع التصوير المناسب. يجب التأكد من التوفر والسعر مباشرة من المركز."],
+    ["public/research-library.html","هذه المكتبة للبحث والاطلاع فقط. لا تقدم تشخيصاً أو تفسيراً لنتائج التحاليل أو توصيات علاجية، ولا تعتمد المراكز أو الأسعار. لا تكتب أسماء المرضى أو أرقام الهواتف أو أي معلومات صحية أو شخصية يمكن أن تكشف هوية شخص."],
+    ["public/services.html","منصة RAFIQ معلوماتية وإعلانية. تعرض المراكز والخدمات التي راجعتها الإدارة واعتمدت بياناتها فقط."],
+    ["public/walking-challenge.html","هذا ربط تعريفي مجاني عبر رابط خارجي فقط، وليس تكاملاً تقنياً أو مزامنة بيانات بين RAFIQ وInstingo. لا يرسل RAFIQ عدد خطواتك أو بيانات جهازك أو معلوماتك الصحية إلى Instingo، ولا يجمعها عبر هذه الصفحة."]
+  ];
+  for (const [page, source] of required) {
+    expect(read(page), page).toContain(source);
+    const start = i18n.indexOf(JSON.stringify(source) + ": {en:");
+    expect(start, page + " " + source).toBeGreaterThanOrEqual(0);
+    const end = i18n.indexOf("\\n", start);
+    const entry = i18n.slice(start, end);
+    for (const language of ["en:","fr:","it:","de:","es:"]) expect(entry, page + " " + language).toContain(language);
   }
 });
