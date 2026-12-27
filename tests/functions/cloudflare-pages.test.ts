@@ -867,3 +867,10 @@ test("manager sign-in page has complete six-language translations for its headin
     for (const language of ["en:","fr:","it:","de:","es:"]) expect(entry, phrase + " " + language).toContain(language);
   }
 });
+
+test("legacy standalone pages use the current shared language-engine cache version", () => {
+  for (const page of ["agent.html","allergen-safety.html","home-physiotherapy.html","404.html","batroun.html","beirut.html","caregiver-work.html","clinical-studies.html","dinniyeh.html","elderly-care.html","guide-after-hospital.html","guide-caregiver-vs-nurse.html","guide-choose-caregiver.html","guide-elderly-home.html","health-calculator.html","home-nursing.html","install.html","koura.html","lebanon.html","map.html","nursing-work.html","research-library.html","tripoli.html","walking-challenge.html","zgharta.html"]) {
+    const html = read("public/" + page);
+    expect(html, page).toContain("/i18n.js?v=11");
+  }
+});
