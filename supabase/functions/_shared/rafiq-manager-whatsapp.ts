@@ -32,7 +32,7 @@ export type RafiqKapsoManagerEnv = {
 };
 
 const clean = (value: unknown, max: number) =>
-  String(value ?? "").replace(/[\\u0000-\\u001f\\u007f]/g, " ").replace(/\\s+/g, " ").trim().slice(0, max);
+  String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 
 const categoryLabel: Record<RafiqManagerReport["serviceCategory"], string> = {
   laboratory: "مختبرات",
@@ -47,7 +47,8 @@ export function buildRafiqManagerReportText(report: RafiqManagerReport): string 
   const phone = clean(report.patientPhone, 24);
   const district = clean(report.district, 100);
   const services = report.requestedServices.map((item) => clean(item, 120)).filter(Boolean).slice(0, 12);
-  if (!name || !/^\\+?[0-9]{7,15}$/.test(phone.replace(/[\\s().-]/g, "")) || !district || services.length === 0) {
+  const validCategory = Object.prototype.hasOwnProperty.call(categoryLabel, report.serviceCategory);
+  if (!name || !/^\+?[0-9]{7,15}$/.test(phone.replace(/[\s().-]/g, "")) || !district || services.length === 0 || !validCategory) {
     throw new Error("manager_report_invalid_fields");
   }
   const age = Number.isInteger(report.age) && Number(report.age) > 0 && Number(report.age) < 121
@@ -68,7 +69,7 @@ export function buildRafiqManagerReportText(report: RafiqManagerReport): string 
     "تنبيه: لا ترسل سعراً أو خصماً أو QR إلى العميل قبل موافقة المدير.",
     "لم تُرفق أو تُنقل أي وصفة أو صورة أو نتيجة فحص أو تقرير طبي.",
   ].filter(Boolean);
-  const message = lines.join("\\n");
+  const message = lines.join("\n");
   if (message.length > MAX_MESSAGE_LENGTH) throw new Error("manager_report_too_long");
   return message;
 }
@@ -87,12 +88,12 @@ export async function sendRafiqManagerReport(
   }
   const apiKey = String(env.KAPSO_API_KEY ?? "").trim();
   const phoneNumberId = String(env.KAPSO_PHONE_NUMBER_ID ?? "").trim();
-  if (!apiKey || !/^\\d{8,24}$/.test(phoneNumberId)) {
+  if (!apiKey || !/^\d{8,24}$/.test(phoneNumberId)) {
     throw new Error("kapso_manager_report_configuration_incomplete");
   }
 
   const version = String(env.KAPSO_GRAPH_API_VERSION ?? DEFAULT_GRAPH_VERSION).trim();
-  if (!/^v\\d+\\.\\d+$/.test(version)) throw new Error("kapso_graph_version_invalid");
+  if (!/^v\d+\.\d+$/.test(version)) throw new Error("kapso_graph_version_invalid");
 
   const response = await fetcher(
     KAPSO_API_BASE + "/" + version + "/" + phoneNumberId + "/messages",
