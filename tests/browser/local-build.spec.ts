@@ -496,8 +496,12 @@ test("a failed background locale preload is retried when the visitor selects tha
   let arabicAttempts = 0;
   await page.route("**/js/locales/de.js*", async route => {
     germanAttempts++;
-    if (germanAttempts === 1) await route.abort();
-    else await route.continue();
+    if (germanAttempts === 1) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      await route.abort();
+    } else {
+      await route.continue();
+    }
   });
   page.on("request", request => {
     if (request.url().includes("/js/locales/ar.js") && request.url().includes("v=79")) arabicAttempts++;
@@ -505,7 +509,6 @@ test("a failed background locale preload is retried when the visitor selects tha
   await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "ar");
   await expect.poll(() => germanAttempts).toBe(1);
-  await page.waitForTimeout(100);
   expect(arabicAttempts).toBe(1);
   await page.locator('[data-bottom-action="language"]').click();
   await page.locator('.ra-lang-menu button[data-lang="de"]').click();
