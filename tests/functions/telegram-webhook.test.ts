@@ -54,6 +54,7 @@ test("CV and Cover Letter remains a separate Telegram entry, not a centre/provid
   expect(source).toContain("CV + Cover Letter");
   expect(source).toContain("لا ترسل ملفات CV أو مستندات شخصية قبل تأكيد الدفع");
   expect(source).toContain("https://wa.me/96181506299");
+  expect(source).toContain("buildWhatsAppHandoffUrl(RAFIQ_WHATSAPP_HANDOFF_BASE");
 });
 
 test("legacy Cloudflare D1 Telegram webhook is retired and cannot collect requests", () => {
