@@ -588,7 +588,7 @@ body{padding-bottom:96px}
         searchResults.appendChild(li);
       });
       if(items.length){
-        searchStatus.textContent=copy.count(Number.isFinite(data.count)?data.count:items.length);
+        searchStatus.textContent=copy.count(items.length);
       }else{
         searchStatus.textContent='';
         searchEmpty.textContent=copy.empty;
