@@ -854,3 +854,16 @@ test("legacy agent, allergen, research and partner pages have six-language cover
   expect(i18n).toContain("content','placeholder'");
   expect(i18n).toContain("[aria-label],[placeholder]");
 });
+
+test("manager sign-in page has complete six-language translations for its heading and introduction", () => {
+  const i18n = read("public/i18n.js");
+  const admin = read("public/admin.html");
+  const phrases = ["لوحة مدير RAFIQ","🔐 دخول المدير","إدارة RAFIQ: طلبات التعاقد، دليل المراكز، وطلبات CV وCover Letter"];
+  for (const phrase of phrases) {
+    expect(admin).toContain(phrase);
+    const start = i18n.indexOf(JSON.stringify(phrase) + ": {en:");
+    expect(start, phrase).toBeGreaterThanOrEqual(0);
+    const entry = i18n.slice(start, i18n.indexOf("\\n", start));
+    for (const language of ["en:","fr:","it:","de:","es:"]) expect(entry, phrase + " " + language).toContain(language);
+  }
+});
