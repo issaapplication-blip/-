@@ -95,20 +95,29 @@ const RAFIQ_I18N = (function () {
     return DEFAULT;
   }
 
+  var loadingBundles = Object.create(null);
+
   function loadScript(code) {
     if (bundles[code]) return Promise.resolve(bundles[code]);
-    return new Promise(function (resolve) {
+    if (loadingBundles[code]) return loadingBundles[code];
+
+    loadingBundles[code] = new Promise(function (resolve) {
       var s = document.createElement('script');
       s.src = '/js/locales/' + code + '.js?v=' + RAFIQ_VERSION;
       s.async = true;
-      s.onload = function () {
-        resolve(bundles[code] || null);
-      };
-      s.onerror = function () {
-        resolve(null);          // a missing translation is not a crash
-      };
+      var finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        var bundle = bundles[code] || null;
+        delete loadingBundles[code];
+        resolve(bundle);
+      }
+      s.onload = finish;
+      s.onerror = finish; // A later selection can retry after a transient failure.
       document.head.appendChild(s);
     });
+    return loadingBundles[code];
   }
 
   /* Register a bundle: called by every js/locales/<lang>.js file */
@@ -4916,11 +4925,27 @@ const RAFIQ_I18N = (function () {
     }
     buildButton();
     return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
-      var r = setLanguage(want);
-      observeDynamicContent();
-      r.auto = auto;
-      r.detected = detected;
-      return r;
+      return Promise.resolve(setLanguage(want)).then(function (r) {
+        observeDynamicContent();
+
+        // Apply the first language before fetching unused bundles. The other
+        // locales then load in the background, so later language changes are
+        // immediate without delaying the first meaningful page render.
+        var preloadRemaining = function () {
+          LANGS.forEach(function (language) {
+            if (language.code !== DEFAULT && language.code !== want) loadScript(language.code);
+          });
+        };
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(preloadRemaining, { timeout: 1000 });
+        } else {
+          window.setTimeout(preloadRemaining, 250);
+        }
+
+        r.auto = auto;
+        r.detected = detected;
+        return r;
+      });
     });
   }
 
