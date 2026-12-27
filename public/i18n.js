@@ -95,20 +95,30 @@ const RAFIQ_I18N = (function () {
     return DEFAULT;
   }
 
+  var loadingBundles = new Map();
+
   function loadScript(code) {
     if (bundles[code]) return Promise.resolve(bundles[code]);
-    return new Promise(function (resolve) {
+    if (loadingBundles.has(code)) return loadingBundles.get(code);
+
+    var pending = new Promise(function (resolve) {
       var s = document.createElement('script');
       s.src = '/js/locales/' + code + '.js?v=' + RAFIQ_VERSION;
       s.async = true;
-      s.onload = function () {
-        resolve(bundles[code] || null);
-      };
-      s.onerror = function () {
-        resolve(null);          // a missing translation is not a crash
-      };
+      var finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        var bundle = bundles[code] || null;
+        loadingBundles.delete(code);
+        resolve(bundle);
+      }
+      s.onload = finish;
+      s.onerror = finish; // A later selection can retry after a transient failure.
       document.head.appendChild(s);
     });
+    loadingBundles.set(code, pending);
+    return pending;
   }
 
   /* Register a bundle: called by every js/locales/<lang>.js file */
@@ -4835,7 +4845,9 @@ const RAFIQ_I18N = (function () {
                     '<span class="tick" aria-hidden="true">✓</span>';
       b.addEventListener('click', function () {
         close();
-        setLanguage(L.code);
+        Promise.resolve(setLanguage(L.code)).then(function (result) {
+          if (result && result.failed) open();
+        });
       });
       menu.appendChild(b);
     });
@@ -4891,7 +4903,23 @@ const RAFIQ_I18N = (function () {
     if (nt !== null) note.textContent = nt;
   }
 
+  function languageLoadFailure(code) {
+    var messages = {
+      ar: 'تعذر تحميل اللغة المختارة. تحقق من اتصال الإنترنت وحاول مجدداً.',
+      en: 'The selected language could not be loaded. Check your connection and try again.',
+      fr: 'Impossible de charger cette langue. Vérifiez votre connexion et réessayez.',
+      it: 'Impossibile caricare la lingua selezionata. Controlla la connessione e riprova.',
+      de: 'Die ausgewählte Sprache konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
+      es: 'No se pudo cargar el idioma seleccionado. Comprueba tu conexión e inténtalo de nuevo.'
+    };
+    var widget = document.querySelector('.ra-lang');
+    var note = widget && widget.querySelector('.note');
+    if (note) note.textContent = messages[current] || messages.ar;
+    return { lang: current, dir: langMeta(current).dir, failed: true, requested: code };
+  }
+
   function setLanguage(code) {
+    if (!isKnown(code)) code = DEFAULT;
     var run = function () {
       var r = apply(code);
       var w = document.querySelector('.ra-lang');
@@ -4900,7 +4928,18 @@ const RAFIQ_I18N = (function () {
       return r;
     };
     if (bundles[code] || code === DEFAULT) return run();
-    return loadScript(code).then(function () { return run(); });
+
+    // If the visitor selects a locale while its background preload is still
+    // running, retry once if that shared request fails instead of applying an
+    // incomplete language. A later click can retry again after a direct failure.
+    var sharedPreload = loadingBundles.has(code);
+    return loadScript(code).then(function (bundle) {
+      if (bundle) return run();
+      if (!sharedPreload) return languageLoadFailure(code);
+      return loadScript(code).then(function (retryBundle) {
+        return retryBundle ? run() : languageLoadFailure(code);
+      });
+    });
   }
 
   function start() {
@@ -4916,11 +4955,27 @@ const RAFIQ_I18N = (function () {
     }
     buildButton();
     return Promise.all([loadScript(DEFAULT), loadScript(want)]).then(function () {
-      var r = setLanguage(want);
-      observeDynamicContent();
-      r.auto = auto;
-      r.detected = detected;
-      return r;
+      return Promise.resolve(setLanguage(want)).then(function (r) {
+        observeDynamicContent();
+
+        // Apply the first language before fetching unused bundles. The other
+        // locales then load in the background, so later language changes are
+        // immediate without delaying the first meaningful page render.
+        var preloadRemaining = function () {
+          LANGS.forEach(function (language) {
+            if (language.code !== DEFAULT && language.code !== want) loadScript(language.code);
+          });
+        };
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(preloadRemaining, { timeout: 1000 });
+        } else {
+          window.setTimeout(preloadRemaining, 250);
+        }
+
+        r.auto = auto;
+        r.detected = detected;
+        return r;
+      });
     });
   }
 

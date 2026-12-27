@@ -453,3 +453,83 @@ test("homepage search uses the public directory API, renders safe results, and o
   await page.locator("#rafiq-search-results a[href='/laboratories.html']").click();
   await expect(page).toHaveURL(/laboratories\.html$/);
 });
+
+
+
+test("all six locale bundles preload after the selected language applies, without blocking startup", async ({ browser }) => {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const page = await context.newPage();
+  const requests = new Map<string, number>();
+  const finished = new Set<string>();
+  let germanFinished = false;
+  const localeCode = (url: string) => {
+    if (!url.includes("v=79")) return null;
+    return url.match(/\/js\/locales\/(ar|en|fr|it|de|es)\.js(?:\?|$)/)?.[1] || null;
+  };
+  page.on("request", request => {
+    const code = localeCode(request.url());
+    if (code) requests.set(code, (requests.get(code) || 0) + 1);
+  });
+  page.on("requestfinished", request => {
+    const code = localeCode(request.url());
+    if (code) finished.add(code);
+    if (code === "de") germanFinished = true;
+  });
+  await page.route("**/js/locales/de.js*", async route => {
+    if (!route.request().url().includes("v=79")) return route.continue();
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    await route.continue();
+  });
+  await page.goto(ORIGIN + "/?lang=fr", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.documentElement.lang === "fr");
+  expect(germanFinished).toBe(false);
+  await expect.poll(() => finished.size, { timeout: 15000 }).toBe(6);
+  for (const code of ["ar", "en", "fr", "it", "de", "es"]) {
+    expect(requests.get(code), code + " locale requests").toBe(1);
+  }
+  const germanRequests = requests.get("de") || 0;
+  await page.locator('[data-bottom-action="language"]').click();
+  await page.locator('.ra-lang-menu button[data-lang="de"]').click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  expect(requests.get("de")).toBe(germanRequests);
+  await context.close();
+});
+
+test("a failed background locale preload is retried when the visitor selects that language", async ({ browser }) => {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const page = await context.newPage();
+  let germanAttempts = 0;
+  let arabicAttempts = 0;
+  await page.route("**/js/locales/de.js*", async route => {
+    if (!route.request().url().includes("v=79")) return route.continue();
+    germanAttempts++;
+    if (germanAttempts === 1) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      await route.abort();
+    } else {
+      await route.continue();
+    }
+  });
+  page.on("request", request => {
+    if (request.url().includes("/js/locales/ar.js") && request.url().includes("v=79")) arabicAttempts++;
+  });
+  await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.documentElement.lang === "ar");
+  await expect.poll(() => germanAttempts).toBe(1);
+  expect(arabicAttempts).toBe(1);
+  await page.locator('[data-bottom-action="language"]').click();
+  await page.locator('.ra-lang-menu button[data-lang="de"]').click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  expect(germanAttempts).toBe(2);
+  await context.close();
+});
+
+test("built HTML pages use one current cache key for the shared language engine", async ({ request }) => {
+  for (const path of ["/", "/services.html", "/laboratories.html", "/radiology.html", "/admin.html", "/manager.html", "/join-laboratory.html", "/partner-portal.html"]) {
+    const response = await request.get(ORIGIN + path);
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
+    expect(html, path).toContain('/i18n.js?v=12');
+    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11)\b/);
+  }
+});
