@@ -456,7 +456,9 @@ test("homepage search uses the public directory API, renders safe results, and o
 
 
 
-test("all six locale bundles preload after the selected language applies, without blocking startup", async ({ page }) => {
+test("all six locale bundles preload after the selected language applies, without blocking startup", async ({ browser }) => {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const page = await context.newPage();
   const requests = new Map<string, number>();
   const finished = new Set<string>();
   let germanFinished = false;
@@ -474,6 +476,7 @@ test("all six locale bundles preload after the selected language applies, withou
     if (code === "de") germanFinished = true;
   });
   await page.route("**/js/locales/de.js*", async route => {
+    if (!route.request().url().includes("v=79")) return route.continue();
     await new Promise(resolve => setTimeout(resolve, 1200));
     await route.continue();
   });
@@ -489,12 +492,16 @@ test("all six locale bundles preload after the selected language applies, withou
   await page.locator('.ra-lang-menu button[data-lang="de"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
   expect(requests.get("de")).toBe(germanRequests);
+  await context.close();
 });
 
-test("a failed background locale preload is retried when the visitor selects that language", async ({ page }) => {
+test("a failed background locale preload is retried when the visitor selects that language", async ({ browser }) => {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const page = await context.newPage();
   let germanAttempts = 0;
   let arabicAttempts = 0;
   await page.route("**/js/locales/de.js*", async route => {
+    if (!route.request().url().includes("v=79")) return route.continue();
     germanAttempts++;
     if (germanAttempts === 1) {
       await new Promise(resolve => setTimeout(resolve, 1000));
@@ -514,6 +521,7 @@ test("a failed background locale preload is retried when the visitor selects tha
   await page.locator('.ra-lang-menu button[data-lang="de"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
   expect(germanAttempts).toBe(2);
+  await context.close();
 });
 
 test("built HTML pages use one current cache key for the shared language engine", async ({ request }) => {
