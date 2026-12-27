@@ -937,16 +937,6 @@ const RAFIQ_I18N = (function () {
     "آخر تحديث:": {en:"Last updated:",fr:"Dernière mise à jour :",it:"Ultimo aggiornamento:",de:"Zuletzt aktualisiert:",es:"Última actualización:"}
   });
 
-    "سياسة الخصومات": {"en":"Discount policy","fr":"Politique de réduction","it":"Politica degli sconti","de":"Rabattbedingungen","es":"Política de descuentos"},
-    "اكتب سؤالك هنا…": {"en":"Type your question here…","fr":"Écrivez votre question ici…","it":"Scrivi qui la tua domanda…","de":"Geben Sie hier Ihre Frage ein…","es":"Escriba aquí su pregunta…"},
-    "تنبيه: يستخدم المساعد خدمة رفيق على خادم المنصة عند توفر الاتصال، ويستعين بإجابات إرشادية محلية عند تعذرها. لا يقدم تشخيصاً أو وصفات أو تعديلاً للأدوية. في الحالات الطارئة تواصل مع خدمات الطوارئ المحلية أو الطبيب المعالج.": {"en":"Notice: When connected, the assistant uses RAFIQ’s platform service and falls back to local guidance when unavailable. It does not diagnose, prescribe, or change medication. In an emergency, contact local emergency services or your treating clinician.","fr":"Attention : lorsqu’il est connecté, l’assistant utilise le service RAFIQ de la plateforme et fournit des indications locales si celui-ci est indisponible. Il ne pose pas de diagnostic, ne prescrit pas et ne modifie pas les médicaments. En cas d’urgence, contactez les services d’urgence locaux ou votre médecin traitant.","it":"Avviso: quando è connesso, l’assistente utilizza il servizio RAFIQ della piattaforma e ricorre a indicazioni locali se non è disponibile. Non formula diagnosi, non prescrive e non modifica i farmaci. In caso di emergenza, contatta i servizi di emergenza locali o il medico curante.","de":"Hinweis: Bei bestehender Verbindung nutzt der Assistent den RAFIQ-Plattformdienst und greift andernfalls auf lokale Hinweise zurück. Er stellt keine Diagnosen, verschreibt keine Medikamente und ändert keine Medikation. Im Notfall wenden Sie sich an den örtlichen Rettungsdienst oder Ihre behandelnde Ärztin bzw. Ihren behandelnden Arzt.","es":"Aviso: cuando está conectado, el asistente utiliza el servicio de RAFIQ y recurre a orientación local si no está disponible. No diagnostica, receta ni modifica medicamentos. En caso de emergencia, contacte con los servicios de emergencia locales o con su profesional sanitario."},
-    "تنبيه مهم:": {"en":"Important notice:","fr":"Avertissement important :","it":"Avviso importante:","de":"Wichtiger Hinweis:","es":"Aviso importante:"},
-    "فحص المكونات والملصق": {"en":"Ingredient and label check","fr":"Vérification des ingrédients et de l’étiquette","it":"Controllo di ingredienti ed etichetta","de":"Prüfung von Zutaten und Etikett","es":"Revisión de ingredientes y etiqueta"},
-    "مقارنة بديل غذائي": {"en":"Food substitute comparison","fr":"Comparaison d’un substitut alimentaire","it":"Confronto di un alimento sostitutivo","de":"Vergleich eines Lebensmittelersatzes","es":"Comparación de un sustituto alimentario"},
-    "أسئلة المطاعم والموردين": {"en":"Questions for restaurants and suppliers","fr":"Questions pour les restaurants et fournisseurs","it":"Domande per ristoranti e fornitori","de":"Fragen an Restaurants und Lieferanten","es":"Preguntas para restaurantes y proveedores"},
-
-  };
-
   var spanishLegacy = {"دليل المراكز والخدمات الطبية المعتمدة":"Directorio de centros y servicios médicos aprobados","منصة RAFIQ معلوماتية وإعلانية. تعرض المراكز والخدمات التي راجعتها الإدارة واعتمدت بياناتها فقط.":"RAFIQ es una plataforma informativa y publicitaria. Muestra únicamente los centros y servicios cuyos datos ha revisado y aprobado la administración.","لا يستقبل الموقع طلبات رعاية منزلية أو انتساب أو توظيف أو تسجيل مراكز أو حجوزات. للاستفسار عن خدمة CV وCover Letter، استخدم الصفحة المخصصة لها.":"El sitio no acepta solicitudes de atención domiciliaria, afiliación, empleo, registro de centros ni reservas. Para consultar el servicio de currículum y carta de presentación, utilice la página específica.","مختبرات التحاليل والفحوصات الطبية المعتمدة بحسب المنطقة.":"Laboratorios aprobados para análisis y pruebas médicas, organizados por zona.","الأشعة والتصوير":"Radiología y diagnóstico por imagen","مراكز الأشعة والتصوير الطبي بعد التحقق من بياناتها.":"Centros de radiología y diagnóstico por imagen cuyos datos han sido verificados.","مراكز العلاج والتأهيل الفيزيائي المعتمدة.":"Centros aprobados de fisioterapia y rehabilitación.","مراكز بيع المعدات الطبية وتأجيرها.":"Centros de venta y alquiler de equipos médicos.","فتح الفئة":"Abrir categoría","الإعلانات والعروض والخصومات":"Publicidad, ofertas y descuentos","لا تُنشر أسماء المراكز أو الإعلانات أو الأسعار أو العروض إلا بعد مراجعة الإدارة وموافقتها. تختلف الخصومات بحسب نوع الخدمة والسعر الفعلي لدى المركز؛ لا توجد نسبة موحدة أو كود قبل الاعتماد. كل كود معتمد صالح لاستخدام واحد فقط.":"Los nombres de los centros, anuncios, precios y ofertas solo se publican después de la revisión y aprobación de la administración. Los descuentos varían según el servicio y el precio real del centro; no existe un porcentaje uniforme ni un código antes de su aprobación. Cada código aprobado es válido para un solo uso.","التواصل الرسمي":"Contacto oficial","بوت RAFIQ على Telegram":"Bot de RAFIQ en Telegram","قناة Telegram":"Canal de Telegram","قناة WhatsApp":"Canal de WhatsApp","فئات الدليل الطبي":"Categorías del directorio médico","دليل للمختبرات الطبية وخدمات التحاليل والفحوصات في لبنان.":"Directorio de laboratorios médicos y servicios de análisis y pruebas en el Líbano.","دليل مراكز الأشعة والتصوير الطبي والخدمات المتاحة في لبنان.":"Directorio de centros de radiología y diagnóstico por imagen y de los servicios disponibles en el Líbano.","دليل مراكز العلاج والتأهيل الفيزيائي في لبنان بحسب المنطقة.":"Directorio de centros de fisioterapia y rehabilitación en el Líbano, organizado por zona.","دليل مراكز بيع المعدات الطبية وتأجيرها في لبنان.":"Directorio de centros de venta y alquiler de equipos médicos en el Líbano.","لا يوجد نموذج تقديم أو تسجيل في هذه الصفحة. تُعرض بيانات المراكز والعروض فقط بعد مراجعة إدارة RAFIQ والموافقة عليها.":"Esta página no contiene formularios de solicitud ni de registro. Los datos de los centros y las ofertas solo se muestran después de la revisión y aprobación de la administración de RAFIQ.","ستُضاف المراكز المعتمدة إلى الدليل بحسب المنطقة عند اكتمال مراجعة بياناتها.":"Los centros aprobados se añadirán al directorio por zona una vez finalizada la revisión de sus datos.","تقييم الحالة والخطة العلاجية من اختصاص المعالج الفيزيائي والفريق الطبي المعالج. لا يقدم RAFIQ تشخيصًا أو خطة علاج.":"La evaluación del caso y el plan terapéutico corresponden al fisioterapeuta y al equipo médico tratante. RAFIQ no ofrece diagnósticos ni planes de tratamiento.","الأسئلة الشائعة حول دليل RAFIQ":"Preguntas frecuentes sobre el directorio RAFIQ","ما الخدمات التي يشملها الدليل؟":"¿Qué servicios incluye el directorio?","المختبرات الطبية، مراكز الأشعة والتصوير، مراكز العلاج الفيزيائي، ومراكز بيع وتأجير المعدات الطبية.":"Laboratorios médicos, centros de radiología y diagnóstico por imagen, centros de fisioterapia y centros de venta y alquiler de equipos médicos.","هل كل مركز أو عرض يظهر في المنصة معتمد؟":"¿Están aprobados todos los centros y ofertas que aparecen en la plataforma?","لا يُنشر أي مركز أو عرض أو خصم قبل مراجعة إدارة RAFIQ والموافقة عليه.":"No se publica ningún centro, oferta ni descuento antes de la revisión y aprobación de la administración de RAFIQ.","كيف أتأكد من قيمة الخصم؟":"¿Cómo puedo confirmar el importe del descuento?","تُعرض قيمة الخصم وشروطه بعد اعتمادها من الإدارة. لا تعتمد على أي قيمة غير منشورة رسميًا في دليل RAFIQ.":"El importe del descuento y sus condiciones se muestran después de la aprobación de la administración. No confíe en ningún importe que no esté publicado oficialmente en el directorio RAFIQ.","هل يدفع العميل إلى RAFIQ؟":"¿El cliente paga a RAFIQ?","لا. يدفع العميل إلى المركز مباشرة. RAFIQ لا تستلم أموال العملاء ولا تنفذ تحويلات مالية نيابة عنهم.":"No. El cliente paga directamente al centro. RAFIQ no recibe dinero de los clientes ni realiza transferencias en su nombre.","هل يمكن إصدار كود خصم؟":"¿Se puede emitir un código de descuento?","يصدر الكود بعد اعتماد الإدارة لقيمة الخصم وشروطه والمركز. الكود مخصص لاستخدام واحد ويُغلق بعد تأكيد تنفيذ الخدمة.":"El código se emite después de que la administración apruebe el centro, el importe del descuento y sus condiciones. Es válido para un solo uso y se cierra tras confirmar la prestación del servicio.","ما المناطق التي يغطيها الدليل؟":"¿Qué zonas cubre el directorio?","طرابلس، الضنية، زغرتا، الكورة، البترون، بيروت، وباقي لبنان تدريجيًا وفق المراكز المعتمدة.":"Trípoli, Dinniyeh, Zgharta, Koura, Batroun, Beirut y, gradualmente, el resto del Líbano según los centros aprobados.","هل يقدم RAFIQ تشخيصًا أو وصفات طبية؟":"¿RAFIQ ofrece diagnósticos o recetas médicas?","لا. الدليل لا يشخّص ولا يصف دواء ولا يغيّر العلاج. في الحالات الطارئة يجب التواصل فورًا مع الإسعاف أو الفريق الطبي المعالج.":"No. El directorio no diagnostica, no prescribe medicamentos ni modifica tratamientos. En caso de emergencia, contacte inmediatamente con los servicios de emergencia o con el equipo médico tratante.","هل يستقبل الموقع طلبات تسجيل أو انتساب؟":"¿El sitio acepta solicitudes de registro o afiliación?","لا. أُزيلت نماذج التقديم والتسجيل العامة. تبقى خدمة CV وCover Letter مستقلة عن دليل المراكز.":"No. Se han eliminado los formularios públicos de solicitud y registro. El servicio de currículum y carta de presentación sigue siendo independiente del directorio de centros.","كيف تستخدم دليل RAFIQ؟":"¿Cómo se utiliza el directorio RAFIQ?","1. اختر نوع الخدمة":"1. Elija el tipo de servicio","مختبر طبي، أشعة وتصوير، علاج فيزيائي، بيع معدات طبية، أو تأجير معدات طبية.":"Laboratorio médico, radiología y diagnóstico por imagen, fisioterapia, venta de equipos médicos o alquiler de equipos médicos.","2. اختر المنطقة":"2. Elija la zona","تصفح طرابلس، الضنية، زغرتا، الكورة، البترون، بيروت، وباقي لبنان.":"Explore Trípoli, Dinniyeh, Zgharta, Koura, Batroun, Beirut y el resto del Líbano.","3. راجع المركز والعرض":"3. Revise el centro y la oferta","تعرض المنصة بيانات المراكز والعروض التي راجعتها إدارة RAFIQ واعتمدتها فقط.":"La plataforma muestra únicamente los datos de centros y ofertas revisados y aprobados por la administración de RAFIQ.","4. تواصل وادفع للمركز مباشرة":"4. Contacte y pague directamente al centro","يتواصل العميل مع المركز ويدفع له مباشرة. RAFIQ لا تستلم أموال العملاء ولا تنفذ التحويلات.":"El cliente contacta con el centro y le paga directamente. RAFIQ no recibe dinero de los clientes ni realiza transferencias."};
   Object.keys(spanishLegacy).forEach(function (source) { if (extraTranslations[source]) extraTranslations[source].es = spanishLegacy[source]; });
 
@@ -956,6 +946,156 @@ const RAFIQ_I18N = (function () {
   if (extraTranslations['واتساب الإدارة']) extraTranslations['واتساب الإدارة'].es = 'WhatsApp de la administración';
 
   if (extraTranslations['WhatsApp الإدارة']) extraTranslations['WhatsApp الإدارة'].es = 'WhatsApp de la administración';
+  Object.assign(extraTranslations, {
+  "مساعد رفيق الإرشادي": {
+    "en": "RAFIQ guidance assistant",
+    "fr": "Assistant d’orientation RAFIQ",
+    "it": "Assistente informativo RAFIQ",
+    "de": "RAFIQ-Orientierungsassistent",
+    "es": "Asistente de orientación de RAFIQ"
+  },
+  "اسأل عن خدمات RAFIQ، دليل المراكز، خدمات CV وCover Letters، أو كيفية التواصل معنا.": {
+    "en": "Ask about RAFIQ services, the centre directory, CV and cover-letter services, or how to contact us.",
+    "fr": "Posez vos questions sur les services RAFIQ, l’annuaire des centres, les CV et lettres de motivation ou nos moyens de contact.",
+    "it": "Chiedi informazioni sui servizi RAFIQ, sull’elenco dei centri, sui CV e sulle lettere di presentazione o su come contattarci.",
+    "de": "Fragen Sie nach RAFIQ-Diensten, dem Zentrenverzeichnis, Lebensläufen und Anschreiben oder unseren Kontaktmöglichkeiten.",
+    "es": "Pregunte por los servicios de RAFIQ, el directorio de centros, los currículums y las cartas de presentación o cómo contactarnos."
+  },
+  "مرحباً بك في رفيق. يمكنني إرشادك إلى صفحات الخدمات والمعلومات المتاحة. اختر موضوعاً أو اكتب سؤالك.": {
+    "en": "Welcome to RAFIQ. I can guide you to available service and information pages. Choose a topic or type your question.",
+    "fr": "Bienvenue chez RAFIQ. Je peux vous orienter vers les pages des services et des informations disponibles. Choisissez un sujet ou saisissez votre question.",
+    "it": "Benvenuto su RAFIQ. Posso indirizzarti alle pagine dei servizi e delle informazioni disponibili. Scegli un argomento o scrivi la tua domanda.",
+    "de": "Willkommen bei RAFIQ. Ich kann Sie zu verfügbaren Dienstleistungs- und Informationsseiten führen. Wählen Sie ein Thema oder geben Sie Ihre Frage ein.",
+    "es": "Bienvenido a RAFIQ. Puedo orientarle a las páginas de servicios e información disponibles. Elija un tema o escriba su pregunta."
+  },
+  "فئات الدليل": {
+    "en": "Directory categories",
+    "fr": "Catégories de l’annuaire",
+    "it": "Categorie dell’elenco",
+    "de": "Verzeichniskategorien",
+    "es": "Categorías del directorio"
+  },
+  "التوعية بسلامة الغذاء": {
+    "en": "Food safety awareness",
+    "fr": "Sensibilisation à la sécurité alimentaire",
+    "it": "Consapevolezza della sicurezza alimentare",
+    "de": "Bewusstsein für Lebensmittelsicherheit",
+    "es": "Concienciación sobre seguridad alimentaria"
+  },
+  "مساعد سلامة الغذاء والحساسية": {
+    "en": "Food safety and allergen assistant",
+    "fr": "Assistant sécurité alimentaire et allergènes",
+    "it": "Assistente per sicurezza alimentare e allergeni",
+    "de": "Assistent für Lebensmittelsicherheit und Allergene",
+    "es": "Asistente de seguridad alimentaria y alérgenos"
+  },
+  "هذه الأداة لا تفحص العبوات تلقائياً ولا تتحقق من الموردين، ولا تمنح شهادة بأن الطعام آمن. النتيجة تعتمد حصراً على المعلومات التي تدخلها. عند وجود حساسية شديدة أو شك في التلوث التبادلي، لا تعتمد على هذه المقارنة وحدها واطلب تأكيداً مباشراً من الجهة المسؤولة.": {
+    "en": "This tool does not automatically inspect packages, verify suppliers, or certify food as safe. Results rely solely on the information you enter. For severe allergies or suspected cross-contact, do not rely on this comparison alone; obtain direct confirmation from the responsible provider.",
+    "fr": "Cet outil n’inspecte pas automatiquement les emballages, ne vérifie pas les fournisseurs et ne certifie pas l’innocuité des aliments. Le résultat dépend uniquement des informations saisies. En cas d’allergie grave ou de contamination croisée suspectée, ne vous fiez pas uniquement à cette comparaison et demandez une confirmation directe au responsable.",
+    "it": "Questo strumento non esamina automaticamente le confezioni, non verifica i fornitori e non certifica che un alimento sia sicuro. Il risultato dipende esclusivamente dalle informazioni inserite. In caso di allergia grave o sospetta contaminazione incrociata, non affidarti solo a questo confronto e chiedi conferma diretta al responsabile.",
+    "de": "Dieses Tool prüft Verpackungen nicht automatisch, verifiziert keine Lieferanten und bescheinigt nicht, dass Lebensmittel sicher sind. Das Ergebnis basiert ausschließlich auf Ihren Angaben. Bei schweren Allergien oder Verdacht auf Kreuzkontakt verlassen Sie sich nicht allein auf diesen Vergleich und holen Sie eine direkte Bestätigung der verantwortlichen Stelle ein.",
+    "es": "Esta herramienta no inspecciona automáticamente los envases, no verifica a los proveedores ni certifica que un alimento sea seguro. El resultado depende exclusivamente de la información introducida. Ante alergias graves o sospecha de contacto cruzado, no confíe solo en esta comparación y solicite confirmación directa al responsable."
+  },
+  "مقارنة مسببات الحساسية المعلنة": {
+    "en": "Compare declared allergens",
+    "fr": "Comparer les allergènes déclarés",
+    "it": "Confronta gli allergeni dichiarati",
+    "de": "Deklarierte Allergene vergleichen",
+    "es": "Comparar alérgenos declarados"
+  },
+  "مراجعة استبدال مكوّن غذائي": {
+    "en": "Review a food ingredient substitution",
+    "fr": "Examiner le remplacement d’un ingrédient alimentaire",
+    "it": "Esamina la sostituzione di un ingrediente alimentare",
+    "de": "Austausch einer Lebensmittelzutat prüfen",
+    "es": "Revisar la sustitución de un ingrediente alimentario"
+  },
+  "إعداد أسئلة للمطعم أو المورد": {
+    "en": "Prepare questions for a restaurant or supplier",
+    "fr": "Préparer des questions pour un restaurant ou un fournisseur",
+    "it": "Prepara domande per un ristorante o fornitore",
+    "de": "Fragen für ein Restaurant oder einen Lieferanten vorbereiten",
+    "es": "Preparar preguntas para un restaurante o proveedor"
+  },
+  "قارن المعلومات المعلنة": {
+    "en": "Compare declared information",
+    "fr": "Comparer les informations déclarées",
+    "it": "Confronta le informazioni dichiarate",
+    "de": "Deklarierte Angaben vergleichen",
+    "es": "Comparar la información declarada"
+  },
+  "راجع البديل": {
+    "en": "Review the alternative",
+    "fr": "Examiner l’alternative",
+    "it": "Esamina l’alternativa",
+    "de": "Alternative prüfen",
+    "es": "Revisar la alternativa"
+  },
+  "أنشئ قائمة الأسئلة": {
+    "en": "Create question list",
+    "fr": "Créer la liste de questions",
+    "it": "Crea elenco di domande",
+    "de": "Fragenliste erstellen",
+    "es": "Crear lista de preguntas"
+  },
+  "المكتبة الطبية والعلمية": {
+    "en": "Medical and scientific library",
+    "fr": "Bibliothèque médicale et scientifique",
+    "it": "Biblioteca medica e scientifica",
+    "de": "Medizinische und wissenschaftliche Bibliothek",
+    "es": "Biblioteca médica y científica"
+  },
+  "هذه المكتبة للبحث والاطلاع فقط. لا تقدم تشخيصاً أو تفسيراً لنتائج التحاليل أو توصيات علاجية، ولا تعتمد المراكز أو الأسعار. لا تكتب أسماء المرضى أو أرقام الهواتف أو أي معلومات صحية أو شخصية يمكن أن تكشف هوية شخص.": {
+    "en": "This library is for research and reference only. It does not provide diagnoses, interpret test results, recommend treatment, or approve centres or prices. Do not enter patient names, phone numbers, or health or personal information that could identify anyone.",
+    "fr": "Cette bibliothèque est réservée à la recherche et à la consultation. Elle ne fournit aucun diagnostic, n’interprète pas les résultats d’analyses, ne recommande pas de traitement et n’approuve ni les centres ni les prix. Ne saisissez aucun nom de patient, numéro de téléphone ou renseignement médical ou personnel permettant d’identifier une personne.",
+    "it": "Questa biblioteca è destinata esclusivamente alla ricerca e alla consultazione. Non fornisce diagnosi, non interpreta risultati di analisi, non raccomanda trattamenti e non approva centri o prezzi. Non inserire nomi di pazienti, numeri di telefono o informazioni sanitarie o personali che possano identificare qualcuno.",
+    "de": "Diese Bibliothek dient ausschließlich der Recherche und Information. Sie stellt keine Diagnosen, interpretiert keine Untersuchungsergebnisse, empfiehlt keine Behandlungen und genehmigt weder Zentren noch Preise. Geben Sie keine Patientennamen, Telefonnummern oder Gesundheits- bzw. persönlichen Daten ein, durch die eine Person identifiziert werden könnte.",
+    "es": "Esta biblioteca es solo para investigación y consulta. No ofrece diagnósticos, interpreta resultados de pruebas, recomienda tratamientos ni aprueba centros o precios. No introduzca nombres de pacientes, números de teléfono ni información médica o personal que pueda identificar a alguien."
+  },
+  "تنبيه مهم:": {
+    "en": "Important notice:",
+    "fr": "Avertissement important :",
+    "it": "Avviso importante:",
+    "de": "Wichtiger Hinweis:",
+    "es": "Aviso importante:"
+  },
+  "فحص المكونات والملصق": {
+    "en": "Ingredient and label check",
+    "fr": "Vérification des ingrédients et de l’étiquette",
+    "it": "Controllo di ingredienti ed etichetta",
+    "de": "Prüfung von Zutaten und Etikett",
+    "es": "Revisión de ingredientes y etiqueta"
+  },
+  "مقارنة بديل غذائي": {
+    "en": "Food substitute comparison",
+    "fr": "Comparaison d’un substitut alimentaire",
+    "it": "Confronto di un alimento sostitutivo",
+    "de": "Vergleich eines Lebensmittelersatzes",
+    "es": "Comparación de un sustituto alimentario"
+  },
+  "أسئلة المطاعم والموردين": {
+    "en": "Questions for restaurants and suppliers",
+    "fr": "Questions pour les restaurants et fournisseurs",
+    "it": "Domande per ristoranti e fornitori",
+    "de": "Fragen an Restaurants und Lieferanten",
+    "es": "Preguntas para restaurantes y proveedores"
+  },
+  "مسببات الحساسية المذكورة على الملصق (افصل بينها بفواصل)": {
+    "en": "Allergens listed on the label (separate with commas)",
+    "fr": "Allergènes indiqués sur l’étiquette (séparez-les par des virgules)",
+    "it": "Allergeni indicati sull’etichetta (separarli con virgole)",
+    "de": "Auf dem Etikett angegebene Allergene (durch Kommas trennen)",
+    "es": "Alérgenos indicados en la etiqueta (sepárelos con comas)"
+  },
+  "قائمة المكونات كما تظهر على العبوة": {
+    "en": "Ingredient list exactly as shown on the package",
+    "fr": "Liste des ingrédients telle qu’elle apparaît sur l’emballage",
+    "it": "Elenco degli ingredienti come riportato sulla confezione",
+    "de": "Zutatenliste wie auf der Verpackung angegeben",
+    "es": "Lista de ingredientes tal como aparece en el envase"
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
