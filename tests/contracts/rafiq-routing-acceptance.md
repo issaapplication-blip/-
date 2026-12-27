@@ -1,0 +1,39 @@
+# RAFIQ routing workflow — acceptance test plan
+
+**Scope:** test specification only. No application code, production configuration, database, secrets, webhook, or deployment changes are included in this branch.
+
+## Required routing and approval behavior
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| RT-01 | Customer starts in Telegram | Bot provides the existing RAFIQ WhatsApp handoff link in Arabic, English, and French. |
+| RT-02 | Telegram message requires human review | Telegram does not send the report or a manager notification to Telegram manager chats. |
+| RT-03 | WhatsApp request requires management review | Full non-clinical request summary is delivered only to manager WhatsApp **+96170600157**. |
+| RT-04 | Alternate manager destination is configured or encountered | No report is sent to another number, Telegram chat, or group. |
+| AP-01 | Request is awaiting manager decision | No price, discount, center confirmation, or QR is sent to the customer. |
+| AP-02 | Manager approves a request | Customer receives only the approved price, selected center, and authorized QR. |
+| AP-03 | Approved QR is sent | Center name and full address are provided in message text outside the QR payload. |
+
+## Privacy and access-control behavior
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| PR-01 | Customer sends a prescription, image, report, diagnosis, or test result | These clinical files and contents are not persisted by RAFIQ's request workflow. |
+| PR-02 | A service is completed | Only the manager-authorized follow-up fields are retained; no prescription, image, diagnosis, or clinical report is retained. |
+| PR-03 | Center or staff user attempts to read patient follow-up records | Server/database authorization denies access unless the manager explicitly grants it. |
+| PR-04 | Retention period expires | The approved patient follow-up record is removed according to the configured retention policy. |
+| PR-05 | Service completion reaches 72 hours | A satisfaction follow-up is triggered without granting the center or staff access to the patient record. |
+
+## Regression and release guards
+
+- Preserve every existing RAFIQ URL, including the production site, service pages, /admin, partner portal, and existing WhatsApp/Telegram links.
+- No prices, discounts, center availability, or QR codes may be invented or sent before manager approval.
+- No test patient, test center, or synthetic medical record may be inserted into production.
+- These tests do not authorize schema changes, RLS changes, secret changes, webhook changes, deployment, or merging.
+- The current handlers do not implement all scenarios above. The executable acceptance cases are therefore scaffolded as TODO tests until a separately approved implementation is undertaken.
+
+## Test command
+
+Run the suite in a local development checkout with:
+
+    bun test tests/contracts/rafiq-routing-contract.test.ts
