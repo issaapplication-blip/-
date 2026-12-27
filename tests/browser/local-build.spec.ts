@@ -99,7 +99,7 @@ test("Spanish can be selected as an additional locale while the other language o
   await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "es" && document.documentElement.dir === "ltr");
   await expect(page.locator(".ra-lang-btn")).toContainText("Español");
-  await expect(page.locator("main")).toContainText("La navegación está traducida, pero el contenido de esta página todavía está disponible solo en árabe.");
+  await expect(page.locator('[data-i18n="home.mission.access.title"]')).toHaveText("🔎 Acceso a la información");
   await page.locator('[data-bottom-action="language"]').click();
   for (const code of ["ar", "en", "fr", "it", "de", "es"]) {
     await expect(page.locator(`.ra-lang-menu button[data-lang="${code}"]`)).toBeVisible();
@@ -281,7 +281,7 @@ test("steps calculator keeps opt-out activity in session without writing local h
 
 test("Spanish translates headings and document titles across the public route set", async ({ page }) => {
   const cases = [
-    { path: "/", phrase: "La navegación está traducida, pero el contenido de esta página todavía está disponible solo en árabe." },
+    { path: "/", phrase: "Acceso a la información" },
     { path: "/laboratories.html", phrase: "Laboratorios médicos" },
     { path: "/radiology.html", phrase: "Centros de radiología e imágenes médicas" },
     { path: "/physiotherapy.html", phrase: "Centros de fisioterapia y rehabilitación" },
