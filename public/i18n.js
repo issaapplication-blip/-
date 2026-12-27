@@ -1154,16 +1154,29 @@ const RAFIQ_I18N = (function () {
     observerInstalled = true;
     var queued = false;
     new MutationObserver(function (records) {
-      var hasAddedNodes = false;
+      var hasRelevantMutation = false;
       records.forEach(function (record) {
-        if (record.type === 'childList' && record.addedNodes && record.addedNodes.length) hasAddedNodes = true;
-        if (record.type === 'characterData' && record.target && originalTextNodes.has(record.target)) {
-          var last = lastTranslatedTextNodes.get(record.target);
-          if (record.target.nodeValue !== last) originalTextNodes.set(record.target, record.target.nodeValue);
+        if (record.type === 'childList' && record.addedNodes && record.addedNodes.length) {
+          hasRelevantMutation = true;
+          return;
+        }
+        if (record.type === 'characterData' && record.target) {
+          if (originalTextNodes.has(record.target)) {
+            var last = lastTranslatedTextNodes.get(record.target);
+            if (record.target.nodeValue !== last) {
+              // The page updated a previously translated text node. Treat
+              // its new value as the fresh source before translating again.
+              originalTextNodes.set(record.target, record.target.nodeValue);
+              hasRelevantMutation = true;
+            }
+          } else {
+            // Some widgets update an existing text node in place instead of
+            // inserting a new node. Those updates must also be translated.
+            hasRelevantMutation = true;
+          }
         }
       });
-      if (!hasAddedNodes && !records.some(function (record) { return record.type === 'characterData' && record.target && originalTextNodes.has(record.target) && record.target.nodeValue !== lastTranslatedTextNodes.get(record.target); })) return;
-      if (queued) return;
+      if (!hasRelevantMutation || queued) return;
       queued = true;
       Promise.resolve().then(function () {
         queued = false;
