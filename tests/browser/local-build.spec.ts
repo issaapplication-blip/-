@@ -52,7 +52,7 @@ test("built PWA manifests and service worker retain the root scope", async ({ re
   expect(swSource).toMatch(/var CACHE = ["']rafig-v\d{3}-\d{8}["']/);
   expect(swSource).toContain('"/steps-to-calories.html"');
   expect(swSource).toContain('"/js/steps-to-calories.js?v=1"');
-  expect(swSource).toContain('"/js/locales/es.js?v=78"');
+  expect(swSource).toContain('"/js/locales/es.js?v=80"');
 });
 
 test("built public pages use the canonical RAFIQ logo asset", async ({ request, browser }) => {
@@ -99,7 +99,7 @@ test("Spanish can be selected as an additional locale while the other language o
   await page.goto(ORIGIN + "/?lang=es", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "es" && document.documentElement.dir === "ltr");
   await expect(page.locator(".ra-lang-btn")).toContainText("Español");
-  await expect(page.locator("main")).toContainText("La navegación está traducida, pero el contenido de esta página todavía está disponible solo en árabe.");
+  await expect(page.locator('[data-i18n="home.mission.access.title"]')).toHaveText("🔎 Acceso a la información");
   await page.locator('[data-bottom-action="language"]').click();
   for (const code of ["ar", "en", "fr", "it", "de", "es"]) {
     await expect(page.locator(`.ra-lang-menu button[data-lang="${code}"]`)).toBeVisible();
@@ -281,7 +281,7 @@ test("steps calculator keeps opt-out activity in session without writing local h
 
 test("Spanish translates headings and document titles across the public route set", async ({ page }) => {
   const cases = [
-    { path: "/", phrase: "La navegación está traducida, pero el contenido de esta página todavía está disponible solo en árabe." },
+    { path: "/", phrase: "Acceso a la información" },
     { path: "/laboratories.html", phrase: "Laboratorios médicos" },
     { path: "/radiology.html", phrase: "Centros de radiología e imágenes médicas" },
     { path: "/physiotherapy.html", phrase: "Centros de fisioterapia y rehabilitación" },
@@ -463,7 +463,7 @@ test("all six locale bundles preload after the selected language applies, withou
   const finished = new Set<string>();
   let germanFinished = false;
   const localeCode = (url: string) => {
-    if (!url.includes("v=79")) return null;
+    if (!url.includes("v=80")) return null;
     return url.match(/\/js\/locales\/(ar|en|fr|it|de|es)\.js(?:\?|$)/)?.[1] || null;
   };
   page.on("request", request => {
@@ -476,7 +476,7 @@ test("all six locale bundles preload after the selected language applies, withou
     if (code === "de") germanFinished = true;
   });
   await page.route("**/js/locales/de.js*", async route => {
-    if (!route.request().url().includes("v=79")) return route.continue();
+    if (!route.request().url().includes("v=80")) return route.continue();
     await new Promise(resolve => setTimeout(resolve, 1200));
     await route.continue();
   });
@@ -501,7 +501,7 @@ test("a failed background locale preload is retried when the visitor selects tha
   let germanAttempts = 0;
   let arabicAttempts = 0;
   await page.route("**/js/locales/de.js*", async route => {
-    if (!route.request().url().includes("v=79")) return route.continue();
+    if (!route.request().url().includes("v=80")) return route.continue();
     germanAttempts++;
     if (germanAttempts === 1) {
       await new Promise(resolve => setTimeout(resolve, 1000));
@@ -511,7 +511,7 @@ test("a failed background locale preload is retried when the visitor selects tha
     }
   });
   page.on("request", request => {
-    if (request.url().includes("/js/locales/ar.js") && request.url().includes("v=79")) arabicAttempts++;
+    if (request.url().includes("/js/locales/ar.js") && request.url().includes("v=80")) arabicAttempts++;
   });
   await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "ar");
@@ -529,7 +529,33 @@ test("built HTML pages use one current cache key for the shared language engine"
     const response = await request.get(ORIGIN + path);
     expect(response.status(), path).toBe(200);
     const html = await response.text();
-    expect(html, path).toContain('/i18n.js?v=12');
-    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11)\b/);
+    expect(html, path).toContain('/i18n.js?v=13');
+    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11|12)\b/);
+  }
+});
+
+
+
+test("homepage mission, service, family and CV offer copy is translated in all six languages", async ({ page }) => {
+  const expected = [
+    { code: "ar", mission: "🔎 الوصول للمعلومة", lab: "تحاليل الدم والفحوص المخبرية والتخصصية.", family: "👨‍👩‍👧‍👦 عضوية عائلية", cv: "3 نسخ CV + Cover Letter باللغة الإنجليزية", price: "بدلاً من $16 — الإجمالي $42" },
+    { code: "en", mission: "🔎 Access to information", lab: "Blood tests and specialized laboratory examinations.", family: "👨‍👩‍👧‍👦 Family membership", cv: "Three CV versions + an English cover letter", price: "Instead of $16 — total $42" },
+    { code: "fr", mission: "🔎 Accès à l’information", lab: "Analyses sanguines et examens de laboratoire spécialisés.", family: "👨‍👩‍👧‍👦 Adhésion familiale", cv: "Trois versions du CV + une lettre de motivation en anglais", price: "Au lieu de 16 $ — total : 42 $" },
+    { code: "it", mission: "🔎 Accesso alle informazioni", lab: "Esami del sangue e analisi di laboratorio specialistiche.", family: "👨‍👩‍👧‍👦 Iscrizione familiare", cv: "Tre versioni del CV + lettera di presentazione in inglese", price: "Invece di 16 $ — totale: 42 $" },
+    { code: "de", mission: "🔎 Zugang zu Informationen", lab: "Bluttests und spezialisierte Laboruntersuchungen.", family: "👨‍👩‍👧‍👦 Familienmitgliedschaft", cv: "Drei CV-Versionen + ein Anschreiben auf Englisch", price: "Statt 16 $ — Gesamtpreis: 42 $" },
+    { code: "es", mission: "🔎 Acceso a la información", lab: "Análisis de sangre y pruebas de laboratorio especializadas.", family: "👨‍👩‍👧‍👦 Membresía familiar", cv: "Tres versiones del CV + carta de presentación en inglés", price: "En lugar de 16 $ — total: 42 $" }
+  ];
+  await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
+  for (const language of expected) {
+    if (language.code !== "ar") {
+      await page.locator('[data-bottom-action="language"]').click();
+      await page.locator('.ra-lang-menu button[data-lang="' + language.code + '"]').click();
+    }
+    await expect(page.locator("html")).toHaveAttribute("lang", language.code);
+    await expect(page.locator('[data-i18n="home.mission.access.title"]')).toHaveText(language.mission);
+    await expect(page.locator('[data-i18n="home.services.lab.description"]')).toHaveText(language.lab);
+    await expect(page.locator('[data-i18n="home.family.benefit.family.title"]')).toHaveText(language.family);
+    await expect(page.locator('[data-i18n="home.cv.offer.title"]')).toHaveText(language.cv);
+    await expect(page.locator('[data-i18n="home.cv.price.french_letter.note"]')).toHaveText(language.price);
   }
 });
