@@ -107,3 +107,9 @@ test("Spanish navigation assistant recognizes medical equipment terminology", ()
     expect(assistant).toContain(term);
   }
 });
+
+test("navigation assistant normalizes Spanish accents and refreshes existing results on language changes", () => {
+  expect(assistant).toContain('.normalize("NFKC").normalize("NFD")');
+  expect(assistant).toContain('replace(/[\\u0300-\\u036f]/g,"")');
+  expect(assistant).toContain('if(input.value.trim())showResults(input.value.trim())');
+});
