@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { sendRafiqManagerReport, type RafiqManagerReport } from "../_shared/rafiq-manager-whatsapp.ts";
 
-const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") || "").replace(/\\/+$/, "");
+const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") || "").replace(/\/+$/, "");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || "";
 const MANAGER_REPORTS_ENABLED = Deno.env.get("RAFIQ_KAPSO_MANAGER_REPORTS_ENABLED") || "false";
 const KAPSO_API_KEY = Deno.env.get("KAPSO_API_KEY") || "";
@@ -58,7 +58,7 @@ Deno.serve(async (request: Request) => {
   if (request.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" });
 
   const authorization = request.headers.get("Authorization") || "";
-  if (!/^Bearer\\s+\\S+$/i.test(authorization)) {
+  if (!/^Bearer\s+\S+$/i.test(authorization)) {
     return json(401, { ok: false, error: "authentication_required" });
   }
 
@@ -68,7 +68,7 @@ Deno.serve(async (request: Request) => {
   if (MANAGER_REPORTS_ENABLED !== "true") {
     return json(503, { ok: false, error: "manager_reports_disabled" });
   }
-  if (!KAPSO_API_KEY.trim() || !/^\\d{8,24}$/.test(KAPSO_PHONE_NUMBER_ID)) {
+  if (!KAPSO_API_KEY.trim() || !/^\d{8,24}$/.test(KAPSO_PHONE_NUMBER_ID)) {
     return json(503, { ok: false, error: "kapso_manager_report_configuration_incomplete" });
   }
 
@@ -95,6 +95,10 @@ Deno.serve(async (request: Request) => {
   ]);
   if (Object.keys(input).some((key) => !allowed.has(key))) {
     return json(400, { ok: false, error: "unsupported_or_medical_attachment_field" });
+  }
+  const validCategories = new Set(["laboratory", "radiology", "physiotherapy", "medical_equipment", "other"]);
+  if (!validCategories.has(input.serviceCategory)) {
+    return json(400, { ok: false, error: "invalid_service_category" });
   }
   if (!Array.isArray(input.requestedServices) ||
       input.requestedServices.length > 12 ||
