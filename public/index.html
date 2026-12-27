@@ -134,6 +134,7 @@ body{padding-bottom:96px}
 .rafiq-dialog-close{width:40px;height:40px;border:0;border-radius:12px;background:#edf6f2;color:#087f58;font-size:27px;cursor:pointer}
 #rafiq-search-input{width:100%;min-height:50px;border:1px solid #cbded3;border-radius:13px;padding:10px 13px;font:inherit;font-size:16px;outline-color:#087f58}
 .rafiq-search-results{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px;max-height:55vh;overflow:auto}
+#rafiq-search-status{min-height:1.5em;margin:8px 2px 0;color:#52685e}.rafiq-search-results li{min-width:0}.rafiq-search-result-description{display:block;margin:5px 2px 0;color:#61736c;font-size:13px;line-height:1.6}
 .rafiq-search-results a,.rafiq-services-list a{display:block;padding:11px 13px;border:1px solid #e1ece6;border-radius:12px;background:#f8fcf9;color:#174936;text-decoration:none;font-weight:800}
 .rafiq-search-results a:hover,.rafiq-services-list a:hover{background:#eaf5ef;border-color:#bcdacb}
 .rafiq-services-list{display:grid;grid-template-columns:1fr;gap:12px;max-height:65vh;overflow:auto}.rafiq-services-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rafiq-services-group h3{grid-column:1/-1;margin:4px 0;color:#087f58;font-size:15px;border-bottom:1px solid #e1ece6;padding-bottom:5px}
@@ -451,6 +452,7 @@ body{padding-bottom:96px}
 <div class="rafiq-dialog-head"><h2 id="rafiq-search-title" data-i18n="home.search.title">ابحث عن خدمة أو معلومة</h2><button type="button" class="rafiq-dialog-close" data-close-dialog="rafiq-search-dialog" aria-label="إغلاق">×</button></div>
 <label class="sr-only" for="rafiq-search-input" data-i18n="home.search.placeholder">اكتب اسم الخدمة أو المعلومة</label>
 <input id="rafiq-search-input" type="search" autocomplete="off" placeholder="اكتب اسم الخدمة أو المعلومة" data-i18n-placeholder="home.search.placeholder">
+<p class="small" id="rafiq-search-status" role="status" aria-live="polite"></p>
 <ul id="rafiq-search-results" class="rafiq-search-results" aria-live="polite"></ul>
 <p class="small" id="rafiq-search-empty" hidden data-i18n="home.search.empty">لا توجد نتائج مطابقة. جرّب كلمة أخرى.</p>
 </dialog>
@@ -532,22 +534,86 @@ body{padding-bottom:96px}
   function closeDialog(dialog){if(dialog&&dialog.open)dialog.close();}
   document.getElementById('rafiq-search-open')?.addEventListener('click',function(){openDialog(searchDialog);setTimeout(function(){searchInput?.focus();},30);});
   document.querySelectorAll('[data-close-dialog]').forEach(function(button){button.addEventListener('click',function(){closeDialog(document.getElementById(button.getAttribute('data-close-dialog')));});});
-  function renderSearch(){
+  var searchStatus=document.getElementById('rafiq-search-status');
+  var searchTimer=null;
+  var searchController=null;
+  var searchCopy={
+    ar:{loading:'جارٍ البحث في دليل RAFIQ…',short:'اكتب حرفين على الأقل للبحث.',empty:'لا توجد نتائج مطابقة. جرّب كلمة أخرى.',error:'تعذّر تنفيذ البحث حالياً. حاول مجدداً بعد قليل.',count:function(n){return 'عدد النتائج: '+n;}},
+    en:{loading:'Searching the RAFIQ directory…',short:'Enter at least two characters.',empty:'No matching results. Try another term.',error:'Search is temporarily unavailable. Please try again.',count:function(n){return 'Results: '+n;}},
+    fr:{loading:'Recherche dans le répertoire RAFIQ…',short:'Saisissez au moins deux caractères.',empty:'Aucun résultat correspondant. Essayez un autre terme.',error:'La recherche est temporairement indisponible. Réessayez.',count:function(n){return 'Résultats : '+n;}},
+    it:{loading:'Ricerca nella directory RAFIQ…',short:'Inserisci almeno due caratteri.',empty:'Nessun risultato corrispondente. Prova un altro termine.',error:'La ricerca non è temporaneamente disponibile. Riprova.',count:function(n){return 'Risultati: '+n;}},
+    de:{loading:'Das RAFIQ-Verzeichnis wird durchsucht…',short:'Geben Sie mindestens zwei Zeichen ein.',empty:'Keine passenden Ergebnisse. Versuchen Sie einen anderen Begriff.',error:'Die Suche ist vorübergehend nicht verfügbar. Bitte versuchen Sie es erneut.',count:function(n){return 'Ergebnisse: '+n;}},
+    es:{loading:'Buscando en el directorio RAFIQ…',short:'Escribe al menos dos caracteres.',empty:'No hay resultados coincidentes. Prueba con otro término.',error:'La búsqueda no está disponible temporalmente. Inténtalo de nuevo.',count:function(n){return 'Resultados: '+n;}}
+  };
+  function searchLanguage(){var code=(document.documentElement.lang||'ar').toLowerCase().slice(0,2);return searchCopy[code]?code:'ar';}
+  function cancelSearch(){if(searchTimer!==null){clearTimeout(searchTimer);searchTimer=null;}if(searchController){searchController.abort();searchController=null;}}
+  async function performSearch(){
     if(!searchResults||!searchInput)return;
-    var q=searchInput.value.trim().toLocaleLowerCase();searchResults.replaceChildren();
-    if(!q){searchEmpty.hidden=true;return;}
-    var seen=new Set(),items=[];
-    document.querySelectorAll('a[href]').forEach(function(a){
-      var href=a.getAttribute('href')||'',label=(a.textContent||a.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim();
-      if(!href||href==='#'||!label||seen.has(href)||/^(javascript:|mailto:|tel:)/i.test(href))return;
-      seen.add(href);items.push({href:href,label:label});
-    });
-    var matches=items.filter(function(item){return item.label.toLocaleLowerCase().includes(q);}).slice(0,20);
-    matches.forEach(function(item){var li=document.createElement('li'),a=document.createElement('a');a.href=item.href;a.textContent=item.label;if(/^https?:/i.test(item.href)){a.target='_blank';a.rel='noopener noreferrer';}a.addEventListener('click',function(){closeDialog(searchDialog);});li.appendChild(a);searchResults.appendChild(li);});
-    searchEmpty.hidden=matches.length>0;
+    var q=searchInput.value.trim();
+    searchResults.replaceChildren();
+    searchEmpty.hidden=true;
+    var copy=searchCopy[searchLanguage()];
+    if(!q){searchStatus.textContent='';return;}
+    if(q.length<2){searchStatus.textContent=copy.short;return;}
+    var controller=new AbortController();
+    searchController=controller;
+    searchStatus.textContent=copy.loading;
+    try{
+      var response=await fetch('/api/search?q='+encodeURIComponent(q)+'&limit=10',{
+        headers:{accept:'application/json'},
+        credentials:'omit',
+        signal:controller.signal
+      });
+      var data=await response.json();
+      if(!response.ok||!data||data.ok!==true||!Array.isArray(data.results))throw new Error('search_failed');
+      if(searchController!==controller)return;
+      var items=data.results.filter(function(item){
+        return item&&typeof item.title==='string'&&typeof item.description==='string'&&
+          typeof item.url==='string'&&item.url.charAt(0)==='/'&&item.url.indexOf('//')!==0&&
+          !/[?#%\\\\]/.test(item.url);
+      });
+      items.forEach(function(item){
+        var li=document.createElement('li');
+        var link=document.createElement('a');
+        link.href=item.url;
+        link.textContent=item.title;
+        link.addEventListener('click',function(){closeDialog(searchDialog);});
+        li.appendChild(link);
+        if(item.description){
+          var description=document.createElement('span');
+          description.className='rafiq-search-result-description';
+          description.textContent=item.description;
+          li.appendChild(description);
+        }
+        searchResults.appendChild(li);
+      });
+      if(items.length){
+        searchStatus.textContent=copy.count(Number.isFinite(data.count)?data.count:items.length);
+      }else{
+        searchStatus.textContent='';
+        searchEmpty.textContent=copy.empty;
+        searchEmpty.hidden=false;
+      }
+    }catch(error){
+      if(error&&error.name==='AbortError')return;
+      searchStatus.textContent=copy.error;
+    }finally{
+      if(searchController===controller)searchController=null;
+    }
   }
-  searchInput?.addEventListener('input',renderSearch);
-  searchInput?.addEventListener('keydown',function(e){if(e.key==='Enter'){var first=searchResults?.querySelector('a');if(first)first.click();}});
+  function scheduleSearch(){
+    cancelSearch();
+    searchResults?.replaceChildren();
+    searchEmpty.hidden=true;
+    searchStatus.textContent='';
+    searchTimer=setTimeout(function(){searchTimer=null;performSearch();},220);
+  }
+  searchInput?.addEventListener('input',scheduleSearch);
+  searchInput?.addEventListener('keydown',function(event){
+    if(event.key==='Enter'){event.preventDefault();cancelSearch();performSearch();}
+  });
+  searchDialog?.addEventListener('close',cancelSearch);
+  document.addEventListener('rafiq:i18n',function(){if(searchInput&&searchInput.value.trim())scheduleSearch();});
   function showShare(message){if(!shareStatus)return;shareStatus.textContent=message;shareStatus.classList.add('is-visible');setTimeout(function(){shareStatus.classList.remove('is-visible');},2800);}
   document.querySelectorAll('[data-bottom-action]').forEach(function(button){button.addEventListener('click',async function(event){
     var action=button.getAttribute('data-bottom-action');
