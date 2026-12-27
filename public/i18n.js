@@ -95,13 +95,13 @@ const RAFIQ_I18N = (function () {
     return DEFAULT;
   }
 
-  var loadingBundles = Object.create(null);
+  var loadingBundles = new Map();
 
   function loadScript(code) {
     if (bundles[code]) return Promise.resolve(bundles[code]);
-    if (loadingBundles[code]) return loadingBundles[code];
+    if (loadingBundles.has(code)) return loadingBundles.get(code);
 
-    loadingBundles[code] = new Promise(function (resolve) {
+    var pending = new Promise(function (resolve) {
       var s = document.createElement('script');
       s.src = '/js/locales/' + code + '.js?v=' + RAFIQ_VERSION;
       s.async = true;
@@ -110,14 +110,15 @@ const RAFIQ_I18N = (function () {
         if (finished) return;
         finished = true;
         var bundle = bundles[code] || null;
-        delete loadingBundles[code];
+        loadingBundles.delete(code);
         resolve(bundle);
       }
       s.onload = finish;
       s.onerror = finish; // A later selection can retry after a transient failure.
       document.head.appendChild(s);
     });
-    return loadingBundles[code];
+    loadingBundles.set(code, pending);
+    return pending;
   }
 
   /* Register a bundle: called by every js/locales/<lang>.js file */
@@ -4931,7 +4932,7 @@ const RAFIQ_I18N = (function () {
     // If the visitor selects a locale while its background preload is still
     // running, retry once if that shared request fails instead of applying an
     // incomplete language. A later click can retry again after a direct failure.
-    var sharedPreload = !!loadingBundles[code];
+    var sharedPreload = loadingBundles.has(code);
     return loadScript(code).then(function (bundle) {
       if (bundle) return run();
       if (!sharedPreload) return languageLoadFailure(code);
