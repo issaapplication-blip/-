@@ -423,3 +423,32 @@ test("premium design system loads on all nine templates at mobile, tablet and de
   }
   await context.close();
 });
+
+
+test("homepage search uses the public directory API, renders safe results, and opens the selected service", async ({ page }) => {
+  let requestedQuery = "";
+  await page.route("**/api/search**", async route => {
+    const requestUrl = new URL(route.request().url());
+    requestedQuery = requestUrl.searchParams.get("q") || "";
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        count: 2,
+        results: [
+          { title: "المختبرات الطبية", url: "/laboratories.html", description: "دليل المختبرات الطبية في لبنان." },
+          { title: "نتيجة خارجية غير مسموحة", url: "//evil.example/path", description: "يجب عدم عرضها." }
+        ]
+      })
+    });
+  });
+  await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
+  await page.locator("#rafiq-search-open").click();
+  await page.locator("#rafiq-search-input").fill("مختبرات");
+  await expect(page.locator("#rafiq-search-results a[href='/laboratories.html']")).toBeVisible();
+  await expect(page.locator("#rafiq-search-results li")).toHaveCount(1);
+  expect(requestedQuery).toBe("مختبرات");
+  await page.locator("#rafiq-search-results a[href='/laboratories.html']").click();
+  await expect(page).toHaveURL(/laboratories\.html$/);
+});
