@@ -37,9 +37,9 @@ test("Telegram bot exposes only approved medical-directory categories and no app
     expect(source).toContain(category);
   }
   expect(source).toContain('command === "/request"');
-  expect(source).toContain("مسار طلبات الخدمة المنظمة غير مفعّل بعد");
-  expect(source).toContain("The structured service-request form is not active yet");
-  expect(source).toContain("Le formulaire de demande de service n’est pas encore activé");
+  expect(source).toContain("buildWhatsAppHandoffUrl(RAFIQ_WHATSAPP_HANDOFF_BASE, requestDetails, language)");
+  expect(source).toContain("review the prefilled message");
+  expect(source).toContain("راجع الرسالة المعبأة مسبقًا");
   expect(source).not.toContain('from("rafiq_telegram_request_sessions")');
   expect(source).not.toContain("telegram_request_start_failed");
   expect(source).toContain("لا تُنشر إلا بعد موافقة الإدارة");
@@ -149,6 +149,6 @@ test("Telegram start, service menu, callbacks and service commands follow the us
   expect(source).toContain("Laboratoires d’analyses médicales");
   expect(source).toContain("Welcome to RAFIQ | رفيق");
   expect(source).toContain("Bienvenue chez RAFIQ | رفيق");
-  expect(source).toContain("The structured service-request form is not active yet");
-  expect(source).toContain("Le formulaire de demande de service n’est pas encore activé");
+  expect(source).toContain("open WhatsApp");
+  expect(source).toContain("ouvrez WhatsApp");
 });
