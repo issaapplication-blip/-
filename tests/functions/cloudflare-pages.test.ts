@@ -784,7 +784,7 @@ test("manager, FAQ, directory, research, and service copy is translated in every
     expect(read(page), page).toContain(source);
     const start = i18n.indexOf(JSON.stringify(source) + ": {en:");
     expect(start, page + " " + source).toBeGreaterThanOrEqual(0);
-    const end = i18n.indexOf("\\n", start);
+    const end = i18n.indexOf("\n", start);
     const entry = i18n.slice(start, end);
     for (const language of ["en:","fr:","it:","de:","es:"]) expect(entry, page + " " + language).toContain(language);
   }
