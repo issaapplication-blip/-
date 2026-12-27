@@ -533,3 +533,29 @@ test("built HTML pages use one current cache key for the shared language engine"
     expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11|12)\b/);
   }
 });
+
+
+
+test("homepage mission, service, family and CV offer copy is translated in all six languages", async ({ page }) => {
+  const expected = [
+    { code: "ar", mission: "🔎 الوصول للمعلومة", lab: "تحاليل الدم والفحوص المخبرية والتخصصية.", family: "👨‍👩‍👧‍👦 عضوية عائلية", cv: "3 نسخ CV + Cover Letter باللغة الإنجليزية", price: "بدلاً من $16 — الإجمالي $42" },
+    { code: "en", mission: "🔎 Access to information", lab: "Blood tests and specialized laboratory examinations.", family: "👨‍👩‍👧‍👦 Family membership", cv: "Three CV versions + an English cover letter", price: "Instead of $16 — total $42" },
+    { code: "fr", mission: "🔎 Accès à l’information", lab: "Analyses sanguines et examens de laboratoire spécialisés.", family: "👨‍👩‍👧‍👦 Adhésion familiale", cv: "Trois versions du CV + une lettre de motivation en anglais", price: "Au lieu de 16 $ — total : 42 $" },
+    { code: "it", mission: "🔎 Accesso alle informazioni", lab: "Esami del sangue e analisi di laboratorio specialistiche.", family: "👨‍👩‍👧‍👦 Iscrizione familiare", cv: "Tre versioni del CV + lettera di presentazione in inglese", price: "Invece di 16 $ — totale: 42 $" },
+    { code: "de", mission: "🔎 Zugang zu Informationen", lab: "Bluttests und spezialisierte Laboruntersuchungen.", family: "👨‍👩‍👧‍👦 Familienmitgliedschaft", cv: "Drei CV-Versionen + ein Anschreiben auf Englisch", price: "Statt 16 $ — Gesamtpreis: 42 $" },
+    { code: "es", mission: "🔎 Acceso a la información", lab: "Análisis de sangre y pruebas de laboratorio especializadas.", family: "👨‍👩‍👧‍👦 Membresía familiar", cv: "Tres versiones del CV + carta de presentación en inglés", price: "En lugar de 16 $ — total: 42 $" }
+  ];
+  await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
+  for (const language of expected) {
+    if (language.code !== "ar") {
+      await page.locator('[data-bottom-action="language"]').click();
+      await page.locator('.ra-lang-menu button[data-lang="' + language.code + '"]').click();
+    }
+    await expect(page.locator("html")).toHaveAttribute("lang", language.code);
+    await expect(page.locator('[data-i18n="home.mission.access.title"]')).toHaveText(language.mission);
+    await expect(page.locator('[data-i18n="home.services.lab.description"]')).toHaveText(language.lab);
+    await expect(page.locator('[data-i18n="home.family.benefit.family.title"]')).toHaveText(language.family);
+    await expect(page.locator('[data-i18n="home.cv.offer.title"]')).toHaveText(language.cv);
+    await expect(page.locator('[data-i18n="home.cv.price.french_letter.note"]')).toHaveText(language.price);
+  }
+});
