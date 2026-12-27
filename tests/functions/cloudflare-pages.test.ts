@@ -867,7 +867,7 @@ test("Spanish is an additional language: all existing locales remain and Spanish
   expect(globalI18n).toContain("code: 'de', label: 'Deutsch'");
   expect(globalI18n).toContain("code: 'es', label: 'Español'");
   expect(globalI18n).toContain("var DEFAULT = 'ar';");
-  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '79'");
+  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '80'");
   expect(spanishLocale).toContain("RAFIQ_I18N.register('es', dict)");
   expect(spanishLocale).toContain("'lang.note': 'Elige un idioma");
   expect(spanishLocale).toContain("'nav.home': 'Inicio'");
@@ -875,7 +875,7 @@ test("Spanish is an additional language: all existing locales remain and Spanish
   const spanishKeys = new Set(keys(spanishLocale));
   for (const key of keys(arabicLocale)) expect(spanishKeys.has(key), `Missing Spanish translation: ${key}`).toBe(true);
   expect(build).toContain('test -f "$OUT_DIR/js/locales/es.js"');
-  expect(serviceWorker).toContain('"/js/locales/es.js?v=78"');
+  expect(serviceWorker).toContain('"/js/locales/es.js?v=80"');
 });
 
 test("public membership UI does not call a non-public Supabase count RPC", () => {
@@ -922,9 +922,9 @@ test("Spanish locale translates legacy source copy across all public directory p
     "الدفع المسبق عبر Whish Money فقط. لا ترسل ملفات CV أو مستندات شخصية قبل تأكيد الدفع من إدارة RAFIQ. لا تشارك كلمة مرور Whish أو رمز OTP."
   ];
   for (const source of requiredSpanishCopy) expect(spanishLocale).toContain(JSON.stringify(source));
-  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '79'");
-  expect(serviceWorker).toContain('"/js/locales/es.js?v=78"');
-  expect(serviceWorker).toContain('rafig-v129-20261219');
+  expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '80'");
+  expect(serviceWorker).toContain('"/js/locales/es.js?v=80"');
+  expect(serviceWorker).toContain('rafig-v130-20261227');
 });
 
 test("all public and partner-facing pages load the shared language engine", () => {
@@ -957,5 +957,5 @@ test("homepage legacy Arabic copy has translations for every supported non-Arabi
   for (const code of ["en", "fr", "it", "de", "es"]) {
     expect(globalI18n).toContain('"'+code+'":');
   }
-  expect(serviceWorker).toContain('rafig-v129-20261219');
+  expect(serviceWorker).toContain('rafig-v130-20261227');
 });
