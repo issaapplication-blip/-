@@ -100,3 +100,10 @@ test("approved Jotform discounts are shown publicly only after admin approval an
   expect(admin).toContain("rafig_discount_manager_decide_offer");
   expect(admin).toContain("rafig_discount_offers");
 });
+
+test("Spanish navigation assistant recognizes medical equipment terminology", () => {
+  expect(assistant).toContain('es:{open:"Asistente RAFIQ"');
+  for (const term of ["equipos médicos","equipamiento médico","material médico","venta de equipos médicos","alquiler de equipos médicos"]) {
+    expect(assistant).toContain(term);
+  }
+});
