@@ -37,3 +37,14 @@
 Run the suite in a local development checkout with:
 
     bun test tests/contracts/rafiq-routing-contract.test.ts
+
+
+## MR-01 — Isolated Kapso manager-report endpoint
+- Implemented on development branch only: `POST /api/admin/manager-reports/send`.
+- Requires an authenticated active Supabase admin; no public or customer route can invoke it.
+- Uses the fixed manager destination `+96170600157` and the connected RAFIQ Kapso phone-number ID.
+- Feature flag `RAFIQ_KAPSO_MANAGER_REPORTS_ENABLED` must be explicitly true; otherwise the endpoint fails closed.
+- The endpoint sends one review text message and does not retry an ambiguous send.
+- No DB writes, new tables, RLS changes, customer webhook changes, agent configuration changes, secrets changes, production changes, or automatic intake trigger.
+- Automated forwarding from the live customer agent is intentionally not connected yet: the current agent/webhook path is retired or separately configured, and must not be altered under the current keep-agent-unchanged approval.
+- Tests added for fixed destination, payload privacy, feature-flag guard, mocked one-shot send, invalid inputs, and no retry. Runtime execution remains pending in a Bun environment.
