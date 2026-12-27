@@ -458,13 +458,20 @@ test("homepage search uses the public directory API, renders safe results, and o
 
 test("all six locale bundles preload after the selected language applies, without blocking startup", async ({ page }) => {
   const requests = new Map<string, number>();
+  const finished = new Set<string>();
   let germanFinished = false;
+  const localeCode = (url: string) => {
+    if (!url.includes("v=79")) return null;
+    return url.match(/\/js\/locales\/(ar|en|fr|it|de|es)\.js(?:\?|$)/)?.[1] || null;
+  };
   page.on("request", request => {
-    const match = request.url().match(/\/js\/locales\/(ar|en|fr|it|de|es)\.js(?:\?|$)/);
-    if (match) requests.set(match[1], (requests.get(match[1]) || 0) + 1);
+    const code = localeCode(request.url());
+    if (code) requests.set(code, (requests.get(code) || 0) + 1);
   });
   page.on("requestfinished", request => {
-    if (request.url().includes("/js/locales/de.js")) germanFinished = true;
+    const code = localeCode(request.url());
+    if (code) finished.add(code);
+    if (code === "de") germanFinished = true;
   });
   await page.route("**/js/locales/de.js*", async route => {
     await new Promise(resolve => setTimeout(resolve, 1200));
@@ -473,15 +480,11 @@ test("all six locale bundles preload after the selected language applies, withou
   await page.goto(ORIGIN + "/?lang=fr", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "fr");
   expect(germanFinished).toBe(false);
-  await page.waitForFunction(() => {
-    const codes = performance.getEntriesByType("resource")
-      .map(entry => entry.name.match(/\/js\/locales\/(ar|en|fr|it|de|es)\.js(?:\?|$)/))
-      .filter(Boolean)
-      .map(match => match![1]);
-    return new Set(codes).size === 6;
-  }, null, { timeout: 15000 });
+  await expect.poll(() => finished.size, { timeout: 15000 }).toBe(6);
+  for (const code of ["ar", "en", "fr", "it", "de", "es"]) {
+    expect(requests.get(code), code + " locale requests").toBe(1);
+  }
   const germanRequests = requests.get("de") || 0;
-  expect(germanRequests).toBe(1);
   await page.locator('[data-bottom-action="language"]').click();
   await page.locator('.ra-lang-menu button[data-lang="de"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
@@ -497,7 +500,7 @@ test("a failed background locale preload is retried when the visitor selects tha
     else await route.continue();
   });
   page.on("request", request => {
-    if (request.url().includes("/js/locales/ar.js")) arabicAttempts++;
+    if (request.url().includes("/js/locales/ar.js") && request.url().includes("v=79")) arabicAttempts++;
   });
   await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "ar");
