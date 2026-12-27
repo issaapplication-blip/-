@@ -448,6 +448,7 @@ test("homepage search uses the public directory API, renders safe results, and o
   await page.locator("#rafiq-search-input").fill("مختبرات");
   await expect(page.locator("#rafiq-search-results a[href='/laboratories.html']")).toBeVisible();
   await expect(page.locator("#rafiq-search-results li")).toHaveCount(1);
+  await expect(page.locator("#rafiq-search-status")).toHaveText("عدد النتائج: 1");
   expect(requestedQuery).toBe("مختبرات");
   await page.locator("#rafiq-search-results a[href='/laboratories.html']").click();
   await expect(page).toHaveURL(/laboratories\.html$/);
