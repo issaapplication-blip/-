@@ -820,3 +820,29 @@ test("dynamic institution forms and manager reports have six-language source cov
     for (const language of ["en:","fr:","it:","de:","es:"]) expect(entry, source + " " + language).toContain(language);
   }
 });
+
+
+test("legacy agent, allergen, research and partner pages have six-language coverage including form placeholders", () => {
+  const i18n = read("public/i18n.js");
+  const required = [
+    "مساعد رفيق الإرشادي",
+    "مساعد سلامة الغذاء والحساسية",
+    "مقارنة مسببات الحساسية المعلنة",
+    "المكتبة الطبية والعلمية",
+    "بوابة المؤسسة المتعاقدة",
+    "سجّل الدخول بحساب المؤسسة المعتمد. لا يمكن لحساب مؤسسة الاطلاع على بيانات مؤسسة أخرى.",
+    "البريد الإلكتروني",
+    "كلمة المرور",
+    "إدارة المؤسسات والخصومات | RAFIQ",
+    "لوحة إدارة المؤسسات والخصومات",
+    "إدارة الإعلانات والاتفاقات والأكواد والإحالات والتسويات الأسبوعية.",
+    "بيع وتأجير المعدات الطبية | RAFIQ رفيق",
+    "مراكز الأشعة والتصوير الطبي | RAFIQ رفيق",
+    "مراكز العلاج الفيزيائي والتأهيل | RAFIQ رفيق"
+  ];
+  for (const source of required) {
+    expect(i18n).toContain(JSON.stringify(source) + ":");
+  }
+  expect(i18n).toContain("content','placeholder'");
+  expect(i18n).toContain("[aria-label],[placeholder]");
+});
