@@ -4,7 +4,6 @@ import { Elysia } from "elysia";
 import { answerRafiqKnowledge } from "./rafiq-service-knowledge";
 import { draftAgentReply, draftInstitutionOutreach } from "./agent";
 import { kapsoConfigured, kapsoWebhookSecret } from "./kapso";
-import { sendRafiqManagerReport, type RafiqManagerReport } from "./rafiq-manager-whatsapp";
 import { rafiqFallback } from "./rafiq-local-agent";
 import { telegramConfigured, telegramGetWebhookInfo, telegramSendText, telegramSendDocument, telegramSendPhoto, telegramAnswerCallbackQuery, telegramSetWebhook, telegramWebhookSecret, verifyTelegramWebhookSecret } from "./telegram";
 import { cvChoice, cvMenuText, cvPaymentText, cvPrompt } from "./telegram-cv";
@@ -472,37 +471,6 @@ const requireSupabaseAdmin = async (request:Request) => {
 
 const app=new Elysia()
 .onAfterHandle(({response})=>{if(response instanceof Response)applySecurityHeaders(response,securityHeaders)})
-.post("/api/admin/manager-reports/send",async({request,set})=>{
-  const admin=await requireSupabaseAdmin(request);
-  if(!admin){set.status=403;return{ok:false,error:"admin access required"}}
-  let input:any;
-  try{input=await request.json()}catch{set.status=400;return{ok:false,error:"invalid json"}}
-  const report:RafiqManagerReport={
-    requestReference:typeof input?.requestReference==="string"?input.requestReference:undefined,
-    patientName:typeof input?.patientName==="string"?input.patientName:"",
-    patientPhone:typeof input?.patientPhone==="string"?input.patientPhone:"",
-    age:typeof input?.age==="number"?input.age:undefined,
-    district:typeof input?.district==="string"?input.district:"",
-    serviceCategory:input?.serviceCategory,
-    requestedServices:Array.isArray(input?.requestedServices)?input.requestedServices.filter((v:any)=>typeof v==="string").slice(0,12):[],
-    prescriptionMentioned:input?.prescriptionMentioned===true
-  };
-  try{
-    const result=await sendRafiqManagerReport(report,{
-      RAFIQ_KAPSO_MANAGER_REPORTS_ENABLED:process.env.RAFIQ_KAPSO_MANAGER_REPORTS_ENABLED,
-      KAPSO_API_KEY:process.env.KAPSO_API_KEY,
-      KAPSO_PHONE_NUMBER_ID:process.env.KAPSO_PHONE_NUMBER_ID??"1324609540731383",
-      KAPSO_GRAPH_API_VERSION:process.env.KAPSO_GRAPH_API_VERSION
-    });
-    return{ok:true,status:"manager_report_sent",messageId:result.messageId};
-  }catch(error){
-    const reason=String(error).slice(0,180);
-    const status=reason==="manager_reports_disabled"?503:reason==="manager_report_invalid_fields"?400:502;
-    set.status=status;
-    console.error(JSON.stringify({event:"rafig_manager_report_send_failed",adminUserId:admin.userId,reason}));
-    return{ok:false,error:reason};
-  }
-})
 .get("/health",()=>({status:"ok",service:"rafiq-backend",timestamp:new Date().toISOString()}))
 .get("/api/admin/telegram-cv/orders",async({request,set})=>{
   const admin=await requireSupabaseAdmin(request);if(!admin){set.status=403;return{ok:false,error:"admin access required"}}
