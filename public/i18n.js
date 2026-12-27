@@ -1097,210 +1097,38 @@ const RAFIQ_I18N = (function () {
 });
 
   Object.assign(extraTranslations, {
-  "بوابة المؤسسة المعتمدة | RAFIQ": {
-    "en": "Approved institution portal | RAFIQ",
-    "fr": "Portail de l’établissement agréé | RAFIQ",
-    "it": "Portale dell’istituzione approvata | RAFIQ",
-    "de": "Portal der zugelassenen Einrichtung | RAFIQ",
-    "es": "Portal de la institución aprobada | RAFIQ"
-  },
-  "بوابة المؤسسة المتعاقدة": {
-    "en": "Contracted institution portal",
-    "fr": "Portail de l’établissement partenaire",
-    "it": "Portale dell’istituzione convenzionata",
-    "de": "Portal der Vertragseinrichtung",
-    "es": "Portal de la institución contratada"
-  },
-  "سجّل الدخول بحساب المؤسسة المعتمد. لا يمكن لحساب مؤسسة الاطلاع على بيانات مؤسسة أخرى.": {
-    "en": "Sign in with the approved institution account. An institution account cannot view another institution’s data.",
-    "fr": "Connectez-vous avec le compte de l’établissement agréé. Un établissement ne peut pas consulter les données d’un autre établissement.",
-    "it": "Accedi con l’account dell’istituzione approvata. Un’istituzione non può visualizzare i dati di un’altra istituzione.",
-    "de": "Melden Sie sich mit dem genehmigten Einrichtungskonto an. Ein Einrichtungskonto kann nicht auf Daten einer anderen Einrichtung zugreifen.",
-    "es": "Inicie sesión con la cuenta de la institución aprobada. Una institución no puede ver los datos de otra."
-  },
-  "البريد الإلكتروني": {
-    "en": "Email address",
-    "fr": "Adresse e-mail",
-    "it": "Indirizzo email",
-    "de": "E-Mail-Adresse",
-    "es": "Correo electrónico"
-  },
-  "كلمة المرور": {
-    "en": "Password",
-    "fr": "Mot de passe",
-    "it": "Password",
-    "de": "Passwort",
-    "es": "Contraseña"
-  },
-  "دخول": {
-    "en": "Sign in",
-    "fr": "Se connecter",
-    "it": "Accedi",
-    "de": "Anmelden",
-    "es": "Iniciar sesión"
-  },
-  "دخول مدير RAFIQ والإشراف عبر Google": {
-    "en": "RAFIQ manager and supervisor sign-in via Google",
-    "fr": "Connexion du responsable RAFIQ et de la supervision via Google",
-    "it": "Accesso del responsabile RAFIQ e supervisione tramite Google",
-    "de": "Anmeldung der RAFIQ-Verwaltung und Aufsicht über Google",
-    "es": "Acceso de administración y supervisión de RAFIQ mediante Google"
-  },
-  "بوابة المدير الرئيسية": {
-    "en": "Main manager portal",
-    "fr": "Portail principal de gestion",
-    "it": "Portale principale di gestione",
-    "de": "Hauptportal der Verwaltung",
-    "es": "Portal principal de administración"
-  },
-  "إنشاء كلمة مرور (8 أحرف على الأقل)": {
-    "en": "Create a password (at least 8 characters)",
-    "fr": "Créer un mot de passe (8 caractères minimum)",
-    "it": "Crea una password (almeno 8 caratteri)",
-    "de": "Passwort erstellen (mindestens 8 Zeichen)",
-    "es": "Crear una contraseña (al menos 8 caracteres)"
-  },
-  "تحديث البيانات": {
-    "en": "Update details",
-    "fr": "Mettre à jour les informations",
-    "it": "Aggiorna i dati",
-    "de": "Daten aktualisieren",
-    "es": "Actualizar datos"
-  },
-  "خروج المدير": {
-    "en": "Manager sign out",
-    "fr": "Déconnexion du responsable",
-    "it": "Esci dall’account responsabile",
-    "de": "Abmeldung der Verwaltung",
-    "es": "Cerrar sesión de administración"
-  },
-  "المركز": {
-    "en": "Centre",
-    "fr": "Centre",
-    "it": "Centro",
-    "de": "Zentrum",
-    "es": "Centro"
-  },
-  "الاختصاص والمنطقة": {
-    "en": "Specialty and area",
-    "fr": "Spécialité et région",
-    "it": "Specialità e zona",
-    "de": "Fachgebiet und Region",
-    "es": "Especialidad y zona"
-  },
-  "إدارة المؤسسات والخصومات | RAFIQ": {
-    "en": "Institution and discount management | RAFIQ",
-    "fr": "Gestion des établissements et réductions | RAFIQ",
-    "it": "Gestione istituzioni e sconti | RAFIQ",
-    "de": "Einrichtungs- und Rabattverwaltung | RAFIQ",
-    "es": "Gestión de instituciones y descuentos | RAFIQ"
-  },
-  "لوحة إدارة المؤسسات والخصومات": {
-    "en": "Institution and discount management dashboard",
-    "fr": "Tableau de gestion des établissements et réductions",
-    "it": "Pannello di gestione di istituzioni e sconti",
-    "de": "Dashboard zur Verwaltung von Einrichtungen und Rabatten",
-    "es": "Panel de gestión de instituciones y descuentos"
-  },
-  "دخول مخصص لحساب المدير النشط فقط.": {
-    "en": "Access is restricted to the active manager account only.",
-    "fr": "L’accès est réservé exclusivement au compte du responsable actif.",
-    "it": "L’accesso è riservato esclusivamente all’account del responsabile attivo.",
-    "de": "Der Zugriff ist ausschließlich dem aktiven Verwaltungskonto vorbehalten.",
-    "es": "El acceso está reservado únicamente a la cuenta activa de administración."
-  },
-  "الدخول عبر حساب Google المصرّح به فقط. فعّل التحقق بخطوتين في إعدادات Google؛ لا تستطيع RAFIQ التحقق من حالته عبر OAuth.": {
-    "en": "Sign in only with the authorized Google account. Enable two-step verification in Google settings; RAFIQ cannot verify its status through OAuth.",
-    "fr": "Connectez-vous uniquement avec le compte Google autorisé. Activez la validation en deux étapes dans les paramètres Google ; RAFIQ ne peut pas vérifier son état via OAuth.",
-    "it": "Accedi solo con l’account Google autorizzato. Attiva la verifica in due passaggi nelle impostazioni Google; RAFIQ non può verificarne lo stato tramite OAuth.",
-    "de": "Melden Sie sich nur mit dem autorisierten Google-Konto an. Aktivieren Sie die Bestätigung in zwei Schritten in den Google-Einstellungen; RAFIQ kann deren Status nicht über OAuth überprüfen.",
-    "es": "Inicie sesión solo con la cuenta de Google autorizada. Active la verificación en dos pasos en Google; RAFIQ no puede comprobar su estado mediante OAuth."
-  },
-  "العودة إلى لوحة RAFIQ": {
-    "en": "Return to RAFIQ dashboard",
-    "fr": "Retour au tableau de bord RAFIQ",
-    "it": "Torna alla dashboard RAFIQ",
-    "de": "Zurück zum RAFIQ-Dashboard",
-    "es": "Volver al panel de RAFIQ"
-  },
-  "إدارة المؤسسات المتعاقدة": {
-    "en": "Manage contracted institutions",
-    "fr": "Gérer les établissements partenaires",
-    "it": "Gestisci le istituzioni convenzionate",
-    "de": "Vertragseinrichtungen verwalten",
-    "es": "Gestionar instituciones contratadas"
-  },
-  "إدارة الإعلانات والاتفاقات والأكواد والإحالات والتسويات الأسبوعية.": {
-    "en": "Manage listings, agreements, codes, referrals, and weekly settlements.",
-    "fr": "Gérer les annonces, accords, codes, recommandations et règlements hebdomadaires.",
-    "it": "Gestisci annunci, accordi, codici, referral e rendicontazioni settimanali.",
-    "de": "Einträge, Vereinbarungen, Codes, Empfehlungen und wöchentliche Abrechnungen verwalten.",
-    "es": "Gestionar anuncios, acuerdos, códigos, referencias y liquidaciones semanales."
-  },
-  "إضافة مؤسسة أو مركز": {
-    "en": "Add an institution or centre",
-    "fr": "Ajouter un établissement ou un centre",
-    "it": "Aggiungi un’istituzione o un centro",
-    "de": "Einrichtung oder Zentrum hinzufügen",
-    "es": "Añadir una institución o centro"
-  },
-  "اسم المؤسسة": {
-    "en": "Institution name",
-    "fr": "Nom de l’établissement",
-    "it": "Nome dell’istituzione",
-    "de": "Name der Einrichtung",
-    "es": "Nombre de la institución"
-  },
-  "الفئة": {
-    "en": "Category",
-    "fr": "Catégorie",
-    "it": "Categoria",
-    "de": "Kategorie",
-    "es": "Categoría"
-  },
-  "مختبرات": {
-    "en": "Laboratories",
-    "fr": "Laboratoires",
-    "it": "Laboratori",
-    "de": "Labore",
-    "es": "Laboratorios"
-  },
-  "مراكز الأشعة والتصوير الطبي | RAFIQ رفيق": {
-    "en": "Radiology and medical imaging centres | RAFIQ",
-    "fr": "Centres de radiologie et d’imagerie médicale | RAFIQ",
-    "it": "Centri di radiologia e diagnostica per immagini | RAFIQ",
-    "de": "Radiologie- und medizinische Bildgebungszentren | RAFIQ",
-    "es": "Centros de radiología e imagen médica | RAFIQ"
-  },
-  "مراكز العلاج الفيزيائي والتأهيل | RAFIQ رفيق": {
-    "en": "Physiotherapy and rehabilitation centres | RAFIQ",
-    "fr": "Centres de physiothérapie et de réadaptation | RAFIQ",
-    "it": "Centri di fisioterapia e riabilitazione | RAFIQ",
-    "de": "Physiotherapie- und Rehabilitationszentren | RAFIQ",
-    "es": "Centros de fisioterapia y rehabilitación | RAFIQ"
-  },
-  "بيع وتأجير المعدات الطبية | RAFIQ رفيق": {
-    "en": "Medical equipment sales and rentals | RAFIQ",
-    "fr": "Vente et location de matériel médical | RAFIQ",
-    "it": "Vendita e noleggio di attrezzature mediche | RAFIQ",
-    "de": "Verkauf und Vermietung medizinischer Geräte | RAFIQ",
-    "es": "Venta y alquiler de equipos médicos | RAFIQ"
-  },
-  "RAFIQ | رفيق — نصل بالحب والأمان لرعاية العائلة": {
-    "en": "RAFIQ | A trusted companion for family care",
-    "fr": "RAFIQ | Un compagnon de confiance pour les soins de la famille",
-    "it": "RAFIQ | Un compagno affidabile per la cura della famiglia",
-    "de": "RAFIQ | Ein verlässlicher Begleiter für die Familienversorgung",
-    "es": "RAFIQ | Un aliado de confianza para el cuidado familiar"
-  },
-  "© RAFIQ | رفيق · المعلومات والإعلانات تخضع لمراجعة الإدارة": {
-    "en": "© RAFIQ | Information and listings are subject to management review",
-    "fr": "© RAFIQ | Les informations et annonces sont soumises à l’examen de la direction",
-    "it": "© RAFIQ | Informazioni e annunci sono soggetti alla revisione della direzione",
-    "de": "© RAFIQ | Informationen und Einträge unterliegen der Prüfung durch die Verwaltung",
-    "es": "© RAFIQ | La información y los anuncios están sujetos a revisión administrativa"
-  }
-});
+    "بوابة المؤسسة المعتمدة | RAFIQ": {en:"Approved institution portal | RAFIQ",fr:"Portail de l’établissement agréé | RAFIQ",it:"Portale dell’istituzione approvata | RAFIQ",de:"Portal der zugelassenen Einrichtung | RAFIQ",es:"Portal de la institución aprobada | RAFIQ"},
+    "بوابة المؤسسة المتعاقدة": {en:"Contracted institution portal",fr:"Portail de l’établissement partenaire",it:"Portale dell’istituzione convenzionata",de:"Portal der Vertragseinrichtung",es:"Portal de la institución contratada"},
+    "سجّل الدخول بحساب المؤسسة المعتمد. لا يمكن لحساب مؤسسة الاطلاع على بيانات مؤسسة أخرى.": {en:"Sign in with the approved institution account. An institution account cannot view another institution’s data.",fr:"Connectez-vous avec le compte de l’établissement agréé. Un établissement ne peut pas consulter les données d’un autre établissement.",it:"Accedi con l’account dell’istituzione approvata. Un’istituzione non può visualizzare i dati di un’altra istituzione.",de:"Melden Sie sich mit dem genehmigten Einrichtungskonto an. Ein Einrichtungskonto kann nicht auf Daten einer anderen Einrichtung zugreifen.",es:"Inicie sesión con la cuenta de la institución aprobada. Una institución no puede ver los datos de otra."},
+    "البريد الإلكتروني": {en:"Email address",fr:"Adresse e-mail",it:"Indirizzo email",de:"E-Mail-Adresse",es:"Correo electrónico"},
+    "كلمة المرور": {en:"Password",fr:"Mot de passe",it:"Password",de:"Passwort",es:"Contraseña"},
+    "دخول": {en:"Sign in",fr:"Se connecter",it:"Accedi",de:"Anmelden",es:"Iniciar sesión"},
+    "دخول مدير RAFIQ والإشراف عبر Google": {en:"RAFIQ manager and supervisor sign-in via Google",fr:"Connexion du responsable RAFIQ et de la supervision via Google",it:"Accesso del responsabile RAFIQ e supervisione tramite Google",de:"Anmeldung der RAFIQ-Verwaltung und Aufsicht über Google",es:"Acceso de administración y supervisión de RAFIQ mediante Google"},
+    "بوابة المدير الرئيسية": {en:"Main manager portal",fr:"Portail principal de gestion",it:"Portale principale di gestione",de:"Hauptportal der Verwaltung",es:"Portal principal de administración"},
+    "إنشاء كلمة مرور (8 أحرف على الأقل)": {en:"Create a password (at least 8 characters)",fr:"Créer un mot de passe (8 caractères minimum)",it:"Crea una password (almeno 8 caratteri)",de:"Passwort erstellen (mindestens 8 Zeichen)",es:"Crear una contraseña (al menos 8 caracteres)"},
+    "تحديث البيانات": {en:"Update details",fr:"Mettre à jour les informations",it:"Aggiorna i dati",de:"Daten aktualisieren",es:"Actualizar datos"},
+    "خروج المدير": {en:"Manager sign out",fr:"Déconnexion du responsable",it:"Esci dall’account responsabile",de:"Abmeldung der Verwaltung",es:"Cerrar sesión de administración"},
+    "المركز": {en:"Centre",fr:"Centre",it:"Centro",de:"Zentrum",es:"Centro"},
+    "الاختصاص والمنطقة": {en:"Specialty and area",fr:"Spécialité et région",it:"Specialità e zona",de:"Fachgebiet und Region",es:"Especialidad y zona"},
+    "إدارة المؤسسات والخصومات | RAFIQ": {en:"Institution and discount management | RAFIQ",fr:"Gestion des établissements et réductions | RAFIQ",it:"Gestione istituzioni e sconti | RAFIQ",de:"Einrichtungs- und Rabattverwaltung | RAFIQ",es:"Gestión de instituciones y descuentos | RAFIQ"},
+    "لوحة إدارة المؤسسات والخصومات": {en:"Institution and discount management dashboard",fr:"Tableau de gestion des établissements et réductions",it:"Pannello di gestione di istituzioni e sconti",de:"Dashboard zur Verwaltung von Einrichtungen und Rabatten",es:"Panel de gestión de instituciones y descuentos"},
+    "دخول مخصص لحساب المدير النشط فقط.": {en:"Access is restricted to the active manager account only.",fr:"L’accès est réservé exclusivement au compte du responsable actif.",it:"L’accesso è riservato esclusivamente all’account del responsabile attivo.",de:"Der Zugriff ist ausschließlich dem aktiven Verwaltungskonto vorbehalten.",es:"El acceso está reservado únicamente a la cuenta activa de administración."},
+    "الدخول عبر حساب Google المصرّح به فقط. فعّل التحقق بخطوتين في إعدادات Google؛ لا تستطيع RAFIQ التحقق من حالته عبر OAuth.": {en:"Sign in only with the authorized Google account. Enable two-step verification in Google settings; RAFIQ cannot verify its status through OAuth.",fr:"Connectez-vous uniquement avec le compte Google autorisé. Activez la validation en deux étapes dans les paramètres Google ; RAFIQ ne peut pas vérifier son état via OAuth.",it:"Accedi solo con l’account Google autorizzato. Attiva la verifica in due passaggi nelle impostazioni Google; RAFIQ non può verificarne lo stato tramite OAuth.",de:"Melden Sie sich nur mit dem autorisierten Google-Konto an. Aktivieren Sie die Bestätigung in zwei Schritten in den Google-Einstellungen; RAFIQ kann deren Status nicht über OAuth überprüfen.",es:"Inicie sesión solo con la cuenta de Google autorizada. Active la verificación en dos pasos en Google; RAFIQ no puede comprobar su estado mediante OAuth."},
+    "العودة إلى لوحة RAFIQ": {en:"Return to RAFIQ dashboard",fr:"Retour au tableau de bord RAFIQ",it:"Torna alla dashboard RAFIQ",de:"Zurück zum RAFIQ-Dashboard",es:"Volver al panel de RAFIQ"},
+    "إدارة المؤسسات المتعاقدة": {en:"Manage contracted institutions",fr:"Gérer les établissements partenaires",it:"Gestisci le istituzioni convenzionate",de:"Vertragseinrichtungen verwalten",es:"Gestionar instituciones contratadas"},
+    "إدارة الإعلانات والاتفاقات والأكواد والإحالات والتسويات الأسبوعية.": {en:"Manage listings, agreements, codes, referrals, and weekly settlements.",fr:"Gérer les annonces, accords, codes, recommandations et règlements hebdomadaires.",it:"Gestisci annunci, accordi, codici, referral e rendicontazioni settimanali.",de:"Einträge, Vereinbarungen, Codes, Empfehlungen und wöchentliche Abrechnungen verwalten.",es:"Gestionar anuncios, acuerdos, códigos, referencias y liquidaciones semanales."},
+    "إضافة مؤسسة أو مركز": {en:"Add an institution or centre",fr:"Ajouter un établissement ou un centre",it:"Aggiungi un’istituzione o un centro",de:"Einrichtung oder Zentrum hinzufügen",es:"Añadir una institución o centro"},
+    "اسم المؤسسة": {en:"Institution name",fr:"Nom de l’établissement",it:"Nome dell’istituzione",de:"Name der Einrichtung",es:"Nombre de la institución"},
+    "الفئة": {en:"Category",fr:"Catégorie",it:"Categoria",de:"Kategorie",es:"Categoría"},
+    "مختبرات": {en:"Laboratories",fr:"Laboratoires",it:"Laboratori",de:"Labore",es:"Laboratorios"},
+    "مراكز الأشعة والتصوير الطبي | RAFIQ رفيق": {en:"Radiology and medical imaging centres | RAFIQ",fr:"Centres de radiologie et d’imagerie médicale | RAFIQ",it:"Centri di radiologia e diagnostica per immagini | RAFIQ",de:"Radiologie- und medizinische Bildgebungszentren | RAFIQ",es:"Centros de radiología e imagen médica | RAFIQ"},
+    "مراكز العلاج الفيزيائي والتأهيل | RAFIQ رفيق": {en:"Physiotherapy and rehabilitation centres | RAFIQ",fr:"Centres de physiothérapie et de réadaptation | RAFIQ",it:"Centri di fisioterapia e riabilitazione | RAFIQ",de:"Physiotherapie- und Rehabilitationszentren | RAFIQ",es:"Centros de fisioterapia y rehabilitación | RAFIQ"},
+    "بيع وتأجير المعدات الطبية | RAFIQ رفيق": {en:"Medical equipment sales and rentals | RAFIQ",fr:"Vente et location de matériel médical | RAFIQ",it:"Vendita e noleggio di attrezzature mediche | RAFIQ",de:"Verkauf und Vermietung medizinischer Geräte | RAFIQ",es:"Venta y alquiler de equipos médicos | RAFIQ"},
+    "RAFIQ | رفيق — نصل بالحب والأمان لرعاية العائلة": {en:"RAFIQ | A trusted companion for family care",fr:"RAFIQ | Un compagnon de confiance pour les soins de la famille",it:"RAFIQ | Un compagno affidabile per la cura della famiglia",de:"RAFIQ | Ein verlässlicher Begleiter für die Familienversorgung",es:"RAFIQ | Un aliado de confianza para el cuidado familiar"},
+    "© RAFIQ | رفيق · المعلومات والإعلانات تخضع لمراجعة الإدارة": {en:"© RAFIQ | Information and listings are subject to management review",fr:"© RAFIQ | Les informations et annonces sont soumises à l’examen de la direction",it:"© RAFIQ | Informazioni e annunci sono soggetti alla revisione della direzione",de:"© RAFIQ | Informationen und Einträge unterliegen der Prüfung durch die Verwaltung",es:"© RAFIQ | La información y los anuncios están sujetos a revisión administrativa"},
+  });
+
+
 
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
