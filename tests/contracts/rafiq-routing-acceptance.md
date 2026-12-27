@@ -1,12 +1,12 @@
 # RAFIQ routing workflow — acceptance test plan
 
-**Scope:** test specification only. No application code, production configuration, database, secrets, webhook, or deployment changes are included in this branch.
+**Scope:** branch-only implementation of the Telegram customer-controlled WhatsApp handoff helper and its tests, plus acceptance tests for the remaining workflow. No WhatsApp API automation, manager-report dispatch, manager approval/QR workflow, production configuration, database, secrets, or deployment changes are included.
 
 ## Required routing and approval behavior
 
 | ID | Scenario | Expected result |
 |---|---|---|
-| RT-01 | Customer starts in Telegram | Bot provides the existing RAFIQ WhatsApp handoff link in Arabic, English, and French. |
+| RT-01 | Customer starts a request in Telegram | **Implemented on this development branch:** bot opens the existing RAFIQ WhatsApp number with a prefilled request draft in Arabic, English, or French; the customer reviews and presses Send. |
 | RT-02 | Telegram message requires human review | Telegram does not send the report or a manager notification to Telegram manager chats. |
 | RT-03 | WhatsApp request requires management review | Full non-clinical request summary is delivered only to manager WhatsApp **+96170600157**. |
 | RT-04 | Alternate manager destination is configured or encountered | No report is sent to another number, Telegram chat, or group. |
@@ -29,8 +29,8 @@
 - Preserve every existing RAFIQ URL, including the production site, service pages, /admin, partner portal, and existing WhatsApp/Telegram links.
 - No prices, discounts, center availability, or QR codes may be invented or sent before manager approval.
 - No test patient, test center, or synthetic medical record may be inserted into production.
-- These tests do not authorize schema changes, RLS changes, secret changes, webhook changes, deployment, or merging.
-- The current handlers do not implement all scenarios above. The executable acceptance cases are therefore scaffolded as TODO tests until a separately approved implementation is undertaken.
+- These tests do not authorize schema changes, RLS changes, secret changes, production webhook changes, deployment, or merging. The handoff link is customer-initiated only; opening it does not send anything automatically.
+- RT-01 has executable coverage on this branch. The remaining manager WhatsApp delivery, manager approval, QR issuance, privacy enforcement, retention, and satisfaction-follow-up cases remain TODO because their current handlers/providers do not implement them.
 
 ## Test command
 
