@@ -727,7 +727,7 @@ test("RAFIQ core page translations cover manager, partner, application, director
   ];
   for (const [page, source] of pageCopy) {
     const html = read(page);
-    expect(html, page + " source copy").toContain(source);
+    expect(html.replace(/&amp;/g, "&"), page + " source copy").toContain(source);
     expect(i18n, page + " translation key").toContain(JSON.stringify(source) + ": {en:");
   }
 });
