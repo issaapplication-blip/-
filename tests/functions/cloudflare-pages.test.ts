@@ -45,7 +45,7 @@ test("interactive Lebanon map is linked from the homepage, included in the Pages
   expect(mapPage).toContain('title="خريطة تفاعلية للبنان من OpenStreetMap"');
   expect(mapPage).toContain('href="/regions.html"');
   expect(serviceWorker).toContain('"/map.html"');
-  expect(serviceWorker).toContain('rafig-v108-20261213');
+  expect(serviceWorker).toContain('rafig-v110-20261227');
   expect(serviceWorker).toContain('"/hospitals.html"');
 });
 
@@ -188,7 +188,7 @@ const currentPublicCopyKeys = [
 ];
 
 test("current RAFIQ homepage copy has non-empty translations in all five supported languages", () => {
-  for (const language of ["ar", "en", "fr", "it", "de"]) {
+  for (const language of ["ar", "en", "fr", "it", "de", "es"]) {
     const bundle = read(`public/js/locales/${language}.js`);
     for (const key of currentPublicCopyKeys) {
       expect(bundle).toContain(JSON.stringify(key));
@@ -214,16 +214,16 @@ const directoryPages = [
   "public/patient-care.html"
 ];
 
-test("public directory and information pages load the refreshed five-language engine", () => {
+test("public directory and information pages load the refreshed six-language engine", () => {
   const v8Pages = ["public/index.html","public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"];
-  for (const path of v8Pages) expect(read(path)).toContain("/i18n.js?v=8");
+  for (const path of v8Pages) expect(read(path)).toContain("/i18n.js?v=11");
   for (const path of directoryPages.filter(path => path !== "public/regions.html" && !v8Pages.includes(path))) {
-    expect(read(path)).toContain("/i18n.js?v=6");
+    expect(read(path)).toContain("/i18n.js?v=11");
   }
-  expect(read("public/regions.html")).toContain("/i18n.js?v=7");
+  expect(read("public/regions.html")).toContain("/i18n.js?v=11");
 });
 
-test("directory, category, FAQ, guide, and CV copy has explicit English, French, Italian, and German translations", () => {
+test("directory, category, FAQ, guide, and CV copy has explicit English, French, Italian, German, and Spanish translations", () => {
   for (const source of [
     "دليل المراكز والخدمات الطبية المعتمدة",
     "منصة RAFIQ معلوماتية وإعلانية. تعرض المراكز والخدمات التي راجعتها الإدارة واعتمدت بياناتها فقط.",
@@ -243,6 +243,8 @@ test("directory, category, FAQ, guide, and CV copy has explicit English, French,
       expect(translation).toContain(language + ":");
     }
   }
+  expect(directoryI18n).toContain("var spanishLegacy");
+  expect(directoryI18n).toContain("Directorio de centros y servicios médicos aprobados");
 });
 
 test("Lebanon regions directory localizes generated district and locality labels", () => {
@@ -251,6 +253,41 @@ test("Lebanon regions directory localizes generated district and locality labels
     expect(regions).toContain(language + ":{districts:");
   }
   expect(regions).toContain("document.addEventListener('rafiq:i18n',render)");
+});
+
+
+test("all six locale bundles have complete matching key coverage and synchronous language switching", () => {
+  const keys = (code: string) => new Set([...read("public/js/locales/" + code + ".js").matchAll(/^\s*(['"])(.*?)\1\s*:/gm)].map(match => match[2]));
+  const base = keys("ar");
+  expect(base.size).toBe(433);
+  for (const language of ["en","fr","it","de","es"]) {
+    const translated = keys(language);
+    expect(translated.size).toBe(base.size);
+    for (const key of base) expect(translated.has(key)).toBe(true);
+  }
+  expect(directoryI18n).toContain("Promise.all(LANGS.map");
+  expect(directoryI18n).toContain("if (ready && hasCompleteBundle(code)) return run();");
+  expect(directoryI18n).toContain("observe(document.body, { childList: true, characterData: true, subtree: true })");
+  expect(directoryI18n).toContain("Some widgets update an existing text node in place");
+  expect(directoryI18n).toContain("if (!hasRelevantMutation || queued) return;");
+  expect(read("src/index.ts")).toContain('/js/locales/es.js');
+  for (const language of ["ar","en","fr","it","de","es"]) expect(read("public/sw.js")).toContain('/js/locales/' + language + '.js?v=74');
+  expect(read("public/regions.html")).toContain("es:{districts:");
+  expect(read("public/js/rafiq-approved-offers.js")).toContain("es: {loading:");
+  expect(read("public/js/rafiq-clinical-studies.js")).toContain("es: {");
+  expect(read("public/js/rafiq-research-library.js")).toContain("es: {");
+  expect(read("public/js/rafiq-navigation-assistant.js")).toContain('es:{open:"Asistente RAFIQ"');
+  expect(read("public/js/rafiq-approved-offers.js")).toContain('addEventListener("rafiq:i18n",run)');
+  expect(read("public/js/rafiq-clinical-studies.js")).toContain('addEventListener("rafiq:i18n", applyLanguage)');
+  expect(read("public/js/rafiq-research-library.js")).toContain('addEventListener("rafiq:i18n", applyLanguage)');
+});
+
+test("failed locale bundle loads can be retried without duplicate concurrent requests", () => {
+  const i18n = read("public/i18n.js");
+  expect(i18n).toContain("var loadingBundles = Object.create(null)");
+  expect(i18n).toContain("if (loadingBundles[code]) return loadingBundles[code]");
+  expect(i18n).toContain("delete failedBundles[code]");
+  expect(i18n).not.toContain("if (failedBundles[code]) return Promise.resolve(null)");
 });
 
 test("public language engine parses as valid JavaScript", () => {
@@ -268,7 +305,7 @@ test("shared language engine creates the RAFIQ topbar with left menu and right l
     expect(read(path)).toContain("/i18n.js");
   }
   expect(adminHtml).toContain('data-rafiq-internal');
-  expect(adminHtml).toContain('/i18n.js?v=8');
+  expect(adminHtml).toContain('/i18n.js?v=11');
   expect(adminHtml).toContain('<header class="topbar" aria-label="شريط RAFIQ الرئيسي"></header>');
 });
 
@@ -427,7 +464,7 @@ test("official RAFIQ origin, PWA manifests, installer and service worker are ali
   expect(homepage).toContain('href="https://rafiq-lebanon.pages.dev/"');
   expect(homepage).toContain('/install-app.js?v=92');
   expect(homepage).toContain('/install-pwa.js?v=92');
-  expect(serviceWorker).toContain('rafig-v108-20261213');
+  expect(serviceWorker).toContain('rafig-v110-20261227');
   expect(read("public/install-app.js")).toContain('/sw.js?v=108');
   expect(read("public/robots.txt")).toContain('Sitemap: https://rafiq-lebanon.pages.dev/sitemap.xml');
   expect(sitemap).toContain('https://rafiq-lebanon.pages.dev/');
@@ -554,7 +591,7 @@ test("ClinicalTrials page is public, Lebanon-filtered, linked, and included in t
   expect(navigation).toContain("clinical-studies.html");
   expect(serviceWorker).toContain('"/clinical-studies.html"');
   expect(serviceWorker).toContain('"/js/rafiq-clinical-studies.js"');
-  expect(serviceWorker).toContain("rafig-v108-20261213");
+  expect(serviceWorker).toContain("rafig-v110-20261227");
 });
 
 test("openFDA lookup stays in the private admin equipment file and its script is not service-worker cached", () => {
@@ -637,5 +674,203 @@ test("research library is accessible from the three-dot homepage menu and cached
   expect(homepage).toContain('<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>');
   expect(serviceWorker).toContain('"/research-library.html"');
   expect(serviceWorker).toContain('"/js/rafiq-research-library.js?v=1"');
-  expect(serviceWorker).toContain('rafig-v108-20261213');
+  expect(serviceWorker).toContain('rafig-v110-20261227');
+});
+
+
+test("RAFIQ core page translations cover manager, partner, application, directory and guidance copy in all six languages", () => {
+  const i18n = read("public/i18n.js");
+  const requiredCopy = [
+    "دخول المدير",
+    "ملف خدمة CV & Cover Letter",
+    "عرض المعلّقة فقط",
+    "الملفات الحديثة",
+    "بوابة المراكز المتعاقدة",
+    "تحديث الأجهزة المرتبطة",
+    "إنشاء حساب الموظف",
+    "إشراف مدير RAFIQ على المراكز",
+    "حالة التعاقد",
+    "العروض النشطة",
+    "قراءة QR الخاص بإحالة العميل",
+    "قيمة الخدمة الفعلية قبل الخصم",
+    "تأكيد إتمام المعاملة",
+    "الاتفاقات والأسعار المعتمدة",
+    "تقديم طلب إدراج مختبر طبي",
+    "تقديم طلب إدراج مركز أشعة وتصوير طبي",
+    "تقديم طلب إدراج مركز علاج فيزيائي",
+    "تقديم طلب إدراج جهة معدات طبية",
+    "إرسال الطلب لا يعني الموافقة أو النشر. يصل الطلب إلى ملف طلبات هذا الاختصاص في لوحة إدارة RAFIQ، وتراجعه الإدارة قبل إنشاء ملف المركز. ولا يُنشر أي مركز إلا بعد التحقق واستكمال المتطلبات والعقد وتفعيل النشر من الإدارة.",
+    "استكشف معلومات الفئة",
+    "مراكز الأشعة والتصوير الطبي",
+    "العلاج الفيزيائي وإعادة التأهيل الحركي",
+    "مساعد رفيق الإرشادي",
+    "مساعد سلامة الغذاء والحساسية",
+    "هذه الأداة لا تفحص العبوات تلقائياً ولا تتحقق من الموردين، ولا تمنح شهادة بأن الطعام آمن. النتيجة تعتمد حصراً على المعلومات التي تدخلها. عند وجود حساسية شديدة أو شك في التلوث التبادلي، لا تعتمد على هذه المقارنة وحدها واطلب تأكيداً مباشراً من الجهة المسؤولة.",
+    "المكتبة الطبية والعلمية",
+    "الدراسات السريرية",
+    "البحث في الدليل",
+    "الإعلانات والعروض والخصومات"
+  ];
+  for (const source of requiredCopy) {
+    const entryStart = i18n.indexOf(JSON.stringify(source) + ": {en:");
+    expect(entryStart, source).toBeGreaterThanOrEqual(0);
+    const entry = i18n.slice(entryStart, i18n.indexOf("\n", entryStart));
+    for (const language of ["en:", "fr:", "it:", "de:", "es:"]) expect(entry, source + " " + language).toContain(language);
+  }
+  const pageCopy = [
+    ["public/admin.html", "ملف خدمة CV & Cover Letter"],
+    ["public/agent.html", "مساعد رفيق الإرشادي"],
+    ["public/allergen-safety.html", "مساعد سلامة الغذاء والحساسية"],
+    ["public/partner-portal.html", "إنشاء حساب الموظف"],
+    ["public/partner-management.html", "تسجيل اتفاق خصم للمؤسسة"],
+    ["public/join-laboratory.html", "تقديم طلب إدراج مختبر طبي"],
+    ["public/join-radiology.html", "تقديم طلب إدراج مركز أشعة وتصوير طبي"],
+    ["public/join-physiotherapy.html", "تقديم طلب إدراج مركز علاج فيزيائي"],
+    ["public/join-medical-equipment.html", "تقديم طلب إدراج جهة معدات طبية"],
+    ["public/medical-equipment.html", "بيع وتأجير المعدات الطبية"],
+    ["public/radiology.html", "مراكز الأشعة والتصوير الطبي"],
+    ["public/physiotherapy.html", "العلاج الفيزيائي وإعادة التأهيل الحركي"],
+    ["public/index.html", "المكتبة الطبية والعلمية"],
+    ["public/services.html", "دليل المراكز والخدمات الطبية المعتمدة"]
+  ];
+  for (const [page, source] of pageCopy) {
+    const html = read(page);
+    expect(html.replace(/&amp;/g, "&"), page + " source copy").toContain(source);
+    expect(i18n, page + " translation key").toContain(JSON.stringify(source) + ": {en:");
+  }
+});
+
+
+test("all 49 published HTML routes receive the shared live language engine", () => {
+  const routes = [
+    "404.html","admin.html","agent.html","allergen-safety.html","barcode.html",
+    "batroun.html","beirut.html","caregiver-work.html","caregivers.html",
+    "clinical-studies.html","dashboard.html","dinniyeh.html","elderly-care.html",
+    "faq.html","guide-after-hospital.html","guide-caregiver-vs-nurse.html",
+    "guide-choose-caregiver.html","guide-elderly-home.html","guide.html",
+    "health-calculator.html","home-nursing.html","home-physiotherapy.html",
+    "hospitals.html","index.html","install.html","join-laboratory.html",
+    "join-medical-equipment.html","join-physiotherapy.html","join-radiology.html",
+    "koura.html","laboratories.html","lebanon.html","manager.html","map.html",
+    "medical-equipment.html","nursing-work.html","offline.html",
+    "partner-management.html","partner-portal.html","patient-care.html",
+    "physiotherapy.html","radiology.html","regions.html","research-library.html",
+    "search.html","services.html","tripoli.html","walking-challenge.html","zgharta.html"
+  ];
+  const worker = read("src/index.ts");
+  expect(routes.length).toBe(49);
+  expect(worker).toContain('const tag=\'<script src="/i18n.js?v=11" defer></script>\'');
+  for (const route of routes) {
+    const html = read("public/" + route);
+    if (["admin.html","dashboard.html","barcode.html"].includes(route)) {
+      expect(html, route).toContain('/i18n.js?v=11');
+    } else {
+      expect(html, route).toContain("</body>");
+    }
+  }
+  expect(worker).toContain("!PUBLIC_I18N_EXCLUDED.has(path)");
+});
+
+test("manager, FAQ, directory, research, and service copy is translated in every target language", () => {
+  const i18n = read("public/i18n.js");
+  const required = [
+    ["public/404.html","الصفحة غير موجودة"],
+    ["public/admin.html","لوحة مدير RAFIQ"],
+    ["public/admin.html","تظهر الملفات المرتبطة بالطلبات مع حالتها. الرفض يحفظ السجل ولا يحذف الملف."],
+    ["public/faq.html","هل يدفع العميل إلى RAFIQ؟"],
+    ["public/faq.html","لا. يدفع العميل إلى المركز مباشرة. RAFIQ لا تستلم أموال العملاء ولا تنفذ تحويلات مالية نيابة عنهم."],
+    ["public/hospitals.html","دليل أولي للمستشفيات المدرجة في دليل المنشآت الصحية لوزارة الصحة العامة اللبنانية، مع أرقام التواصل ومناطق المستشفيات."],
+    ["public/map.html","خريطة لبنان التفاعلية"],
+    ["public/medical-equipment.html","توفر المعدات وأسعارها وشروط التأجير تتغير؛ يجب تأكيدها مباشرة مع المورد. اختيار الأجهزة الطبية واستخدامها، خصوصاً أجهزة التنفس والأكسجين، يجب أن يكون وفق توجيه المختصين. RAFIQ لا يبيع المعدات ولا يضمن مخزون المورد."],
+    ["public/physiotherapy.html","لا يقدم RAFIQ تشخيصاً أو خطة علاجية ولا يضمن نتائج العلاج. تقييم الحالة ووضع الخطة ومتابعتها من مسؤولية المعالج الفيزيائي والفريق الطبي المختص."],
+    ["public/radiology.html","تختلف الخدمات والتجهيزات من مركز إلى آخر. لا تعتبر هذه الصفحة حجزاً أو إحالة طبية، ولا تغني عن طلب توجيه الطبيب بشأن نوع التصوير المناسب. يجب التأكد من التوفر والسعر مباشرة من المركز."],
+    ["public/research-library.html","هذه المكتبة للبحث والاطلاع فقط. لا تقدم تشخيصاً أو تفسيراً لنتائج التحاليل أو توصيات علاجية، ولا تعتمد المراكز أو الأسعار. لا تكتب أسماء المرضى أو أرقام الهواتف أو أي معلومات صحية أو شخصية يمكن أن تكشف هوية شخص."],
+    ["public/services.html","منصة RAFIQ معلوماتية وإعلانية. تعرض المراكز والخدمات التي راجعتها الإدارة واعتمدت بياناتها فقط."],
+    ["public/walking-challenge.html","هذا ربط تعريفي مجاني عبر رابط خارجي فقط، وليس تكاملاً تقنياً أو مزامنة بيانات بين RAFIQ وInstingo. لا يرسل RAFIQ عدد خطواتك أو بيانات جهازك أو معلوماتك الصحية إلى Instingo، ولا يجمعها عبر هذه الصفحة."]
+  ];
+  for (const [page, source] of required) {
+    expect(read(page), page).toContain(source);
+    const start = i18n.indexOf(JSON.stringify(source) + ": {en:");
+    expect(start, page + " " + source).toBeGreaterThanOrEqual(0);
+    const end = i18n.indexOf("\n", start);
+    const entry = i18n.slice(start, end);
+    for (const language of ["en:","fr:","it:","de:","es:"]) expect(entry, page + " " + language).toContain(language);
+  }
+});
+
+
+test("dynamic institution forms and manager reports have six-language source coverage", () => {
+  const i18n = read("public/i18n.js");
+  const application = read("public/js/rafiq-partner-application.js");
+  const reports = read("public/js/rafiq-admin-reports.js");
+  const dynamicCopy = [
+    [application, "الاسم الرسمي للمختبر / المركز / المؤسسة *"],
+    [application, "رقم الترخيص أو السجل التجاري"],
+    [application, "المحافظة / المنطقة *"],
+    [application, "العنوان التفصيلي *"],
+    [application, "رقم هاتف المؤسسة المنشور *"],
+    [application, "الخدمات أو المنتجات التي تقدمها المؤسسة *"],
+    [application, "أقرّ بأن المعلومات المقدمة صحيحة، وأن RAFIQ يحق لها مراجعتها والتواصل معي، وأفهم أن الإدراج والنشر لا يتمان إلا بعد التحقق وموافقة الإدارة وتوقيع الاتفاق المناسب. *"],
+    [application, "تم إرسال طلبك بنجاح. رقم المتابعة:"],
+    [application, "تعذر إرسال الطلب حالياً. حاول مجدداً لاحقاً أو تواصل مع إدارة RAFIQ."],
+    [reports, "العقود السارية"],
+    [reports, "القسائم الصادرة"],
+    [reports, "التسويات المستحقة"],
+    [reports, "سجل النشاط الإداري"],
+    [reports, "وصل أحد الاستعلامات إلى حد العرض البالغ 1000 سجل؛ قد تكون النتائج جزئية."]
+  ];
+  for (const [sourceFile, source] of dynamicCopy) {
+    expect(sourceFile).toContain(source);
+    const start = i18n.indexOf(JSON.stringify(source) + ": {en:");
+    expect(start, source).toBeGreaterThanOrEqual(0);
+    const end = i18n.indexOf("\n", start);
+    const entry = i18n.slice(start, end);
+    for (const language of ["en:","fr:","it:","de:","es:"]) expect(entry, source + " " + language).toContain(language);
+  }
+});
+
+
+test("legacy agent, allergen, research and partner pages have six-language coverage including form placeholders", () => {
+  const i18n = read("public/i18n.js");
+  const required = [
+    "مساعد رفيق الإرشادي",
+    "مساعد سلامة الغذاء والحساسية",
+    "مقارنة مسببات الحساسية المعلنة",
+    "المكتبة الطبية والعلمية",
+    "بوابة المؤسسة المتعاقدة",
+    "سجّل الدخول بحساب المؤسسة المعتمد. لا يمكن لحساب مؤسسة الاطلاع على بيانات مؤسسة أخرى.",
+    "البريد الإلكتروني",
+    "كلمة المرور",
+    "إدارة المؤسسات والخصومات | RAFIQ",
+    "لوحة إدارة المؤسسات والخصومات",
+    "إدارة الإعلانات والاتفاقات والأكواد والإحالات والتسويات الأسبوعية.",
+    "بيع وتأجير المعدات الطبية | RAFIQ رفيق",
+    "مراكز الأشعة والتصوير الطبي | RAFIQ رفيق",
+    "مراكز العلاج الفيزيائي والتأهيل | RAFIQ رفيق"
+  ];
+  for (const source of required) {
+    expect(i18n).toContain(JSON.stringify(source) + ":");
+  }
+  expect(i18n).toContain("content','placeholder'");
+  expect(i18n).toContain("[aria-label],[placeholder]");
+});
+
+test("manager sign-in page has complete six-language translations for its heading and introduction", () => {
+  const i18n = read("public/i18n.js");
+  const admin = read("public/admin.html");
+  const phrases = ["لوحة مدير RAFIQ","🔐 دخول المدير","إدارة RAFIQ: طلبات التعاقد، دليل المراكز، وطلبات CV وCover Letter"];
+  for (const phrase of phrases) {
+    expect(admin).toContain(phrase);
+    const start = i18n.indexOf(JSON.stringify(phrase) + ": {en:");
+    expect(start, phrase).toBeGreaterThanOrEqual(0);
+    const entry = i18n.slice(start, i18n.indexOf("\\n", start));
+    for (const language of ["en:","fr:","it:","de:","es:"]) expect(entry, phrase + " " + language).toContain(language);
+  }
+});
+
+test("legacy standalone pages use the current shared language-engine cache version", () => {
+  for (const page of ["agent.html","allergen-safety.html","home-physiotherapy.html","404.html","batroun.html","beirut.html","caregiver-work.html","clinical-studies.html","dinniyeh.html","elderly-care.html","guide-after-hospital.html","guide-caregiver-vs-nurse.html","guide-choose-caregiver.html","guide-elderly-home.html","health-calculator.html","home-nursing.html","install.html","koura.html","lebanon.html","map.html","nursing-work.html","research-library.html","tripoli.html","walking-challenge.html","zgharta.html"]) {
+    const html = read("public/" + page);
+    expect(html, page).toContain("/i18n.js?v=11");
+  }
 });

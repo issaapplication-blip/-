@@ -247,8 +247,37 @@ const COPY = {
     openAccess: "Open Access", source: "Originaleintrag", fullText: "Volltext / Open Access", noAbstract: "In den abgerufenen Metadaten war kein Abstract verfügbar.",
     privacyError: "Geben Sie keine identifizierenden persönlichen oder medizinischen Daten ein.",
   },
+  es: {
+    title: "Biblioteca médica y científica",
+    subtitle: "Busque investigaciones publicadas en bases de datos científicas abiertas y consulte los registros originales.",
+    queryLabel: "Tema de investigación o palabras clave",
+    placeholder: "Ejemplo: control de calidad de laboratorio",
+    specialtyLabel: "Especialidad",
+    categories: ["Todas las especialidades", "Laboratorios médicos", "Diagnóstico por imagen", "Fisioterapia", "Equipos médicos"],
+    search: "Buscar en fuentes científicas",
+    loading: "Buscando en PubMed y OpenAlex…",
+    empty: "No se encontraron registros coincidentes. Pruebe palabras clave en inglés o un término médico más específico.",
+    error: "Las fuentes científicas no están disponibles en este momento. Inténtelo de nuevo más tarde.",
+    partial: "Se obtuvieron resultados de una sola fuente; la otra puede estar temporalmente no disponible.",
+    noticeTitle: "Límites de uso y privacidad",
+    notice: "Esta biblioteca sirve únicamente para descubrir investigaciones. No diagnostica, no interpreta resultados de análisis, no recomienda tratamientos ni aprueba centros o precios. No introduzca nombres de pacientes, números de teléfono ni información personal o sanitaria que permita identificar a alguien.",
+    privacy: "La búsqueda se transmite a través de RAFIQ a PubMed y OpenAlex para recuperar registros. RAFIQ no guarda las consultas en su base de datos; no envíe datos de pacientes ni información identificativa.",
+    sources: "Fuentes: PubMed / Biblioteca Nacional de Medicina de Estados Unidos y OpenAlex. La cobertura y las fechas de actualización pueden variar; consulte siempre el registro original.",
+    clinical: "Abrir el registro de estudios clínicos en el Líbano",
+    back: "Volver a los servicios de RAFIQ",
+    authors: "Autores",
+    journal: "Revista",
+    year: "Año de publicación",
+    doi: "DOI",
+    citations: "Citas",
+    openAccess: "Acceso abierto",
+    source: "Registro original",
+    fullText: "Texto completo / acceso abierto",
+    noAbstract: "No había ningún resumen disponible en los metadatos recuperados.",
+    privacyError: "No envíe identificadores personales ni datos de pacientes. Utilice solo términos de búsqueda generales.",
+  },
 };
-
+ 
 function currentCopy() {
   const language = String(document.documentElement.lang || "ar").slice(0, 2).toLowerCase();
   return COPY[language] || COPY.ar;

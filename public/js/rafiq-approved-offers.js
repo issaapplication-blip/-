@@ -8,7 +8,8 @@
     en: {loading:"Loading approved offers…",empty:"There are no approved active offers at the moment.",error:"Offers could not be loaded. Please try again later.",discount:"Approved discount",service:"Service",regions:"Regions",branches:"Branches",valid:"Valid until",coupon:"Coupon code",copy:"Copy code",copied:"Code copied",copyFail:"Select and copy the code manually."},
     fr: {loading:"Chargement des offres approuvées…",empty:"Aucune offre approuvée et active pour le moment.",error:"Impossible de charger les offres. Réessayez plus tard.",discount:"Remise approuvée",service:"Service",regions:"Régions",branches:"Agences",valid:"Valable jusqu’au",coupon:"Code promo",copy:"Copier le code",copied:"Code copié",copyFail:"Sélectionnez et copiez le code manuellement."},
     it: {loading:"Caricamento delle offerte approvate…",empty:"Al momento non ci sono offerte approvate e attive.",error:"Impossibile caricare le offerte. Riprova più tardi.",discount:"Sconto approvato",service:"Servizio",regions:"Regioni",branches:"Filiali",valid:"Valido fino al",coupon:"Codice sconto",copy:"Copia codice",copied:"Codice copiato",copyFail:"Seleziona e copia il codice manualmente."},
-    de: {loading:"Genehmigte Angebote werden geladen…",empty:"Derzeit gibt es keine genehmigten und aktiven Angebote.",error:"Angebote konnten nicht geladen werden. Bitte später erneut versuchen.",discount:"Genehmigter Rabatt",service:"Dienstleistung",regions:"Regionen",branches:"Standorte",valid:"Gültig bis",coupon:"Gutscheincode",copy:"Code kopieren",copied:"Code kopiert",copyFail:"Bitte den Code markieren und manuell kopieren."}
+    de: {loading:"Genehmigte Angebote werden geladen…",empty:"Derzeit gibt es keine genehmigten und aktiven Angebote.",error:"Angebote konnten nicht geladen werden. Bitte später erneut versuchen.",discount:"Genehmigter Rabatt",service:"Dienstleistung",regions:"Regionen",branches:"Standorte",valid:"Gültig bis",coupon:"Gutscheincode",copy:"Code kopieren",copied:"Code kopiert",copyFail:"Bitte den Code markieren und manuell kopieren."},
+    es: {loading:"Cargando ofertas aprobadas…",empty:"Actualmente no hay ofertas aprobadas y vigentes.",error:"No se pudieron cargar las ofertas. Inténtelo de nuevo más tarde.",discount:"Descuento aprobado",service:"Servicio",regions:"Zonas",branches:"Sucursales",valid:"Válido hasta",coupon:"Código de descuento",copy:"Copiar código",copied:"Código copiado",copyFail:"Seleccione y copie el código manualmente."}
   };
   const lang = () => {
     const value = String(document.documentElement.lang || "ar").slice(0,2).toLowerCase();
@@ -91,5 +92,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",run,{once:true});
   else run();
+  document.addEventListener("rafiq:i18n",run);
   document.addEventListener("rafiq:i18n:refresh",run);
 })();

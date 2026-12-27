@@ -6,7 +6,8 @@ ar:{districts:'أقضية',listed:'مناطق/محلات مدرجة',district:'�
 en:{districts:'districts',listed:'listed areas/localities',district:'District',area:'areas',total:'Total listed areas/localities: ',loadError:'The areas could not be loaded. Please refresh the page.'},
 fr:{districts:'districts',listed:'zones/localités répertoriées',district:'District',area:'zones',total:'Total des zones/localités répertoriées : ',loadError:'Impossible de charger les régions. Veuillez actualiser la page.'},
 it:{districts:'distretti',listed:'aree/località elencate',district:'Distretto',area:'aree',total:'Totale aree/località elencate: ',loadError:'Impossibile caricare le aree. Aggiorna la pagina.'},
-de:{districts:'Bezirke',listed:'aufgeführte Gebiete/Ortschaften',district:'Bezirk',area:'Gebiete',total:'Gesamtzahl der aufgeführten Gebiete/Ortschaften: ',loadError:'Die Regionen konnten nicht geladen werden. Bitte aktualisieren Sie die Seite.'}
+de:{districts:'Bezirke',listed:'aufgeführte Gebiete/Ortschaften',district:'Bezirk',area:'Gebiete',total:'Gesamtzahl der aufgeführten Gebiete/Ortschaften: ',loadError:'Die Regionen konnten nicht geladen werden. Bitte aktualisieren Sie die Seite.'},
+es:{districts:'distritos',listed:'zonas/localidades incluidas',district:'Distrito',area:'zonas',total:'Total de zonas/localidades incluidas: ',loadError:'No se pudieron cargar las zonas. Actualice la página.'}
 };
 function tr(key){const code=window.RAFIQ_I18N&&window.RAFIQ_I18N.current||'ar';return (labels[code]||labels.ar)[key]||labels.ar[key]}
 function render(){
@@ -28,4 +29,4 @@ const info=document.createElement('div');info.className='meta';info.style.textAl
 }
 document.addEventListener('DOMContentLoaded',()=>{render();setTimeout(render,1800)});
 document.addEventListener('rafiq:i18n',render);
-})();</script><script src="/install-app.js?v=69" defer></script><script src="/i18n.js?v=7" defer></script></body></html>
+})();</script><script src="/install-app.js?v=69" defer></script><script src="/i18n.js?v=11" defer></script></body></html>

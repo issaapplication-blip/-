@@ -17,7 +17,7 @@ test("universal RAFIQ assistant is a navigation-only local widget", () => {
   expect(assistant).not.toContain("localStorage");
   expect(assistant).not.toContain("sessionStorage");
   expect(assistant).not.toContain("api/agent/chat");
-  for (const language of ["ar:","en:","fr:","it:","de:"]) expect(assistant).toContain(language);
+  for (const language of ["ar:","en:","fr:","it:","de:","es:"]) expect(assistant).toContain(language);
 });
 test("Pages build injects assistant into public pages and excludes protected dashboards", () => {
   expect(build).toContain("/js/rafiq-navigation-assistant.js?v=1");
@@ -26,7 +26,7 @@ test("Pages build injects assistant into public pages and excludes protected das
 });
 test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
   expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
-  expect(worker).toContain('var CACHE = "rafig-v108-20261213"');
+  expect(worker).toContain('var CACHE = "rafig-v110-20261227"');
 });
 test("four specialty application forms remain on dedicated pages and separate from public directory pages", () => {
   for (const route of ["join-laboratory.html","join-radiology.html","join-physiotherapy.html","join-medical-equipment.html"]) {
@@ -99,4 +99,17 @@ test("approved Jotform discounts are shown publicly only after admin approval an
   expect(admin).toContain("loadDiscountOffers");
   expect(admin).toContain("rafig_discount_manager_decide_offer");
   expect(admin).toContain("rafig_discount_offers");
+});
+
+test("Spanish navigation assistant recognizes medical equipment terminology", () => {
+  expect(assistant).toContain('es:{open:"Asistente RAFIQ"');
+  for (const term of ["equipos médicos","equipamiento médico","material médico","venta de equipos médicos","alquiler de equipos médicos"]) {
+    expect(assistant).toContain(term);
+  }
+});
+
+test("navigation assistant normalizes Spanish accents and refreshes existing results on language changes", () => {
+  expect(assistant).toContain('.normalize("NFKC").normalize("NFD")');
+  expect(assistant).toContain('replace(/[\\u0300-\\u036f]/g,"")');
+  expect(assistant).toContain('if(input.value.trim())showResults(input.value.trim())');
 });
