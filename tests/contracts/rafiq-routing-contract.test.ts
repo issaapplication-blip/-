@@ -1,4 +1,5 @@
-import { describe, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
+import { buildWhatsAppHandoffUrl } from "../../supabase/functions/telegram-webhook/whatsapp-handoff.ts";
 
 /**
  * Acceptance contract for the RAFIQ request-routing workflow.
@@ -8,7 +9,13 @@ import { describe, test } from "bun:test";
  * test-only; do not make these tests pass by changing production code here.
  */
 describe("RAFIQ request routing — approved workflow contract", () => {
-  test.todo("Telegram customer requests provide the existing RAFIQ WhatsApp handoff link in Arabic, English, and French");
+  test("Telegram customer requests provide the existing RAFIQ WhatsApp handoff link in Arabic, English, and French", () => {
+    for (const language of ["ar", "en", "fr"] as const) {
+      const url = new URL(buildWhatsAppHandoffUrl("https://wa.me/96181506299", "CBC test — Tripoli", language));
+      expect(url.origin + url.pathname).toBe("https://wa.me/96181506299");
+      expect(url.searchParams.get("text")).toContain("CBC test — Tripoli");
+    }
+  });
   test.todo("Telegram never forwards customer messages, reports, or manager notifications to Telegram manager chats");
   test.todo("WhatsApp intake routes manager review reports only to +96170600157");
   test.todo("No manager report is sent to any alternate phone number, Telegram chat, or group");
