@@ -789,3 +789,34 @@ test("manager, FAQ, directory, research, and service copy is translated in every
     for (const language of ["en:","fr:","it:","de:","es:"]) expect(entry, page + " " + language).toContain(language);
   }
 });
+
+
+test("dynamic institution forms and manager reports have six-language source coverage", () => {
+  const i18n = read("public/i18n.js");
+  const application = read("public/js/rafiq-partner-application.js");
+  const reports = read("public/js/rafiq-admin-reports.js");
+  const dynamicCopy = [
+    [application, "الاسم الرسمي للمختبر / المركز / المؤسسة *"],
+    [application, "رقم الترخيص أو السجل التجاري"],
+    [application, "المحافظة / المنطقة *"],
+    [application, "العنوان التفصيلي *"],
+    [application, "رقم هاتف المؤسسة المنشور *"],
+    [application, "الخدمات أو المنتجات التي تقدمها المؤسسة *"],
+    [application, "أقرّ بأن المعلومات المقدمة صحيحة، وأن RAFIQ يحق لها مراجعتها والتواصل معي، وأفهم أن الإدراج والنشر لا يتمان إلا بعد التحقق وموافقة الإدارة وتوقيع الاتفاق المناسب. *"],
+    [application, "تم إرسال طلبك بنجاح. رقم المتابعة:"],
+    [application, "تعذر إرسال الطلب حالياً. حاول مجدداً لاحقاً أو تواصل مع إدارة RAFIQ."],
+    [reports, "العقود السارية"],
+    [reports, "القسائم الصادرة"],
+    [reports, "التسويات المستحقة"],
+    [reports, "سجل النشاط الإداري"],
+    [reports, "وصل أحد الاستعلامات إلى حد العرض البالغ 1000 سجل؛ قد تكون النتائج جزئية."]
+  ];
+  for (const [sourceFile, source] of dynamicCopy) {
+    expect(sourceFile).toContain(source);
+    const start = i18n.indexOf(JSON.stringify(source) + ": {en:");
+    expect(start, source).toBeGreaterThanOrEqual(0);
+    const end = i18n.indexOf("\n", start);
+    const entry = i18n.slice(start, end);
+    for (const language of ["en:","fr:","it:","de:","es:"]) expect(entry, source + " " + language).toContain(language);
+  }
+});
