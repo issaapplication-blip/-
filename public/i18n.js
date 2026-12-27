@@ -4844,7 +4844,9 @@ const RAFIQ_I18N = (function () {
                     '<span class="tick" aria-hidden="true">✓</span>';
       b.addEventListener('click', function () {
         close();
-        setLanguage(L.code);
+        Promise.resolve(setLanguage(L.code)).then(function (result) {
+          if (result && result.failed) open();
+        });
       });
       menu.appendChild(b);
     });
@@ -4900,7 +4902,23 @@ const RAFIQ_I18N = (function () {
     if (nt !== null) note.textContent = nt;
   }
 
+  function languageLoadFailure(code) {
+    var messages = {
+      ar: 'تعذر تحميل اللغة المختارة. تحقق من اتصال الإنترنت وحاول مجدداً.',
+      en: 'The selected language could not be loaded. Check your connection and try again.',
+      fr: 'Impossible de charger cette langue. Vérifiez votre connexion et réessayez.',
+      it: 'Impossibile caricare la lingua selezionata. Controlla la connessione e riprova.',
+      de: 'Die ausgewählte Sprache konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
+      es: 'No se pudo cargar el idioma seleccionado. Comprueba tu conexión e inténtalo de nuevo.'
+    };
+    var widget = document.querySelector('.ra-lang');
+    var note = widget && widget.querySelector('.note');
+    if (note) note.textContent = messages[current] || messages.ar;
+    return { lang: current, dir: langMeta(current).dir, failed: true, requested: code };
+  }
+
   function setLanguage(code) {
+    if (!isKnown(code)) code = DEFAULT;
     var run = function () {
       var r = apply(code);
       var w = document.querySelector('.ra-lang');
@@ -4909,7 +4927,18 @@ const RAFIQ_I18N = (function () {
       return r;
     };
     if (bundles[code] || code === DEFAULT) return run();
-    return loadScript(code).then(function () { return run(); });
+
+    // If the visitor selects a locale while its background preload is still
+    // running, retry once if that shared request fails instead of applying an
+    // incomplete language. A later click can retry again after a direct failure.
+    var sharedPreload = !!loadingBundles[code];
+    return loadScript(code).then(function (bundle) {
+      if (bundle) return run();
+      if (!sharedPreload) return languageLoadFailure(code);
+      return loadScript(code).then(function (retryBundle) {
+        return retryBundle ? run() : languageLoadFailure(code);
+      });
+    });
   }
 
   function start() {
