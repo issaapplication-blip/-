@@ -52,7 +52,7 @@ test("built PWA manifests and service worker retain the root scope", async ({ re
   expect(swSource).toMatch(/var CACHE = ["']rafig-v\d{3}-\d{8}["']/);
   expect(swSource).toContain('"/steps-to-calories.html"');
   expect(swSource).toContain('"/js/steps-to-calories.js?v=1"');
-  expect(swSource).toContain('"/js/locales/es.js?v=78"');
+  expect(swSource).toContain('"/js/locales/es.js?v=80"');
 });
 
 test("built public pages use the canonical RAFIQ logo asset", async ({ request, browser }) => {
@@ -463,7 +463,7 @@ test("all six locale bundles preload after the selected language applies, withou
   const finished = new Set<string>();
   let germanFinished = false;
   const localeCode = (url: string) => {
-    if (!url.includes("v=79")) return null;
+    if (!url.includes("v=80")) return null;
     return url.match(/\/js\/locales\/(ar|en|fr|it|de|es)\.js(?:\?|$)/)?.[1] || null;
   };
   page.on("request", request => {
@@ -476,7 +476,7 @@ test("all six locale bundles preload after the selected language applies, withou
     if (code === "de") germanFinished = true;
   });
   await page.route("**/js/locales/de.js*", async route => {
-    if (!route.request().url().includes("v=79")) return route.continue();
+    if (!route.request().url().includes("v=80")) return route.continue();
     await new Promise(resolve => setTimeout(resolve, 1200));
     await route.continue();
   });
@@ -501,7 +501,7 @@ test("a failed background locale preload is retried when the visitor selects tha
   let germanAttempts = 0;
   let arabicAttempts = 0;
   await page.route("**/js/locales/de.js*", async route => {
-    if (!route.request().url().includes("v=79")) return route.continue();
+    if (!route.request().url().includes("v=80")) return route.continue();
     germanAttempts++;
     if (germanAttempts === 1) {
       await new Promise(resolve => setTimeout(resolve, 1000));
@@ -511,7 +511,7 @@ test("a failed background locale preload is retried when the visitor selects tha
     }
   });
   page.on("request", request => {
-    if (request.url().includes("/js/locales/ar.js") && request.url().includes("v=79")) arabicAttempts++;
+    if (request.url().includes("/js/locales/ar.js") && request.url().includes("v=80")) arabicAttempts++;
   });
   await page.goto(ORIGIN + "/?lang=ar", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.lang === "ar");
@@ -529,7 +529,7 @@ test("built HTML pages use one current cache key for the shared language engine"
     const response = await request.get(ORIGIN + path);
     expect(response.status(), path).toBe(200);
     const html = await response.text();
-    expect(html, path).toContain('/i18n.js?v=12');
-    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11)\b/);
+    expect(html, path).toContain('/i18n.js?v=13');
+    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11|12)\b/);
   }
 });
