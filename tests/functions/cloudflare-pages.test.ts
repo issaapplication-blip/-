@@ -282,6 +282,14 @@ test("all six locale bundles have complete matching key coverage and synchronous
   expect(read("public/js/rafiq-research-library.js")).toContain('addEventListener("rafiq:i18n", applyLanguage)');
 });
 
+test("failed locale bundle loads can be retried without duplicate concurrent requests", () => {
+  const i18n = read("public/i18n.js");
+  expect(i18n).toContain("var loadingBundles = Object.create(null)");
+  expect(i18n).toContain("if (loadingBundles[code]) return loadingBundles[code]");
+  expect(i18n).toContain("delete failedBundles[code]");
+  expect(i18n).not.toContain("if (failedBundles[code]) return Promise.resolve(null)");
+});
+
 test("public language engine parses as valid JavaScript", () => {
   expect(() => new Function(directoryI18n)).not.toThrow();
 });
