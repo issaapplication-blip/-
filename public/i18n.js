@@ -94,23 +94,33 @@ const RAFIQ_I18N = (function () {
     return DEFAULT;
   }
 
+  var loadingBundles = Object.create(null);
+
   function loadScript(code) {
     if (bundles[code]) return Promise.resolve(bundles[code]);
-    if (failedBundles[code]) return Promise.resolve(null);
-    return new Promise(function (resolve) {
+    if (loadingBundles[code]) return loadingBundles[code];
+
+    // A transient network failure must not permanently disable a language.
+    // Keep one in-flight request per locale, but allow later calls to retry.
+    delete failedBundles[code];
+    loadingBundles[code] = new Promise(function (resolve) {
       var s = document.createElement('script');
       s.src = '/js/locales/' + code + '.js?v=' + RAFIQ_VERSION;
       s.async = true;
+      function finish(value, failed) {
+        if (failed) failedBundles[code] = true;
+        else delete failedBundles[code];
+        delete loadingBundles[code];
+        resolve(value);
+      }
       s.onload = function () {
-        if (bundles[code]) resolve(bundles[code]);
-        else { failedBundles[code] = true; resolve(null); }
+        if (bundles[code]) finish(bundles[code], false);
+        else finish(null, true);
       };
-      s.onerror = function () {
-        failedBundles[code] = true;
-        resolve(null);
-      };
+      s.onerror = function () { finish(null, true); };
       document.head.appendChild(s);
     });
+    return loadingBundles[code];
   }
 
   /* Register a bundle: called by every js/locales/<lang>.js file */
