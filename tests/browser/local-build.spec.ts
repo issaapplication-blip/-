@@ -575,21 +575,21 @@ test("medical specialty directory copy translates in all six languages without c
       fr: "Cette page est un annuaire informatif des centres de radiologie et d’imagerie médicale au Liban.",
       it: "Questa pagina è un elenco informativo dei centri di radiologia e diagnostica per immagini in Libano.",
       de: "Diese Seite ist ein Informationsverzeichnis für Radiologie- und Bildgebungszentren im Libanon.",
-      es: "Esta página es un directorio informativo de centros de radiología e imagen médica en el Líbano."
+      es: "Esta página ofrece un directorio informativo de centros de radiología e imágenes médicas en Líbano,"
     } },
     { path: "/physiotherapy.html", source: "تقدم هذه الصفحة دليلاً تعريفياً بمراكز العلاج الفيزيائي والتأهيل في لبنان، بما يشمل مجالات التأهيل الحركي ومعلومات التواصل والخدمات المنشورة لكل مركز. تختلف البرامج والتجهيزات ومؤهلات مقدمي الخدمة؛ لذلك ينبغي التأكد من التفاصيل مباشرة مع المركز ومناقشة ملاءمة العلاج مع الطبيب أو المعالج المختص.", expected: {
       en: "This page is an informational directory of physiotherapy and rehabilitation centres in Lebanon.",
       fr: "Cette page est un annuaire informatif des centres de physiothérapie et de rééducation au Liban.",
       it: "Questa pagina è un elenco informativo dei centri di fisioterapia e riabilitazione in Libano.",
       de: "Diese Seite ist ein Informationsverzeichnis für Physiotherapie- und Rehabilitationszentren im Libanon.",
-      es: "Esta página es un directorio informativo de centros de fisioterapia y rehabilitación en el Líbano."
+      es: "Esta página ofrece un directorio informativo de centros de fisioterapia y rehabilitación en Líbano."
     } },
     { path: "/medical-equipment.html", source: "تقدم هذه الصفحة دليلاً تعريفياً بالجهات التي توفر المعدات والأجهزة الطبية للبيع أو التأجير في لبنان، مثل وسائل الحركة وتجهيزات الرعاية المنزلية وأجهزة القياس. تختلف الأسعار والمخزونات وشروط التسليم والصيانة؛ لذلك يجب تأكيد المواصفات والتوفر والتكلفة مباشرة مع المورد قبل الشراء أو الاستئجار.", expected: {
       en: "This page is an informational directory of providers offering medical equipment and devices for sale or rental in Lebanon,",
       fr: "Cette page est un annuaire informatif des fournisseurs proposant du matériel et des appareils médicaux à la vente ou à la location au Liban,",
       it: "Questa pagina è un elenco informativo di fornitori che vendono o noleggiano attrezzature e dispositivi medici in Libano,",
       de: "Diese Seite ist ein Informationsverzeichnis von Anbietern medizinischer Geräte und Hilfsmittel zum Kauf oder zur Miete im Libanon,",
-      es: "Esta página es un directorio informativo de proveedores que ofrecen equipos y dispositivos médicos en venta o alquiler en el Líbano,"
+      es: "Esta página ofrece un directorio informativo de proveedores que venden o alquilan equipos y dispositivos médicos en Líbano,"
     } }
   ];
   for (const item of cases) {
