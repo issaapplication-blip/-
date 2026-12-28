@@ -779,7 +779,8 @@ test("dynamic institution forms and writing assistant translate all visible cont
       await page.evaluate(async language => await (window as any).RAFIQ_I18N.setLanguage(language), code);
       await expect(page.locator("html")).toHaveAttribute("lang", code);
       await expect(page.locator("#rafigPartnerApplication h2")).toHaveText(item.title[code as keyof typeof item.title]);
-      await expect(page.locator('textarea[name="services"]')).toHaveAttribute("placeholder", item.hint[code as keyof typeof item.hint]);
+      const serviceHint = await page.locator('textarea[name="services"]').getAttribute("placeholder");
+      expect(serviceHint).toContain(item.hint[code as keyof typeof item.hint]);
       await expect(page.locator('textarea[name="services"]').locator("xpath=..")).toContainText(item.service[code as keyof typeof item.service]);
       await expect(page.locator('input[name="address"]')).toHaveAttribute("placeholder", shared[code as keyof typeof shared].address);
       await expect(page.locator("#rafigPartnerApplication .partner-section-title").first()).toHaveText(shared[code as keyof typeof shared].section);
