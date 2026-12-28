@@ -529,8 +529,8 @@ test("built HTML pages use one current cache key for the shared language engine"
     const response = await request.get(ORIGIN + path);
     expect(response.status(), path).toBe(200);
     const html = await response.text();
-    expect(html, path).toContain('/i18n.js?v=16');
-    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11|12|13|14|15)\b/);
+    expect(html, path).toContain('/i18n.js?v=17');
+    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11|12|13|14|15|16)\b/);
   }
 });
 
@@ -709,6 +709,13 @@ test("home physiotherapy education copy translates in all six languages without 
   const item = {
     path: "/home-physiotherapy.html",
     source: "هو تقييم وتأهيل حركي يقدمه اختصاصي علاج فيزيائي مؤهل داخل منزل المريض عندما تكون الزيارة المنزلية مناسبة. يضع الاختصاصي أهدافاً واقعية وبرنامجاً فردياً، ويتابع الاستجابة ويعدّل الخطة وفق تطور الحالة.",
+    cvLabel: {
+      en: "CV and Cover Letter services",
+      fr: "Services de CV et de lettre de motivation",
+      it: "Servizi CV e lettera di presentazione",
+      de: "Lebenslauf- und Anschreibendienste",
+      es: "Servicios de CV y carta de presentación"
+    },
     expected: {
       en: "It is a movement assessment and rehabilitation service provided by a qualified physiotherapist in the patient’s home",
       fr: "Il s’agit d’une évaluation du mouvement et d’une rééducation assurées au domicile du patient par un physiothérapeute qualifié",
@@ -726,6 +733,10 @@ test("home physiotherapy education copy translates in all six languages without 
     probe.id = "rafiq-i18n-translation-probe";
     probe.textContent = source;
     root.appendChild(probe);
+    const cvProbe = document.createElement("span");
+    cvProbe.id = "rafiq-i18n-cv-label-probe";
+    cvProbe.textContent = "خدمات CV وCover Letters";
+    root.appendChild(cvProbe);
   }, item.source);
   for (const code of ["en", "fr", "it", "de", "es"]) {
     const translated = await page.evaluate(async ({ language }) => {
@@ -734,6 +745,8 @@ test("home physiotherapy education copy translates in all six languages without 
     }, { language: code });
     await expect(page.locator("html")).toHaveAttribute("lang", code);
     expect(translated).toContain(item.expected[code as keyof typeof item.expected]);
+    const cvLabel = await page.locator("#rafiq-i18n-cv-label-probe").textContent();
+    expect(cvLabel).toBe(item.cvLabel[code as keyof typeof item.cvLabel]);
     const after = await page.evaluate(() => Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")));
     expect(after, "home physiotherapy links changed for " + code).toEqual(before);
   }
