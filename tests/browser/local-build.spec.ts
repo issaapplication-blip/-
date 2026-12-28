@@ -529,8 +529,8 @@ test("built HTML pages use one current cache key for the shared language engine"
     const response = await request.get(ORIGIN + path);
     expect(response.status(), path).toBe(200);
     const html = await response.text();
-    expect(html, path).toContain('/i18n.js?v=13');
-    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11|12)\b/);
+    expect(html, path).toContain('/i18n.js?v=14');
+    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11|12|13)\b/);
   }
 });
 
@@ -557,5 +557,67 @@ test("homepage mission, service, family and CV offer copy is translated in all s
     await expect(page.locator('[data-i18n="home.family.benefit.family.title"]')).toHaveText(language.family);
     await expect(page.locator('[data-i18n="home.cv.offer.title"]')).toHaveText(language.cv);
     await expect(page.locator('[data-i18n="home.cv.price.french_letter.note"]')).toHaveText(language.price);
+  }
+});
+
+
+test("medical specialty directory copy translates in all six languages without changing links or form actions", async ({ page }) => {
+  const cases = [
+    { path: "/laboratories.html", source: "تقدم هذه الصفحة دليلاً تعريفياً بالمختبرات الطبية وخدمات التحاليل والفحوصات في لبنان. يمكن للزائر مراجعة المعلومات المنشورة عن كل مختبر ووسائل التواصل الرسمية، ثم التأكد مباشرة من المختبر والطبيب من نوع الفحص ومتطلبات التحضير والسعر والتوفر.", expected: {
+      en: "This page is an informational directory of medical laboratories and testing services in Lebanon.",
+      fr: "Cette page est un annuaire informatif des laboratoires médicaux et des services d’analyses au Liban.",
+      it: "Questa pagina è un elenco informativo di laboratori medici e servizi di analisi in Libano.",
+      de: "Diese Seite ist ein Informationsverzeichnis medizinischer Labore und Untersuchungsdienste im Libanon.",
+      es: "Esta página ofrece un directorio informativo de laboratorios médicos y servicios de análisis y pruebas en Líbano."
+    } },
+    { path: "/radiology.html", source: "تقدم هذه الصفحة دليلاً تعريفياً بمراكز الأشعة والتصوير الطبي في لبنان، وتوضح أنواع خدمات التصوير التي يمكن أن تقدمها المراكز ومعلومات التواصل المنشورة. تختلف التجهيزات والخدمات من مركز إلى آخر؛ لذلك يجب تأكيد نوع التصوير والتوفر والسعر والتحضير مباشرة مع المركز وبحسب توجيه الطبيب.", expected: {
+      en: "This page is an informational directory of radiology and medical imaging centres in Lebanon.",
+      fr: "Cette page est un annuaire informatif des centres de radiologie et d’imagerie médicale au Liban.",
+      it: "Questa pagina è un elenco informativo dei centri di radiologia e diagnostica per immagini in Libano.",
+      de: "Diese Seite ist ein Informationsverzeichnis für Radiologie- und Bildgebungszentren im Libanon.",
+      es: "Esta página ofrece un directorio informativo de centros de radiología e imágenes médicas en Líbano,"
+    } },
+    { path: "/physiotherapy.html", source: "تقدم هذه الصفحة دليلاً تعريفياً بمراكز العلاج الفيزيائي والتأهيل في لبنان، بما يشمل مجالات التأهيل الحركي ومعلومات التواصل والخدمات المنشورة لكل مركز. تختلف البرامج والتجهيزات ومؤهلات مقدمي الخدمة؛ لذلك ينبغي التأكد من التفاصيل مباشرة مع المركز ومناقشة ملاءمة العلاج مع الطبيب أو المعالج المختص.", expected: {
+      en: "This page is an informational directory of physiotherapy and rehabilitation centres in Lebanon.",
+      fr: "Cette page est un annuaire informatif des centres de physiothérapie et de rééducation au Liban.",
+      it: "Questa pagina è un elenco informativo dei centri di fisioterapia e riabilitazione in Libano.",
+      de: "Diese Seite ist ein Informationsverzeichnis für Physiotherapie- und Rehabilitationszentren im Libanon.",
+      es: "Esta página ofrece un directorio informativo de centros de fisioterapia y rehabilitación en Líbano."
+    } },
+    { path: "/medical-equipment.html", source: "تقدم هذه الصفحة دليلاً تعريفياً بالجهات التي توفر المعدات والأجهزة الطبية للبيع أو التأجير في لبنان، مثل وسائل الحركة وتجهيزات الرعاية المنزلية وأجهزة القياس. تختلف الأسعار والمخزونات وشروط التسليم والصيانة؛ لذلك يجب تأكيد المواصفات والتوفر والتكلفة مباشرة مع المورد قبل الشراء أو الاستئجار.", expected: {
+      en: "This page is an informational directory of providers offering medical equipment and devices for sale or rental in Lebanon,",
+      fr: "Cette page est un annuaire informatif des fournisseurs proposant du matériel et des appareils médicaux à la vente ou à la location au Liban,",
+      it: "Questa pagina è un elenco informativo di fornitori che vendono o noleggiano attrezzature e dispositivi medici in Libano,",
+      de: "Diese Seite ist ein Informationsverzeichnis von Anbietern medizinischer Geräte und Hilfsmittel zum Kauf oder zur Miete im Libanon,",
+      es: "Esta página ofrece un directorio informativo de proveedores que venden o alquilan equipos y dispositivos médicos en Líbano,"
+    } }
+  ];
+  for (const item of cases) {
+    await page.goto(ORIGIN + item.path + "?lang=ar", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => (window as any).RAFIQ_I18N?.current === "ar");
+    const before = await page.evaluate(() => ({
+      links: Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")),
+      forms: Array.from(document.querySelectorAll("form")).map(f => [f.getAttribute("action"), f.getAttribute("method")])
+    }));
+    await page.evaluate(source => {
+      const root = document.querySelector("main") || document.body;
+      const probe = document.createElement("p");
+      probe.id = "rafiq-i18n-translation-probe";
+      probe.textContent = source;
+      root.appendChild(probe);
+    }, item.source);
+    for (const code of ["en", "fr", "it", "de", "es"]) {
+      const translated = await page.evaluate(async ({ language }) => {
+        await (window as any).RAFIQ_I18N.setLanguage(language);
+        return document.querySelector("#rafiq-i18n-translation-probe")?.textContent;
+      }, { language: code });
+      await expect(page.locator("html")).toHaveAttribute("lang", code);
+      expect(translated).toContain(item.expected[code as keyof typeof item.expected]);
+      const after = await page.evaluate(() => ({
+        links: Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")),
+        forms: Array.from(document.querySelectorAll("form")).map(f => [f.getAttribute("action"), f.getAttribute("method")])
+      }));
+      expect(after, item.path + " links/forms changed for " + code).toEqual(before);
+    }
   }
 });
