@@ -5951,6 +5951,868 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+
+  // Dynamic partner application forms and writing assistant interface copy.
+  Object.assign(extraTranslations, {
+  "تسجيل مختبر طبي": {
+    "en": "Medical laboratory registration",
+    "fr": "Inscription d’un laboratoire médical",
+    "it": "Registrazione di un laboratorio medico",
+    "de": "Registrierung eines medizinischen Labors",
+    "es": "Registro de laboratorio médico"
+  },
+  "تسجيل مركز أشعة وتصوير طبي": {
+    "en": "Radiology and medical imaging centre registration",
+    "fr": "Inscription d’un centre de radiologie et d’imagerie médicale",
+    "it": "Registrazione di un centro di radiologia e diagnostica per immagini",
+    "de": "Registrierung eines Radiologie- und Bildgebungszentrums",
+    "es": "Registro de centro de radiología e imagen médica"
+  },
+  "تسجيل مركز علاج فيزيائي": {
+    "en": "Physiotherapy centre registration",
+    "fr": "Inscription d’un centre de physiothérapie",
+    "it": "Registrazione di un centro di fisioterapia",
+    "de": "Registrierung eines Physiotherapiezentrums",
+    "es": "Registro de centro de fisioterapia"
+  },
+  "تسجيل جهة بيع وتأجير المعدات الطبية": {
+    "en": "Medical equipment sales and rental provider registration",
+    "fr": "Inscription d’un fournisseur de vente et de location de matériel médical",
+    "it": "Registrazione di un fornitore di vendita e noleggio di attrezzature mediche",
+    "de": "Registrierung eines Anbieters für Verkauf und Vermietung medizinischer Geräte",
+    "es": "Registro de proveedor de venta y alquiler de equipos médicos"
+  },
+  "الفحوصات والتحاليل المخبرية": {
+    "en": "Laboratory tests and analyses",
+    "fr": "Analyses et examens de laboratoire",
+    "it": "Esami e analisi di laboratorio",
+    "de": "Laboruntersuchungen und Analysen",
+    "es": "Pruebas y análisis de laboratorio"
+  },
+  "خدمات التصوير الطبي": {
+    "en": "Medical imaging services",
+    "fr": "Services d’imagerie médicale",
+    "it": "Servizi di diagnostica per immagini",
+    "de": "Medizinische Bildgebungsleistungen",
+    "es": "Servicios de imagen médica"
+  },
+  "خدمات العلاج الفيزيائي والتأهيل": {
+    "en": "Physiotherapy and rehabilitation services",
+    "fr": "Services de physiothérapie et de rééducation",
+    "it": "Servizi di fisioterapia e riabilitazione",
+    "de": "Physiotherapie- und Rehabilitationsleistungen",
+    "es": "Servicios de fisioterapia y rehabilitación"
+  },
+  "فئات المعدات الطبية": {
+    "en": "Medical equipment categories",
+    "fr": "Catégories de matériel médical",
+    "it": "Categorie di attrezzature mediche",
+    "de": "Kategorien medizinischer Geräte",
+    "es": "Categorías de equipos médicos"
+  },
+  "اكتب أنواع التحاليل المتاحة، مثل الدم والكيمياء والهرمونات والفيتامينات والفحوصات المتخصصة، واذكر خدمات سحب العينات إن كانت متوفرة.": {
+    "en": "List the available tests, such as blood, chemistry, hormone, vitamin, and specialized tests. Include sample collection services if available.",
+    "fr": "Indiquez les examens disponibles, notamment les analyses sanguines, biochimiques, hormonales, vitaminiques et spécialisées. Mentionnez le prélèvement d’échantillons s’il est proposé.",
+    "it": "Elenca gli esami disponibili, come analisi del sangue, biochimiche, ormonali, vitaminiche e specialistiche. Indica anche l’eventuale servizio di prelievo dei campioni.",
+    "de": "Nennen Sie verfügbare Untersuchungen, z. B. Blut-, klinisch-chemische, Hormon-, Vitamin- und Spezialuntersuchungen. Geben Sie gegebenenfalls auch die Probenentnahme an.",
+    "es": "Enumere las pruebas disponibles, como análisis de sangre, bioquímicos, hormonales, vitamínicos y especializados. Incluya el servicio de toma de muestras si está disponible."
+  },
+  "اذكر أجهزة وتقنيات التحليل، الفحوصات المتخصصة، آلية استلام النتائج، وخدمات سحب العينات أو الفروع إن وجدت. لا تذكر أي بيانات مرضى.": {
+    "en": "Describe laboratory equipment and technologies, specialized tests, how results are received, and any sample collection services or branches. Do not include patient information.",
+    "fr": "Décrivez les équipements et techniques d’analyse, les examens spécialisés, les modalités de réception des résultats ainsi que les services de prélèvement ou les antennes éventuels. N’incluez aucune donnée de patient.",
+    "it": "Descrivi apparecchiature e tecniche di analisi, esami specialistici, modalità di ricezione dei risultati ed eventuali servizi di prelievo o filiali. Non inserire dati dei pazienti.",
+    "de": "Beschreiben Sie Analysegeräte und -technologien, Spezialuntersuchungen, den Erhalt der Ergebnisse sowie gegebenenfalls Probenentnahmedienste oder Zweigstellen. Keine Patientendaten angeben.",
+    "es": "Describa los equipos y técnicas de análisis, las pruebas especializadas, cómo se reciben los resultados y los servicios de toma de muestras o sucursales, si existen. No incluya datos de pacientes."
+  },
+  "اكتب أنواع التصوير المتوفرة مثل الأشعة السينية والسونار والطبقي المحوري والرنين المغناطيسي وتصوير الثدي، بحسب تجهيزات المركز.": {
+    "en": "List available imaging services, such as X-ray, ultrasound, CT, MRI, and mammography, according to the centre’s equipment.",
+    "fr": "Indiquez les examens d’imagerie disponibles, tels que la radiographie, l’échographie, le scanner, l’IRM et la mammographie, selon l’équipement du centre.",
+    "it": "Elenca i servizi di diagnostica per immagini disponibili, come radiografia, ecografia, TC, risonanza magnetica e mammografia, in base alle attrezzature del centro.",
+    "de": "Nennen Sie verfügbare Bildgebungsverfahren wie Röntgen, Ultraschall, CT, MRT und Mammographie entsprechend der Ausstattung des Zentrums.",
+    "es": "Enumere los servicios de imagen disponibles, como radiografía, ecografía, TC, resonancia magnética y mamografía, según el equipamiento del centro."
+  },
+  "اذكر أنواع أجهزة التصوير المتوفرة، التقارير الطبية، التصوير الرقمي، خدمات التصوير المتنقل إن وجدت، ومناطق التغطية. لا تذكر بيانات مرضى أو مواعيد مؤكدة.": {
+    "en": "Describe available imaging equipment, medical reports, digital imaging, any mobile imaging services, and service areas. Do not include patient information or confirmed appointments.",
+    "fr": "Décrivez les équipements d’imagerie disponibles, les rapports médicaux, l’imagerie numérique, les éventuels services mobiles et les zones desservies. N’incluez aucune donnée de patient ni rendez-vous confirmé.",
+    "it": "Descrivi le apparecchiature di imaging disponibili, i referti medici, l’imaging digitale, eventuali servizi mobili e le aree servite. Non inserire dati dei pazienti o appuntamenti confermati.",
+    "de": "Beschreiben Sie verfügbare Bildgebungsgeräte, medizinische Befunde, digitale Bildgebung, gegebenenfalls mobile Bildgebungsdienste und Versorgungsgebiete. Keine Patientendaten oder bestätigten Termine angeben.",
+    "es": "Describa los equipos de imagen disponibles, informes médicos, imagen digital, servicios móviles si existen y zonas de cobertura. No incluya datos de pacientes ni citas confirmadas."
+  },
+  "اكتب مجالات العلاج والتأهيل المتوفرة مثل العظام والأعصاب وإصابات الرياضة وتأهيل ما بعد العمليات وعلاج الأطفال، بحسب اختصاص المركز.": {
+    "en": "List available treatment and rehabilitation areas, such as orthopaedics, neurology, sports injuries, post-operative rehabilitation, and paediatric care, according to the centre’s specialties.",
+    "fr": "Indiquez les domaines de traitement et de rééducation proposés, tels que l’orthopédie, la neurologie, les blessures sportives, la rééducation postopératoire et la prise en charge pédiatrique, selon les spécialités du centre.",
+    "it": "Elenca le aree di trattamento e riabilitazione disponibili, come ortopedia, neurologia, infortuni sportivi, riabilitazione post-operatoria e assistenza pediatrica, secondo le specialità del centro.",
+    "de": "Nennen Sie angebotene Behandlungs- und Rehabilitationsbereiche wie Orthopädie, Neurologie, Sportverletzungen, Rehabilitation nach Operationen und Kindertherapie entsprechend den Fachgebieten des Zentrums.",
+    "es": "Enumere las áreas de tratamiento y rehabilitación disponibles, como ortopedia, neurología, lesiones deportivas, rehabilitación posoperatoria y atención pediátrica, según las especialidades del centro."
+  },
+  "اذكر الاختصاصات المهنية، أنواع جلسات التأهيل، التجهيزات العلاجية، خدمات العلاج المنزلي إن وجدت، والفئات العمرية التي يخدمها المركز. لا تذكر بيانات مرضى.": {
+    "en": "Describe professional specialties, rehabilitation session types, therapeutic equipment, any home-treatment services, and the age groups served. Do not include patient information.",
+    "fr": "Décrivez les spécialités professionnelles, les types de séances de rééducation, les équipements thérapeutiques, les éventuels soins à domicile et les tranches d’âge prises en charge. N’incluez aucune donnée de patient.",
+    "it": "Descrivi le specializzazioni professionali, i tipi di sedute riabilitative, le attrezzature terapeutiche, gli eventuali servizi domiciliari e le fasce d’età assistite. Non inserire dati dei pazienti.",
+    "de": "Beschreiben Sie Fachgebiete, Arten von Rehabilitationseinheiten, Therapieausstattung, gegebenenfalls Hausbesuche und die betreuten Altersgruppen. Keine Patientendaten angeben.",
+    "es": "Describa las especialidades profesionales, los tipos de sesiones de rehabilitación, el equipamiento terapéutico, los servicios a domicilio si existen y los grupos de edad atendidos. No incluya datos de pacientes."
+  },
+  "اكتب فئات المنتجات مع توضيح ما إذا كانت للبيع أو التأجير، مثل الكراسي المتحركة والأسرة الطبية وأجهزة الأكسجين وأجهزة المراقبة ومستلزمات الرعاية.": {
+    "en": "List product categories and indicate whether each is for sale or rental, such as wheelchairs, medical beds, oxygen devices, monitoring equipment, and care supplies.",
+    "fr": "Indiquez les catégories de produits et précisez s’ils sont vendus ou loués : fauteuils roulants, lits médicalisés, appareils à oxygène, dispositifs de surveillance et fournitures de soins.",
+    "it": "Elenca le categorie di prodotti specificando se sono in vendita o a noleggio, come carrozzine, letti medicali, dispositivi per l’ossigeno, apparecchi di monitoraggio e forniture per l’assistenza.",
+    "de": "Nennen Sie Produktkategorien und geben Sie an, ob sie verkauft oder vermietet werden, z. B. Rollstühle, Pflegebetten, Sauerstoffgeräte, Überwachungsgeräte und Pflegebedarf.",
+    "es": "Enumere las categorías de productos e indique si son para venta o alquiler, como sillas de ruedas, camas médicas, dispositivos de oxígeno, equipos de monitorización y suministros de atención."
+  },
+  "اذكر العلامات التجارية والموديلات والفئات المتاحة للبيع أو التأجير، وخدمات التوصيل والتركيب والصيانة والضمان ومناطق التغطية. لا تضع أسعاراً نهائية أو عروضاً منشورة هنا.": {
+    "en": "List brands, models, and categories available for sale or rental, plus delivery, installation, maintenance, warranty, and service areas. Do not enter final prices or published offers here.",
+    "fr": "Indiquez les marques, modèles et catégories disponibles à la vente ou à la location, ainsi que les services de livraison, d’installation, d’entretien, les garanties et les zones desservies. N’indiquez pas ici de prix définitifs ni d’offres publiées.",
+    "it": "Elenca marchi, modelli e categorie disponibili per la vendita o il noleggio, oltre a consegna, installazione, manutenzione, garanzia e aree servite. Non inserire qui prezzi definitivi o offerte pubblicate.",
+    "de": "Nennen Sie Marken, Modelle und Kategorien zum Verkauf oder zur Miete sowie Liefer-, Installations-, Wartungs- und Garantieleistungen und Versorgungsgebiete. Hier keine endgültigen Preise oder veröffentlichten Angebote eintragen.",
+    "es": "Indique marcas, modelos y categorías disponibles para venta o alquiler, además de entrega, instalación, mantenimiento, garantía y zonas de cobertura. No incluya aquí precios finales ni ofertas publicadas."
+  },
+  "عكار": {
+    "en": "Akkar",
+    "fr": "Akkar",
+    "it": "Akkar",
+    "de": "Akkar",
+    "es": "Akkar"
+  },
+  "طرابلس": {
+    "en": "Tripoli",
+    "fr": "Tripoli",
+    "it": "Tripoli",
+    "de": "Tripoli",
+    "es": "Trípoli"
+  },
+  "المنية": {
+    "en": "Minieh",
+    "fr": "Minieh",
+    "it": "Minieh",
+    "de": "Minieh",
+    "es": "Minieh"
+  },
+  "الضنية": {
+    "en": "Dinniyeh",
+    "fr": "Dinniyeh",
+    "it": "Dinniyeh",
+    "de": "Dinniyeh",
+    "es": "Dinniyeh"
+  },
+  "زغرتا": {
+    "en": "Zgharta",
+    "fr": "Zgharta",
+    "it": "Zgharta",
+    "de": "Zgharta",
+    "es": "Zgharta"
+  },
+  "إهدن": {
+    "en": "Ehden",
+    "fr": "Ehden",
+    "it": "Ehden",
+    "de": "Ehden",
+    "es": "Ehden"
+  },
+  "الكورة": {
+    "en": "Koura",
+    "fr": "Koura",
+    "it": "Koura",
+    "de": "Koura",
+    "es": "Koura"
+  },
+  "بشري": {
+    "en": "Bsharri",
+    "fr": "Bcharré",
+    "it": "Bsharri",
+    "de": "Bsharri",
+    "es": "Bsharri"
+  },
+  "مجدليا": {
+    "en": "Majdalaya",
+    "fr": "Majdalaya",
+    "it": "Majdalaya",
+    "de": "Majdalaya",
+    "es": "Majdalaya"
+  },
+  "أبي سمراء": {
+    "en": "Abi Samra",
+    "fr": "Abi Samra",
+    "it": "Abi Samra",
+    "de": "Abi Samra",
+    "es": "Abi Samra"
+  },
+  "بيروت": {
+    "en": "Beirut",
+    "fr": "Beyrouth",
+    "it": "Beirut",
+    "de": "Beirut",
+    "es": "Beirut"
+  },
+  "جبل لبنان": {
+    "en": "Mount Lebanon",
+    "fr": "Mont-Liban",
+    "it": "Monte Libano",
+    "de": "Libanonberg",
+    "es": "Monte Líbano"
+  },
+  "كسروان": {
+    "en": "Keserwan",
+    "fr": "Kesrouan",
+    "it": "Keserwan",
+    "de": "Keserwan",
+    "es": "Keserwan"
+  },
+  "جبيل": {
+    "en": "Jbeil",
+    "fr": "Jbeil",
+    "it": "Jbeil",
+    "de": "Byblos / Jbeil",
+    "es": "Jbeil"
+  },
+  "البقاع": {
+    "en": "Beqaa",
+    "fr": "Békaa",
+    "it": "Beqaa",
+    "de": "Bekaa",
+    "es": "Becá"
+  },
+  "بعلبك الهرمل": {
+    "en": "Baalbek-Hermel",
+    "fr": "Baalbek-Hermel",
+    "it": "Baalbek-Hermel",
+    "de": "Baalbek-Hermel",
+    "es": "Baalbek-Hermel"
+  },
+  "الجنوب": {
+    "en": "South Lebanon",
+    "fr": "Sud-Liban",
+    "it": "Libano meridionale",
+    "de": "Südlibanon",
+    "es": "Líbano meridional"
+  },
+  "النبطية": {
+    "en": "Nabatieh",
+    "fr": "Nabatiyé",
+    "it": "Nabatieh",
+    "de": "Nabatieh",
+    "es": "Nabatieh"
+  },
+  "منطقة أخرى": {
+    "en": "Other area",
+    "fr": "Autre région",
+    "it": "Altra zona",
+    "de": "Anderes Gebiet",
+    "es": "Otra zona"
+  },
+  "هذا نموذج طلب إدراج وتعاقد للمؤسسات والجهات الصحية فقط. إرسال الطلب لا يعني قبول المركز أو نشره؛ تراجع إدارة RAFIQ المعلومات وتتواصل مع الجهة لاستكمال التحقق والعقد.": {
+    "en": "This is a listing and agreement application form for healthcare institutions and providers only. Submitting the form does not mean the centre has been accepted or published; RAFIQ management reviews the information and contacts the provider to complete verification and the agreement.",
+    "fr": "Ce formulaire de demande d’inscription et de convention est réservé aux établissements et prestataires de santé. L’envoi du formulaire ne signifie pas que le centre est accepté ou publié ; l’administration de RAFIQ examine les informations et contacte le prestataire pour finaliser la vérification et la convention.",
+    "it": "Questo modulo di richiesta di inserimento e accordo è riservato a istituzioni e fornitori sanitari. L’invio non significa che il centro sia stato accettato o pubblicato; la direzione RAFIQ esamina i dati e contatta il fornitore per completare la verifica e l’accordo.",
+    "de": "Dieses Antragsformular für Eintragung und Vereinbarung ist ausschließlich für Gesundheitseinrichtungen und -anbieter bestimmt. Das Absenden bedeutet nicht, dass das Zentrum angenommen oder veröffentlicht wurde; die RAFIQ-Verwaltung prüft die Angaben und kontaktiert den Anbieter, um Verifizierung und Vereinbarung abzuschließen.",
+    "es": "Este formulario de solicitud de inclusión y acuerdo está destinado únicamente a instituciones y proveedores sanitarios. Enviar la solicitud no significa que el centro haya sido aceptado o publicado; la administración de RAFIQ revisa los datos y contacta con el proveedor para completar la verificación y el acuerdo."
+  },
+  "بيانات المركز": {
+    "en": "Centre information",
+    "fr": "Informations sur le centre",
+    "it": "Dati del centro",
+    "de": "Angaben zum Zentrum",
+    "es": "Datos del centro"
+  },
+  "الاسم الرسمي للمختبر / المركز / المؤسسة *": {
+    "en": "Official laboratory / centre / institution name *",
+    "fr": "Nom officiel du laboratoire / centre / établissement *",
+    "it": "Nome ufficiale del laboratorio / centro / istituzione *",
+    "de": "Offizieller Name des Labors / Zentrums / der Einrichtung *",
+    "es": "Nombre oficial del laboratorio / centro / institución *"
+  },
+  "الاسم كما يظهر في السجل أو الترخيص": {
+    "en": "Name as shown on the registry or licence",
+    "fr": "Nom tel qu’il apparaît au registre ou sur la licence",
+    "it": "Nome come riportato nel registro o nella licenza",
+    "de": "Name wie im Register oder in der Lizenz angegeben",
+    "es": "Nombre tal como aparece en el registro o la licencia"
+  },
+  "رقم الترخيص أو السجل التجاري": {
+    "en": "Licence or commercial registration number",
+    "fr": "Numéro de licence ou d’immatriculation commerciale",
+    "it": "Numero di licenza o registrazione commerciale",
+    "de": "Lizenz- oder Handelsregisternummer",
+    "es": "Número de licencia o registro mercantil"
+  },
+  "رقم الترخيص أو السجل إن وجد": {
+    "en": "Licence or registration number, if available",
+    "fr": "Numéro de licence ou d’immatriculation, le cas échéant",
+    "it": "Numero di licenza o registrazione, se disponibile",
+    "de": "Lizenz- oder Registrierungsnummer, falls vorhanden",
+    "es": "Número de licencia o registro, si existe"
+  },
+  "المحافظة / المنطقة *": {
+    "en": "Governorate / area *",
+    "fr": "Gouvernorat / région *",
+    "it": "Governatorato / zona *",
+    "de": "Gouvernement / Gebiet *",
+    "es": "Gobernación / zona *"
+  },
+  "اختر المنطقة": {
+    "en": "Select an area",
+    "fr": "Sélectionnez une région",
+    "it": "Seleziona una zona",
+    "de": "Gebiet auswählen",
+    "es": "Seleccione una zona"
+  },
+  "العنوان التفصيلي *": {
+    "en": "Full address *",
+    "fr": "Adresse complète *",
+    "it": "Indirizzo completo *",
+    "de": "Vollständige Adresse *",
+    "es": "Dirección completa *"
+  },
+  "البلدة، الشارع، المبنى، الطابق": {
+    "en": "Town, street, building, floor",
+    "fr": "Localité, rue, bâtiment, étage",
+    "it": "Località, via, edificio, piano",
+    "de": "Ort, Straße, Gebäude, Etage",
+    "es": "Localidad, calle, edificio, planta"
+  },
+  "رقم هاتف المؤسسة المنشور *": {
+    "en": "Published institution phone number *",
+    "fr": "Numéro de téléphone public de l’établissement *",
+    "it": "Numero di telefono pubblico dell’istituzione *",
+    "de": "Veröffentlichte Telefonnummer der Einrichtung *",
+    "es": "Teléfono público de la institución *"
+  },
+  "واتساب المؤسسة (اختياري)": {
+    "en": "Institution WhatsApp (optional)",
+    "fr": "WhatsApp de l’établissement (facultatif)",
+    "it": "WhatsApp dell’istituzione (facoltativo)",
+    "de": "WhatsApp der Einrichtung (optional)",
+    "es": "WhatsApp de la institución (opcional)"
+  },
+  "بيانات إضافية ومسؤول التواصل": {
+    "en": "Additional information and contact person",
+    "fr": "Informations complémentaires et personne de contact",
+    "it": "Informazioni aggiuntive e referente",
+    "de": "Zusätzliche Angaben und Kontaktperson",
+    "es": "Información adicional y persona de contacto"
+  },
+  "الموقع الإلكتروني (اختياري)": {
+    "en": "Website (optional)",
+    "fr": "Site web (facultatif)",
+    "it": "Sito web (facoltativo)",
+    "de": "Website (optional)",
+    "es": "Sitio web (opcional)"
+  },
+  "اسم الشخص المخوّل بالتواصل *": {
+    "en": "Name of authorized contact person *",
+    "fr": "Nom de la personne autorisée à être contactée *",
+    "it": "Nome della persona autorizzata al contatto *",
+    "de": "Name der autorisierten Kontaktperson *",
+    "es": "Nombre de la persona autorizada de contacto *"
+  },
+  "البريد الإلكتروني للشخص المسؤول *": {
+    "en": "Responsible person’s email address *",
+    "fr": "Adresse e-mail de la personne responsable *",
+    "it": "Indirizzo e-mail della persona responsabile *",
+    "de": "E-Mail-Adresse der verantwortlichen Person *",
+    "es": "Correo electrónico de la persona responsable *"
+  },
+  "رقم هاتف الشخص المسؤول *": {
+    "en": "Responsible person’s phone number *",
+    "fr": "Numéro de téléphone de la personne responsable *",
+    "it": "Numero di telefono della persona responsabile *",
+    "de": "Telefonnummer der verantwortlichen Person *",
+    "es": "Teléfono de la persona responsable *"
+  },
+  "البريد الذي سيُستخدم لحساب موظف المؤسسة لاحقاً *": {
+    "en": "Email to be used for the institution staff account later *",
+    "fr": "Adresse e-mail qui sera utilisée ultérieurement pour le compte du personnel de l’établissement *",
+    "it": "E-mail che verrà utilizzata in seguito per l’account del personale dell’istituzione *",
+    "de": "E-Mail-Adresse für das spätere Mitarbeiterkonto der Einrichtung *",
+    "es": "Correo electrónico que se utilizará posteriormente para la cuenta del personal de la institución *"
+  },
+  "اسم مسؤول الفواتير (اختياري)": {
+    "en": "Billing contact name (optional)",
+    "fr": "Nom du contact facturation (facultatif)",
+    "it": "Nome del referente fatturazione (facoltativo)",
+    "de": "Name der Rechnungsansprechperson (optional)",
+    "es": "Nombre del contacto de facturación (opcional)"
+  },
+  "بريد الفواتير (اختياري)": {
+    "en": "Billing email (optional)",
+    "fr": "E-mail de facturation (facultatif)",
+    "it": "E-mail per la fatturazione (facoltativa)",
+    "de": "Rechnungs-E-Mail (optional)",
+    "es": "Correo de facturación (opcional)"
+  },
+  "واتساب الفواتير (اختياري)": {
+    "en": "Billing WhatsApp (optional)",
+    "fr": "WhatsApp de facturation (facultatif)",
+    "it": "WhatsApp per la fatturazione (facoltativo)",
+    "de": "WhatsApp für Rechnungen (optional)",
+    "es": "WhatsApp de facturación (opcional)"
+  },
+  "فروع المؤسسة (اختياري)": {
+    "en": "Institution branches (optional)",
+    "fr": "Succursales de l’établissement (facultatif)",
+    "it": "Filiali dell’istituzione (facoltativo)",
+    "de": "Niederlassungen der Einrichtung (optional)",
+    "es": "Sucursales de la institución (opcional)"
+  },
+  "اسم المنطقة أو عنوان كل فرع في سطر مستقل": {
+    "en": "Enter the area name or address of each branch on a separate line",
+    "fr": "Indiquez le nom de la région ou l’adresse de chaque antenne sur une ligne distincte",
+    "it": "Inserisci il nome della zona o l’indirizzo di ogni filiale su una riga separata",
+    "de": "Geben Sie Gebiet oder Adresse jeder Niederlassung in einer eigenen Zeile an",
+    "es": "Indique el nombre de la zona o la dirección de cada sucursal en una línea separada"
+  },
+  " — تفاصيل إضافية": {
+    "en": " — Additional details",
+    "fr": " — Détails supplémentaires",
+    "it": " — Dettagli aggiuntivi",
+    "de": " — Weitere Angaben",
+    "es": " — Detalles adicionales"
+  },
+  "مقترح نسب الخصم": {
+    "en": "Proposed discount rates",
+    "fr": "Taux de remise proposés",
+    "it": "Percentuali di sconto proposte",
+    "de": "Vorgeschlagene Rabattsätze",
+    "es": "Porcentajes de descuento propuestos"
+  },
+  "أدخل النسب المقترحة من المؤسسة. تبقى هذه النسب قيد مراجعة واعتماد إدارة RAFIQ، ولا تصبح عرضاً منشوراً بمجرد إرسال الطلب.": {
+    "en": "Enter the rates proposed by the institution. They remain subject to review and approval by RAFIQ management and do not become a published offer merely by submitting this form.",
+    "fr": "Saisissez les taux proposés par l’établissement. Ils restent soumis à l’examen et à l’approbation de l’administration de RAFIQ et ne constituent pas une offre publiée du seul fait de l’envoi du formulaire.",
+    "it": "Inserisci le percentuali proposte dall’istituzione. Restano soggette alla verifica e all’approvazione della direzione RAFIQ e non diventano un’offerta pubblicata con il solo invio del modulo.",
+    "de": "Geben Sie die von der Einrichtung vorgeschlagenen Sätze ein. Sie müssen von der RAFIQ-Verwaltung geprüft und genehmigt werden und gelten nicht allein durch das Absenden des Formulars als veröffentlichtes Angebot.",
+    "es": "Introduzca los porcentajes propuestos por la institución. Quedan sujetos a revisión y aprobación de la administración de RAFIQ y no se convierten en una oferta publicada por el simple envío del formulario."
+  },
+  "نسبة الخصم التي يقدمها المركز ضمن اتفاق RAFIQ (%)": {
+    "en": "Discount rate offered by the centre under the RAFIQ agreement (%)",
+    "fr": "Taux de remise proposé par le centre dans le cadre de l’accord RAFIQ (%)",
+    "it": "Percentuale di sconto offerta dal centro nell’ambito dell’accordo RAFIQ (%)",
+    "de": "Vom Zentrum im Rahmen der RAFIQ-Vereinbarung angebotener Rabatt (%)",
+    "es": "Porcentaje de descuento ofrecido por el centro según el acuerdo RAFIQ (%)"
+  },
+  "نسبة الخصم المقترحة للمريض من خلال RAFIQ (%)": {
+    "en": "Proposed patient discount through RAFIQ (%)",
+    "fr": "Taux de remise proposé au patient via RAFIQ (%)",
+    "it": "Percentuale di sconto proposta al paziente tramite RAFIQ (%)",
+    "de": "Vorgeschlagener Patientenrabatt über RAFIQ (%)",
+    "es": "Porcentaje de descuento propuesto al paciente a través de RAFIQ (%)"
+  },
+  "نبذة عن المؤسسة وملاحظات للإدارة (اختياري)": {
+    "en": "Institution overview and notes for management (optional)",
+    "fr": "Présentation de l’établissement et notes à l’administration (facultatif)",
+    "it": "Profilo dell’istituzione e note per la direzione (facoltativo)",
+    "de": "Kurzbeschreibung der Einrichtung und Hinweise an die Verwaltung (optional)",
+    "es": "Descripción de la institución y notas para la administración (opcional)"
+  },
+  "نبذة مختصرة عن المؤسسة وخبرتها ونطاق عملها": {
+    "en": "Brief overview of the institution, its experience, and scope of work",
+    "fr": "Brève présentation de l’établissement, de son expérience et de son domaine d’activité",
+    "it": "Breve descrizione dell’istituzione, della sua esperienza e del suo ambito operativo",
+    "de": "Kurze Beschreibung der Einrichtung, ihrer Erfahrung und ihres Tätigkeitsbereichs",
+    "es": "Breve descripción de la institución, su experiencia y ámbito de actividad"
+  },
+  "ملاحظات إضافية (اختياري)": {
+    "en": "Additional notes (optional)",
+    "fr": "Notes supplémentaires (facultatif)",
+    "it": "Note aggiuntive (facoltativo)",
+    "de": "Zusätzliche Hinweise (optional)",
+    "es": "Notas adicionales (opcional)"
+  },
+  "أي معلومات تساعد الإدارة على مراجعة الطلب": {
+    "en": "Any information that helps management review the application",
+    "fr": "Toute information aidant l’administration à examiner la demande",
+    "it": "Qualsiasi informazione utile alla direzione per esaminare la richiesta",
+    "de": "Alle Informationen, die der Verwaltung bei der Prüfung des Antrags helfen",
+    "es": "Cualquier información que ayude a la administración a revisar la solicitud"
+  },
+  "اترك هذا الحقل فارغاً": {
+    "en": "Leave this field empty",
+    "fr": "Laissez ce champ vide",
+    "it": "Lascia vuoto questo campo",
+    "de": "Dieses Feld leer lassen",
+    "es": "Deje este campo vacío"
+  },
+  "أقرّ بأن المعلومات المقدمة صحيحة، وأن RAFIQ يحق لها مراجعتها والتواصل معي، وأفهم أن الإدراج والنشر لا يتمان إلا بعد التحقق وموافقة الإدارة وتوقيع الاتفاق المناسب. *": {
+    "en": "I confirm that the information provided is accurate, that RAFIQ may review it and contact me, and that listing and publication take place only after verification, management approval, and signature of the appropriate agreement. *",
+    "fr": "Je confirme que les informations fournies sont exactes, que RAFIQ peut les examiner et me contacter, et que l’inscription et la publication n’interviennent qu’après vérification, approbation de l’administration et signature de l’accord approprié. *",
+    "it": "Dichiaro che le informazioni fornite sono corrette, che RAFIQ può verificarle e contattarmi e che l’inserimento e la pubblicazione avverranno solo dopo la verifica, l’approvazione della direzione e la firma dell’accordo appropriato. *",
+    "de": "Ich bestätige die Richtigkeit der Angaben, erkläre mich mit deren Prüfung und einer Kontaktaufnahme durch RAFIQ einverstanden und verstehe, dass Eintragung und Veröffentlichung erst nach Verifizierung, Freigabe durch die Verwaltung und Unterzeichnung der entsprechenden Vereinbarung erfolgen. *",
+    "es": "Declaro que la información proporcionada es correcta, que RAFIQ puede revisarla y ponerse en contacto conmigo, y que la inclusión y publicación solo se realizarán tras la verificación, aprobación de la administración y firma del acuerdo correspondiente. *"
+  },
+  "إرسال طلب تسجيل المؤسسة إلى RAFIQ": {
+    "en": "Submit institution registration request to RAFIQ",
+    "fr": "Envoyer la demande d’inscription de l’établissement à RAFIQ",
+    "it": "Invia la richiesta di registrazione dell’istituzione a RAFIQ",
+    "de": "Registrierungsantrag der Einrichtung an RAFIQ senden",
+    "es": "Enviar solicitud de registro de la institución a RAFIQ"
+  },
+  "تنبيه: لا ترفق أو تكتب أي معلومات تخص المرضى أو نتائج الفحوصات. يمكن للإدارة طلب مستندات الترخيص والسجل التجاري والعقود عبر قناة آمنة بعد استلام الطلب.": {
+    "en": "Notice: Do not attach or enter any patient information or test results. Management may request licences, commercial registration documents, and agreements through a secure channel after receiving the application.",
+    "fr": "Avis : ne joignez et ne saisissez aucune information concernant les patients ni aucun résultat d’examen. L’administration peut demander les licences, documents d’immatriculation commerciale et contrats par un canal sécurisé après réception de la demande.",
+    "it": "Avviso: non allegare né inserire informazioni sui pazienti o risultati di esami. Dopo aver ricevuto la richiesta, la direzione potrà chiedere licenze, documenti di registrazione commerciale e accordi tramite un canale sicuro.",
+    "de": "Hinweis: Fügen Sie keine Patienteninformationen oder Untersuchungsergebnisse bei und geben Sie diese auch nicht ein. Die Verwaltung kann nach Eingang des Antrags Lizenzen, Handelsregisterunterlagen und Vereinbarungen über einen sicheren Kanal anfordern.",
+    "es": "Aviso: no adjunte ni introduzca información de pacientes ni resultados de pruebas. Tras recibir la solicitud, la administración podrá pedir licencias, documentos de registro mercantil y acuerdos a través de un canal seguro."
+  },
+  "جارٍ إرسال الطلب…": {
+    "en": "Submitting the application…",
+    "fr": "Envoi de la demande…",
+    "it": "Invio della richiesta…",
+    "de": "Antrag wird gesendet …",
+    "es": "Enviando la solicitud…"
+  },
+  "تم استلام الطلب.": {
+    "en": "Application received.",
+    "fr": "Demande reçue.",
+    "it": "Richiesta ricevuta.",
+    "de": "Antrag eingegangen.",
+    "es": "Solicitud recibida."
+  },
+  "تم إرسال طلبك بنجاح. رقم المتابعة: ": {
+    "en": "Your application was submitted successfully. Tracking number: ",
+    "fr": "Votre demande a été envoyée avec succès. Numéro de suivi : ",
+    "it": "La richiesta è stata inviata correttamente. Numero di riferimento: ",
+    "de": "Ihr Antrag wurde erfolgreich übermittelt. Nachverfolgungsnummer: ",
+    "es": "Su solicitud se ha enviado correctamente. Número de seguimiento: "
+  },
+  ". ستراجع الإدارة البيانات وتتواصل مع الشخص المسؤول.": {
+    "en": ". Management will review the information and contact the responsible person.",
+    "fr": ". L’administration examinera les informations et contactera la personne responsable.",
+    "it": ". La direzione esaminerà i dati e contatterà la persona responsabile.",
+    "de": ". Die Verwaltung prüft die Angaben und kontaktiert die verantwortliche Person.",
+    "es": ". La administración revisará los datos y se pondrá en contacto con la persona responsable."
+  },
+  "تم استلام طلب حديث باستخدام بيانات التواصل نفسها. يرجى الانتظار أو التواصل مع الإدارة.": {
+    "en": "A recent application using the same contact details has already been received. Please wait or contact management.",
+    "fr": "Une demande récente utilisant les mêmes coordonnées a déjà été reçue. Veuillez patienter ou contacter l’administration.",
+    "it": "È già stata ricevuta una richiesta recente con gli stessi recapiti. Attendi o contatta la direzione.",
+    "de": "Ein kürzlich eingereichter Antrag mit denselben Kontaktdaten ist bereits eingegangen. Bitte warten Sie oder wenden Sie sich an die Verwaltung.",
+    "es": "Ya se ha recibido una solicitud reciente con los mismos datos de contacto. Espere o póngase en contacto con la administración."
+  },
+  "تحقق من صحة عناوين البريد الإلكتروني.": {
+    "en": "Check that the email addresses are valid.",
+    "fr": "Vérifiez que les adresses e-mail sont valides.",
+    "it": "Verifica che gli indirizzi e-mail siano validi.",
+    "de": "Überprüfen Sie die Gültigkeit der E-Mail-Adressen.",
+    "es": "Compruebe que las direcciones de correo electrónico sean válidas."
+  },
+  "يرجى تعبئة الحقول الإلزامية والموافقة على الإقرار.": {
+    "en": "Please complete the required fields and accept the declaration.",
+    "fr": "Veuillez remplir les champs obligatoires et accepter la déclaration.",
+    "it": "Compila i campi obbligatori e accetta la dichiarazione.",
+    "de": "Bitte füllen Sie die Pflichtfelder aus und stimmen Sie der Erklärung zu.",
+    "es": "Complete los campos obligatorios y acepte la declaración."
+  },
+  "تعذر إرسال الطلب حالياً. حاول مجدداً لاحقاً أو تواصل مع إدارة RAFIQ.": {
+    "en": "The application could not be submitted right now. Please try again later or contact RAFIQ management.",
+    "fr": "La demande n’a pas pu être envoyée pour le moment. Veuillez réessayer plus tard ou contacter l’administration de RAFIQ.",
+    "it": "Al momento non è stato possibile inviare la richiesta. Riprova più tardi o contatta la direzione RAFIQ.",
+    "de": "Der Antrag konnte derzeit nicht gesendet werden. Bitte versuchen Sie es später erneut oder wenden Sie sich an die RAFIQ-Verwaltung.",
+    "es": "No se pudo enviar la solicitud en este momento. Inténtelo de nuevo más tarde o contacte con la administración de RAFIQ."
+  },
+  "✍️ مساعد الصياغة العربية للمنتسبين": {
+    "en": "✍️ Arabic writing assistant for applicants",
+    "fr": "✍️ Assistant de rédaction arabe pour les candidats",
+    "it": "✍️ Assistente di scrittura in arabo per i richiedenti",
+    "de": "✍️ Arabischer Schreibassistent für Antragsteller",
+    "es": "✍️ Asistente de redacción en árabe para solicitantes"
+  },
+  "يساعدك على ترتيب المعلومات التي أدخلتها وصياغتها بصورة أوضح. يعمل داخل هذه الصفحة فقط؛ لا يرسل بيانات المؤسسة إلى خدمة خارجية ولا يتحقق من الترخيص أو الاعتماد.": {
+    "en": "It helps organize the information you entered and present it more clearly. It works only on this page; it does not send institution data to an external service or verify licences or approval.",
+    "fr": "Il vous aide à organiser les informations saisies et à les formuler plus clairement. Il fonctionne uniquement sur cette page ; il n’envoie pas les données de l’établissement à un service externe et ne vérifie ni les licences ni l’agrément.",
+    "it": "Aiuta a organizzare le informazioni inserite e a formularle più chiaramente. Funziona solo in questa pagina; non invia i dati dell’istituzione a servizi esterni e non verifica licenze o approvazioni.",
+    "de": "Er hilft dabei, eingegebene Informationen zu ordnen und klarer zu formulieren. Er arbeitet ausschließlich auf dieser Seite, sendet keine Einrichtungsdaten an externe Dienste und prüft weder Lizenzen noch Freigaben.",
+    "es": "Ayuda a organizar la información introducida y expresarla con mayor claridad. Funciona solo en esta página; no envía datos de la institución a servicios externos ni verifica licencias o aprobaciones."
+  },
+  "ما النص الذي تريد تجهيزه؟": {
+    "en": "Which text would you like to prepare?",
+    "fr": "Quel texte souhaitez-vous préparer ?",
+    "it": "Quale testo desideri preparare?",
+    "de": "Welchen Text möchten Sie vorbereiten?",
+    "es": "¿Qué texto desea preparar?"
+  },
+  "نبذة تعريفية عن المؤسسة": {
+    "en": "Institution overview",
+    "fr": "Présentation de l’établissement",
+    "it": "Presentazione dell’istituzione",
+    "de": "Kurzbeschreibung der Einrichtung",
+    "es": "Descripción de la institución"
+  },
+  "ترتيب قائمة الخدمات": {
+    "en": "Organize the services list",
+    "fr": "Organiser la liste des services",
+    "it": "Organizza l’elenco dei servizi",
+    "de": "Leistungsliste ordnen",
+    "es": "Organizar la lista de servicios"
+  },
+  "تفاصيل الخدمات والفروع": {
+    "en": "Service and branch details",
+    "fr": "Détails des services et des antennes",
+    "it": "Dettagli dei servizi e delle filiali",
+    "de": "Angaben zu Leistungen und Niederlassungen",
+    "es": "Detalles de servicios y sucursales"
+  },
+  "إعداد صياغة أولية": {
+    "en": "Prepare an initial draft",
+    "fr": "Préparer une première version",
+    "it": "Prepara una bozza iniziale",
+    "de": "Ersten Entwurf erstellen",
+    "es": "Preparar un borrador inicial"
+  },
+  "نسخ النص": {
+    "en": "Copy text",
+    "fr": "Copier le texte",
+    "it": "Copia il testo",
+    "de": "Text kopieren",
+    "es": "Copiar texto"
+  },
+  "إضافة إلى الحقل المناسب": {
+    "en": "Add to the relevant field",
+    "fr": "Ajouter au champ correspondant",
+    "it": "Aggiungi al campo appropriato",
+    "de": "Zum passenden Feld hinzufügen",
+    "es": "Añadir al campo correspondiente"
+  },
+  "النص المقترح": {
+    "en": "Suggested text",
+    "fr": "Texte proposé",
+    "it": "Testo suggerito",
+    "de": "Vorgeschlagener Text",
+    "es": "Texto sugerido"
+  },
+  "أدخل بيانات المؤسسة وخدماتها أولاً، ثم اختر نوع النص.": {
+    "en": "Enter the institution’s information and services first, then choose the text type.",
+    "fr": "Saisissez d’abord les informations et les services de l’établissement, puis choisissez le type de texte.",
+    "it": "Inserisci prima i dati e i servizi dell’istituzione, poi scegli il tipo di testo.",
+    "de": "Geben Sie zuerst die Angaben und Leistungen der Einrichtung ein und wählen Sie anschließend die Textart.",
+    "es": "Introduzca primero los datos y servicios de la institución y después elija el tipo de texto."
+  },
+  "راجع النص قبل استخدامه. لا تضف معلومات عن المرضى أو نتائج الفحوصات أو مواعيد مؤكدة أو ادعاءات طبية غير موثقة.": {
+    "en": "Review the text before using it. Do not add patient information, test results, confirmed appointments, or unverified medical claims.",
+    "fr": "Relisez le texte avant de l’utiliser. N’ajoutez aucune information sur les patients, aucun résultat d’examen, rendez-vous confirmé ou allégation médicale non vérifiée.",
+    "it": "Rivedi il testo prima di utilizzarlo. Non aggiungere dati dei pazienti, risultati di esami, appuntamenti confermati o affermazioni mediche non verificate.",
+    "de": "Prüfen Sie den Text vor der Verwendung. Fügen Sie keine Patienteninformationen, Untersuchungsergebnisse, bestätigten Termine oder unbelegten medizinischen Aussagen hinzu.",
+    "es": "Revise el texto antes de utilizarlo. No añada información de pacientes, resultados de pruebas, citas confirmadas ni afirmaciones médicas no verificadas."
+  },
+  "تم إعداد مسودة من المعلومات التي أدخلتها. راجعها قبل النسخ أو الإضافة.": {
+    "en": "A draft has been prepared from the information you entered. Review it before copying or inserting it.",
+    "fr": "Un brouillon a été préparé à partir des informations saisies. Relisez-le avant de le copier ou de l’insérer.",
+    "it": "È stata preparata una bozza utilizzando le informazioni inserite. Rivedila prima di copiarla o inserirla.",
+    "de": "Aus den eingegebenen Informationen wurde ein Entwurf erstellt. Prüfen Sie ihn vor dem Kopieren oder Einfügen.",
+    "es": "Se ha preparado un borrador con la información introducida. Revíselo antes de copiarlo o insertarlo."
+  },
+  "أدخل المعلومات المرتبطة بهذا النص أولاً، ثم أعد المحاولة.": {
+    "en": "Enter the information related to this text first, then try again.",
+    "fr": "Saisissez d’abord les informations relatives à ce texte, puis réessayez.",
+    "it": "Inserisci prima le informazioni relative a questo testo, poi riprova.",
+    "de": "Geben Sie zuerst die zu diesem Text gehörenden Informationen ein und versuchen Sie es erneut.",
+    "es": "Introduzca primero la información relacionada con este texto y vuelva a intentarlo."
+  },
+  "تم نسخ النص. يمكنك لصقه في المكان الذي تريده.": {
+    "en": "Text copied. You can paste it wherever you need.",
+    "fr": "Texte copié. Vous pouvez le coller à l’endroit souhaité.",
+    "it": "Testo copiato. Puoi incollarlo dove preferisci.",
+    "de": "Text kopiert. Sie können ihn an der gewünschten Stelle einfügen.",
+    "es": "Texto copiado. Puede pegarlo donde lo necesite."
+  },
+  "تعذر النسخ التلقائي في هذا المتصفح. حدّد النص وانسخه يدوياً.": {
+    "en": "Automatic copying is unavailable in this browser. Select the text and copy it manually.",
+    "fr": "La copie automatique n’est pas disponible dans ce navigateur. Sélectionnez le texte et copiez-le manuellement.",
+    "it": "La copia automatica non è disponibile in questo browser. Seleziona il testo e copialo manualmente.",
+    "de": "Automatisches Kopieren ist in diesem Browser nicht verfügbar. Markieren Sie den Text und kopieren Sie ihn manuell.",
+    "es": "La copia automática no está disponible en este navegador. Seleccione el texto y cópielo manualmente."
+  },
+  "أُضيفت المسودة إلى الحقل دون حذف النص السابق. راجعها قبل إرسال الطلب.": {
+    "en": "The draft was added to the field without deleting the existing text. Review it before submitting the application.",
+    "fr": "Le brouillon a été ajouté au champ sans supprimer le texte précédent. Relisez-le avant d’envoyer la demande.",
+    "it": "La bozza è stata aggiunta al campo senza eliminare il testo precedente. Rivedila prima di inviare la richiesta.",
+    "de": "Der Entwurf wurde dem Feld hinzugefügt, ohne den vorhandenen Text zu löschen. Prüfen Sie ihn vor dem Absenden des Antrags.",
+    "es": "El borrador se añadió al campo sin eliminar el texto anterior. Revíselo antes de enviar la solicitud."
+  },
+  "اختر نوع النص ثم اضغط «إعداد صياغة أولية».": {
+    "en": "Choose the text type, then select “Prepare an initial draft.”",
+    "fr": "Choisissez le type de texte, puis cliquez sur « Préparer une première version ».",
+    "it": "Scegli il tipo di testo e poi premi «Prepara una bozza iniziale».",
+    "de": "Wählen Sie die Textart und klicken Sie anschließend auf „Ersten Entwurf erstellen“.",
+    "es": "Elija el tipo de texto y pulse «Preparar un borrador inicial»."
+  }
+});
+
+
+  // Exact dynamic labels for specialty-specific fields and provider categories.
+  Object.assign(extraTranslations, {
+  "الخدمات الصحية": {
+    "en": "Healthcare services",
+    "fr": "Services de santé",
+    "it": "Servizi sanitari",
+    "de": "Gesundheitsleistungen",
+    "es": "Servicios sanitarios"
+  },
+  "مراكز الأشعة والتصوير الطبي": {
+    "en": "Radiology and medical imaging centres",
+    "fr": "Centres de radiologie et d’imagerie médicale",
+    "it": "Centri di radiologia e diagnostica per immagini",
+    "de": "Radiologie- und medizinische Bildgebungszentren",
+    "es": "Centros de radiología e imagen médica"
+  },
+  "الفحوصات والتحاليل المخبرية التي تقدمها المؤسسة *": {
+    "en": "Laboratory tests and analyses offered by the institution *",
+    "fr": "Analyses et examens de laboratoire proposés par l’établissement *",
+    "it": "Esami e analisi di laboratorio offerti dall’istituzione *",
+    "de": "Von der Einrichtung angebotene Laboruntersuchungen und Analysen *",
+    "es": "Pruebas y análisis de laboratorio ofrecidos por la institución *"
+  },
+  "خدمات التصوير الطبي التي تقدمها المؤسسة *": {
+    "en": "Medical imaging services offered by the institution *",
+    "fr": "Services d’imagerie médicale proposés par l’établissement *",
+    "it": "Servizi di diagnostica per immagini offerti dall’istituzione *",
+    "de": "Von der Einrichtung angebotene medizinische Bildgebungsleistungen *",
+    "es": "Servicios de imagen médica ofrecidos por la institución *"
+  },
+  "خدمات العلاج الفيزيائي والتأهيل التي تقدمها المؤسسة *": {
+    "en": "Physiotherapy and rehabilitation services offered by the institution *",
+    "fr": "Services de physiothérapie et de rééducation proposés par l’établissement *",
+    "it": "Servizi di fisioterapia e riabilitazione offerti dall’istituzione *",
+    "de": "Von der Einrichtung angebotene Physiotherapie- und Rehabilitationsleistungen *",
+    "es": "Servicios de fisioterapia y rehabilitación ofrecidos por la institución *"
+  },
+  "فئات المعدات الطبية التي تقدمها المؤسسة *": {
+    "en": "Medical equipment categories offered by the institution *",
+    "fr": "Catégories de matériel médical proposées par l’établissement *",
+    "it": "Categorie di attrezzature mediche offerte dall’istituzione *",
+    "de": "Von der Einrichtung angebotene Kategorien medizinischer Geräte *",
+    "es": "Categorías de equipos médicos ofrecidos por la institución *"
+  },
+  "الفحوصات والتحاليل المخبرية — تفاصيل إضافية": {
+    "en": "Laboratory tests and analyses — additional details",
+    "fr": "Analyses et examens de laboratoire — détails supplémentaires",
+    "it": "Esami e analisi di laboratorio — dettagli aggiuntivi",
+    "de": "Laboruntersuchungen und Analysen — weitere Angaben",
+    "es": "Pruebas y análisis de laboratorio — detalles adicionales"
+  },
+  "خدمات التصوير الطبي — تفاصيل إضافية": {
+    "en": "Medical imaging services — additional details",
+    "fr": "Services d’imagerie médicale — détails supplémentaires",
+    "it": "Servizi di diagnostica per immagini — dettagli aggiuntivi",
+    "de": "Medizinische Bildgebungsleistungen — weitere Angaben",
+    "es": "Servicios de imagen médica — detalles adicionales"
+  },
+  "خدمات العلاج الفيزيائي والتأهيل — تفاصيل إضافية": {
+    "en": "Physiotherapy and rehabilitation services — additional details",
+    "fr": "Services de physiothérapie et de rééducation — détails supplémentaires",
+    "it": "Servizi di fisioterapia e riabilitazione — dettagli aggiuntivi",
+    "de": "Physiotherapie- und Rehabilitationsleistungen — weitere Angaben",
+    "es": "Servicios de fisioterapia y rehabilitación — detalles adicionales"
+  },
+  "فئات المعدات الطبية — تفاصيل إضافية": {
+    "en": "Medical equipment categories — additional details",
+    "fr": "Catégories de matériel médical — détails supplémentaires",
+    "it": "Categorie di attrezzature mediche — dettagli aggiuntivi",
+    "de": "Kategorien medizinischer Geräte — weitere Angaben",
+    "es": "Categorías de equipos médicos — detalles adicionales"
+  },
+  "مثال: 15": {
+    "en": "Example: 15",
+    "fr": "Exemple : 15",
+    "it": "Esempio: 15",
+    "de": "Beispiel: 15",
+    "es": "Ejemplo: 15"
+  },
+  "مثال: 10": {
+    "en": "Example: 10",
+    "fr": "Exemple : 10",
+    "it": "Esempio: 10",
+    "de": "Beispiel: 10",
+    "es": "Ejemplo: 10"
+  }
+});
+
+
+  // Exact dynamic labels for specialty-specific fields and provider categories.
+  Object.assign(extraTranslations, {
+  "الخدمات الصحية": {
+    "en": "Healthcare services",
+    "fr": "Services de santé",
+    "it": "Servizi sanitari",
+    "de": "Gesundheitsleistungen",
+    "es": "Servicios sanitarios"
+  },
+  "مراكز الأشعة والتصوير الطبي": {
+    "en": "Radiology and medical imaging centres",
+    "fr": "Centres de radiologie et d’imagerie médicale",
+    "it": "Centri di radiologia e diagnostica per immagini",
+    "de": "Radiologie- und medizinische Bildgebungszentren",
+    "es": "Centros de radiología e imagen médica"
+  },
+  "الفحوصات والتحاليل المخبرية التي تقدمها المؤسسة *": {
+    "en": "Laboratory tests and analyses offered by the institution *",
+    "fr": "Analyses et examens de laboratoire proposés par l’établissement *",
+    "it": "Esami e analisi di laboratorio offerti dall’istituzione *",
+    "de": "Von der Einrichtung angebotene Laboruntersuchungen und Analysen *",
+    "es": "Pruebas y análisis de laboratorio ofrecidos por la institución *"
+  },
+  "خدمات التصوير الطبي التي تقدمها المؤسسة *": {
+    "en": "Medical imaging services offered by the institution *",
+    "fr": "Services d’imagerie médicale proposés par l’établissement *",
+    "it": "Servizi di diagnostica per immagini offerti dall’istituzione *",
+    "de": "Von der Einrichtung angebotene medizinische Bildgebungsleistungen *",
+    "es": "Servicios de imagen médica ofrecidos por la institución *"
+  },
+  "خدمات العلاج الفيزيائي والتأهيل التي تقدمها المؤسسة *": {
+    "en": "Physiotherapy and rehabilitation services offered by the institution *",
+    "fr": "Services de physiothérapie et de rééducation proposés par l’établissement *",
+    "it": "Servizi di fisioterapia e riabilitazione offerti dall’istituzione *",
+    "de": "Von der Einrichtung angebotene Physiotherapie- und Rehabilitationsleistungen *",
+    "es": "Servicios de fisioterapia y rehabilitación ofrecidos por la institución *"
+  },
+  "فئات المعدات الطبية التي تقدمها المؤسسة *": {
+    "en": "Medical equipment categories offered by the institution *",
+    "fr": "Catégories de matériel médical proposées par l’établissement *",
+    "it": "Categorie di attrezzature mediche offerte dall’istituzione *",
+    "de": "Von der Einrichtung angebotene Kategorien medizinischer Geräte *",
+    "es": "Categorías de equipos médicos ofrecidos por la institución *"
+  },
+  "الفحوصات والتحاليل المخبرية — تفاصيل إضافية": {
+    "en": "Laboratory tests and analyses — additional details",
+    "fr": "Analyses et examens de laboratoire — détails supplémentaires",
+    "it": "Esami e analisi di laboratorio — dettagli aggiuntivi",
+    "de": "Laboruntersuchungen und Analysen — weitere Angaben",
+    "es": "Pruebas y análisis de laboratorio — detalles adicionales"
+  },
+  "خدمات التصوير الطبي — تفاصيل إضافية": {
+    "en": "Medical imaging services — additional details",
+    "fr": "Services d’imagerie médicale — détails supplémentaires",
+    "it": "Servizi di diagnostica per immagini — dettagli aggiuntivi",
+    "de": "Medizinische Bildgebungsleistungen — weitere Angaben",
+    "es": "Servicios de imagen médica — detalles adicionales"
+  },
+  "خدمات العلاج الفيزيائي والتأهيل — تفاصيل إضافية": {
+    "en": "Physiotherapy and rehabilitation services — additional details",
+    "fr": "Services de physiothérapie et de rééducation — détails supplémentaires",
+    "it": "Servizi di fisioterapia e riabilitazione — dettagli aggiuntivi",
+    "de": "Physiotherapie- und Rehabilitationsleistungen — weitere Angaben",
+    "es": "Servicios de fisioterapia y rehabilitación — detalles adicionales"
+  },
+  "فئات المعدات الطبية — تفاصيل إضافية": {
+    "en": "Medical equipment categories — additional details",
+    "fr": "Catégories de matériel médical — détails supplémentaires",
+    "it": "Categorie di attrezzature mediche — dettagli aggiuntivi",
+    "de": "Kategorien medizinischer Geräte — weitere Angaben",
+    "es": "Categorías de equipos médicos — detalles adicionales"
+  },
+  "مثال: 15": {
+    "en": "Example: 15",
+    "fr": "Exemple : 15",
+    "it": "Esempio: 15",
+    "de": "Beispiel: 15",
+    "es": "Ejemplo: 15"
+  },
+  "مثال: 10": {
+    "en": "Example: 10",
+    "fr": "Exemple : 10",
+    "it": "Esempio: 10",
+    "de": "Beispiel: 10",
+    "es": "Ejemplo: 10"
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
