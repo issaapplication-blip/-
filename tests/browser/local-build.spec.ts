@@ -599,11 +599,20 @@ test("medical specialty directory copy translates in all six languages without c
       links: Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")),
       forms: Array.from(document.querySelectorAll("form")).map(f => [f.getAttribute("action"), f.getAttribute("method")])
     }));
+    await page.evaluate(source => {
+      const root = document.querySelector("main") || document.body;
+      const probe = document.createElement("p");
+      probe.id = "rafiq-i18n-translation-probe";
+      probe.textContent = source;
+      root.appendChild(probe);
+    }, item.source);
     for (const code of ["en", "fr", "it", "de", "es"]) {
-      await page.evaluate(async language => await (window as any).RAFIQ_I18N.setLanguage(language), code);
+      const translated = await page.evaluate(async ({ language }) => {
+        await (window as any).RAFIQ_I18N.setLanguage(language);
+        return document.querySelector("#rafiq-i18n-translation-probe")?.textContent;
+      }, { language: code });
       await expect(page.locator("html")).toHaveAttribute("lang", code);
-      const translated = await page.evaluate(({ source, language }) => (window as any).RAFIQ_I18N.translate(source, language), { source: item.source, language: code });
-      expect(translated).toContain(item.expected[code as keyof typeof item.expected]);
+      expect(translated).toBe(item.expected[code as keyof typeof item.expected]);
       const after = await page.evaluate(() => ({
         links: Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")),
         forms: Array.from(document.querySelectorAll("form")).map(f => [f.getAttribute("action"), f.getAttribute("method")])
