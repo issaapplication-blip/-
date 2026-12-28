@@ -529,7 +529,7 @@ test("built HTML pages use one current cache key for the shared language engine"
     const response = await request.get(ORIGIN + path);
     expect(response.status(), path).toBe(200);
     const html = await response.text();
-    expect(html, path).toContain('/i18n.js?v=17');
+    expect(html, path).toContain('/i18n.js?v=18');
     expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11|12|13|14|15|16)\b/);
   }
 });
@@ -749,5 +749,48 @@ test("home physiotherapy education copy translates in all six languages without 
     expect(cvLabel).toBe(item.cvLabel[code as keyof typeof item.cvLabel]);
     const after = await page.evaluate(() => Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")));
     expect(after, "home physiotherapy links changed for " + code).toEqual(before);
+  }
+});
+
+
+test("dynamic institution forms and writing assistant translate all visible controls without changing links", async ({ page }) => {
+  const cases = [
+    { path: "/join-laboratory.html", title: { en: "Medical laboratory registration", fr: "Inscription d’un laboratoire médical", it: "Registrazione di un laboratorio medico", de: "Registrierung eines medizinischen Labors", es: "Registro de laboratorio médico" }, service: { en: "Laboratory tests and analyses offered by the institution *", fr: "Analyses et examens de laboratoire proposés par l’établissement *", it: "Esami e analisi di laboratorio offerti dall’istituzione *", de: "Von der Einrichtung angebotene Laboruntersuchungen und Analysen *", es: "Pruebas y análisis de laboratorio ofrecidos por la institución *" }, hint: { en: "List the available tests, such as blood, chemistry, hormone, vitamin, and specialized tests.", fr: "Indiquez les examens disponibles, notamment les analyses sanguines, biochimiques, hormonales, vitaminiques et spécialisées.", it: "Elenca gli esami disponibili, come analisi del sangue, biochimiche, ormonali, vitaminiche e specialistiche.", de: "Nennen Sie verfügbare Untersuchungen, z. B. Blut-, klinisch-chemische, Hormon-, Vitamin- und Spezialuntersuchungen.", es: "Enumere las pruebas disponibles, como análisis de sangre, bioquímicos, hormonales, vitamínicos y especializados." } },
+    { path: "/join-radiology.html", title: { en: "Radiology and medical imaging centre registration", fr: "Inscription d’un centre de radiologie et d’imagerie médicale", it: "Registrazione di un centro di radiologia e diagnostica per immagini", de: "Registrierung eines Radiologie- und Bildgebungszentrums", es: "Registro de centro de radiología e imagen médica" }, service: { en: "Medical imaging services offered by the institution *", fr: "Services d’imagerie médicale proposés par l’établissement *", it: "Servizi di diagnostica per immagini offerti dall’istituzione *", de: "Von der Einrichtung angebotene medizinische Bildgebungsleistungen *", es: "Servicios de imagen médica ofrecidos por la institución *" }, hint: { en: "List available imaging services, such as X-ray, ultrasound, CT, MRI, and mammography,", fr: "Indiquez les examens d’imagerie disponibles, tels que la radiographie, l’échographie, le scanner, l’IRM et la mammographie,", it: "Elenca i servizi di diagnostica per immagini disponibili, come radiografia, ecografia, TC, risonanza magnetica e mammografia,", de: "Nennen Sie verfügbare Bildgebungsverfahren wie Röntgen, Ultraschall, CT, MRT und Mammographie", es: "Enumere los servicios de imagen disponibles, como radiografía, ecografía, TC, resonancia magnética y mamografía," } },
+    { path: "/join-physiotherapy.html", title: { en: "Physiotherapy centre registration", fr: "Inscription d’un centre de physiothérapie", it: "Registrazione di un centro di fisioterapia", de: "Registrierung eines Physiotherapiezentrums", es: "Registro de centro de fisioterapia" }, service: { en: "Physiotherapy and rehabilitation services offered by the institution *", fr: "Services de physiothérapie et de rééducation proposés par l’établissement *", it: "Servizi di fisioterapia e riabilitazione offerti dall’istituzione *", de: "Von der Einrichtung angebotene Physiotherapie- und Rehabilitationsleistungen *", es: "Servicios de fisioterapia y rehabilitación ofrecidos por la institución *" }, hint: { en: "List available treatment and rehabilitation areas, such as orthopaedics, neurology, sports injuries,", fr: "Indiquez les domaines de traitement et de rééducation proposés, tels que l’orthopédie, la neurologie, les blessures sportives,", it: "Elenca le aree di trattamento e riabilitazione disponibili, come ortopedia, neurologia, infortuni sportivi,", de: "Nennen Sie angebotene Behandlungs- und Rehabilitationsbereiche wie Orthopädie, Neurologie, Sportverletzungen,", es: "Enumere las áreas de tratamiento y rehabilitación disponibles, como ortopedia, neurología, lesiones deportivas," } },
+    { path: "/join-medical-equipment.html", title: { en: "Medical equipment sales and rental provider registration", fr: "Inscription d’un fournisseur de vente et de location de matériel médical", it: "Registrazione di un fornitore di vendita e noleggio di attrezzature mediche", de: "Registrierung eines Anbieters für Verkauf und Vermietung medizinischer Geräte", es: "Registro de proveedor de venta y alquiler de equipos médicos" }, service: { en: "Medical equipment categories offered by the institution *", fr: "Catégories de matériel médical proposées par l’établissement *", it: "Categorie di attrezzature mediche offerte dall’istituzione *", de: "Von der Einrichtung angebotene Kategorien medizinischer Geräte *", es: "Categorías de equipos médicos ofrecidos por la institución *" }, hint: { en: "List product categories and indicate whether each is for sale or rental,", fr: "Indiquez les catégories de produits et précisez s’ils sont vendus ou loués :", it: "Elenca le categorie di prodotti specificando se sono in vendita o a noleggio,", de: "Nennen Sie Produktkategorien und geben Sie an, ob sie verkauft oder vermietet werden,", es: "Enumere las categorías de productos e indique si son para venta o alquiler," } }
+  ];
+  const shared = {
+    en: { address: "Town, street, building, floor", section: "Centre information", assistant: "✍️ Arabic writing assistant for applicants", generate: "Prepare an initial draft", status: "Enter the information related to this text first, then try again." },
+    fr: { address: "Localité, rue, bâtiment, étage", section: "Informations sur le centre", assistant: "✍️ Assistant de rédaction arabe pour les candidats", generate: "Préparer une première version", status: "Saisissez d’abord les informations relatives à ce texte, puis réessayez." },
+    it: { address: "Località, via, edificio, piano", section: "Dati del centro", assistant: "✍️ Assistente di scrittura in arabo per i richiedenti", generate: "Prepara una bozza iniziale", status: "Inserisci prima le informazioni relative a questo testo, poi riprova." },
+    de: { address: "Ort, Straße, Gebäude, Etage", section: "Angaben zum Zentrum", assistant: "✍️ Arabischer Schreibassistent für Antragsteller", generate: "Ersten Entwurf erstellen", status: "Geben Sie zuerst die zu diesem Text gehörenden Informationen ein und versuchen Sie es erneut." },
+    es: { address: "Localidad, calle, edificio, planta", section: "Datos del centro", assistant: "✍️ Asistente de redacción en árabe para solicitantes", generate: "Preparar un borrador inicial", status: "Introduzca primero la información relacionada con este texto y vuelva a intentarlo." }
+  };
+  for (const item of cases) {
+    await page.goto(ORIGIN + item.path + "?lang=ar", { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#rafigPartnerApplicationForm");
+    await page.waitForSelector("#rafigPartnerWritingAssistant");
+    const before = await page.evaluate(() => ({
+      links: Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")),
+      forms: Array.from(document.querySelectorAll("form")).map(f => [f.getAttribute("action"), f.getAttribute("method")])
+    }));
+    for (const code of ["en", "fr", "it", "de", "es"]) {
+      await page.evaluate(async language => await (window as any).RAFIQ_I18N.setLanguage(language), code);
+      await expect(page.locator("html")).toHaveAttribute("lang", code);
+      await expect(page.locator("#rafigPartnerApplication h2")).toHaveText(item.title[code as keyof typeof item.title]);
+      await expect(page.locator('textarea[name="services"]')).toHaveAttribute("placeholder", item.hint[code as keyof typeof item.hint]);
+      await expect(page.locator('textarea[name="services"]').locator("xpath=..")).toContainText(item.service[code as keyof typeof item.service]);
+      await expect(page.locator('input[name="address"]')).toHaveAttribute("placeholder", shared[code as keyof typeof shared].address);
+      await expect(page.locator("#rafigPartnerApplication .partner-section-title").first()).toHaveText(shared[code as keyof typeof shared].section);
+      await expect(page.locator("#rafigPartnerWritingAssistant h3")).toHaveText(shared[code as keyof typeof shared].assistant);
+      await page.locator("#rafigWritingGenerate").click();
+      await expect(page.locator("#rafigWritingStatus")).toHaveText(shared[code as keyof typeof shared].status);
+      const after = await page.evaluate(() => ({
+        links: Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")),
+        forms: Array.from(document.querySelectorAll("form")).map(f => [f.getAttribute("action"), f.getAttribute("method")])
+      }));
+      expect(after, item.path + " links/forms changed for " + code).toEqual(before);
+    }
   }
 });
