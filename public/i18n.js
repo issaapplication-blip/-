@@ -5138,6 +5138,529 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+
+  // About, service, FAQ, regions, and institution-intake copy for all supported locales.
+  Object.assign(extraTranslations, {
+  "عن منصة رفيق | RAFIQ": {
+    "en": "About RAFIQ | Rafiq",
+    "fr": "À propos de RAFIQ | Rafiq",
+    "it": "Informazioni su RAFIQ | Rafiq",
+    "de": "Über RAFIQ | Rafiq",
+    "es": "Acerca de RAFIQ | Rafiq"
+  },
+  "RAFIQ | رفيق": {
+    "en": "RAFIQ | Rafiq",
+    "fr": "RAFIQ | Rafiq",
+    "it": "RAFIQ | Rafiq",
+    "de": "RAFIQ | Rafiq",
+    "es": "RAFIQ | Rafiq"
+  },
+  "منصة معلوماتية وإعلانية تساعد العائلات على الوصول إلى معلومات منظمة عن الجهات والخدمات الصحية في لبنان، وتساعد المؤسسات على عرض خدماتها بعد مراجعة بياناتها وفق سياسة RAFIQ.": {
+    "en": "RAFIQ is an information and advertising platform that helps families access organized information about healthcare providers and services in Lebanon. It also helps institutions present their services after their information has been reviewed under RAFIQ policy.",
+    "fr": "RAFIQ est une plateforme d’information et de publicité qui aide les familles à accéder à des informations organisées sur les prestataires et services de santé au Liban. Elle aide également les établissements à présenter leurs services après vérification de leurs informations conformément à la politique de RAFIQ.",
+    "it": "RAFIQ è una piattaforma informativa e pubblicitaria che aiuta le famiglie ad accedere a informazioni organizzate sui fornitori e servizi sanitari in Libano. Aiuta inoltre le istituzioni a presentare i propri servizi dopo la verifica dei dati secondo la politica RAFIQ.",
+    "de": "RAFIQ ist eine Informations- und Werbeplattform, die Familien den Zugang zu geordneten Informationen über Gesundheitsanbieter und -leistungen im Libanon erleichtert. Sie unterstützt auch Einrichtungen dabei, ihre Leistungen nach Prüfung ihrer Angaben gemäß der RAFIQ-Richtlinie vorzustellen.",
+    "es": "RAFIQ es una plataforma informativa y publicitaria que ayuda a las familias a acceder a información organizada sobre proveedores y servicios sanitarios en el Líbano. También ayuda a las instituciones a presentar sus servicios después de revisar sus datos conforme a la política de RAFIQ."
+  },
+  "تصفح المناطق": {
+    "en": "Browse regions",
+    "fr": "Parcourir les régions",
+    "it": "Esplora le regioni",
+    "de": "Regionen durchsuchen",
+    "es": "Explorar regiones"
+  },
+  "رؤيتنا ورسالتنا": {
+    "en": "Our vision and mission",
+    "fr": "Notre vision et notre mission",
+    "it": "La nostra visione e missione",
+    "de": "Unsere Vision und Mission",
+    "es": "Nuestra visión y misión"
+  },
+  "تسهيل وصول العائلات إلى معلومات صحية واضحة وموثوقة، وتعزيز حضور المؤسسات الصحية التي تراجعها الإدارة وتعتمدها. تقوم RAFIQ على الشفافية، والتحقق من المعلومات، وتوضيح حدود كل خدمة قبل التواصل مع مقدمها.": {
+    "en": "Make clear, reliable health information easier for families to access, while strengthening the visibility of healthcare institutions reviewed and approved by management. RAFIQ is built on transparency, information verification, and clear explanations of each service’s limits before users contact a provider.",
+    "fr": "Faciliter l’accès des familles à des informations de santé claires et fiables, tout en renforçant la visibilité des établissements de santé examinés et approuvés par l’administration. RAFIQ repose sur la transparence, la vérification des informations et l’explication des limites de chaque service avant de contacter un prestataire.",
+    "it": "Facilitare l’accesso delle famiglie a informazioni sanitarie chiare e affidabili e rafforzare la visibilità delle istituzioni sanitarie verificate e approvate dalla direzione. RAFIQ si basa su trasparenza, verifica delle informazioni e spiegazione dei limiti di ogni servizio prima di contattare un fornitore.",
+    "de": "Familien sollen leichter Zugang zu klaren und verlässlichen Gesundheitsinformationen erhalten. Gleichzeitig soll die Sichtbarkeit von Gesundheitseinrichtungen gestärkt werden, deren Angaben von der Verwaltung geprüft und freigegeben wurden. RAFIQ basiert auf Transparenz, Informationsprüfung und einer klaren Darstellung der Grenzen jeder Leistung, bevor ein Anbieter kontaktiert wird.",
+    "es": "Facilitar a las familias el acceso a información sanitaria clara y fiable y reforzar la visibilidad de las instituciones sanitarias revisadas y aprobadas por la administración. RAFIQ se basa en la transparencia, la verificación de la información y la explicación de los límites de cada servicio antes de contactar con un proveedor."
+  },
+  "نطاق التغطية الجغرافية": {
+    "en": "Geographic coverage",
+    "fr": "Couverture géographique",
+    "it": "Copertura geografica",
+    "de": "Geografische Abdeckung",
+    "es": "Cobertura geográfica"
+  },
+  "بدأت RAFIQ من الضنية، وتتجه إلى التوسع تدريجياً في طرابلس والكورة وبشري وإهدن وزغرتا ومجدليا وأبي سمراء والمنية وعكار وسائر لبنان. ظهور أي مركز أو خدمة في منطقة ما يرتبط بتوفر بياناتها ومراجعتها واعتمادها؛ ولا يعني إدراج المنطقة ضمان وجود مركز متاح فيها.": {
+    "en": "RAFIQ began in the Dinniyeh area and is expanding gradually into Tripoli, Koura, Bsharri, Ehden, Zgharta, Majdalaya, Abi Samra, Minieh, Akkar, and other parts of Lebanon. A centre or service appears in an area only when its information is available, reviewed, and approved; listing an area does not guarantee that a centre is currently available there.",
+    "fr": "RAFIQ a commencé dans la région de la Dinniyeh et prévoit une expansion progressive vers Tripoli, Koura, Bcharré, Ehden, Zgharta, Majdalaya, Abi Samra, Minieh, Akkar et le reste du Liban. L’affichage d’un centre ou d’un service dans une région dépend de la disponibilité, de l’examen et de l’approbation de ses informations ; la présence d’une région dans la liste ne garantit pas qu’un centre y soit disponible.",
+    "it": "RAFIQ è nata nella regione di Dinniyeh e si sta espandendo gradualmente a Tripoli, Koura, Bsharri, Ehden, Zgharta, Majdalaya, Abi Samra, Minieh, Akkar e nel resto del Libano. La presenza di un centro o servizio in una zona dipende dalla disponibilità, dalla verifica e dall’approvazione dei dati; l’inclusione di una zona non garantisce che vi sia un centro disponibile.",
+    "de": "RAFIQ begann in der Region Dinniyeh und erweitert sein Angebot schrittweise auf Tripoli, Koura, Bsharri, Ehden, Zgharta, Majdalaya, Abi Samra, Minieh, Akkar und weitere Teile des Libanon. Ob ein Zentrum oder eine Leistung in einer Region erscheint, hängt davon ab, ob die Angaben verfügbar, geprüft und freigegeben sind. Die Aufnahme einer Region garantiert nicht, dass dort ein Zentrum verfügbar ist.",
+    "es": "RAFIQ comenzó en la región de Dinniyeh y se está expandiendo gradualmente a Trípoli, Koura, Bsharri, Ehden, Zgharta, Majdalaya, Abi Samra, Minieh, Akkar y otras zonas del Líbano. La presencia de un centro o servicio en una zona depende de que sus datos estén disponibles, revisados y aprobados; incluir una zona no garantiza que haya un centro disponible en ella."
+  },
+  "قائمة مناطق لبنان": {
+    "en": "Lebanon regions list",
+    "fr": "Liste des régions du Liban",
+    "it": "Elenco delle regioni del Libano",
+    "de": "Liste der Regionen des Libanon",
+    "es": "Lista de regiones del Líbano"
+  },
+  "خريطة لبنان التفاعلية": {
+    "en": "Interactive map of Lebanon",
+    "fr": "Carte interactive du Liban",
+    "it": "Mappa interattiva del Libano",
+    "de": "Interaktive Karte des Libanon",
+    "es": "Mapa interactivo del Líbano"
+  },
+  "الخدمات الطبية الأربع": {
+    "en": "The four medical service categories",
+    "fr": "Les quatre catégories de services médicaux",
+    "it": "Le quattro categorie di servizi medici",
+    "de": "Die vier medizinischen Dienstkategorien",
+    "es": "Las cuatro categorías de servicios médicos"
+  },
+  "معلومات المؤسسات المخبرية وخدماتها، بعد مراجعة البيانات والتحقق من حالة الاعتماد.": {
+    "en": "Information about laboratories and their services, after reviewing their details and verifying approval status.",
+    "fr": "Informations sur les laboratoires et leurs services, après examen des données et vérification de leur statut d’approbation.",
+    "it": "Informazioni sui laboratori e sui relativi servizi, dopo la verifica dei dati e dello stato di approvazione.",
+    "de": "Informationen über Labore und ihre Leistungen nach Prüfung der Angaben und des Freigabestatus.",
+    "es": "Información sobre laboratorios y sus servicios, tras revisar los datos y verificar su estado de aprobación."
+  },
+  "صفحة المختبرات": {
+    "en": "Laboratories page",
+    "fr": "Page des laboratoires",
+    "it": "Pagina dei laboratori",
+    "de": "Laboratorien-Seite",
+    "es": "Página de laboratorios"
+  },
+  "🩻 الأشعة والتصوير الطبي": {
+    "en": "🩻 Radiology and medical imaging",
+    "fr": "🩻 Radiologie et imagerie médicale",
+    "it": "🩻 Radiologia e diagnostica per immagini",
+    "de": "🩻 Radiologie und medizinische Bildgebung",
+    "es": "🩻 Radiología e imagen médica"
+  },
+  "دليل مراكز التصوير والخدمات التشخيصية ومعلومات التواصل المنشورة.": {
+    "en": "A directory of imaging centres, diagnostic services, and published contact information.",
+    "fr": "Un annuaire des centres d’imagerie, des services diagnostiques et des coordonnées publiées.",
+    "it": "Un elenco di centri di diagnostica per immagini, servizi diagnostici e contatti pubblicati.",
+    "de": "Ein Verzeichnis von Bildgebungszentren, diagnostischen Leistungen und veröffentlichten Kontaktdaten.",
+    "es": "Un directorio de centros de imagen, servicios de diagnóstico y datos de contacto publicados."
+  },
+  "صفحة الأشعة والتصوير": {
+    "en": "Radiology and imaging page",
+    "fr": "Page de radiologie et d’imagerie",
+    "it": "Pagina di radiologia e diagnostica per immagini",
+    "de": "Seite für Radiologie und Bildgebung",
+    "es": "Página de radiología e imagen"
+  },
+  "معلومات مراكز التأهيل والعلاج الفيزيائي والخدمات التي تقدمها.": {
+    "en": "Information about rehabilitation and physiotherapy centres and the services they provide.",
+    "fr": "Informations sur les centres de rééducation et de physiothérapie et les services qu’ils proposent.",
+    "it": "Informazioni sui centri di riabilitazione e fisioterapia e sui servizi offerti.",
+    "de": "Informationen über Rehabilitations- und Physiotherapiezentren und ihre Leistungen.",
+    "es": "Información sobre centros de rehabilitación y fisioterapia y los servicios que ofrecen."
+  },
+  "صفحة العلاج الفيزيائي": {
+    "en": "Physiotherapy page",
+    "fr": "Page de physiothérapie",
+    "it": "Pagina di fisioterapia",
+    "de": "Physiotherapie-Seite",
+    "es": "Página de fisioterapia"
+  },
+  "معلومات الجهات التي توفر الأجهزة والمستلزمات للبيع أو التأجير، مع ضرورة تأكيد السعر والتوفر مباشرة.": {
+    "en": "Information about providers offering devices and supplies for sale or rental. Prices and availability must be confirmed directly.",
+    "fr": "Informations sur les fournisseurs proposant des appareils et du matériel à la vente ou à la location. Le prix et la disponibilité doivent être confirmés directement.",
+    "it": "Informazioni sui fornitori che vendono o noleggiano dispositivi e forniture. Prezzo e disponibilità devono essere confermati direttamente.",
+    "de": "Informationen über Anbieter, die Geräte und Hilfsmittel verkaufen oder vermieten. Preis und Verfügbarkeit müssen direkt bestätigt werden.",
+    "es": "Información sobre proveedores que venden o alquilan dispositivos y suministros. El precio y la disponibilidad deben confirmarse directamente."
+  },
+  "صفحة المعدات الطبية": {
+    "en": "Medical equipment page",
+    "fr": "Page du matériel médical",
+    "it": "Pagina delle attrezzature mediche",
+    "de": "Seite für medizinische Geräte",
+    "es": "Página de equipos médicos"
+  },
+  "كما يضم الدليل صفحة للمستشفيات والجهات الصحية التي تراجعها الإدارة وتعتمدها.": {
+    "en": "The directory also includes a page for hospitals and healthcare providers reviewed and approved by management.",
+    "fr": "L’annuaire comprend également une page consacrée aux hôpitaux et aux prestataires de santé examinés et approuvés par l’administration.",
+    "it": "L’elenco comprende anche una pagina dedicata agli ospedali e agli enti sanitari verificati e approvati dalla direzione.",
+    "de": "Das Verzeichnis enthält außerdem eine Seite für Krankenhäuser und Gesundheitseinrichtungen, die von der Verwaltung geprüft und freigegeben wurden.",
+    "es": "El directorio también incluye una página para hospitales y proveedores sanitarios revisados y aprobados por la administración."
+  },
+  "دليل المستشفيات": {
+    "en": "Hospitals directory",
+    "fr": "Annuaire des hôpitaux",
+    "it": "Elenco degli ospedali",
+    "de": "Krankenhausverzeichnis",
+    "es": "Directorio de hospitales"
+  },
+  "التحقق والاعتماد": {
+    "en": "Verification and approval",
+    "fr": "Vérification et approbation",
+    "it": "Verifica e approvazione",
+    "de": "Prüfung und Freigabe",
+    "es": "Verificación y aprobación"
+  },
+  "لا تعني إضافة اسم جهة إلى دليل المعلومات أنها معتمدة تلقائياً. تراجع الإدارة بيانات المؤسسة ومستنداتها وتحدد حالة الاعتماد قبل نشرها بصفتها جهة معتمدة أو قبل اعتماد إعلان أو عرض خاص بها. وتبقى بيانات المختبرات والأشعة والعلاج الفيزيائي والمعدات تعريفية إلى حين استكمال التحقق والتعاقد المطلوبين.": {
+    "en": "Adding an organization to the information directory does not automatically mean it is approved. Management reviews the institution’s information and documents and determines its approval status before publishing it as an approved provider or approving an advertisement or offer. Laboratory, radiology, physiotherapy, and equipment listings remain informational until the required verification and agreements are complete.",
+    "fr": "L’ajout d’un organisme à l’annuaire d’information ne signifie pas qu’il est automatiquement agréé. L’administration examine ses informations et ses documents et détermine son statut avant de le publier comme prestataire agréé ou d’approuver une annonce ou une offre. Les fiches des laboratoires, centres de radiologie, de physiothérapie et fournisseurs de matériel restent informatives jusqu’à la fin des vérifications et accords requis.",
+    "it": "L’inserimento di un ente nell’elenco informativo non significa che sia automaticamente approvato. La direzione esamina le informazioni e i documenti dell’istituzione e ne determina lo stato prima di pubblicarla come fornitore approvato o approvare un annuncio o un’offerta. Le schede di laboratori, radiologia, fisioterapia e attrezzature restano informative fino al completamento delle verifiche e degli accordi richiesti.",
+    "de": "Die Aufnahme einer Einrichtung in das Informationsverzeichnis bedeutet nicht automatisch eine Freigabe. Die Verwaltung prüft Angaben und Unterlagen und legt den Freigabestatus fest, bevor die Einrichtung als zugelassener Anbieter veröffentlicht oder eine Anzeige bzw. ein Angebot genehmigt wird. Einträge zu Laboren, Radiologie, Physiotherapie und Geräten bleiben informativ, bis die erforderlichen Prüfungen und Vereinbarungen abgeschlossen sind.",
+    "es": "Añadir una entidad al directorio informativo no significa que esté aprobada automáticamente. La administración revisa los datos y documentos de la institución y determina su estado antes de publicarla como proveedor aprobado o aprobar un anuncio u oferta. Las fichas de laboratorios, radiología, fisioterapia y equipos siguen siendo informativas hasta completar las verificaciones y acuerdos necesarios."
+  },
+  "تظهر العروض والخصومات بعد مراجعة الإدارة واعتماد قيمتها وشروطها ومدتها والمركز المشارك فقط.": {
+    "en": "Offers and discounts appear only after management reviews and approves their value, terms, duration, and participating centre.",
+    "fr": "Les offres et réductions ne sont affichées qu’après examen et approbation par l’administration de leur valeur, de leurs conditions, de leur durée et du centre participant.",
+    "it": "Le offerte e gli sconti vengono mostrati solo dopo che la direzione ne ha verificato e approvato il valore, le condizioni, la durata e il centro partecipante.",
+    "de": "Angebote und Rabatte werden erst angezeigt, nachdem die Verwaltung ihren Wert, ihre Bedingungen, ihre Dauer und das teilnehmende Zentrum geprüft und genehmigt hat.",
+    "es": "Las ofertas y descuentos solo se muestran después de que la administración revise y apruebe su valor, condiciones, duración y centro participante."
+  },
+  "كيف تستخدم العائلة RAFIQ؟": {
+    "en": "How families use RAFIQ",
+    "fr": "Comment les familles utilisent RAFIQ",
+    "it": "Come le famiglie utilizzano RAFIQ",
+    "de": "So nutzen Familien RAFIQ",
+    "es": "Cómo utilizan RAFIQ las familias"
+  },
+  "اختر الفئة الطبية المناسبة.": {
+    "en": "Choose the appropriate medical category.",
+    "fr": "Choisissez la catégorie médicale appropriée.",
+    "it": "Scegli la categoria medica appropriata.",
+    "de": "Wählen Sie die passende medizinische Kategorie.",
+    "es": "Elija la categoría médica adecuada."
+  },
+  "حدد المنطقة أو البلدة التي تبحث فيها.": {
+    "en": "Select the area or town you are looking for.",
+    "fr": "Sélectionnez la région ou la localité recherchée.",
+    "it": "Seleziona la zona o la località che stai cercando.",
+    "de": "Wählen Sie die gesuchte Region oder Ortschaft.",
+    "es": "Seleccione la zona o localidad que busca."
+  },
+  "راجع معلومات المركز والخدمة وحالة الاعتماد وأي عرض منشور.": {
+    "en": "Review the centre’s information, service, approval status, and any published offer.",
+    "fr": "Consultez les informations du centre, le service, le statut d’approbation et toute offre publiée.",
+    "it": "Controlla le informazioni sul centro, il servizio, lo stato di approvazione e le eventuali offerte pubblicate.",
+    "de": "Prüfen Sie die Angaben zum Zentrum, zur Leistung, zum Freigabestatus und zu veröffentlichten Angeboten.",
+    "es": "Revise la información del centro, el servicio, el estado de aprobación y las ofertas publicadas."
+  },
+  "تواصل مباشرة مع الجهة المقدمة للخدمة لتأكيد السعر والتوفر والتفاصيل.": {
+    "en": "Contact the service provider directly to confirm the price, availability, and details.",
+    "fr": "Contactez directement le prestataire pour confirmer le prix, la disponibilité et les détails.",
+    "it": "Contatta direttamente il fornitore del servizio per confermare prezzo, disponibilità e dettagli.",
+    "de": "Wenden Sie sich direkt an den Anbieter, um Preis, Verfügbarkeit und Einzelheiten zu bestätigen.",
+    "es": "Contacte directamente con el proveedor para confirmar el precio, la disponibilidad y los detalles."
+  },
+  "الرعاية المنزلية:": {
+    "en": "Home care:",
+    "fr": "Soins à domicile :",
+    "it": "Assistenza domiciliare:",
+    "de": "Häusliche Pflege:",
+    "es": "Atención domiciliaria:"
+  },
+  "استقبال الاستفسارات لا يمثل حجزاً مؤكداً ولا يضمن توافر مقدم خدمة أو موعد. يجب تأكيد التفاصيل مباشرة مع الجهة المعنية.": {
+    "en": "Receiving an inquiry does not constitute a confirmed booking or guarantee that a provider or appointment is available. Confirm details directly with the relevant provider.",
+    "fr": "La réception d’une demande de renseignements ne constitue pas une réservation confirmée et ne garantit pas la disponibilité d’un prestataire ou d’un rendez-vous. Confirmez les détails directement auprès de l’organisme concerné.",
+    "it": "La ricezione di una richiesta di informazioni non costituisce una prenotazione confermata e non garantisce la disponibilità di un fornitore o di un appuntamento. Conferma i dettagli direttamente con l’ente interessato.",
+    "de": "Die Entgegennahme einer Anfrage stellt keine bestätigte Buchung dar und garantiert weder die Verfügbarkeit eines Anbieters noch eines Termins. Bestätigen Sie die Einzelheiten direkt beim zuständigen Anbieter.",
+    "es": "Recibir una consulta no constituye una reserva confirmada ni garantiza la disponibilidad de un proveedor o una cita. Confirme los detalles directamente con la entidad correspondiente."
+  },
+  "بوابة المؤسسات وإدارة RAFIQ": {
+    "en": "Institution portal and RAFIQ management",
+    "fr": "Portail des établissements et administration RAFIQ",
+    "it": "Portale delle istituzioni e direzione RAFIQ",
+    "de": "Institutionsportal und RAFIQ-Verwaltung",
+    "es": "Portal institucional y administración de RAFIQ"
+  },
+  "تتيح بوابة المؤسسات المعتمدة متابعة بيانات المؤسسة والوظائف المتاحة لها ضمن الصلاحيات المحددة. وتراجع إدارة RAFIQ طلبات الانضمام والبيانات والعروض، وتدير الموافقات والتحديثات من لوحة الإدارة.": {
+    "en": "The approved institutions portal allows each institution to manage its information and available functions within assigned permissions. RAFIQ management reviews applications, information, and offers, and manages approvals and updates through the administration dashboard.",
+    "fr": "Le portail des établissements agréés permet à chaque établissement de suivre ses informations et les fonctions disponibles selon les autorisations définies. L’administration de RAFIQ examine les demandes, les informations et les offres, et gère les approbations et mises à jour depuis le tableau de bord administratif.",
+    "it": "Il portale degli enti approvati consente a ciascuna istituzione di gestire le proprie informazioni e le funzioni disponibili secondo le autorizzazioni assegnate. La direzione RAFIQ esamina le richieste, i dati e le offerte e gestisce approvazioni e aggiornamenti dalla dashboard amministrativa.",
+    "de": "Das Portal für freigegebene Einrichtungen ermöglicht die Verwaltung der eigenen Angaben und verfügbaren Funktionen im Rahmen der zugewiesenen Berechtigungen. Die RAFIQ-Verwaltung prüft Anträge, Angaben und Angebote und verwaltet Freigaben und Aktualisierungen über das Verwaltungs-Dashboard.",
+    "es": "El portal de instituciones aprobadas permite a cada entidad gestionar sus datos y las funciones disponibles según los permisos asignados. La administración de RAFIQ revisa solicitudes, datos y ofertas y gestiona las aprobaciones y actualizaciones desde el panel administrativo."
+  },
+  "بوابة المؤسسات": {
+    "en": "Institutions portal",
+    "fr": "Portail des établissements",
+    "it": "Portale delle istituzioni",
+    "de": "Einrichtungenportal",
+    "es": "Portal de instituciones"
+  },
+  "التواصل مع الإدارة": {
+    "en": "Contact management",
+    "fr": "Contacter l’administration",
+    "it": "Contatta la direzione",
+    "de": "Verwaltung kontaktieren",
+    "es": "Contactar con la administración"
+  },
+  "العروض ورموز QR": {
+    "en": "Offers and QR codes",
+    "fr": "Offres et codes QR",
+    "it": "Offerte e codici QR",
+    "de": "Angebote und QR-Codes",
+    "es": "Ofertas y códigos QR"
+  },
+  "تنشئ الإدارة العروض والخصومات بعد مراجعتها واعتمادها. ويتيح رمز QR المخصص التحقق من تفاصيل العرض وشروطه وصلاحيته لدى المركز. الرمز مخصص للاستخدام وفق قواعد العرض ولا يتضمن أسماء العملاء أو أرقام هواتفهم.": {
+    "en": "Management creates offers and discounts after reviewing and approving them. A dedicated QR code allows the centre to verify the offer details, terms, and validity. The code is used according to the offer rules and does not contain customers’ names or phone numbers.",
+    "fr": "L’administration crée les offres et réductions après examen et approbation. Un code QR dédié permet au centre de vérifier les détails, les conditions et la validité de l’offre. Le code est utilisé conformément aux règles de l’offre et ne contient ni nom ni numéro de téléphone des clients.",
+    "it": "La direzione crea offerte e sconti dopo averli esaminati e approvati. Un codice QR dedicato consente al centro di verificare i dettagli, le condizioni e la validità dell’offerta. Il codice viene utilizzato secondo le regole dell’offerta e non contiene nomi o numeri di telefono dei clienti.",
+    "de": "Die Verwaltung erstellt Angebote und Rabatte nach Prüfung und Freigabe. Ein eigener QR-Code ermöglicht dem Zentrum, Angebotsdetails, Bedingungen und Gültigkeit zu überprüfen. Der Code wird gemäß den Angebotsregeln verwendet und enthält weder Kundennamen noch Telefonnummern.",
+    "es": "La administración crea ofertas y descuentos después de revisarlos y aprobarlos. Un código QR específico permite al centro verificar los detalles, las condiciones y la validez de la oferta. El código se utiliza según las reglas de la oferta y no contiene nombres ni números de teléfono de los clientes."
+  },
+  "مشاهدة العروض المعتمدة": {
+    "en": "View approved offers",
+    "fr": "Voir les offres approuvées",
+    "it": "Visualizza le offerte approvate",
+    "de": "Genehmigte Angebote ansehen",
+    "es": "Ver ofertas aprobadas"
+  },
+  "المكتبة الطبية والدراسات": {
+    "en": "Medical library and studies",
+    "fr": "Bibliothèque médicale et études",
+    "it": "Biblioteca medica e studi",
+    "de": "Medizinische Bibliothek und Studien",
+    "es": "Biblioteca médica y estudios"
+  },
+  "توفر المكتبة الطبية والعلمية وسيلة للبحث في الأبحاث المنشورة والرجوع إلى مصادرها الأصلية، بينما تتيح صفحة الدراسات السريرية استكشاف السجلات البحثية ذات الصلة بلبنان. هذه الموارد للتثقيف والاطلاع ولا تحل محل التقييم الطبي المختص.": {
+    "en": "The medical and scientific library provides a way to search published research and consult original sources. The clinical studies page lets visitors explore research records relevant to Lebanon. These resources are for education and information and do not replace professional medical assessment.",
+    "fr": "La bibliothèque médicale et scientifique permet de rechercher des travaux publiés et de consulter leurs sources originales. La page des études cliniques permet d’explorer les registres de recherche liés au Liban. Ces ressources sont destinées à l’information et à l’éducation et ne remplacent pas une évaluation médicale professionnelle.",
+    "it": "La biblioteca medica e scientifica consente di cercare ricerche pubblicate e consultare le fonti originali. La pagina degli studi clinici permette di esplorare i registri di ricerca relativi al Libano. Queste risorse sono informative e didattiche e non sostituiscono una valutazione medica professionale.",
+    "de": "Die medizinische und wissenschaftliche Bibliothek ermöglicht die Suche nach veröffentlichten Forschungsarbeiten und den Zugriff auf Originalquellen. Auf der Seite zu klinischen Studien können Forschungsregister mit Bezug zum Libanon erkundet werden. Diese Ressourcen dienen der Information und Bildung und ersetzen keine fachärztliche Beurteilung.",
+    "es": "La biblioteca médica y científica permite buscar investigaciones publicadas y consultar sus fuentes originales. La página de estudios clínicos permite explorar registros de investigación relacionados con el Líbano. Estos recursos son informativos y educativos y no sustituyen una evaluación médica profesional."
+  },
+  "افتح المكتبة الطبية": {
+    "en": "Open the medical library",
+    "fr": "Ouvrir la bibliothèque médicale",
+    "it": "Apri la biblioteca medica",
+    "de": "Medizinische Bibliothek öffnen",
+    "es": "Abrir la biblioteca médica"
+  },
+  "الدراسات السريرية": {
+    "en": "Clinical studies",
+    "fr": "Études cliniques",
+    "it": "Studi clinici",
+    "de": "Klinische Studien",
+    "es": "Estudios clínicos"
+  },
+  "الخصوصية والسلامة": {
+    "en": "Privacy and safety",
+    "fr": "Confidentialité et sécurité",
+    "it": "Privacy e sicurezza",
+    "de": "Datenschutz und Sicherheit",
+    "es": "Privacidad y seguridad"
+  },
+  "تلتزم RAFIQ بتوضيح الغرض من جمع المعلومات واستخدامها ضمن الوظائف المتاحة، وبحصر صلاحيات الوصول إلى بيانات المؤسسات والحسابات. لا تقدم المنصة تشخيصاً أو وصفات علاجية، ولا تضمن الأسعار أو المواعيد أو المخزون ما لم تؤكدها الجهة المقدمة للخدمة مباشرة.": {
+    "en": "RAFIQ explains why information is collected and how it is used within available features, and restricts access to institution and account data according to permissions. The platform does not provide diagnoses or prescriptions and does not guarantee prices, appointments, or stock unless the service provider confirms them directly.",
+    "fr": "RAFIQ explique les raisons de la collecte des informations et leur utilisation dans les fonctionnalités disponibles, et limite l’accès aux données des établissements et des comptes selon les autorisations. La plateforme ne fournit ni diagnostic ni ordonnance et ne garantit pas les prix, rendez-vous ou stocks, sauf confirmation directe du prestataire.",
+    "it": "RAFIQ chiarisce le finalità della raccolta e dell’utilizzo delle informazioni nelle funzioni disponibili e limita l’accesso ai dati degli enti e degli account in base alle autorizzazioni. La piattaforma non fornisce diagnosi o prescrizioni e non garantisce prezzi, appuntamenti o disponibilità di magazzino, salvo conferma diretta del fornitore.",
+    "de": "RAFIQ erläutert Zweck und Verwendung der im Rahmen der verfügbaren Funktionen erhobenen Informationen und beschränkt den Zugriff auf Einrichtungs- und Kontodaten entsprechend den Berechtigungen. Die Plattform stellt keine Diagnosen oder Rezepte aus und garantiert keine Preise, Termine oder Lagerbestände, sofern der Anbieter diese nicht direkt bestätigt.",
+    "es": "RAFIQ explica por qué se recopila la información y cómo se utiliza en las funciones disponibles, y limita el acceso a los datos de instituciones y cuentas según los permisos. La plataforma no ofrece diagnósticos ni recetas y no garantiza precios, citas ni existencias, salvo confirmación directa del proveedor."
+  },
+  "في الحالات الطارئة، يجب التواصل مع خدمات الطوارئ أو أقرب مؤسسة صحية مناسبة.": {
+    "en": "In an emergency, contact emergency services or the nearest appropriate healthcare facility.",
+    "fr": "En cas d’urgence, contactez les services d’urgence ou l’établissement de santé adapté le plus proche.",
+    "it": "In caso di emergenza, contatta i servizi di emergenza o la struttura sanitaria appropriata più vicina.",
+    "de": "Wenden Sie sich in Notfällen an den Rettungsdienst oder die nächstgelegene geeignete Gesundheitseinrichtung.",
+    "es": "En caso de emergencia, contacte con los servicios de emergencia o el centro sanitario adecuado más cercano."
+  },
+  "تواصل مع RAFIQ": {
+    "en": "Contact RAFIQ",
+    "fr": "Contacter RAFIQ",
+    "it": "Contatta RAFIQ",
+    "de": "RAFIQ kontaktieren",
+    "es": "Contactar con RAFIQ"
+  },
+  "للاستفسارات المؤسسية أو ملاحظات المستخدمين، استخدم قنوات التواصل الرسمية.": {
+    "en": "For institutional inquiries or user feedback, use the official contact channels.",
+    "fr": "Pour les demandes des établissements ou les commentaires des utilisateurs, utilisez les canaux de contact officiels.",
+    "it": "Per richieste istituzionali o feedback degli utenti, utilizza i canali di contatto ufficiali.",
+    "de": "Für Anfragen von Einrichtungen oder Rückmeldungen von Nutzern verwenden Sie bitte die offiziellen Kontaktkanäle.",
+    "es": "Para consultas institucionales o comentarios de usuarios, utilice los canales oficiales de contacto."
+  },
+  "العودة إلى الصفحة الرئيسية": {
+    "en": "Return to homepage",
+    "fr": "Retour à la page d’accueil",
+    "it": "Torna alla pagina iniziale",
+    "de": "Zurück zur Startseite",
+    "es": "Volver a la página de inicio"
+  },
+  "RAFIQ | رفيق · نصل بالحب والأمان لرعاية العائلة": {
+    "en": "RAFIQ | Rafiq · Connecting families through care and safety",
+    "fr": "RAFIQ | Rafiq · Relier les familles grâce aux soins et à la sécurité",
+    "it": "RAFIQ | Rafiq · Unire le famiglie attraverso la cura e la sicurezza",
+    "de": "RAFIQ | Rafiq · Wir verbinden Familien durch Fürsorge und Sicherheit",
+    "es": "RAFIQ | Rafiq · Conectamos a las familias mediante atención y seguridad"
+  },
+  "فئات الدليل": {
+    "en": "Directory categories",
+    "fr": "Catégories de l’annuaire",
+    "it": "Categorie dell’elenco",
+    "de": "Verzeichniskategorien",
+    "es": "Categorías del directorio"
+  },
+  "المناطق": {
+    "en": "Regions",
+    "fr": "Régions",
+    "it": "Regioni",
+    "de": "Regionen",
+    "es": "Regiones"
+  },
+  "تغطية جميع الأراضي اللبنانية.": {
+    "en": "Coverage throughout Lebanon.",
+    "fr": "Couverture sur tout le territoire libanais.",
+    "it": "Copertura su tutto il territorio libanese.",
+    "de": "Abdeckung im gesamten Libanon.",
+    "es": "Cobertura en todo el territorio libanés."
+  },
+  "أصبحت لكل فئة صفحة تعريفية وإعلانية مستقلة مرتبطة مباشرة بأزرار هذا الدليل والصفحة الرئيسية. أما قوائم المختبرات ومراكز الأشعة والعلاج الفيزيائي وموردي المعدات، فتُضاف بعد استلام بيانات الجهات والتحقق منها وموافقة الإدارة؛ لذلك لا نعرض حالياً أسماء أو أسعاراً غير معتمدة. لا يستقبل الموقع طلبات رعاية منزلية أو انتساب أو حجوزات.": {
+    "en": "Each category now has its own informational and advertising page, linked directly from this directory and the homepage. Laboratory, radiology, physiotherapy, and equipment-provider listings are added only after receiving and verifying provider details and obtaining management approval; therefore, unapproved names or prices are not currently displayed. This website does not accept home-care requests, memberships, or bookings.",
+    "fr": "Chaque catégorie dispose désormais de sa propre page d’information et de publicité, directement liée depuis cet annuaire et la page d’accueil. Les listes de laboratoires, centres de radiologie, de physiothérapie et fournisseurs de matériel ne sont ajoutées qu’après réception et vérification des informations et approbation de l’administration ; aucun nom ni prix non approuvé n’est donc affiché. Le site n’accepte pas les demandes de soins à domicile, d’adhésion ou de réservation.",
+    "it": "Ogni categoria dispone ora di una propria pagina informativa e pubblicitaria, collegata direttamente da questo elenco e dalla homepage. Gli elenchi di laboratori, centri di radiologia, fisioterapia e fornitori di attrezzature vengono aggiunti solo dopo aver ricevuto e verificato i dati e ottenuto l’approvazione della direzione; pertanto non vengono mostrati nomi o prezzi non approvati. Il sito non accetta richieste di assistenza domiciliare, adesione o prenotazione.",
+    "de": "Jede Kategorie verfügt nun über eine eigene Informations- und Werbeseite, die direkt mit diesem Verzeichnis und der Startseite verknüpft ist. Einträge zu Laboren, Radiologie- und Physiotherapiezentren sowie Geräteanbietern werden erst nach Eingang, Prüfung und Freigabe der Angaben durch die Verwaltung ergänzt. Daher werden derzeit keine nicht genehmigten Namen oder Preise angezeigt. Diese Website nimmt keine Anfragen zu häuslicher Pflege, Mitgliedschaften oder Buchungen entgegen.",
+    "es": "Cada categoría cuenta ahora con una página informativa y publicitaria propia, enlazada directamente desde este directorio y la página de inicio. Los listados de laboratorios, centros de radiología, fisioterapia y proveedores de equipos se añaden solo después de recibir y verificar los datos y obtener la aprobación de la administración; por ello, actualmente no se muestran nombres ni precios no aprobados. Este sitio no acepta solicitudes de atención domiciliaria, afiliación ni reservas."
+  },
+  "🔎 البحث في الدليل": {
+    "en": "🔎 Search the directory",
+    "fr": "🔎 Rechercher dans l’annuaire",
+    "it": "🔎 Cerca nell’elenco",
+    "de": "🔎 Verzeichnis durchsuchen",
+    "es": "🔎 Buscar en el directorio"
+  },
+  "🏥 المستشفيات": {
+    "en": "🏥 Hospitals",
+    "fr": "🏥 Hôpitaux",
+    "it": "🏥 Ospedali",
+    "de": "🏥 Krankenhäuser",
+    "es": "🏥 Hospitales"
+  },
+  "دليل المستشفيات المدرجة في مصدر وزارة الصحة، مع أرقام الاتصال والعناوين المتاحة.": {
+    "en": "A directory of hospitals listed in the Ministry of Health source, with available phone numbers and addresses.",
+    "fr": "Un annuaire des hôpitaux répertoriés dans la source du ministère de la Santé, avec les numéros de téléphone et adresses disponibles.",
+    "it": "Un elenco degli ospedali presenti nella fonte del Ministero della Salute, con numeri di telefono e indirizzi disponibili.",
+    "de": "Ein Verzeichnis der in der Quelle des Gesundheitsministeriums aufgeführten Krankenhäuser mit verfügbaren Telefonnummern und Adressen.",
+    "es": "Un directorio de hospitales incluidos en la fuente del Ministerio de Salud, con teléfonos y direcciones disponibles."
+  },
+  "فتح دليل المستشفيات": {
+    "en": "Open hospitals directory",
+    "fr": "Ouvrir l’annuaire des hôpitaux",
+    "it": "Apri l’elenco degli ospedali",
+    "de": "Krankenhausverzeichnis öffnen",
+    "es": "Abrir el directorio de hospitales"
+  },
+  "صفحة تعريفية وإعلانية للمختبرات، مع إدراج الجهات وخدماتها بحسب المنطقة بعد التحقق والاعتماد.": {
+    "en": "An informational and advertising page for laboratories, listing providers and their services by area after verification and approval.",
+    "fr": "Une page d’information et de publicité pour les laboratoires, présentant les prestataires et leurs services par région après vérification et approbation.",
+    "it": "Una pagina informativa e pubblicitaria per i laboratori, con fornitori e servizi suddivisi per zona dopo verifica e approvazione.",
+    "de": "Eine Informations- und Werbeseite für Labore mit Anbietern und Leistungen nach Region, sobald Prüfung und Freigabe erfolgt sind.",
+    "es": "Una página informativa y publicitaria de laboratorios, con proveedores y servicios por zona tras su verificación y aprobación."
+  },
+  "🩻 الأشعة والتصوير": {
+    "en": "🩻 Radiology and imaging",
+    "fr": "🩻 Radiologie et imagerie",
+    "it": "🩻 Radiologia e diagnostica per immagini",
+    "de": "🩻 Radiologie und Bildgebung",
+    "es": "🩻 Radiología e imagen"
+  },
+  "صفحة تعريفية وإعلانية لمراكز الأشعة والتصوير الطبي، وتُدرج بيانات المراكز المعتمدة بعد مراجعتها.": {
+    "en": "An informational and advertising page for radiology and medical imaging centres. Details of approved centres are listed after review.",
+    "fr": "Une page d’information et de publicité pour les centres de radiologie et d’imagerie médicale. Les informations des centres agréés sont ajoutées après examen.",
+    "it": "Una pagina informativa e pubblicitaria per i centri di radiologia e diagnostica per immagini. I dati dei centri approvati vengono inseriti dopo la verifica.",
+    "de": "Eine Informations- und Werbeseite für Radiologie- und Bildgebungszentren. Angaben zu freigegebenen Zentren werden nach Prüfung aufgenommen.",
+    "es": "Una página informativa y publicitaria de centros de radiología e imagen médica. Los datos de los centros aprobados se añaden tras su revisión."
+  },
+  "صفحة تعريفية وإعلانية لمراكز العلاج والتأهيل الفيزيائي والخدمات التي تم التحقق منها.": {
+    "en": "An informational and advertising page for physiotherapy and rehabilitation centres and verified services.",
+    "fr": "Une page d’information et de publicité pour les centres de physiothérapie et de rééducation et les services vérifiés.",
+    "it": "Una pagina informativa e pubblicitaria per centri di fisioterapia e riabilitazione e servizi verificati.",
+    "de": "Eine Informations- und Werbeseite für Physiotherapie- und Rehabilitationszentren und geprüfte Leistungen.",
+    "es": "Una página informativa y publicitaria de centros de fisioterapia y rehabilitación y servicios verificados."
+  },
+  "صفحة تعريفية وإعلانية لموردي المعدات الطبية وخيارات البيع والتأجير بعد اعتماد المعلومات.": {
+    "en": "An informational and advertising page for medical equipment suppliers and sale or rental options after approval of the information.",
+    "fr": "Une page d’information et de publicité pour les fournisseurs de matériel médical et les options de vente ou de location après approbation des informations.",
+    "it": "Una pagina informativa e pubblicitaria per fornitori di attrezzature mediche e opzioni di vendita o noleggio dopo l’approvazione dei dati.",
+    "de": "Eine Informations- und Werbeseite für Anbieter medizinischer Geräte und Kauf- oder Mietoptionen nach Freigabe der Angaben.",
+    "es": "Una página informativa y publicitaria de proveedores de equipos médicos y opciones de venta o alquiler tras aprobar la información."
+  },
+  "يمكن للجهات إرسال بياناتها إلى الإدارة عبر واتساب لمراجعة إمكانية الإعلان. لا تُنشر أسماء المراكز أو الإعلانات أو الأسعار أو العروض إلا بعد مراجعة الإدارة وموافقتها. تختلف الخصومات بحسب نوع الخدمة والسعر الفعلي لدى المركز؛ لا توجد نسبة موحدة أو كود قبل الاعتماد. كل كود معتمد صالح لاستخدام واحد فقط.": {
+    "en": "Providers may send their details to management through WhatsApp for advertising review. Centre names, advertisements, prices, and offers are published only after management review and approval. Discounts vary by service and the centre’s actual price; no standard rate or code is offered before approval. Each approved code is valid for one use only.",
+    "fr": "Les prestataires peuvent envoyer leurs informations à l’administration par WhatsApp afin d’examiner une éventuelle publicité. Les noms des centres, annonces, prix et offres ne sont publiés qu’après examen et approbation de l’administration. Les réductions varient selon le service et le prix réel du centre ; aucun taux ni code standard n’est proposé avant approbation. Chaque code approuvé est valable pour une seule utilisation.",
+    "it": "I fornitori possono inviare i propri dati alla direzione tramite WhatsApp per valutare la possibilità di pubblicare un annuncio. Nomi dei centri, annunci, prezzi e offerte vengono pubblicati solo dopo la verifica e l’approvazione della direzione. Gli sconti variano in base al servizio e al prezzo effettivo del centro; non esistono percentuali o codici standard prima dell’approvazione. Ogni codice approvato è valido per un solo utilizzo.",
+    "de": "Anbieter können ihre Angaben per WhatsApp an die Verwaltung senden, um eine mögliche Anzeige prüfen zu lassen. Namen von Zentren, Anzeigen, Preise und Angebote werden erst nach Prüfung und Freigabe durch die Verwaltung veröffentlicht. Rabatte hängen von der Leistung und dem tatsächlichen Preis des Zentrums ab; vor der Freigabe gibt es weder einen Einheitssatz noch einen Code. Jeder genehmigte Code ist nur einmal gültig.",
+    "es": "Los proveedores pueden enviar sus datos a la administración por WhatsApp para revisar la posibilidad de publicar anuncios. Los nombres de centros, anuncios, precios y ofertas solo se publican tras la revisión y aprobación de la administración. Los descuentos varían según el servicio y el precio real del centro; no hay una tarifa ni un código estándar antes de la aprobación. Cada código aprobado es válido para un solo uso."
+  },
+  "التواصل مع إدارة RAFIQ للإعلان": {
+    "en": "Contact RAFIQ management about advertising",
+    "fr": "Contacter l’administration de RAFIQ au sujet de la publicité",
+    "it": "Contatta la direzione RAFIQ per la pubblicità",
+    "de": "RAFIQ-Verwaltung wegen Werbung kontaktieren",
+    "es": "Contactar con la administración de RAFIQ sobre publicidad"
+  },
+  "تصفح المراكز الطبية بحسب المنطقة:": {
+    "en": "Browse medical centres by area:",
+    "fr": "Parcourir les centres médicaux par région :",
+    "it": "Esplora i centri medici per zona:",
+    "de": "Medizinische Zentren nach Region durchsuchen:",
+    "es": "Explorar centros médicos por zona:"
+  },
+  "المحافظة → القضاء → المنطقة / البلدة / المحلة": {
+    "en": "Governorate → District → Area / Town / Locality",
+    "fr": "Gouvernorat → District → Région / Ville / Localité",
+    "it": "Governatorato → Distretto → Zona / Città / Località",
+    "de": "Gouvernement → Bezirk → Gebiet / Stadt / Ortsteil",
+    "es": "Gobernación → Distrito → Zona / Ciudad / Localidad"
+  },
+  "🗺️ استكشف خريطة لبنان التفاعلية": {
+    "en": "🗺️ Explore the interactive map of Lebanon",
+    "fr": "🗺️ Explorer la carte interactive du Liban",
+    "it": "🗺️ Esplora la mappa interattiva del Libano",
+    "de": "🗺️ Interaktive Karte des Libanon erkunden",
+    "es": "🗺️ Explorar el mapa interactivo del Líbano"
+  },
+  "النموذج مخصص للمختبرات الطبية الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.": {
+    "en": "This form is for medical laboratories that wish to request a listing and have their details reviewed by RAFIQ management.",
+    "fr": "Ce formulaire est destiné aux laboratoires médicaux souhaitant demander leur inscription et faire examiner leurs informations par l’administration de RAFIQ.",
+    "it": "Questo modulo è destinato ai laboratori medici che desiderano richiedere l’inserimento e la verifica dei propri dati da parte della direzione RAFIQ.",
+    "de": "Dieses Formular richtet sich an medizinische Labore, die einen Eintrag beantragen und ihre Angaben von der RAFIQ-Verwaltung prüfen lassen möchten.",
+    "es": "Este formulario está destinado a laboratorios médicos que desean solicitar su inclusión y que la administración de RAFIQ revise sus datos."
+  },
+  "النموذج مخصص للمؤسسات العاملة في بيع وتأجير المعدات الطبية والراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.": {
+    "en": "This form is for organizations selling or renting medical equipment that wish to request a listing and have their details reviewed by RAFIQ management.",
+    "fr": "Ce formulaire est destiné aux organismes qui vendent ou louent du matériel médical et souhaitent demander leur inscription et faire examiner leurs informations par l’administration de RAFIQ.",
+    "it": "Questo modulo è destinato alle organizzazioni che vendono o noleggiano attrezzature mediche e desiderano richiedere l’inserimento e la verifica dei propri dati da parte della direzione RAFIQ.",
+    "de": "Dieses Formular richtet sich an Unternehmen, die medizinische Geräte verkaufen oder vermieten und einen Eintrag sowie die Prüfung ihrer Angaben durch die RAFIQ-Verwaltung beantragen möchten.",
+    "es": "Este formulario está destinado a organizaciones que venden o alquilan equipos médicos y desean solicitar su inclusión y que la administración de RAFIQ revise sus datos."
+  },
+  "النموذج مخصص لمراكز العلاج الفيزيائي والتأهيل الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.": {
+    "en": "This form is for physiotherapy and rehabilitation centres that wish to request a listing and have their details reviewed by RAFIQ management.",
+    "fr": "Ce formulaire est destiné aux centres de physiothérapie et de rééducation souhaitant demander leur inscription et faire examiner leurs informations par l’administration de RAFIQ.",
+    "it": "Questo modulo è destinato ai centri di fisioterapia e riabilitazione che desiderano richiedere l’inserimento e la verifica dei propri dati da parte della direzione RAFIQ.",
+    "de": "Dieses Formular richtet sich an Physiotherapie- und Rehabilitationszentren, die einen Eintrag beantragen und ihre Angaben von der RAFIQ-Verwaltung prüfen lassen möchten.",
+    "es": "Este formulario está destinado a centros de fisioterapia y rehabilitación que desean solicitar su inclusión y que la administración de RAFIQ revise sus datos."
+  },
+  "النموذج مخصص لمراكز الأشعة والتصوير الطبي الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.": {
+    "en": "This form is for radiology and medical imaging centres that wish to request a listing and have their details reviewed by RAFIQ management.",
+    "fr": "Ce formulaire est destiné aux centres de radiologie et d’imagerie médicale souhaitant demander leur inscription et faire examiner leurs informations par l’administration de RAFIQ.",
+    "it": "Questo modulo è destinato ai centri di radiologia e diagnostica per immagini che desiderano richiedere l’inserimento e la verifica dei propri dati da parte della direzione RAFIQ.",
+    "de": "Dieses Formular richtet sich an Radiologie- und Bildgebungszentren, die einen Eintrag beantragen und ihre Angaben von der RAFIQ-Verwaltung prüfen lassen möchten.",
+    "es": "Este formulario está destinado a centros de radiología e imagen médica que desean solicitar su inclusión y que la administración de RAFIQ revise sus datos."
+  },
+  "إرسال الطلب لا يعني الموافقة أو النشر. يصل الطلب إلى ملف طلبات هذا الاختصاص في لوحة إدارة RAFIQ، وتراجعه الإدارة قبل إنشاء ملف المركز. ولا يُنشر أي مركز إلا بعد التحقق واستكمال المتطلبات والعقد وتفعيل النشر من الإدارة.": {
+    "en": "Submitting an application does not mean it has been approved or published. The application is sent to this specialty’s request file in the RAFIQ management dashboard and reviewed before a centre profile is created. No centre is published until verification, required documentation, the agreement, and management publication approval are complete.",
+    "fr": "L’envoi d’une demande ne signifie pas qu’elle est approuvée ou publiée. La demande est transmise au dossier de cette spécialité dans le tableau de bord de gestion RAFIQ et examinée avant la création d’une fiche du centre. Aucun centre n’est publié avant la vérification, la réception des documents requis, la conclusion de l’accord et l’autorisation de publication par l’administration.",
+    "it": "L’invio di una richiesta non significa che sia stata approvata o pubblicata. La richiesta viene inserita nel fascicolo di questa specialità nella dashboard di gestione RAFIQ e verificata prima della creazione del profilo del centro. Nessun centro viene pubblicato prima della verifica, del completamento dei documenti richiesti, dell’accordo e dell’autorizzazione alla pubblicazione da parte della direzione.",
+    "de": "Das Absenden eines Antrags bedeutet weder Genehmigung noch Veröffentlichung. Der Antrag wird im Verwaltungs-Dashboard von RAFIQ dem jeweiligen Fachbereich zugeordnet und geprüft, bevor ein Zentrumsprofil erstellt wird. Ein Zentrum wird erst nach Verifizierung, Vorlage der erforderlichen Unterlagen, Abschluss der Vereinbarung und Freigabe zur Veröffentlichung durch die Verwaltung veröffentlicht.",
+    "es": "Enviar una solicitud no significa que haya sido aprobada ni publicada. La solicitud se incorpora al expediente de esta especialidad en el panel de administración de RAFIQ y se revisa antes de crear el perfil del centro. Ningún centro se publica hasta completar la verificación, la documentación requerida, el acuerdo y la autorización de publicación de la administración."
+  },
+  "جارٍ تحميل نموذج التقديم… إذا لم يظهر النموذج، حدّث الصفحة أو تواصل مع إدارة RAFIQ.": {
+    "en": "Loading the application form… If the form does not appear, refresh the page or contact RAFIQ management.",
+    "fr": "Chargement du formulaire de demande… Si le formulaire ne s’affiche pas, actualisez la page ou contactez l’administration de RAFIQ.",
+    "it": "Caricamento del modulo di richiesta… Se il modulo non appare, aggiorna la pagina o contatta la direzione RAFIQ.",
+    "de": "Antragsformular wird geladen … Wenn das Formular nicht angezeigt wird, aktualisieren Sie die Seite oder kontaktieren Sie die RAFIQ-Verwaltung.",
+    "es": "Cargando el formulario de solicitud… Si no aparece, actualice la página o contacte con la administración de RAFIQ."
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
