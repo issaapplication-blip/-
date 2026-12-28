@@ -5939,6 +5939,18 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+
+  // Shared CV service navigation label used by the home physiotherapy guide.
+  Object.assign(extraTranslations, {
+  "خدمات CV وCover Letters": {
+    "en": "CV and Cover Letter services",
+    "fr": "Services de CV et de lettre de motivation",
+    "it": "Servizi CV e lettera di presentazione",
+    "de": "Lebenslauf- und Anschreibendienste",
+    "es": "Servicios de CV y carta de presentación"
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
