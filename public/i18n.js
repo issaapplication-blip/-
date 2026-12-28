@@ -5661,6 +5661,284 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+
+  // Home physiotherapy education page copy in all supported locales.
+  Object.assign(extraTranslations, {
+  "العلاج الفيزيائي المنزلي: الأهمية والفوائد | RAFIQ": {
+    "en": "Home Physiotherapy: Importance and Benefits | RAFIQ",
+    "fr": "Physiothérapie à domicile : importance et bienfaits | RAFIQ",
+    "it": "Fisioterapia domiciliare: importanza e benefici | RAFIQ",
+    "de": "Physiotherapie zu Hause: Bedeutung und Vorteile | RAFIQ",
+    "es": "Fisioterapia a domicilio: importancia y beneficios | RAFIQ"
+  },
+  "العلاج الفيزيائي المنزلي: الأهمية والفوائد": {
+    "en": "Home physiotherapy: importance and benefits",
+    "fr": "Physiothérapie à domicile : importance et bienfaits",
+    "it": "Fisioterapia domiciliare: importanza e benefici",
+    "de": "Physiotherapie zu Hause: Bedeutung und Vorteile",
+    "es": "Fisioterapia a domicilio: importancia y beneficios"
+  },
+  "معلومات توعوية عن العلاج الفيزيائي المنزلي لكبار السن والمرضى وبعد العمليات الجراحية وفوائده ومتى يُنصح به.": {
+    "en": "Educational information about home physiotherapy for older adults, patients, and people recovering from surgery, including its benefits and when it may be recommended.",
+    "fr": "Informations éducatives sur la physiothérapie à domicile pour les personnes âgées, les patients et les personnes après une intervention chirurgicale, notamment ses bienfaits et les situations où elle peut être recommandée.",
+    "it": "Informazioni educative sulla fisioterapia domiciliare per anziani, pazienti e persone dopo un intervento chirurgico, inclusi i benefici e i casi in cui può essere consigliata.",
+    "de": "Informationen zur Physiotherapie zu Hause für ältere Menschen, Patienten und Personen nach Operationen, einschließlich möglicher Vorteile und Situationen, in denen sie empfohlen werden kann.",
+    "es": "Información educativa sobre fisioterapia a domicilio para personas mayores, pacientes y personas después de una cirugía, incluidos sus beneficios y cuándo puede recomendarse."
+  },
+  "ما هو العلاج الفيزيائي المنزلي؟": {
+    "en": "What is home physiotherapy?",
+    "fr": "Qu’est-ce que la physiothérapie à domicile ?",
+    "it": "Che cos’è la fisioterapia domiciliare?",
+    "de": "Was ist Physiotherapie zu Hause?",
+    "es": "¿Qué es la fisioterapia a domicilio?"
+  },
+  "هو تقييم وتأهيل حركي يقدمه اختصاصي علاج فيزيائي مؤهل داخل منزل المريض عندما تكون الزيارة المنزلية مناسبة. يضع الاختصاصي أهدافاً واقعية وبرنامجاً فردياً، ويتابع الاستجابة ويعدّل الخطة وفق تطور الحالة.": {
+    "en": "It is a movement assessment and rehabilitation service provided by a qualified physiotherapist in the patient’s home when a home visit is appropriate. The therapist sets realistic goals, creates an individualized programme, monitors the response, and adjusts the plan as the person’s condition changes.",
+    "fr": "Il s’agit d’une évaluation du mouvement et d’une rééducation assurées au domicile du patient par un physiothérapeute qualifié lorsque la visite à domicile est appropriée. Le thérapeute fixe des objectifs réalistes, établit un programme individualisé, suit la réponse et adapte le plan selon l’évolution de la situation.",
+    "it": "È una valutazione del movimento e un percorso riabilitativo svolto a domicilio da un fisioterapista qualificato quando la visita domiciliare è appropriata. Il terapista definisce obiettivi realistici, crea un programma individuale, monitora la risposta e modifica il piano in base all’evoluzione della condizione.",
+    "de": "Dabei handelt es sich um eine Bewegungsbeurteilung und Rehabilitation durch eine qualifizierte Physiotherapeutin oder einen qualifizierten Physiotherapeuten zu Hause, sofern ein Hausbesuch geeignet ist. Die Fachkraft legt realistische Ziele fest, erstellt ein individuelles Programm, beobachtet die Reaktion und passt den Plan an den Verlauf an.",
+    "es": "Es una evaluación del movimiento y un servicio de rehabilitación realizado en el domicilio por un fisioterapeuta cualificado cuando la visita a domicilio es adecuada. El profesional establece objetivos realistas, crea un programa individual, supervisa la respuesta y adapta el plan según evolucione la situación."
+  },
+  "لمن يُنصح به؟": {
+    "en": "Who may benefit from it?",
+    "fr": "À qui peut-elle être utile ?",
+    "it": "A chi può essere utile?",
+    "de": "Für wen kann sie sinnvoll sein?",
+    "es": "¿A quién puede beneficiar?"
+  },
+  "👵 كبار السن": {
+    "en": "👵 Older adults",
+    "fr": "👵 Personnes âgées",
+    "it": "👵 Anziani",
+    "de": "👵 Ältere Menschen",
+    "es": "👵 Personas mayores"
+  },
+  "لتحسين القوة والتوازن والمرونة والقدرة على المشي والقيام بالأنشطة اليومية، بحسب تقييم الحالة.": {
+    "en": "To work on strength, balance, flexibility, walking, and daily activities, according to the individual assessment.",
+    "fr": "Pour travailler la force, l’équilibre, la souplesse, la marche et les activités quotidiennes, selon l’évaluation individuelle.",
+    "it": "Per lavorare su forza, equilibrio, flessibilità, cammino e attività quotidiane, secondo la valutazione individuale.",
+    "de": "Zur Förderung von Kraft, Gleichgewicht, Beweglichkeit, Gehfähigkeit und Alltagsaktivitäten entsprechend der individuellen Beurteilung.",
+    "es": "Para trabajar la fuerza, el equilibrio, la flexibilidad, la marcha y las actividades diarias, según la evaluación individual."
+  },
+  "🛌 المرضى محدودو الحركة": {
+    "en": "🛌 Patients with limited mobility",
+    "fr": "🛌 Patients à mobilité réduite",
+    "it": "🛌 Pazienti con mobilità ridotta",
+    "de": "🛌 Menschen mit eingeschränkter Mobilität",
+    "es": "🛌 Pacientes con movilidad limitada"
+  },
+  "للمساعدة في التعامل مع ضعف العضلات والتيبس وصعوبة الانتقال من السرير إلى الكرسي أو الحركة داخل المنزل.": {
+    "en": "To help address muscle weakness, stiffness, difficulty moving from bed to chair, or moving around the home.",
+    "fr": "Pour aider à gérer la faiblesse musculaire, la raideur et les difficultés à passer du lit au fauteuil ou à se déplacer dans le logement.",
+    "it": "Per aiutare a gestire debolezza muscolare, rigidità e difficoltà nel passaggio dal letto alla sedia o negli spostamenti in casa.",
+    "de": "Zur Unterstützung bei Muskelschwäche, Steifheit und Schwierigkeiten beim Wechsel vom Bett zum Stuhl oder bei der Bewegung in der Wohnung.",
+    "es": "Para ayudar a abordar la debilidad muscular, la rigidez y las dificultades para pasar de la cama a la silla o moverse por casa."
+  },
+  "🏥 بعد العمليات الجراحية": {
+    "en": "🏥 After surgery",
+    "fr": "🏥 Après une intervention chirurgicale",
+    "it": "🏥 Dopo un intervento chirurgico",
+    "de": "🏥 Nach Operationen",
+    "es": "🏥 Después de una cirugía"
+  },
+  "للتأهيل التدريجي بعد بعض العمليات، مع الالتزام بتعليمات الجراح وقيود التحميل والحركة والتئام الأنسجة.": {
+    "en": "For gradual rehabilitation after certain procedures, while following the surgeon’s instructions and any restrictions on weight-bearing, movement, and tissue healing.",
+    "fr": "Pour une rééducation progressive après certaines interventions, dans le respect des consignes du chirurgien et des restrictions concernant l’appui, les mouvements et la cicatrisation des tissus.",
+    "it": "Per una riabilitazione graduale dopo alcuni interventi, rispettando le indicazioni del chirurgo e le eventuali limitazioni relative al carico, al movimento e alla guarigione dei tessuti.",
+    "de": "Zur schrittweisen Rehabilitation nach bestimmten Eingriffen unter Beachtung der Anweisungen des Chirurgen und etwaiger Einschränkungen hinsichtlich Belastung, Bewegung und Gewebeheilung.",
+    "es": "Para una rehabilitación gradual después de determinadas operaciones, siguiendo las indicaciones del cirujano y las restricciones de carga, movimiento y cicatrización de los tejidos."
+  },
+  "🧠 بعد الجلطات والحالات العصبية": {
+    "en": "🧠 After stroke and neurological conditions",
+    "fr": "🧠 Après un AVC et en cas de troubles neurologiques",
+    "it": "🧠 Dopo un ictus e in caso di condizioni neurologiche",
+    "de": "🧠 Nach Schlaganfällen und bei neurologischen Erkrankungen",
+    "es": "🧠 Después de un ictus y en afecciones neurológicas"
+  },
+  "لتدريب الحركة والتوازن والانتقال والمهارات الوظيفية ضمن خطة تأهيل مناسبة ومتعددة التخصصات.": {
+    "en": "To practise movement, balance, transfers, and functional skills within an appropriate multidisciplinary rehabilitation plan.",
+    "fr": "Pour travailler les mouvements, l’équilibre, les transferts et les capacités fonctionnelles dans le cadre d’un programme de rééducation adapté et pluridisciplinaire.",
+    "it": "Per esercitare movimento, equilibrio, trasferimenti e abilità funzionali nell’ambito di un piano riabilitativo appropriato e multidisciplinare.",
+    "de": "Zum Training von Bewegung, Gleichgewicht, Transfers und Alltagsfähigkeiten im Rahmen eines geeigneten, interdisziplinären Rehabilitationsplans.",
+    "es": "Para entrenar el movimiento, el equilibrio, las transferencias y las habilidades funcionales dentro de un plan de rehabilitación adecuado y multidisciplinar."
+  },
+  "🦴 الإصابات والكسور": {
+    "en": "🦴 Injuries and fractures",
+    "fr": "🦴 Blessures et fractures",
+    "it": "🦴 Lesioni e fratture",
+    "de": "🦴 Verletzungen und Knochenbrüche",
+    "es": "🦴 Lesiones y fracturas"
+  },
+  "لاستعادة الحركة والقوة تدريجياً بعد الإصابة أو إزالة التثبيت، وفق تعليمات الطبيب بشأن التحميل ومدى الحركة.": {
+    "en": "To gradually restore movement and strength after an injury or removal of immobilization, following the physician’s instructions on weight-bearing and range of motion.",
+    "fr": "Pour retrouver progressivement la mobilité et la force après une blessure ou le retrait d’une immobilisation, selon les consignes du médecin concernant l’appui et l’amplitude des mouvements.",
+    "it": "Per recuperare gradualmente movimento e forza dopo un infortunio o la rimozione dell’immobilizzazione, seguendo le indicazioni del medico sul carico e sull’ampiezza dei movimenti.",
+    "de": "Zur schrittweisen Wiederherstellung von Bewegung und Kraft nach einer Verletzung oder dem Ende einer Ruhigstellung, gemäß den ärztlichen Vorgaben zu Belastung und Bewegungsumfang.",
+    "es": "Para recuperar gradualmente el movimiento y la fuerza después de una lesión o de retirar una inmovilización, siguiendo las indicaciones médicas sobre carga y amplitud de movimiento."
+  },
+  "😣 بعض حالات الألم": {
+    "en": "😣 Some pain conditions",
+    "fr": "😣 Certaines douleurs",
+    "it": "😣 Alcune condizioni dolorose",
+    "de": "😣 Bestimmte Schmerzzustände",
+    "es": "😣 Algunos tipos de dolor"
+  },
+  "للتعامل مع بعض آلام الظهر والرقبة والمفاصل عبر التمارين والتثقيف الحركي بعد التقييم واستبعاد علامات الخطر.": {
+    "en": "To address some back, neck, and joint pain through exercise and movement education after assessment and exclusion of warning signs.",
+    "fr": "Pour prendre en charge certaines douleurs du dos, du cou et des articulations au moyen d’exercices et d’éducation au mouvement, après évaluation et exclusion des signes d’alerte.",
+    "it": "Per affrontare alcuni dolori alla schiena, al collo e alle articolazioni con esercizi ed educazione al movimento, dopo la valutazione e l’esclusione di segnali di allarme.",
+    "de": "Zur Behandlung bestimmter Rücken-, Nacken- und Gelenkschmerzen durch Übungen und Bewegungsschulung nach einer Untersuchung und dem Ausschluss von Warnzeichen.",
+    "es": "Para abordar algunos dolores de espalda, cuello y articulaciones mediante ejercicios y educación sobre el movimiento, después de una evaluación y de descartar señales de alarma."
+  },
+  "فوائد العلاج الفيزيائي المنزلي": {
+    "en": "Benefits of home physiotherapy",
+    "fr": "Bienfaits de la physiothérapie à domicile",
+    "it": "Benefici della fisioterapia domiciliare",
+    "de": "Vorteile der Physiotherapie zu Hause",
+    "es": "Beneficios de la fisioterapia a domicilio"
+  },
+  "تحسين الحركة والقدرة على أداء الأنشطة اليومية.": {
+    "en": "Improve mobility and the ability to perform daily activities.",
+    "fr": "Améliorer la mobilité et la capacité à réaliser les activités quotidiennes.",
+    "it": "Migliorare la mobilità e la capacità di svolgere le attività quotidiane.",
+    "de": "Beweglichkeit und die Fähigkeit zur Bewältigung alltäglicher Aktivitäten verbessern.",
+    "es": "Mejorar la movilidad y la capacidad para realizar actividades diarias."
+  },
+  "المساعدة على تخفيف الألم وتحسين القوة والمرونة بحسب الحالة.": {
+    "en": "Help reduce pain and improve strength and flexibility, depending on the condition.",
+    "fr": "Aider à réduire la douleur et à améliorer la force et la souplesse selon la situation.",
+    "it": "Aiutare a ridurre il dolore e migliorare forza e flessibilità in base alla condizione.",
+    "de": "Je nach Situation zur Schmerzlinderung sowie zur Verbesserung von Kraft und Beweglichkeit beitragen.",
+    "es": "Ayudar a reducir el dolor y mejorar la fuerza y la flexibilidad según la situación."
+  },
+  "تطوير التوازن والتدريب على المشي والانتقال وتقليل مخاطر السقوط عند ملاءمة البرنامج.": {
+    "en": "Develop balance, practise walking and transfers, and reduce fall risks when the programme is appropriate.",
+    "fr": "Développer l’équilibre, travailler la marche et les transferts et réduire le risque de chute lorsque le programme est adapté.",
+    "it": "Sviluppare l’equilibrio, esercitare il cammino e i trasferimenti e ridurre il rischio di cadute quando il programma è appropriato.",
+    "de": "Gleichgewicht fördern, Gehen und Transfers trainieren und bei geeignetem Programm das Sturzrisiko verringern.",
+    "es": "Desarrollar el equilibrio, practicar la marcha y las transferencias y reducir el riesgo de caídas cuando el programa sea adecuado."
+  },
+  "دعم التأهيل بعد العمليات الجراحية والإصابات وبعض الحالات العصبية.": {
+    "en": "Support rehabilitation after surgery, injuries, and certain neurological conditions.",
+    "fr": "Soutenir la rééducation après une intervention chirurgicale, une blessure et certaines affections neurologiques.",
+    "it": "Supportare la riabilitazione dopo interventi chirurgici, lesioni e alcune condizioni neurologiche.",
+    "de": "Rehabilitation nach Operationen, Verletzungen und bestimmten neurologischen Erkrankungen unterstützen.",
+    "es": "Apoyar la rehabilitación después de cirugías, lesiones y algunas afecciones neurológicas."
+  },
+  "تدريب المريض والعائلة على الحركة والنقل الآمنين.": {
+    "en": "Teach patients and family members safer movement and transfers.",
+    "fr": "Apprendre au patient et à sa famille à effectuer des mouvements et des transferts plus sûrs.",
+    "it": "Insegnare al paziente e alla famiglia movimenti e trasferimenti più sicuri.",
+    "de": "Patienten und Angehörige in sicheren Bewegungsabläufen und Transfers schulen.",
+    "es": "Enseñar al paciente y a la familia movimientos y transferencias más seguros."
+  },
+  "توفير الراحة وتقليل عناء التنقل لمن يصعب عليهم الوصول إلى مركز علاج.": {
+    "en": "Provide convenience and reduce travel burden for people who have difficulty reaching a treatment centre.",
+    "fr": "Apporter plus de confort et réduire les déplacements des personnes qui ont des difficultés à se rendre dans un centre de soins.",
+    "it": "Offrire comodità e ridurre gli spostamenti per chi ha difficoltà a raggiungere un centro di cura.",
+    "de": "Komfort bieten und den Reiseaufwand für Menschen verringern, die Schwierigkeiten haben, ein Behandlungszentrum zu erreichen.",
+    "es": "Ofrecer comodidad y reducir los desplazamientos a quienes tienen dificultades para llegar a un centro de tratamiento."
+  },
+  "قد يساعد التأهيل المناسب على الحد من بعض مضاعفات قلة الحركة، لكنه لا يمنع وحده قرح الضغط أو السقوط أو جميع المضاعفات، وقد تتطلب الوقاية خطة مشتركة تشمل التمريض والرعاية اليومية والتغذية وتجهيزات تخفيف الضغط.": {
+    "en": "Appropriate rehabilitation may help reduce some complications of limited mobility, but it does not by itself prevent pressure ulcers, falls, or every complication. Prevention may require a coordinated plan involving nursing, daily care, nutrition, and pressure-relief equipment.",
+    "fr": "Une rééducation adaptée peut aider à réduire certaines complications liées à la mobilité réduite, mais elle ne prévient pas à elle seule les escarres, les chutes ou toutes les complications. La prévention peut nécessiter un plan coordonné comprenant les soins infirmiers, les soins quotidiens, la nutrition et du matériel de réduction de la pression.",
+    "it": "Una riabilitazione adeguata può aiutare a ridurre alcune complicanze della mobilità limitata, ma da sola non previene le lesioni da pressione, le cadute o tutte le complicanze. La prevenzione può richiedere un piano coordinato che includa assistenza infermieristica, cura quotidiana, nutrizione e dispositivi per ridurre la pressione.",
+    "de": "Eine geeignete Rehabilitation kann einige Komplikationen eingeschränkter Mobilität verringern, verhindert jedoch allein weder Druckgeschwüre noch Stürze oder alle Komplikationen. Zur Vorbeugung kann ein abgestimmter Plan mit Pflege, täglicher Betreuung, Ernährung und druckentlastenden Hilfsmitteln erforderlich sein.",
+    "es": "Una rehabilitación adecuada puede ayudar a reducir algunas complicaciones de la movilidad limitada, pero por sí sola no previene las úlceras por presión, las caídas ni todas las complicaciones. La prevención puede requerir un plan coordinado que incluya enfermería, cuidados diarios, nutrición y equipos para aliviar la presión."
+  },
+  "متى يجب طلب تقييم اختصاصي؟": {
+    "en": "When should you seek a professional assessment?",
+    "fr": "Quand demander une évaluation professionnelle ?",
+    "it": "Quando richiedere una valutazione professionale?",
+    "de": "Wann sollte eine fachliche Beurteilung erfolgen?",
+    "es": "¿Cuándo debe solicitarse una evaluación profesional?"
+  },
+  "عند صعوبة المشي أو ضعف التوازن أو تكرر السقوط.": {
+    "en": "When walking is difficult, balance is poor, or falls occur repeatedly.",
+    "fr": "En cas de difficulté à marcher, de troubles de l’équilibre ou de chutes répétées.",
+    "it": "In caso di difficoltà nel camminare, scarso equilibrio o cadute ripetute.",
+    "de": "Bei Schwierigkeiten beim Gehen, Gleichgewichtsstörungen oder wiederholten Stürzen.",
+    "es": "Cuando hay dificultad para caminar, falta de equilibrio o caídas repetidas."
+  },
+  "بعد عملية جراحية عندما يسمح الطبيب ببدء التأهيل.": {
+    "en": "After surgery, when the physician allows rehabilitation to begin.",
+    "fr": "Après une intervention chirurgicale, lorsque le médecin autorise le début de la rééducation.",
+    "it": "Dopo un intervento chirurgico, quando il medico consente di iniziare la riabilitazione.",
+    "de": "Nach einer Operation, sobald der Arzt den Beginn der Rehabilitation erlaubt.",
+    "es": "Después de una cirugía, cuando el médico autorice iniciar la rehabilitación."
+  },
+  "بعد جلطة دماغية أو إصابة أو كسر، وفق الخطة الطبية.": {
+    "en": "After a stroke, injury, or fracture, according to the medical plan.",
+    "fr": "Après un AVC, une blessure ou une fracture, conformément au plan médical.",
+    "it": "Dopo un ictus, un infortunio o una frattura, secondo il piano medico.",
+    "de": "Nach einem Schlaganfall, einer Verletzung oder einem Knochenbruch gemäß dem medizinischen Plan.",
+    "es": "Después de un ictus, una lesión o una fractura, según el plan médico."
+  },
+  "عند تيبس المفاصل أو ضعف العضلات أو صعوبة أداء الأنشطة اليومية.": {
+    "en": "When joints are stiff, muscles are weak, or daily activities are difficult.",
+    "fr": "En cas de raideur articulaire, de faiblesse musculaire ou de difficulté à réaliser les activités quotidiennes.",
+    "it": "In caso di rigidità articolare, debolezza muscolare o difficoltà nelle attività quotidiane.",
+    "de": "Bei Gelenksteifigkeit, Muskelschwäche oder Schwierigkeiten bei alltäglichen Aktivitäten.",
+    "es": "Cuando hay rigidez articular, debilidad muscular o dificultad para realizar actividades diarias."
+  },
+  "عند الحاجة إلى برنامج تمارين منزلي آمن ومناسب لقدرة المريض.": {
+    "en": "When a safe home exercise programme suited to the patient’s ability is needed.",
+    "fr": "Lorsqu’un programme d’exercices à domicile sûr et adapté aux capacités du patient est nécessaire.",
+    "it": "Quando serve un programma di esercizi a domicilio sicuro e adeguato alle capacità del paziente.",
+    "de": "Wenn ein sicheres häusliches Übungsprogramm benötigt wird, das den Fähigkeiten des Patienten entspricht.",
+    "es": "Cuando se necesita un programa de ejercicios en casa seguro y adaptado a la capacidad del paciente."
+  },
+  "يجب إيقاف التمرين وطلب التقييم الطبي العاجل عند ألم الصدر أو ضيق النفس الشديد أو الإغماء أو الدوار الشديد أو ألم مفاجئ غير معتاد أو تدهور مفاجئ في الحالة. وفي الطوارئ اتصل بالإسعاف.": {
+    "en": "Stop exercising and seek urgent medical assessment for chest pain, severe shortness of breath, fainting, severe dizziness, sudden unusual pain, or sudden deterioration. In an emergency, call emergency services.",
+    "fr": "Arrêtez l’exercice et demandez une évaluation médicale urgente en cas de douleur thoracique, d’essoufflement important, de perte de connaissance, de vertiges sévères, de douleur soudaine inhabituelle ou d’aggravation soudaine. En cas d’urgence, appelez les secours.",
+    "it": "Interrompi l’esercizio e richiedi una valutazione medica urgente in caso di dolore toracico, grave difficoltà respiratoria, svenimento, vertigini intense, dolore improvviso insolito o peggioramento improvviso. In caso di emergenza, chiama i soccorsi.",
+    "de": "Beenden Sie die Übung und holen Sie umgehend medizinische Hilfe bei Brustschmerzen, starker Atemnot, Ohnmacht, starkem Schwindel, plötzlich auftretenden ungewöhnlichen Schmerzen oder einer plötzlichen Verschlechterung. Rufen Sie im Notfall den Rettungsdienst.",
+    "es": "Interrumpa el ejercicio y solicite una evaluación médica urgente ante dolor torácico, dificultad respiratoria intensa, desmayo, mareo intenso, dolor repentino inusual o empeoramiento repentino. En caso de emergencia, llame a los servicios de emergencia."
+  },
+  "يحدد اختصاصي العلاج الفيزيائي الخطة بعد التقييم، ويجب الالتزام بقيود الطبيب بعد العمليات أو في الحالات القلبية والعصبية المعقدة.": {
+    "en": "The physiotherapist determines the plan after assessment. Follow the physician’s restrictions after surgery and in complex cardiac or neurological conditions.",
+    "fr": "Le physiothérapeute détermine le programme après évaluation. Respectez les restrictions du médecin après une intervention ou en cas d’affections cardiaques ou neurologiques complexes.",
+    "it": "Il fisioterapista definisce il piano dopo la valutazione. Rispetta le limitazioni del medico dopo un intervento o in presenza di condizioni cardiache o neurologiche complesse.",
+    "de": "Die Physiotherapeutin oder der Physiotherapeut legt den Plan nach der Untersuchung fest. Beachten Sie ärztliche Einschränkungen nach Operationen sowie bei komplexen Herz- oder neurologischen Erkrankungen.",
+    "es": "El fisioterapeuta determina el plan tras la evaluación. Respete las restricciones médicas después de una cirugía o en afecciones cardíacas o neurológicas complejas."
+  },
+  "التواصل وطلب الخدمة": {
+    "en": "Contact and request the service",
+    "fr": "Contact et demande de service",
+    "it": "Contatti e richiesta del servizio",
+    "de": "Kontakt und Anfrage",
+    "es": "Contacto y solicitud del servicio"
+  },
+  "للاستفسار عن الخدمة، يمكنك إرسال رسالة إلى فريق RAFIQ عبر واتساب. ستُفتح محادثة برسالة جاهزة لتوضيح نوع الخدمة المطلوبة.": {
+    "en": "To ask about the service, you can message the RAFIQ team through WhatsApp. A conversation will open with a pre-filled message describing the service you are interested in.",
+    "fr": "Pour vous renseigner sur le service, vous pouvez envoyer un message à l’équipe RAFIQ via WhatsApp. Une conversation s’ouvrira avec un message prérempli précisant le service souhaité.",
+    "it": "Per chiedere informazioni sul servizio, puoi inviare un messaggio al team RAFIQ tramite WhatsApp. Si aprirà una conversazione con un messaggio precompilato che indica il servizio richiesto.",
+    "de": "Bei Fragen zum Angebot können Sie das RAFIQ-Team über WhatsApp kontaktieren. Es öffnet sich ein Chat mit einer vorausgefüllten Nachricht zur gewünschten Leistung.",
+    "es": "Para consultar sobre el servicio, puede enviar un mensaje al equipo de RAFIQ por WhatsApp. Se abrirá una conversación con un mensaje preparado que indica el servicio solicitado."
+  },
+  "اطلب الخدمة عبر واتساب": {
+    "en": "Ask about the service on WhatsApp",
+    "fr": "Demander le service via WhatsApp",
+    "it": "Richiedi il servizio tramite WhatsApp",
+    "de": "Leistung über WhatsApp anfragen",
+    "es": "Solicitar el servicio por WhatsApp"
+  },
+  "يفتح الزر محادثة واتساب خارج الموقع، وليس نموذج طلب إلكترونياً داخل المنصة. اتفق على تفاصيل الخدمة مباشرة مع الجهة المقدمة لها.": {
+    "en": "The button opens a WhatsApp conversation outside the website; it is not an online request form within the platform. Agree on service details directly with the provider.",
+    "fr": "Le bouton ouvre une conversation WhatsApp en dehors du site ; il ne s’agit pas d’un formulaire de demande en ligne sur la plateforme. Convenez directement des détails du service avec le prestataire.",
+    "it": "Il pulsante apre una conversazione WhatsApp al di fuori del sito; non è un modulo di richiesta online all’interno della piattaforma. Concorda direttamente i dettagli del servizio con il fornitore.",
+    "de": "Die Schaltfläche öffnet einen WhatsApp-Chat außerhalb der Website und ist kein Online-Antragsformular innerhalb der Plattform. Vereinbaren Sie die Einzelheiten direkt mit dem Anbieter.",
+    "es": "El botón abre una conversación de WhatsApp fuera del sitio; no es un formulario de solicitud en línea dentro de la plataforma. Acuerde los detalles directamente con el proveedor."
+  },
+  "المحتوى للتوعية ولا يغني عن استشارة الطبيب المختص.": {
+    "en": "This content is for information only and does not replace consultation with a qualified physician.",
+    "fr": "Ce contenu est fourni à titre informatif et ne remplace pas la consultation d’un médecin qualifié.",
+    "it": "Questo contenuto è solo informativo e non sostituisce il consulto con un medico qualificato.",
+    "de": "Dieser Inhalt dient ausschließlich der Information und ersetzt nicht die Beratung durch einen qualifizierten Arzt.",
+    "es": "Este contenido es informativo y no sustituye la consulta con un médico cualificado."
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }

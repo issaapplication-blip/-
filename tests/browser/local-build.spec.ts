@@ -529,8 +529,8 @@ test("built HTML pages use one current cache key for the shared language engine"
     const response = await request.get(ORIGIN + path);
     expect(response.status(), path).toBe(200);
     const html = await response.text();
-    expect(html, path).toContain('/i18n.js?v=15');
-    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11|12|13|14)\b/);
+    expect(html, path).toContain('/i18n.js?v=16');
+    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11|12|13|14|15)\b/);
   }
 });
 
@@ -701,5 +701,40 @@ test("about, services, FAQ, regions, and institution intake copy translate witho
       }));
       expect(after, item.path + " links/forms changed for " + code).toEqual(before);
     }
+  }
+});
+
+
+test("home physiotherapy education copy translates in all six languages without changing links", async ({ page }) => {
+  const item = {
+    path: "/home-physiotherapy.html",
+    source: "هو تقييم وتأهيل حركي يقدمه اختصاصي علاج فيزيائي مؤهل داخل منزل المريض عندما تكون الزيارة المنزلية مناسبة. يضع الاختصاصي أهدافاً واقعية وبرنامجاً فردياً، ويتابع الاستجابة ويعدّل الخطة وفق تطور الحالة.",
+    expected: {
+      en: "It is a movement assessment and rehabilitation service provided by a qualified physiotherapist in the patient’s home",
+      fr: "Il s’agit d’une évaluation du mouvement et d’une rééducation assurées au domicile du patient par un physiothérapeute qualifié",
+      it: "È una valutazione del movimento e un percorso riabilitativo svolto a domicilio da un fisioterapista qualificato",
+      de: "Dabei handelt es sich um eine Bewegungsbeurteilung und Rehabilitation durch eine qualifizierte Physiotherapeutin",
+      es: "Es una evaluación del movimiento y un servicio de rehabilitación realizado en el domicilio por un fisioterapeuta cualificado"
+    }
+  };
+  await page.goto(ORIGIN + item.path + "?lang=ar", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => (window as any).RAFIQ_I18N?.current === "ar");
+  const before = await page.evaluate(() => Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")));
+  await page.evaluate(source => {
+    const root = document.querySelector("main") || document.body;
+    const probe = document.createElement("p");
+    probe.id = "rafiq-i18n-translation-probe";
+    probe.textContent = source;
+    root.appendChild(probe);
+  }, item.source);
+  for (const code of ["en", "fr", "it", "de", "es"]) {
+    const translated = await page.evaluate(async ({ language }) => {
+      await (window as any).RAFIQ_I18N.setLanguage(language);
+      return document.querySelector("#rafiq-i18n-translation-probe")?.textContent;
+    }, { language: code });
+    await expect(page.locator("html")).toHaveAttribute("lang", code);
+    expect(translated).toContain(item.expected[code as keyof typeof item.expected]);
+    const after = await page.evaluate(() => Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")));
+    expect(after, "home physiotherapy links changed for " + code).toEqual(before);
   }
 });
