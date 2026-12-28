@@ -200,7 +200,7 @@ targets=[
     "join-physiotherapy.html",
     "join-medical-equipment.html",
 ]
-tag='<script src="/i18n.js?v=14" defer></script>'
+tag='<script src="/i18n.js?v=15" defer></script>'
 for name in targets:
     path=os.path.join(root,name)
     if not os.path.isfile(path):
@@ -245,7 +245,7 @@ for here, dirs, files in os.walk(root):
         path=os.path.join(here,name)
         with open(path,"r",encoding="utf-8") as f:
             html=f.read()
-        next_html=re.sub(r'(/i18n\.js\?v=)\d+',r'\g<1>14',html)
+        next_html=re.sub(r'(/i18n\.js\?v=)\d+',r'\g<1>15',html)
         if next_html!=html:
             with open(path,"w",encoding="utf-8",newline="") as f:
                 f.write(next_html)
@@ -255,7 +255,7 @@ PY
 
 
 for page in admin partner-portal join-laboratory join-radiology join-physiotherapy join-medical-equipment; do
-  grep -Fq '<script src="/i18n.js?v=14" defer></script>' "$OUT_DIR/$page.html" || { echo "missing shared i18n script: $page"; exit 1; }
+  grep -Fq '<script src="/i18n.js?v=15" defer></script>' "$OUT_DIR/$page.html" || { echo "missing shared i18n script: $page"; exit 1; }
 done
 for page in join-laboratory join-radiology join-physiotherapy join-medical-equipment; do
   grep -Fq 'class="rafig-join-brand"' "$OUT_DIR/$page.html" || { echo "missing standalone RAFIQ logo: $page"; exit 1; }
