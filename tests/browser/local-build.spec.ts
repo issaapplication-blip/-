@@ -568,7 +568,7 @@ test("medical specialty directory copy translates in all six languages without c
       fr: "Cette page est un annuaire informatif des laboratoires médicaux et des services d’analyses au Liban.",
       it: "Questa pagina è un elenco informativo di laboratori medici e servizi di analisi in Libano.",
       de: "Diese Seite ist ein Informationsverzeichnis medizinischer Labore und Untersuchungsdienste im Libanon.",
-      es: "Esta página es un directorio informativo de laboratorios médicos y servicios de análisis en el Líbano."
+      es: "Esta página ofrece un directorio informativo de laboratorios médicos y servicios de análisis y pruebas en Líbano."
     } },
     { path: "/radiology.html", source: "تقدم هذه الصفحة دليلاً تعريفياً بمراكز الأشعة والتصوير الطبي في لبنان، وتوضح أنواع خدمات التصوير التي يمكن أن تقدمها المراكز ومعلومات التواصل المنشورة. تختلف التجهيزات والخدمات من مركز إلى آخر؛ لذلك يجب تأكيد نوع التصوير والتوفر والسعر والتحضير مباشرة مع المركز وبحسب توجيه الطبيب.", expected: {
       en: "This page is an informational directory of radiology and medical imaging centres in Lebanon.",
