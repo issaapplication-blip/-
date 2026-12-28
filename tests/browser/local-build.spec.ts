@@ -529,8 +529,8 @@ test("built HTML pages use one current cache key for the shared language engine"
     const response = await request.get(ORIGIN + path);
     expect(response.status(), path).toBe(200);
     const html = await response.text();
-    expect(html, path).toContain('/i18n.js?v=14');
-    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11|12|13)\b/);
+    expect(html, path).toContain('/i18n.js?v=15');
+    expect(html, path).not.toMatch(/\/i18n\.js\?v=(?:6|7|8|9|11|12|13|14)\b/);
   }
 });
 
@@ -590,6 +590,88 @@ test("medical specialty directory copy translates in all six languages without c
       it: "Questa pagina è un elenco informativo di fornitori che vendono o noleggiano attrezzature e dispositivi medici in Libano,",
       de: "Diese Seite ist ein Informationsverzeichnis von Anbietern medizinischer Geräte und Hilfsmittel zum Kauf oder zur Miete im Libanon,",
       es: "Esta página ofrece un directorio informativo de proveedores que venden o alquilan equipos y dispositivos médicos en Líbano,"
+    } }
+  ];
+  for (const item of cases) {
+    await page.goto(ORIGIN + item.path + "?lang=ar", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => (window as any).RAFIQ_I18N?.current === "ar");
+    const before = await page.evaluate(() => ({
+      links: Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")),
+      forms: Array.from(document.querySelectorAll("form")).map(f => [f.getAttribute("action"), f.getAttribute("method")])
+    }));
+    await page.evaluate(source => {
+      const root = document.querySelector("main") || document.body;
+      const probe = document.createElement("p");
+      probe.id = "rafiq-i18n-translation-probe";
+      probe.textContent = source;
+      root.appendChild(probe);
+    }, item.source);
+    for (const code of ["en", "fr", "it", "de", "es"]) {
+      const translated = await page.evaluate(async ({ language }) => {
+        await (window as any).RAFIQ_I18N.setLanguage(language);
+        return document.querySelector("#rafiq-i18n-translation-probe")?.textContent;
+      }, { language: code });
+      await expect(page.locator("html")).toHaveAttribute("lang", code);
+      expect(translated).toContain(item.expected[code as keyof typeof item.expected]);
+      const after = await page.evaluate(() => ({
+        links: Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")),
+        forms: Array.from(document.querySelectorAll("form")).map(f => [f.getAttribute("action"), f.getAttribute("method")])
+      }));
+      expect(after, item.path + " links/forms changed for " + code).toEqual(before);
+    }
+  }
+});
+
+
+test("about, services, FAQ, regions, and institution intake copy translate without changing links or form actions", async ({ page }) => {
+  const cases = [
+    { path: "/about-rafiq.html", source: "منصة معلوماتية وإعلانية تساعد العائلات على الوصول إلى معلومات منظمة عن الجهات والخدمات الصحية في لبنان، وتساعد المؤسسات على عرض خدماتها بعد مراجعة بياناتها وفق سياسة RAFIQ.", expected: {
+      en: "RAFIQ is an information and advertising platform that helps families access organized information about healthcare providers and services in Lebanon.",
+      fr: "RAFIQ est une plateforme d’information et de publicité qui aide les familles à accéder à des informations organisées sur les prestataires et services de santé au Liban.",
+      it: "RAFIQ è una piattaforma informativa e pubblicitaria che aiuta le famiglie ad accedere a informazioni organizzate sui fornitori e servizi sanitari in Libano.",
+      de: "RAFIQ ist eine Informations- und Werbeplattform, die Familien den Zugang zu geordneten Informationen über Gesundheitsanbieter und -leistungen im Libanon erleichtert.",
+      es: "RAFIQ es una plataforma informativa y publicitaria que ayuda a las familias a acceder a información organizada sobre proveedores y servicios sanitarios en el Líbano."
+    } },
+    { path: "/services.html", source: "أصبحت لكل فئة صفحة تعريفية وإعلانية مستقلة مرتبطة مباشرة بأزرار هذا الدليل والصفحة الرئيسية. أما قوائم المختبرات ومراكز الأشعة والعلاج الفيزيائي وموردي المعدات، فتُضاف بعد استلام بيانات الجهات والتحقق منها وموافقة الإدارة؛ لذلك لا نعرض حالياً أسماء أو أسعاراً غير معتمدة. لا يستقبل الموقع طلبات رعاية منزلية أو انتساب أو حجوزات.", expected: {
+      en: "Each category now has its own informational and advertising page, linked directly from this directory and the homepage.",
+      fr: "Chaque catégorie dispose désormais de sa propre page d’information et de publicité, directement liée depuis cet annuaire et la page d’accueil.",
+      it: "Ogni categoria dispone ora di una propria pagina informativa e pubblicitaria, collegata direttamente da questo elenco e dalla homepage.",
+      de: "Jede Kategorie verfügt nun über eine eigene Informations- und Werbeseite, die direkt mit diesem Verzeichnis und der Startseite verknüpft ist.",
+      es: "Cada categoría cuenta ahora con una página informativa y publicitaria propia, enlazada directamente desde este directorio y la página de inicio."
+    } },
+    { path: "/faq.html", source: "تغطية جميع الأراضي اللبنانية.", expected: {
+      en: "Coverage throughout Lebanon.", fr: "Couverture sur tout le territoire libanais.", it: "Copertura su tutto il territorio libanese.", de: "Abdeckung im gesamten Libanon.", es: "Cobertura en todo el territorio libanés."
+    } },
+    { path: "/regions.html", source: "تصفح المراكز الطبية بحسب المنطقة:", expected: {
+      en: "Browse medical centres by area:", fr: "Parcourir les centres médicaux par région :", it: "Esplora i centri medici per zona:", de: "Medizinische Zentren nach Region durchsuchen:", es: "Explorar centros médicos por zona:"
+    } },
+    { path: "/join-laboratory.html", source: "النموذج مخصص للمختبرات الطبية الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.", expected: {
+      en: "This form is for medical laboratories that wish to request a listing and have their details reviewed by RAFIQ management.",
+      fr: "Ce formulaire est destiné aux laboratoires médicaux souhaitant demander leur inscription et faire examiner leurs informations par l’administration de RAFIQ.",
+      it: "Questo modulo è destinato ai laboratori medici che desiderano richiedere l’inserimento e la verifica dei propri dati da parte della direzione RAFIQ.",
+      de: "Dieses Formular richtet sich an medizinische Labore, die einen Eintrag beantragen und ihre Angaben von der RAFIQ-Verwaltung prüfen lassen möchten.",
+      es: "Este formulario está destinado a laboratorios médicos que desean solicitar su inclusión y que la administración de RAFIQ revise sus datos."
+    } },
+    { path: "/join-radiology.html", source: "النموذج مخصص لمراكز الأشعة والتصوير الطبي الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.", expected: {
+      en: "This form is for radiology and medical imaging centres that wish to request a listing and have their details reviewed by RAFIQ management.",
+      fr: "Ce formulaire est destiné aux centres de radiologie et d’imagerie médicale souhaitant demander leur inscription et faire examiner leurs informations par l’administration de RAFIQ.",
+      it: "Questo modulo è destinato ai centri di radiologia e diagnostica per immagini che desiderano richiedere l’inserimento e la verifica dei propri dati da parte della direzione RAFIQ.",
+      de: "Dieses Formular richtet sich an Radiologie- und Bildgebungszentren, die einen Eintrag beantragen und ihre Angaben von der RAFIQ-Verwaltung prüfen lassen möchten.",
+      es: "Este formulario está destinado a centros de radiología e imagen médica que desean solicitar su inclusión y que la administración de RAFIQ revise sus datos."
+    } },
+    { path: "/join-physiotherapy.html", source: "النموذج مخصص لمراكز العلاج الفيزيائي والتأهيل الراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.", expected: {
+      en: "This form is for physiotherapy and rehabilitation centres that wish to request a listing and have their details reviewed by RAFIQ management.",
+      fr: "Ce formulaire est destiné aux centres de physiothérapie et de rééducation souhaitant demander leur inscription et faire examiner leurs informations par l’administration de RAFIQ.",
+      it: "Questo modulo è destinato ai centri di fisioterapia e riabilitazione che desiderano richiedere l’inserimento e la verifica dei propri dati da parte della direzione RAFIQ.",
+      de: "Dieses Formular richtet sich an Physiotherapie- und Rehabilitationszentren, die einen Eintrag beantragen und ihre Angaben von der RAFIQ-Verwaltung prüfen lassen möchten.",
+      es: "Este formulario está destinado a centros de fisioterapia y rehabilitación que desean solicitar su inclusión y que la administración de RAFIQ revise sus datos."
+    } },
+    { path: "/join-medical-equipment.html", source: "النموذج مخصص للمؤسسات العاملة في بيع وتأجير المعدات الطبية والراغبة في تقديم طلب إدراج ومراجعة بياناتها لدى إدارة RAFIQ.", expected: {
+      en: "This form is for organizations selling or renting medical equipment that wish to request a listing and have their details reviewed by RAFIQ management.",
+      fr: "Ce formulaire est destiné aux organismes qui vendent ou louent du matériel médical et souhaitent demander leur inscription et faire examiner leurs informations par l’administration de RAFIQ.",
+      it: "Questo modulo è destinato alle organizzazioni che vendono o noleggiano attrezzature mediche e desiderano richiedere l’inserimento e la verifica dei propri dati da parte della direzione RAFIQ.",
+      de: "Dieses Formular richtet sich an Unternehmen, die medizinische Geräte verkaufen oder vermieten und einen Eintrag sowie die Prüfung ihrer Angaben durch die RAFIQ-Verwaltung beantragen möchten.",
+      es: "Este formulario está destinado a organizaciones que venden o alquilan equipos médicos y desean solicitar su inclusión y que la administración de RAFIQ revise sus datos."
     } }
   ];
   for (const item of cases) {

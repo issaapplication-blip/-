@@ -162,7 +162,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js?v=131", { scope: "/", updateViaCache: "none" })
+      navigator.serviceWorker.register("/sw.js?v=132", { scope: "/", updateViaCache: "none" })
         .then(function (registration) {
           log("service worker registered", registration.scope);
           if (registration && registration.update) registration.update().catch(function () {});
