@@ -4,7 +4,7 @@
     "start": "NODE_ENV=production bun src/index.ts"
   },
   "dependencies": {
-    "elysia": "^1.4.27",
+    "elysia": "^1.4.29",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
