@@ -4482,6 +4482,662 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+
+  // Public specialty directory copy: reviewed translations for all six locales.
+  Object.assign(extraTranslations, {
+  "المختبرات الطبية | RAFIQ رفيق": {
+    "en": "Medical Laboratories | RAFIQ",
+    "fr": "Laboratoires médicaux | RAFIQ",
+    "it": "Laboratori medici | RAFIQ",
+    "de": "Medizinische Labore | RAFIQ",
+    "es": "Laboratorios médicos | RAFIQ"
+  },
+  "تقدم هذه الصفحة دليلاً تعريفياً بالمختبرات الطبية وخدمات التحاليل والفحوصات في لبنان. يمكن للزائر مراجعة المعلومات المنشورة عن كل مختبر ووسائل التواصل الرسمية، ثم التأكد مباشرة من المختبر والطبيب من نوع الفحص ومتطلبات التحضير والسعر والتوفر.": {
+    "en": "This page is an informational directory of medical laboratories and testing services in Lebanon. Visitors can review each laboratory’s published details and official contact information, then confirm the test, preparation requirements, price, and availability directly with the laboratory and their physician.",
+    "fr": "Cette page est un annuaire informatif des laboratoires médicaux et des services d’analyses au Liban. Les visiteurs peuvent consulter les informations publiées et les coordonnées officielles de chaque laboratoire, puis confirmer directement avec le laboratoire et leur médecin le type d’examen, la préparation, le prix et la disponibilité.",
+    "it": "Questa pagina è un elenco informativo di laboratori medici e servizi di analisi in Libano. I visitatori possono consultare i dati pubblicati e i contatti ufficiali di ciascun laboratorio, quindi confermare direttamente con il laboratorio e il medico il tipo di esame, la preparazione, il prezzo e la disponibilità.",
+    "de": "Diese Seite ist ein Informationsverzeichnis medizinischer Labore und Untersuchungsdienste im Libanon. Besucher können die veröffentlichten Angaben und offiziellen Kontaktdaten prüfen und anschließend Art der Untersuchung, Vorbereitung, Preis und Verfügbarkeit direkt mit dem Labor und ihrem Arzt bestätigen.",
+    "es": "Esta página es un directorio informativo de laboratorios médicos y servicios de análisis en el Líbano. Los visitantes pueden consultar los datos publicados y los contactos oficiales de cada laboratorio y confirmar directamente con el laboratorio y su médico el tipo de prueba, la preparación, el precio y la disponibilidad."
+  },
+  "استكشف معلومات الفئة": {
+    "en": "Explore category information",
+    "fr": "Consulter les informations de la catégorie",
+    "it": "Esplora le informazioni della categoria",
+    "de": "Kategorieinformationen ansehen",
+    "es": "Explorar información de la categoría"
+  },
+  "تواصل مع إدارة RAFIQ": {
+    "en": "Contact RAFIQ management",
+    "fr": "Contacter l’administration de RAFIQ",
+    "it": "Contatta la direzione RAFIQ",
+    "de": "RAFIQ-Verwaltung kontaktieren",
+    "es": "Contactar con la administración de RAFIQ"
+  },
+  "الخدمات والمعلومات التي تشملها هذه الفئة": {
+    "en": "Services and information in this category",
+    "fr": "Services et informations de cette catégorie",
+    "it": "Servizi e informazioni di questa categoria",
+    "de": "Leistungen und Informationen in dieser Kategorie",
+    "es": "Servicios e información de esta categoría"
+  },
+  "الفحوصات والخدمات التي يمكن التعريف بها": {
+    "en": "Tests and services that may be listed",
+    "fr": "Examens et services pouvant être présentés",
+    "it": "Esami e servizi che possono essere presentati",
+    "de": "Untersuchungen und Leistungen, die vorgestellt werden können",
+    "es": "Pruebas y servicios que pueden incluirse"
+  },
+  "تحاليل الدم والعدّ الدموي": {
+    "en": "Blood tests and complete blood counts",
+    "fr": "Analyses sanguines et numérations formule sanguine",
+    "it": "Esami del sangue ed emocromo",
+    "de": "Bluttests und Blutbild",
+    "es": "Análisis de sangre y hemogramas"
+  },
+  "التحاليل الكيميائية والهرمونية": {
+    "en": "Biochemistry and hormone tests",
+    "fr": "Analyses biochimiques et hormonales",
+    "it": "Analisi biochimiche e ormonali",
+    "de": "Klinisch-chemische und Hormonuntersuchungen",
+    "es": "Análisis bioquímicos y hormonales"
+  },
+  "فحوصات الفيتامينات والمعادن": {
+    "en": "Vitamin and mineral tests",
+    "fr": "Dosages des vitamines et minéraux",
+    "it": "Esami di vitamine e minerali",
+    "de": "Vitamin- und Mineralstofftests",
+    "es": "Pruebas de vitaminas y minerales"
+  },
+  "الفحوصات الوقائية وفحوصات المتابعة": {
+    "en": "Preventive and follow-up tests",
+    "fr": "Examens préventifs et de suivi",
+    "it": "Esami preventivi e di controllo",
+    "de": "Vorsorge- und Verlaufskontrollen",
+    "es": "Pruebas preventivas y de seguimiento"
+  },
+  "الفحوصات المتخصصة بحسب خدمات كل مختبر": {
+    "en": "Specialized tests offered by each laboratory",
+    "fr": "Examens spécialisés selon les services de chaque laboratoire",
+    "it": "Esami specialistici secondo i servizi di ciascun laboratorio",
+    "de": "Spezialuntersuchungen je nach Angebot des Labors",
+    "es": "Pruebas especializadas según los servicios de cada laboratorio"
+  },
+  "ماذا تتضمن بطاقة المختبر؟": {
+    "en": "What does a laboratory listing include?",
+    "fr": "Que contient la fiche du laboratoire ?",
+    "it": "Cosa include la scheda del laboratorio?",
+    "de": "Welche Angaben enthält der Laboreintrag?",
+    "es": "¿Qué incluye la ficha del laboratorio?"
+  },
+  "اسم المختبر وموقعه والمنطقة": {
+    "en": "Laboratory name, location, and area",
+    "fr": "Nom du laboratoire, emplacement et région",
+    "it": "Nome, posizione e zona del laboratorio",
+    "de": "Name, Standort und Gebiet des Labors",
+    "es": "Nombre, ubicación y zona del laboratorio"
+  },
+  "أرقام التواصل وساعات العمل بعد التحقق": {
+    "en": "Verified contact numbers and opening hours",
+    "fr": "Coordonnées et horaires d’ouverture après vérification",
+    "it": "Contatti e orari di apertura dopo la verifica",
+    "de": "Geprüfte Kontaktdaten und Öffnungszeiten",
+    "es": "Contactos y horarios verificados"
+  },
+  "قائمة الخدمات والفحوصات التي يقدمها المختبر": {
+    "en": "List of services and tests offered by the laboratory",
+    "fr": "Liste des services et examens proposés par le laboratoire",
+    "it": "Elenco dei servizi e degli esami offerti dal laboratorio",
+    "de": "Liste der angebotenen Leistungen und Untersuchungen",
+    "es": "Lista de servicios y pruebas que ofrece el laboratorio"
+  },
+  "العروض أو الحسومات المعتمدة وتاريخ صلاحيتها": {
+    "en": "Approved offers or discounts and their validity dates",
+    "fr": "Offres ou réductions approuvées et dates de validité",
+    "it": "Offerte o sconti approvati e relative date di validità",
+    "de": "Genehmigte Angebote oder Rabatte und deren Gültigkeitsdaten",
+    "es": "Ofertas o descuentos aprobados y sus fechas de validez"
+  },
+  "الإعلانات المعتمدة ودليل الجهات": {
+    "en": "Approved advertisements and provider directory",
+    "fr": "Annonces approuvées et annuaire des prestataires",
+    "it": "Annunci approvati ed elenco dei fornitori",
+    "de": "Genehmigte Anzeigen und Anbieterverzeichnis",
+    "es": "Anuncios aprobados y directorio de proveedores"
+  },
+  "تظهر هنا الإعلانات الخاصة بهذا الاختصاص فقط، بعد مراجعة الإدارة واعتمادها. لا تُعرض الإعلانات غير المعتمدة أو المنتهية.": {
+    "en": "Only advertisements for this specialty appear here after management review and approval. Unapproved or expired advertisements are not displayed.",
+    "fr": "Seules les annonces relatives à cette spécialité sont affichées ici après examen et approbation de l’administration. Les annonces non approuvées ou expirées ne sont pas affichées.",
+    "it": "Qui vengono mostrati solo gli annunci relativi a questa specialità, dopo la verifica e l’approvazione della direzione. Gli annunci non approvati o scaduti non vengono visualizzati.",
+    "de": "Hier erscheinen nur Anzeigen zu diesem Fachgebiet, nachdem sie von der Verwaltung geprüft und genehmigt wurden. Nicht genehmigte oder abgelaufene Anzeigen werden nicht angezeigt.",
+    "es": "Aquí solo aparecen anuncios de esta especialidad tras la revisión y aprobación de la administración. No se muestran anuncios no aprobados o caducados."
+  },
+  "تُعرض بيانات الإعلان ووسائل التواصل والصورة وفترة النشر وفق ما اعتمدته إدارة RAFIQ.": {
+    "en": "Advertisement details, contact information, image, and publication period are displayed as approved by RAFIQ management.",
+    "fr": "Les détails de l’annonce, les coordonnées, l’image et la période de publication sont affichés conformément à l’approbation de l’administration de RAFIQ.",
+    "it": "I dettagli dell’annuncio, i contatti, l’immagine e il periodo di pubblicazione vengono mostrati secondo quanto approvato dalla direzione RAFIQ.",
+    "de": "Anzeigendetails, Kontaktdaten, Bild und Veröffentlichungszeitraum werden gemäß der Freigabe durch die RAFIQ-Verwaltung angezeigt.",
+    "es": "Los detalles del anuncio, los datos de contacto, la imagen y el periodo de publicación se muestran según lo aprobado por la administración de RAFIQ."
+  },
+  "تنويه مهم": {
+    "en": "Important notice",
+    "fr": "Avis important",
+    "it": "Avviso importante",
+    "de": "Wichtiger Hinweis",
+    "es": "Aviso importante"
+  },
+  "لا تعرض هذه الصفحة نتائج فحوصات أو تشخّص الحالات. اختيار الفحوصات وتفسير النتائج يكونان بالتنسيق مع الطبيب أو المختص. لا تُنشر أسماء المختبرات أو الأسعار أو العروض قبل مراجعة الإدارة واعتمادها.": {
+    "en": "This page does not display test results or diagnose medical conditions. Test selection and result interpretation must be handled with a physician or qualified professional. Laboratory names, prices, and offers are not published before management review and approval.",
+    "fr": "Cette page n’affiche pas de résultats d’analyses et ne pose aucun diagnostic. Le choix des examens et l’interprétation des résultats doivent être effectués avec un médecin ou un professionnel qualifié. Les noms des laboratoires, les prix et les offres ne sont publiés qu’après examen et approbation de l’administration.",
+    "it": "Questa pagina non mostra risultati di analisi né formula diagnosi. La scelta degli esami e l’interpretazione dei risultati devono avvenire con un medico o un professionista qualificato. Nomi dei laboratori, prezzi e offerte vengono pubblicati solo dopo la verifica e l’approvazione della direzione.",
+    "de": "Diese Seite zeigt keine Untersuchungsergebnisse an und stellt keine Diagnosen. Die Auswahl von Untersuchungen und die Interpretation von Ergebnissen müssen mit einem Arzt oder einer qualifizierten Fachkraft erfolgen. Labornamen, Preise und Angebote werden erst nach Prüfung und Freigabe durch die Verwaltung veröffentlicht.",
+    "es": "Esta página no muestra resultados de pruebas ni diagnostica enfermedades. La selección de pruebas y la interpretación de los resultados deben realizarse con un médico o profesional cualificado. Los nombres de laboratorios, precios y ofertas solo se publican tras la revisión y aprobación de la administración."
+  },
+  "أسئلة شائعة عن دليل المختبرات الطبية": {
+    "en": "Frequently asked questions about the medical laboratory directory",
+    "fr": "Questions fréquentes sur l’annuaire des laboratoires médicaux",
+    "it": "Domande frequenti sull’elenco dei laboratori medici",
+    "de": "Häufig gestellte Fragen zum Verzeichnis medizinischer Labore",
+    "es": "Preguntas frecuentes sobre el directorio de laboratorios médicos"
+  },
+  "هل تعرض الصفحة نتائج التحاليل أو تفسرها؟": {
+    "en": "Does this page display or interpret laboratory results?",
+    "fr": "Cette page affiche-t-elle ou interprète-t-elle les résultats d’analyses ?",
+    "it": "Questa pagina mostra o interpreta i risultati delle analisi?",
+    "de": "Zeigt oder interpretiert diese Seite Laborergebnisse?",
+    "es": "¿Esta página muestra o interpreta resultados de análisis?"
+  },
+  "لا. RAFIQ لا يستقبل نتائج الفحوصات ولا يشخّص الحالات ولا يفسر النتائج. يرجى مراجعة الطبيب أو المختص المسؤول عن الرعاية.": {
+    "en": "No. RAFIQ does not receive test results, diagnose conditions, or interpret results. Please consult the physician or professional responsible for care.",
+    "fr": "Non. RAFIQ ne reçoit pas de résultats d’examens, ne pose pas de diagnostic et n’interprète pas les résultats. Veuillez consulter le médecin ou le professionnel responsable des soins.",
+    "it": "No. RAFIQ non riceve risultati di esami, non formula diagnosi e non interpreta i risultati. Rivolgiti al medico o al professionista responsabile dell’assistenza.",
+    "de": "Nein. RAFIQ erhält keine Untersuchungsergebnisse, stellt keine Diagnosen und interpretiert keine Ergebnisse. Bitte wenden Sie sich an den behandelnden Arzt oder die zuständige Fachkraft.",
+    "es": "No. RAFIQ no recibe resultados de pruebas, no diagnostica enfermedades ni interpreta resultados. Consulte al médico o profesional responsable de la atención."
+  },
+  "هل كل المختبرات الظاهرة معتمدة من RAFIQ؟": {
+    "en": "Are all listed laboratories approved by RAFIQ?",
+    "fr": "Tous les laboratoires affichés sont-ils agréés par RAFIQ ?",
+    "it": "Tutti i laboratori elencati sono approvati da RAFIQ?",
+    "de": "Sind alle aufgeführten Labore von RAFIQ freigegeben?",
+    "es": "¿Todos los laboratorios publicados están aprobados por RAFIQ?"
+  },
+  "لا تعني المعلومات التعريفية اعتماد المختبر. تُنشر صفة الاعتماد والإعلانات بعد استكمال مراجعة الإدارة والتحقق والتعاقد المطلوب.": {
+    "en": "Informational listings do not mean a laboratory is approved. Approval status and advertisements are published only after management review, verification, and any required agreement are complete.",
+    "fr": "Une fiche informative ne signifie pas que le laboratoire est agréé. Le statut d’agrément et les annonces ne sont publiés qu’après examen, vérification et conclusion des accords nécessaires.",
+    "it": "La presenza nell’elenco informativo non significa che il laboratorio sia approvato. Lo stato di approvazione e gli annunci vengono pubblicati solo dopo la verifica della direzione e il completamento degli accordi richiesti.",
+    "de": "Ein Informationseintrag bedeutet nicht, dass ein Labor freigegeben ist. Der Freigabestatus und Anzeigen werden erst nach Prüfung, Verifizierung und Abschluss erforderlicher Vereinbarungen veröffentlicht.",
+    "es": "La inclusión informativa no significa que un laboratorio esté aprobado. El estado de aprobación y los anuncios se publican solo después de completar la revisión, verificación y los acuerdos necesarios."
+  },
+  "كيف أتأكد من سعر الفحص أو موعده؟": {
+    "en": "How can I confirm a test price or appointment?",
+    "fr": "Comment confirmer le prix d’un examen ou un rendez-vous ?",
+    "it": "Come posso confermare il prezzo di un esame o un appuntamento?",
+    "de": "Wie kann ich den Preis einer Untersuchung oder einen Termin bestätigen?",
+    "es": "¿Cómo puedo confirmar el precio de una prueba o una cita?"
+  },
+  "تواصل مباشرة مع المختبر لتأكيد السعر والتوفر وساعات العمل ومتطلبات التحضير قبل التوجه إليه.": {
+    "en": "Contact the laboratory directly to confirm the price, availability, opening hours, and preparation requirements before visiting.",
+    "fr": "Contactez directement le laboratoire pour confirmer le prix, la disponibilité, les horaires et les consignes de préparation avant de vous déplacer.",
+    "it": "Contatta direttamente il laboratorio per confermare prezzo, disponibilità, orari e istruzioni di preparazione prima di recarti sul posto.",
+    "de": "Wenden Sie sich direkt an das Labor, um Preis, Verfügbarkeit, Öffnungszeiten und Vorbereitungsanforderungen vor Ihrem Besuch zu bestätigen.",
+    "es": "Póngase en contacto directamente con el laboratorio para confirmar el precio, la disponibilidad, el horario y los requisitos de preparación antes de acudir."
+  },
+  "هل يحدد RAFIQ الفحوصات التي أحتاج إليها؟": {
+    "en": "Does RAFIQ decide which tests I need?",
+    "fr": "RAFIQ détermine-t-il les examens dont j’ai besoin ?",
+    "it": "RAFIQ decide quali esami devo fare?",
+    "de": "Legt RAFIQ fest, welche Untersuchungen ich benötige?",
+    "es": "¿RAFIQ determina qué pruebas necesito?"
+  },
+  "لا. يحدد الطبيب أو المختص الفحوصات المناسبة بحسب الحالة؛ الصفحة مخصصة للمعلومات والتعريف بالمؤسسات فقط.": {
+    "en": "No. A physician or qualified professional determines which tests are appropriate for the individual case. This page is for information about institutions only.",
+    "fr": "Non. Le médecin ou le professionnel qualifié détermine les examens adaptés à chaque situation ; cette page fournit uniquement des informations sur les établissements.",
+    "it": "No. Il medico o il professionista qualificato stabilisce gli esami appropriati in base al caso; questa pagina fornisce solo informazioni sugli enti.",
+    "de": "Nein. Ein Arzt oder eine qualifizierte Fachkraft legt die geeigneten Untersuchungen fest. Diese Seite dient ausschließlich der Information über Einrichtungen.",
+    "es": "No. El médico o profesional cualificado determina las pruebas adecuadas según cada caso. Esta página ofrece únicamente información sobre las instituciones."
+  },
+  "© RAFIQ | رفيق · المعلومات والإعلانات تخضع لمراجعة الإدارة": {
+    "en": "© RAFIQ | Rafiq · Information and advertisements are subject to management review",
+    "fr": "© RAFIQ | Rafiq · Les informations et annonces sont soumises à l’examen de l’administration",
+    "it": "© RAFIQ | Rafiq · Informazioni e annunci sono soggetti alla verifica della direzione",
+    "de": "© RAFIQ | Rafiq · Informationen und Anzeigen unterliegen der Prüfung durch die Verwaltung",
+    "es": "© RAFIQ | Rafiq · La información y los anuncios están sujetos a revisión administrativa"
+  },
+  "مراكز الأشعة والتصوير الطبي | RAFIQ رفيق": {
+    "en": "Radiology and Medical Imaging Centres | RAFIQ",
+    "fr": "Centres de radiologie et d’imagerie médicale | RAFIQ",
+    "it": "Centri di radiologia e diagnostica per immagini | RAFIQ",
+    "de": "Radiologie- und medizinische Bildgebungszentren | RAFIQ",
+    "es": "Centros de radiología e imagen médica | RAFIQ"
+  },
+  "تقدم هذه الصفحة دليلاً تعريفياً بمراكز الأشعة والتصوير الطبي في لبنان، وتوضح أنواع خدمات التصوير التي يمكن أن تقدمها المراكز ومعلومات التواصل المنشورة. تختلف التجهيزات والخدمات من مركز إلى آخر؛ لذلك يجب تأكيد نوع التصوير والتوفر والسعر والتحضير مباشرة مع المركز وبحسب توجيه الطبيب.": {
+    "en": "This page is an informational directory of radiology and medical imaging centres in Lebanon. It describes imaging services that centres may offer and their published contact details. Equipment and services vary, so confirm the imaging type, availability, price, and preparation directly with the centre and according to your physician’s instructions.",
+    "fr": "Cette page est un annuaire informatif des centres de radiologie et d’imagerie médicale au Liban. Elle présente les services d’imagerie susceptibles d’être proposés et les coordonnées publiées. Les équipements et services varient ; confirmez directement auprès du centre le type d’examen, la disponibilité, le prix et la préparation, selon les indications de votre médecin.",
+    "it": "Questa pagina è un elenco informativo dei centri di radiologia e diagnostica per immagini in Libano. Descrive i servizi di imaging che i centri possono offrire e i contatti pubblicati. Attrezzature e servizi variano: conferma direttamente con il centro il tipo di esame, la disponibilità, il prezzo e la preparazione secondo le indicazioni del medico.",
+    "de": "Diese Seite ist ein Informationsverzeichnis für Radiologie- und Bildgebungszentren im Libanon. Sie beschreibt mögliche Bildgebungsleistungen und veröffentlichte Kontaktdaten. Ausstattung und Leistungen unterscheiden sich; bestätigen Sie Art der Untersuchung, Verfügbarkeit, Preis und Vorbereitung direkt beim Zentrum und gemäß ärztlicher Anweisung.",
+    "es": "Esta página es un directorio informativo de centros de radiología e imagen médica en el Líbano. Describe los servicios de imagen que pueden ofrecer los centros y sus datos de contacto publicados. El equipamiento y los servicios varían; confirme directamente con el centro el tipo de estudio, la disponibilidad, el precio y la preparación según las indicaciones de su médico."
+  },
+  "مجالات التصوير التي يمكن إدراجها": {
+    "en": "Imaging services that may be listed",
+    "fr": "Services d’imagerie pouvant être répertoriés",
+    "it": "Servizi di diagnostica per immagini che possono essere elencati",
+    "de": "Bildgebungsverfahren, die aufgeführt werden können",
+    "es": "Servicios de imagen que pueden incluirse"
+  },
+  "الأشعة السينية (X-ray)": {
+    "en": "X-ray imaging",
+    "fr": "Radiographie (rayons X)",
+    "it": "Radiografia (raggi X)",
+    "de": "Röntgen (X-ray)",
+    "es": "Radiografía (rayos X)"
+  },
+  "التصوير بالموجات فوق الصوتية (Ultrasound / Echo)": {
+    "en": "Ultrasound / Echo imaging",
+    "fr": "Échographie",
+    "it": "Ecografia",
+    "de": "Ultraschall / Sonografie",
+    "es": "Ecografía"
+  },
+  "التصوير بالرنين المغناطيسي (MRI)": {
+    "en": "Magnetic resonance imaging (MRI)",
+    "fr": "Imagerie par résonance magnétique (IRM)",
+    "it": "Risonanza magnetica (RM)",
+    "de": "Magnetresonanztomographie (MRT)",
+    "es": "Resonancia magnética (RM)"
+  },
+  "التصوير الطبقي المحوري (CT Scan)": {
+    "en": "Computed tomography (CT scan)",
+    "fr": "Tomodensitométrie (scanner)",
+    "it": "Tomografia computerizzata (TC)",
+    "de": "Computertomographie (CT)",
+    "es": "Tomografía computarizada (TC)"
+  },
+  "تخطيط القلب والدماغ (ECG / EEG) عند توفرها لدى المركز": {
+    "en": "ECG / EEG when available at the centre",
+    "fr": "ECG / EEG selon disponibilité au centre",
+    "it": "ECG / EEG se disponibili presso il centro",
+    "de": "EKG / EEG, sofern im Zentrum verfügbar",
+    "es": "ECG / EEG cuando estén disponibles en el centro"
+  },
+  "معلومات المركز الإعلانية": {
+    "en": "Centre listing information",
+    "fr": "Informations sur le centre",
+    "it": "Informazioni sul centro",
+    "de": "Angaben zum Zentrum",
+    "es": "Información del centro"
+  },
+  "اسم المركز وعنوانه والمنطقة": {
+    "en": "Centre name, address, and area",
+    "fr": "Nom, adresse et région du centre",
+    "it": "Nome, indirizzo e zona del centro",
+    "de": "Name, Adresse und Gebiet des Zentrums",
+    "es": "Nombre, dirección y zona del centro"
+  },
+  "وسائل التواصل وساعات استقبال المراجعين": {
+    "en": "Contact details and patient reception hours",
+    "fr": "Coordonnées et horaires d’accueil des patients",
+    "it": "Contatti e orari di ricevimento dei pazienti",
+    "de": "Kontaktdaten und Sprechzeiten für Besucher",
+    "es": "Datos de contacto y horario de atención a pacientes"
+  },
+  "أنواع التصوير المتاحة فعلياً": {
+    "en": "Imaging services actually available",
+    "fr": "Services d’imagerie réellement disponibles",
+    "it": "Servizi di imaging effettivamente disponibili",
+    "de": "Tatsächlich verfügbare Bildgebungsleistungen",
+    "es": "Servicios de imagen realmente disponibles"
+  },
+  "العروض المعتمدة وشروطها ومدتها": {
+    "en": "Approved offers, terms, and validity period",
+    "fr": "Offres approuvées, conditions et durée de validité",
+    "it": "Offerte approvate, condizioni e periodo di validità",
+    "de": "Genehmigte Angebote, Bedingungen und Gültigkeitsdauer",
+    "es": "Ofertas aprobadas, condiciones y periodo de validez"
+  },
+  "تختلف الخدمات والتجهيزات من مركز إلى آخر. لا تعتبر هذه الصفحة حجزاً أو إحالة طبية، ولا تغني عن طلب توجيه الطبيب بشأن نوع التصوير المناسب. يجب التأكد من التوفر والسعر مباشرة من المركز.": {
+    "en": "Services and equipment vary by centre. This page is not a booking or medical referral and does not replace your physician’s guidance on appropriate imaging. Confirm availability and price directly with the centre.",
+    "fr": "Les services et équipements varient selon les centres. Cette page ne constitue ni une réservation ni une orientation médicale et ne remplace pas l’avis de votre médecin sur l’examen approprié. Confirmez directement la disponibilité et le prix auprès du centre.",
+    "it": "Servizi e attrezzature variano da un centro all’altro. Questa pagina non costituisce una prenotazione né un invio medico e non sostituisce le indicazioni del medico sull’esame appropriato. Conferma direttamente con il centro disponibilità e prezzo.",
+    "de": "Leistungen und Ausstattung unterscheiden sich je nach Zentrum. Diese Seite ist weder eine Buchung noch eine medizinische Überweisung und ersetzt nicht die ärztliche Beratung zur geeigneten Bildgebung. Bestätigen Sie Verfügbarkeit und Preis direkt beim Zentrum.",
+    "es": "Los servicios y el equipamiento varían según el centro. Esta página no constituye una reserva ni una derivación médica y no sustituye las indicaciones de su médico sobre el estudio adecuado. Confirme directamente con el centro la disponibilidad y el precio."
+  },
+  "أسئلة شائعة عن مراكز الأشعة والتصوير": {
+    "en": "Frequently asked questions about radiology and imaging centres",
+    "fr": "Questions fréquentes sur les centres de radiologie et d’imagerie",
+    "it": "Domande frequenti sui centri di radiologia e diagnostica per immagini",
+    "de": "Häufig gestellte Fragen zu Radiologie- und Bildgebungszentren",
+    "es": "Preguntas frecuentes sobre centros de radiología e imagen"
+  },
+  "هل جميع المراكز تقدم كل أنواع التصوير؟": {
+    "en": "Do all centres offer every type of imaging?",
+    "fr": "Tous les centres proposent-ils tous les types d’imagerie ?",
+    "it": "Tutti i centri offrono ogni tipo di esame diagnostico?",
+    "de": "Bieten alle Zentren jede Art der Bildgebung an?",
+    "es": "¿Todos los centros ofrecen todos los tipos de estudios?"
+  },
+  "لا. تختلف التجهيزات والخدمات بين المراكز، ويجب التأكد مباشرة من المركز من توفر نوع التصوير المطلوب.": {
+    "en": "No. Equipment and services vary between centres. Confirm directly with the centre that the required imaging service is available.",
+    "fr": "Non. Les équipements et services varient selon les centres. Vérifiez directement auprès du centre que l’examen souhaité est disponible.",
+    "it": "No. Attrezzature e servizi variano tra i centri. Verifica direttamente con il centro la disponibilità dell’esame richiesto.",
+    "de": "Nein. Ausstattung und Leistungen unterscheiden sich zwischen den Zentren. Bestätigen Sie direkt beim Zentrum, ob die gewünschte Untersuchung verfügbar ist.",
+    "es": "No. El equipamiento y los servicios varían entre centros. Confirme directamente con el centro si está disponible el estudio solicitado."
+  },
+  "هل يوصي RAFIQ بنوع فحص أو تصوير معين؟": {
+    "en": "Does RAFIQ recommend a specific test or imaging procedure?",
+    "fr": "RAFIQ recommande-t-il un examen ou une imagerie en particulier ?",
+    "it": "RAFIQ consiglia un esame o una procedura di imaging specifica?",
+    "de": "Empfiehlt RAFIQ eine bestimmte Untersuchung oder Bildgebung?",
+    "es": "¿RAFIQ recomienda una prueba o estudio de imagen específico?"
+  },
+  "لا. يحدد الطبيب المعالج الحاجة إلى التصوير ونوعه. RAFIQ دليل معلوماتي وليس جهة إحالة أو تشخيص.": {
+    "en": "No. The treating physician determines whether imaging is needed and which type. RAFIQ is an informational directory, not a referral or diagnostic provider.",
+    "fr": "Non. Le médecin traitant détermine la nécessité et le type d’imagerie. RAFIQ est un annuaire informatif, et non un service d’orientation ou de diagnostic.",
+    "it": "No. Il medico curante determina la necessità e il tipo di esame. RAFIQ è un elenco informativo, non un servizio di invio o diagnosi.",
+    "de": "Nein. Der behandelnde Arzt bestimmt, ob eine Bildgebung erforderlich ist und welche Art. RAFIQ ist ein Informationsverzeichnis und keine Überweisungs- oder Diagnosestelle.",
+    "es": "No. El médico tratante determina la necesidad y el tipo de estudio. RAFIQ es un directorio informativo, no un servicio de derivación ni diagnóstico."
+  },
+  "كيف أتأكد من السعر والموعد ومتطلبات التحضير؟": {
+    "en": "How do I confirm the price, appointment, and preparation requirements?",
+    "fr": "Comment confirmer le prix, le rendez-vous et les consignes de préparation ?",
+    "it": "Come confermo prezzo, appuntamento e istruzioni di preparazione?",
+    "de": "Wie bestätige ich Preis, Termin und Vorbereitungsanforderungen?",
+    "es": "¿Cómo confirmo el precio, la cita y los requisitos de preparación?"
+  },
+  "تواصل مباشرة مع المركز قبل الزيارة لتأكيد السعر والتوفر والموعد وأي تعليمات تحضير يحددها الفريق المختص.": {
+    "en": "Contact the centre before your visit to confirm the price, availability, appointment, and any preparation instructions provided by its clinical team.",
+    "fr": "Contactez le centre avant votre visite pour confirmer le prix, la disponibilité, le rendez-vous et les consignes de préparation données par son équipe clinique.",
+    "it": "Contatta il centro prima della visita per confermare prezzo, disponibilità, appuntamento e istruzioni di preparazione fornite dal personale clinico.",
+    "de": "Kontaktieren Sie das Zentrum vor Ihrem Besuch, um Preis, Verfügbarkeit, Termin und etwaige Vorbereitungsanweisungen des klinischen Teams zu bestätigen.",
+    "es": "Contacte con el centro antes de acudir para confirmar el precio, la disponibilidad, la cita y las instrucciones de preparación del equipo clínico."
+  },
+  "مراكز العلاج الفيزيائي والتأهيل | RAFIQ رفيق": {
+    "en": "Physiotherapy and Rehabilitation Centres | RAFIQ",
+    "fr": "Centres de physiothérapie et de rééducation | RAFIQ",
+    "it": "Centri di fisioterapia e riabilitazione | RAFIQ",
+    "de": "Physiotherapie- und Rehabilitationszentren | RAFIQ",
+    "es": "Centros de fisioterapia y rehabilitación | RAFIQ"
+  },
+  "تقدم هذه الصفحة دليلاً تعريفياً بمراكز العلاج الفيزيائي والتأهيل في لبنان، بما يشمل مجالات التأهيل الحركي ومعلومات التواصل والخدمات المنشورة لكل مركز. تختلف البرامج والتجهيزات ومؤهلات مقدمي الخدمة؛ لذلك ينبغي التأكد من التفاصيل مباشرة مع المركز ومناقشة ملاءمة العلاج مع الطبيب أو المعالج المختص.": {
+    "en": "This page is an informational directory of physiotherapy and rehabilitation centres in Lebanon. It covers rehabilitation services, contact information, and each centre’s published services. Programmes, equipment, and provider qualifications vary; confirm details directly with the centre and discuss treatment suitability with your physician or qualified therapist.",
+    "fr": "Cette page est un annuaire informatif des centres de physiothérapie et de rééducation au Liban. Elle présente les domaines de rééducation, les coordonnées et les services publiés par chaque centre. Les programmes, équipements et qualifications varient ; vérifiez les détails auprès du centre et discutez de la pertinence du traitement avec votre médecin ou un thérapeute qualifié.",
+    "it": "Questa pagina è un elenco informativo dei centri di fisioterapia e riabilitazione in Libano. Include aree di riabilitazione, contatti e servizi pubblicati da ciascun centro. Programmi, attrezzature e qualifiche variano; verifica i dettagli direttamente con il centro e discuti l’idoneità del trattamento con il medico o un terapista qualificato.",
+    "de": "Diese Seite ist ein Informationsverzeichnis für Physiotherapie- und Rehabilitationszentren im Libanon. Sie umfasst Rehabilitationsbereiche, Kontaktdaten und die veröffentlichten Leistungen der Zentren. Programme, Ausstattung und Qualifikationen variieren; bestätigen Sie Einzelheiten direkt beim Zentrum und besprechen Sie die Eignung der Behandlung mit Ihrem Arzt oder einer qualifizierten Fachkraft.",
+    "es": "Esta página es un directorio informativo de centros de fisioterapia y rehabilitación en el Líbano. Incluye áreas de rehabilitación, datos de contacto y servicios publicados por cada centro. Los programas, equipos y cualificaciones varían; confirme los detalles directamente con el centro y consulte con su médico o fisioterapeuta cualificado si el tratamiento es adecuado."
+  },
+  "مجالات الخدمات التي يمكن التعريف بها": {
+    "en": "Services that may be listed",
+    "fr": "Services pouvant être présentés",
+    "it": "Servizi che possono essere presentati",
+    "de": "Leistungen, die aufgeführt werden können",
+    "es": "Servicios que pueden incluirse"
+  },
+  "العلاج الفيزيائي وإعادة التأهيل الحركي": {
+    "en": "Physiotherapy and physical rehabilitation",
+    "fr": "Physiothérapie et rééducation fonctionnelle",
+    "it": "Fisioterapia e riabilitazione motoria",
+    "de": "Physiotherapie und motorische Rehabilitation",
+    "es": "Fisioterapia y rehabilitación motora"
+  },
+  "التأهيل بعد الإصابات والعمليات الجراحية": {
+    "en": "Rehabilitation after injuries and surgery",
+    "fr": "Rééducation après blessures et interventions chirurgicales",
+    "it": "Riabilitazione dopo infortuni e interventi chirurgici",
+    "de": "Rehabilitation nach Verletzungen und Operationen",
+    "es": "Rehabilitación después de lesiones y cirugías"
+  },
+  "برامج استعادة الحركة والتوازن": {
+    "en": "Mobility and balance recovery programmes",
+    "fr": "Programmes de récupération de la mobilité et de l’équilibre",
+    "it": "Programmi per recuperare mobilità ed equilibrio",
+    "de": "Programme zur Wiederherstellung von Beweglichkeit und Gleichgewicht",
+    "es": "Programas para recuperar la movilidad y el equilibrio"
+  },
+  "التأهيل لكبار السن ودعم الحركة الوظيفية": {
+    "en": "Rehabilitation for older adults and support for functional mobility",
+    "fr": "Rééducation des personnes âgées et soutien à la mobilité fonctionnelle",
+    "it": "Riabilitazione per anziani e supporto alla mobilità funzionale",
+    "de": "Rehabilitation älterer Menschen und Förderung der funktionellen Mobilität",
+    "es": "Rehabilitación para personas mayores y apoyo a la movilidad funcional"
+  },
+  "العلاج والتأهيل المنزلي إذا كان المركز يوفره": {
+    "en": "Home treatment and rehabilitation, if offered by the centre",
+    "fr": "Soins et rééducation à domicile, si le centre les propose",
+    "it": "Trattamento e riabilitazione a domicilio, se offerti dal centro",
+    "de": "Behandlung und Rehabilitation zu Hause, sofern vom Zentrum angeboten",
+    "es": "Tratamiento y rehabilitación a domicilio, si el centro los ofrece"
+  },
+  "معلومات المركز": {
+    "en": "Centre information",
+    "fr": "Informations sur le centre",
+    "it": "Informazioni sul centro",
+    "de": "Informationen zum Zentrum",
+    "es": "Información del centro"
+  },
+  "أسماء الاختصاصيين ومؤهلاتهم بعد التحقق": {
+    "en": "Specialists’ names and qualifications after verification",
+    "fr": "Noms et qualifications des spécialistes après vérification",
+    "it": "Nomi e qualifiche degli specialisti dopo verifica",
+    "de": "Namen und Qualifikationen der Fachkräfte nach Überprüfung",
+    "es": "Nombres y cualificaciones de especialistas tras su verificación"
+  },
+  "الخدمات والفئات التي يستقبلها المركز": {
+    "en": "Services and patient groups accepted by the centre",
+    "fr": "Services et catégories de patients accueillis par le centre",
+    "it": "Servizi e categorie di pazienti accolti dal centro",
+    "de": "Leistungen und Patientengruppen des Zentrums",
+    "es": "Servicios y grupos de pacientes atendidos por el centro"
+  },
+  "وسائل التواصل وساعات العمل والعروض المعتمدة": {
+    "en": "Contact details, opening hours, and approved offers",
+    "fr": "Coordonnées, horaires d’ouverture et offres approuvées",
+    "it": "Contatti, orari di apertura e offerte approvate",
+    "de": "Kontaktdaten, Öffnungszeiten und genehmigte Angebote",
+    "es": "Datos de contacto, horarios y ofertas aprobadas"
+  },
+  "لا يقدم RAFIQ تشخيصاً أو خطة علاجية ولا يضمن نتائج العلاج. تقييم الحالة ووضع الخطة ومتابعتها من مسؤولية المعالج الفيزيائي والفريق الطبي المختص.": {
+    "en": "RAFIQ does not provide diagnoses or treatment plans and does not guarantee treatment outcomes. Assessment, treatment planning, and follow-up are the responsibility of the physiotherapist and qualified clinical team.",
+    "fr": "RAFIQ ne fournit ni diagnostic ni plan de traitement et ne garantit pas les résultats. L’évaluation, l’élaboration du programme et le suivi relèvent du physiothérapeute et de l’équipe clinique qualifiée.",
+    "it": "RAFIQ non fornisce diagnosi o piani terapeutici e non garantisce i risultati. La valutazione, la pianificazione del trattamento e il follow-up competono al fisioterapista e al team clinico qualificato.",
+    "de": "RAFIQ stellt keine Diagnosen oder Behandlungspläne bereit und garantiert keine Behandlungsergebnisse. Untersuchung, Behandlungsplanung und Nachsorge liegen in der Verantwortung der Physiotherapeutin bzw. des Physiotherapeuten und des qualifizierten Behandlungsteams.",
+    "es": "RAFIQ no proporciona diagnósticos ni planes de tratamiento y no garantiza resultados. La evaluación, la planificación y el seguimiento corresponden al fisioterapeuta y al equipo clínico cualificado."
+  },
+  "أسئلة شائعة عن العلاج الفيزيائي والتأهيل": {
+    "en": "Frequently asked questions about physiotherapy and rehabilitation",
+    "fr": "Questions fréquentes sur la physiothérapie et la rééducation",
+    "it": "Domande frequenti su fisioterapia e riabilitazione",
+    "de": "Häufig gestellte Fragen zu Physiotherapie und Rehabilitation",
+    "es": "Preguntas frecuentes sobre fisioterapia y rehabilitación"
+  },
+  "هل يضع RAFIQ خطة علاج فيزيائي؟": {
+    "en": "Does RAFIQ create physiotherapy treatment plans?",
+    "fr": "RAFIQ établit-il des programmes de physiothérapie ?",
+    "it": "RAFIQ prepara piani di trattamento fisioterapico?",
+    "de": "Erstellt RAFIQ physiotherapeutische Behandlungspläne?",
+    "es": "¿RAFIQ elabora planes de fisioterapia?"
+  },
+  "لا. تقييم الحالة وتحديد الأهداف والخطة العلاجية ومتابعتها من مسؤولية المعالج الفيزيائي والفريق الطبي المختص.": {
+    "en": "No. Assessment, goal setting, treatment planning, and follow-up are the responsibility of the physiotherapist and qualified clinical team.",
+    "fr": "Non. L’évaluation, la définition des objectifs, le programme de traitement et le suivi relèvent du physiothérapeute et de l’équipe clinique qualifiée.",
+    "it": "No. La valutazione, la definizione degli obiettivi, il piano terapeutico e il follow-up competono al fisioterapista e al team clinico qualificato.",
+    "de": "Nein. Untersuchung, Zielsetzung, Behandlungsplanung und Nachsorge liegen in der Verantwortung der Physiotherapeutin bzw. des Physiotherapeuten und des qualifizierten Behandlungsteams.",
+    "es": "No. La evaluación, la definición de objetivos, el plan de tratamiento y el seguimiento corresponden al fisioterapeuta y al equipo clínico cualificado."
+  },
+  "هل يقدم كل مركز علاجاً منزلياً؟": {
+    "en": "Does every centre offer home treatment?",
+    "fr": "Tous les centres proposent-ils des soins à domicile ?",
+    "it": "Tutti i centri offrono trattamenti a domicilio?",
+    "de": "Bietet jedes Zentrum Behandlungen zu Hause an?",
+    "es": "¿Todos los centros ofrecen tratamiento a domicilio?"
+  },
+  "ليس بالضرورة. توفر العلاج المنزلي يختلف بين المراكز، ويجب الاستفسار مباشرة من المركز عن نطاق الخدمة والمناطق التي يغطيها.": {
+    "en": "Not necessarily. Home treatment availability varies by centre. Ask the centre directly about the service scope and areas covered.",
+    "fr": "Pas nécessairement. Les soins à domicile varient selon les centres. Renseignez-vous directement auprès du centre sur l’étendue du service et les régions couvertes.",
+    "it": "Non necessariamente. La disponibilità delle cure domiciliari varia tra i centri. Chiedi direttamente al centro l’ambito del servizio e le zone coperte.",
+    "de": "Nicht unbedingt. Hausbehandlungen werden nicht von jedem Zentrum angeboten. Fragen Sie direkt nach dem Leistungsumfang und den abgedeckten Gebieten.",
+    "es": "No necesariamente. La disponibilidad de tratamiento a domicilio varía según el centro. Consulte directamente el alcance del servicio y las zonas cubiertas."
+  },
+  "كيف أعرف الخدمات والمؤهلات المتاحة؟": {
+    "en": "How can I check available services and qualifications?",
+    "fr": "Comment connaître les services et qualifications disponibles ?",
+    "it": "Come posso verificare i servizi e le qualifiche disponibili?",
+    "de": "Wie kann ich verfügbare Leistungen und Qualifikationen prüfen?",
+    "es": "¿Cómo puedo conocer los servicios y cualificaciones disponibles?"
+  },
+  "راجع المعلومات المنشورة ثم تواصل مع المركز للتأكد من أسماء الاختصاصيين ومؤهلاتهم والخدمات الفعلية ومواعيد الاستقبال.": {
+    "en": "Review the published information, then contact the centre to confirm specialists’ names and qualifications, actual services, and reception hours.",
+    "fr": "Consultez les informations publiées, puis contactez le centre pour confirmer les noms et qualifications des spécialistes, les services réellement proposés et les horaires d’accueil.",
+    "it": "Consulta le informazioni pubblicate, poi contatta il centro per confermare nomi e qualifiche degli specialisti, servizi effettivi e orari di ricevimento.",
+    "de": "Prüfen Sie die veröffentlichten Angaben und wenden Sie sich anschließend an das Zentrum, um Namen und Qualifikationen der Fachkräfte, tatsächliche Leistungen und Sprechzeiten zu bestätigen.",
+    "es": "Revise la información publicada y contacte con el centro para confirmar los nombres y cualificaciones de los especialistas, los servicios reales y los horarios de atención."
+  },
+  "بيع وتأجير المعدات الطبية | RAFIQ رفيق": {
+    "en": "Medical Equipment Sales and Rental | RAFIQ",
+    "fr": "Vente et location de matériel médical | RAFIQ",
+    "it": "Vendita e noleggio di attrezzature mediche | RAFIQ",
+    "de": "Verkauf und Vermietung medizinischer Geräte | RAFIQ",
+    "es": "Venta y alquiler de equipos médicos | RAFIQ"
+  },
+  "تقدم هذه الصفحة دليلاً تعريفياً بالجهات التي توفر المعدات والأجهزة الطبية للبيع أو التأجير في لبنان، مثل وسائل الحركة وتجهيزات الرعاية المنزلية وأجهزة القياس. تختلف الأسعار والمخزونات وشروط التسليم والصيانة؛ لذلك يجب تأكيد المواصفات والتوفر والتكلفة مباشرة مع المورد قبل الشراء أو الاستئجار.": {
+    "en": "This page is an informational directory of providers offering medical equipment and devices for sale or rental in Lebanon, including mobility aids, home-care equipment, and monitoring devices. Prices, stock, delivery, and maintenance terms vary; confirm specifications, availability, and total cost directly with the supplier before purchasing or renting.",
+    "fr": "Cette page est un annuaire informatif des fournisseurs proposant du matériel et des appareils médicaux à la vente ou à la location au Liban, notamment des aides à la mobilité, du matériel de soins à domicile et des appareils de mesure. Les prix, stocks, livraisons et conditions d’entretien varient ; confirmez directement auprès du fournisseur les caractéristiques, la disponibilité et le coût total avant tout achat ou location.",
+    "it": "Questa pagina è un elenco informativo di fornitori che vendono o noleggiano attrezzature e dispositivi medici in Libano, inclusi ausili per la mobilità, attrezzature per l’assistenza domiciliare e dispositivi di misurazione. Prezzi, disponibilità, consegna e manutenzione variano; conferma direttamente con il fornitore caratteristiche, disponibilità e costo totale prima dell’acquisto o del noleggio.",
+    "de": "Diese Seite ist ein Informationsverzeichnis von Anbietern medizinischer Geräte und Hilfsmittel zum Kauf oder zur Miete im Libanon, darunter Mobilitätshilfen, häusliche Pflegeausstattung und Messgeräte. Preise, Lagerbestand, Lieferung und Wartungsbedingungen variieren; bestätigen Sie Spezifikationen, Verfügbarkeit und Gesamtkosten vor Kauf oder Miete direkt beim Anbieter.",
+    "es": "Esta página es un directorio informativo de proveedores que ofrecen equipos y dispositivos médicos en venta o alquiler en el Líbano, incluidos productos de movilidad, equipos de atención domiciliaria y dispositivos de medición. Los precios, existencias, entregas y condiciones de mantenimiento varían; confirme directamente con el proveedor las especificaciones, la disponibilidad y el coste total antes de comprar o alquilar."
+  },
+  "فئات المعدات التي يمكن التعريف بها": {
+    "en": "Equipment categories that may be listed",
+    "fr": "Catégories de matériel pouvant être présentées",
+    "it": "Categorie di attrezzature che possono essere elencate",
+    "de": "Gerätekategorien, die aufgeführt werden können",
+    "es": "Categorías de equipos que pueden incluirse"
+  },
+  "أسرّة طبية وملحقاتها": {
+    "en": "Medical beds and accessories",
+    "fr": "Lits médicalisés et accessoires",
+    "it": "Letti medicali e accessori",
+    "de": "Pflegebetten und Zubehör",
+    "es": "Camas médicas y accesorios"
+  },
+  "كراسي متحركة ومشايات ومساعدات الحركة": {
+    "en": "Wheelchairs, walkers, and mobility aids",
+    "fr": "Fauteuils roulants, déambulateurs et aides à la mobilité",
+    "it": "Carrozzine, deambulatori e ausili per la mobilità",
+    "de": "Rollstühle, Gehhilfen und Mobilitätshilfen",
+    "es": "Sillas de ruedas, andadores y ayudas para la movilidad"
+  },
+  "أجهزة قياس الضغط والسكر والأكسجة": {
+    "en": "Blood pressure, glucose, and oxygen saturation monitors",
+    "fr": "Appareils de mesure de la tension, de la glycémie et de l’oxygénation",
+    "it": "Dispositivi per misurare pressione, glicemia e saturazione",
+    "de": "Messgeräte für Blutdruck, Blutzucker und Sauerstoffsättigung",
+    "es": "Dispositivos para medir presión arterial, glucosa y oxigenación"
+  },
+  "معدات دعم التنفس والأكسجين وفق المتطلبات الطبية": {
+    "en": "Respiratory and oxygen-support equipment, subject to medical requirements",
+    "fr": "Équipements d’assistance respiratoire et d’oxygène selon les indications médicales",
+    "it": "Attrezzature per il supporto respiratorio e l’ossigeno secondo le indicazioni mediche",
+    "de": "Atemunterstützungs- und Sauerstoffgeräte gemäß medizinischen Anforderungen",
+    "es": "Equipos de apoyo respiratorio y oxígeno según las indicaciones médicas"
+  },
+  "مراتب ومستلزمات الوقاية من قرحات الضغط": {
+    "en": "Mattresses and pressure-ulcer prevention supplies",
+    "fr": "Matelas et matériel de prévention des escarres",
+    "it": "Materassi e prodotti per prevenire le lesioni da pressione",
+    "de": "Matratzen und Hilfsmittel zur Dekubitusprävention",
+    "es": "Colchones y productos para prevenir úlceras por presión"
+  },
+  "معدات ومستلزمات الرعاية المنزلية": {
+    "en": "Home-care equipment and supplies",
+    "fr": "Équipements et fournitures de soins à domicile",
+    "it": "Attrezzature e forniture per l’assistenza domiciliare",
+    "de": "Ausstattung und Hilfsmittel für die häusliche Pflege",
+    "es": "Equipos y suministros para la atención domiciliaria"
+  },
+  "تفاصيل الإعلان المعتمدة": {
+    "en": "Approved listing details",
+    "fr": "Détails de l’annonce approuvée",
+    "it": "Dettagli dell’annuncio approvato",
+    "de": "Angaben zur genehmigten Anzeige",
+    "es": "Detalles del anuncio aprobado"
+  },
+  "المعدات المتاحة للبيع أو التأجير": {
+    "en": "Equipment available for sale or rental",
+    "fr": "Matériel disponible à la vente ou à la location",
+    "it": "Attrezzature disponibili per la vendita o il noleggio",
+    "de": "Zum Verkauf oder zur Miete verfügbare Geräte",
+    "es": "Equipos disponibles para venta o alquiler"
+  },
+  "شروط التأجير والتوصيل والصيانة إن وجدت": {
+    "en": "Rental, delivery, and maintenance terms, if applicable",
+    "fr": "Conditions de location, de livraison et d’entretien, le cas échéant",
+    "it": "Condizioni di noleggio, consegna e manutenzione, se previste",
+    "de": "Miet-, Liefer- und Wartungsbedingungen, sofern vorhanden",
+    "es": "Condiciones de alquiler, entrega y mantenimiento, si las hubiera"
+  },
+  "السعر والعرض ومدة الصلاحية بعد تأكيدها من الجهة": {
+    "en": "Price, offer, and validity period after confirmation by the provider",
+    "fr": "Prix, offre et période de validité après confirmation par le fournisseur",
+    "it": "Prezzo, offerta e periodo di validità dopo conferma del fornitore",
+    "de": "Preis, Angebot und Gültigkeitsdauer nach Bestätigung durch den Anbieter",
+    "es": "Precio, oferta y periodo de validez tras la confirmación del proveedor"
+  },
+  "توفر المعدات وأسعارها وشروط التأجير تتغير؛ يجب تأكيدها مباشرة مع المورد. اختيار الأجهزة الطبية واستخدامها، خصوصاً أجهزة التنفس والأكسجين، يجب أن يكون وفق توجيه المختصين. RAFIQ لا يبيع المعدات ولا يضمن مخزون المورد.": {
+    "en": "Equipment availability, prices, and rental terms can change; confirm them directly with the supplier. Medical devices—especially respiratory and oxygen equipment—must be selected and used under professional guidance. RAFIQ does not sell equipment or guarantee supplier stock.",
+    "fr": "La disponibilité du matériel, les prix et les conditions de location peuvent changer ; confirmez-les directement auprès du fournisseur. Les dispositifs médicaux, notamment respiratoires et à oxygène, doivent être choisis et utilisés selon les conseils de professionnels. RAFIQ ne vend pas de matériel et ne garantit pas le stock du fournisseur.",
+    "it": "Disponibilità, prezzi e condizioni di noleggio possono cambiare; confermali direttamente con il fornitore. I dispositivi medici, in particolare quelli respiratori e per l’ossigeno, devono essere scelti e utilizzati secondo le indicazioni di professionisti. RAFIQ non vende attrezzature e non garantisce le scorte del fornitore.",
+    "de": "Verfügbarkeit, Preise und Mietbedingungen können sich ändern; bestätigen Sie diese direkt beim Anbieter. Medizinische Geräte, insbesondere Atem- und Sauerstoffgeräte, müssen nach fachlicher Anleitung ausgewählt und verwendet werden. RAFIQ verkauft keine Geräte und garantiert keinen Lagerbestand.",
+    "es": "La disponibilidad, los precios y las condiciones de alquiler pueden cambiar; confírmelos directamente con el proveedor. Los dispositivos médicos, especialmente los respiratorios y de oxígeno, deben seleccionarse y utilizarse bajo orientación profesional. RAFIQ no vende equipos ni garantiza las existencias del proveedor."
+  },
+  "أسئلة شائعة عن بيع وتأجير المعدات الطبية": {
+    "en": "Frequently asked questions about medical equipment sales and rental",
+    "fr": "Questions fréquentes sur la vente et la location de matériel médical",
+    "it": "Domande frequenti sulla vendita e il noleggio di attrezzature mediche",
+    "de": "Häufig gestellte Fragen zum Verkauf und zur Vermietung medizinischer Geräte",
+    "es": "Preguntas frecuentes sobre la venta y el alquiler de equipos médicos"
+  },
+  "هل يبيع RAFIQ المعدات أو يؤكد توفرها؟": {
+    "en": "Does RAFIQ sell equipment or confirm availability?",
+    "fr": "RAFIQ vend-il du matériel ou en confirme-t-il la disponibilité ?",
+    "it": "RAFIQ vende attrezzature o ne conferma la disponibilità?",
+    "de": "Verkauft RAFIQ Geräte oder bestätigt die Verfügbarkeit?",
+    "es": "¿RAFIQ vende equipos o confirma su disponibilidad?"
+  },
+  "لا. RAFIQ منصة معلوماتية وإعلانية ولا تبيع المعدات ولا تضمن المخزون أو الأسعار. تتم المعاملة والتأكيد مباشرة مع المورد.": {
+    "en": "No. RAFIQ is an information and advertising platform. It does not sell equipment or guarantee stock or prices. Transactions and confirmations take place directly with the supplier.",
+    "fr": "Non. RAFIQ est une plateforme d’information et de publicité. Elle ne vend pas de matériel et ne garantit ni les stocks ni les prix. Les transactions et confirmations se font directement auprès du fournisseur.",
+    "it": "No. RAFIQ è una piattaforma informativa e pubblicitaria. Non vende attrezzature e non garantisce scorte o prezzi. Le transazioni e le conferme avvengono direttamente con il fornitore.",
+    "de": "Nein. RAFIQ ist eine Informations- und Werbeplattform. Sie verkauft keine Geräte und garantiert weder Lagerbestand noch Preise. Geschäfte und Bestätigungen erfolgen direkt mit dem Anbieter.",
+    "es": "No. RAFIQ es una plataforma informativa y publicitaria. No vende equipos ni garantiza existencias o precios. Las transacciones y confirmaciones se realizan directamente con el proveedor."
+  },
+  "هل يمكنني اختيار جهاز طبي اعتماداً على هذه الصفحة؟": {
+    "en": "Can I choose a medical device based on this page?",
+    "fr": "Puis-je choisir un dispositif médical en me basant sur cette page ?",
+    "it": "Posso scegliere un dispositivo medico basandomi su questa pagina?",
+    "de": "Kann ich anhand dieser Seite ein medizinisches Gerät auswählen?",
+    "es": "¿Puedo elegir un dispositivo médico basándome en esta página?"
+  },
+  "المعلومات للتعريف بالجهات والفئات فقط. يجب اختيار الجهاز ومواصفاته واستخدامه وفق توجيه الطبيب أو المختص المناسب.": {
+    "en": "The information is provided only to describe suppliers and equipment categories. Device selection, specifications, and use must follow guidance from an appropriate physician or professional.",
+    "fr": "Ces informations servent uniquement à présenter les fournisseurs et les catégories de matériel. Le choix du dispositif, ses caractéristiques et son utilisation doivent suivre les conseils d’un médecin ou d’un professionnel compétent.",
+    "it": "Le informazioni servono solo a presentare fornitori e categorie di attrezzature. La scelta del dispositivo, le sue caratteristiche e il suo utilizzo devono seguire le indicazioni di un medico o professionista competente.",
+    "de": "Die Angaben dienen ausschließlich der Vorstellung von Anbietern und Gerätekategorien. Auswahl, Spezifikation und Verwendung eines Geräts müssen nach Anleitung eines geeigneten Arztes oder einer Fachkraft erfolgen.",
+    "es": "La información solo describe proveedores y categorías de equipos. La selección, las especificaciones y el uso del dispositivo deben seguir las indicaciones de un médico o profesional adecuado."
+  },
+  "ما الذي يجب تأكيده قبل الشراء أو التأجير؟": {
+    "en": "What should I confirm before buying or renting?",
+    "fr": "Que faut-il confirmer avant un achat ou une location ?",
+    "it": "Cosa devo confermare prima dell’acquisto o del noleggio?",
+    "de": "Was sollte ich vor Kauf oder Miete bestätigen?",
+    "es": "¿Qué debo confirmar antes de comprar o alquilar?"
+  },
+  "تحقق مباشرة من المواصفات والحالة والسعر والتوفر ومدة التأجير والتوصيل والصيانة والضمان وشروط الإرجاع إن وجدت.": {
+    "en": "Confirm specifications, condition, price, availability, rental duration, delivery, maintenance, warranty, and return terms directly with the supplier, where applicable.",
+    "fr": "Confirmez directement auprès du fournisseur les caractéristiques, l’état, le prix, la disponibilité, la durée de location, la livraison, l’entretien, la garantie et les conditions de retour, le cas échéant.",
+    "it": "Conferma direttamente con il fornitore caratteristiche, condizioni, prezzo, disponibilità, durata del noleggio, consegna, manutenzione, garanzia ed eventuali condizioni di restituzione.",
+    "de": "Bestätigen Sie direkt beim Anbieter Spezifikationen, Zustand, Preis, Verfügbarkeit, Mietdauer, Lieferung, Wartung, Garantie und gegebenenfalls Rückgabebedingungen.",
+    "es": "Confirme directamente con el proveedor las especificaciones, el estado, el precio, la disponibilidad, la duración del alquiler, la entrega, el mantenimiento, la garantía y las condiciones de devolución, si las hubiera."
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
