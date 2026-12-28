@@ -245,7 +245,7 @@ for here, dirs, files in os.walk(root):
         path=os.path.join(here,name)
         with open(path,"r",encoding="utf-8") as f:
             html=f.read()
-        next_html=re.sub(r'(/i18n\.js\?v=)\d+',r'\g<1>13',html)
+        next_html=re.sub(r'(/i18n\.js\?v=)\d+',r'\g<1>14',html)
         if next_html!=html:
             with open(path,"w",encoding="utf-8",newline="") as f:
                 f.write(next_html)
