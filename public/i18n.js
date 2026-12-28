@@ -6724,6 +6724,95 @@ const RAFIQ_I18N = (function () {
   }
 });
 
+
+  // Exact dynamic labels for specialty-specific fields and provider categories.
+  Object.assign(extraTranslations, {
+  "الخدمات الصحية": {
+    "en": "Healthcare services",
+    "fr": "Services de santé",
+    "it": "Servizi sanitari",
+    "de": "Gesundheitsleistungen",
+    "es": "Servicios sanitarios"
+  },
+  "مراكز الأشعة والتصوير الطبي": {
+    "en": "Radiology and medical imaging centres",
+    "fr": "Centres de radiologie et d’imagerie médicale",
+    "it": "Centri di radiologia e diagnostica per immagini",
+    "de": "Radiologie- und medizinische Bildgebungszentren",
+    "es": "Centros de radiología e imagen médica"
+  },
+  "الفحوصات والتحاليل المخبرية التي تقدمها المؤسسة *": {
+    "en": "Laboratory tests and analyses offered by the institution *",
+    "fr": "Analyses et examens de laboratoire proposés par l’établissement *",
+    "it": "Esami e analisi di laboratorio offerti dall’istituzione *",
+    "de": "Von der Einrichtung angebotene Laboruntersuchungen und Analysen *",
+    "es": "Pruebas y análisis de laboratorio ofrecidos por la institución *"
+  },
+  "خدمات التصوير الطبي التي تقدمها المؤسسة *": {
+    "en": "Medical imaging services offered by the institution *",
+    "fr": "Services d’imagerie médicale proposés par l’établissement *",
+    "it": "Servizi di diagnostica per immagini offerti dall’istituzione *",
+    "de": "Von der Einrichtung angebotene medizinische Bildgebungsleistungen *",
+    "es": "Servicios de imagen médica ofrecidos por la institución *"
+  },
+  "خدمات العلاج الفيزيائي والتأهيل التي تقدمها المؤسسة *": {
+    "en": "Physiotherapy and rehabilitation services offered by the institution *",
+    "fr": "Services de physiothérapie et de rééducation proposés par l’établissement *",
+    "it": "Servizi di fisioterapia e riabilitazione offerti dall’istituzione *",
+    "de": "Von der Einrichtung angebotene Physiotherapie- und Rehabilitationsleistungen *",
+    "es": "Servicios de fisioterapia y rehabilitación ofrecidos por la institución *"
+  },
+  "فئات المعدات الطبية التي تقدمها المؤسسة *": {
+    "en": "Medical equipment categories offered by the institution *",
+    "fr": "Catégories de matériel médical proposées par l’établissement *",
+    "it": "Categorie di attrezzature mediche offerte dall’istituzione *",
+    "de": "Von der Einrichtung angebotene Kategorien medizinischer Geräte *",
+    "es": "Categorías de equipos médicos ofrecidos por la institución *"
+  },
+  "الفحوصات والتحاليل المخبرية — تفاصيل إضافية": {
+    "en": "Laboratory tests and analyses — additional details",
+    "fr": "Analyses et examens de laboratoire — détails supplémentaires",
+    "it": "Esami e analisi di laboratorio — dettagli aggiuntivi",
+    "de": "Laboruntersuchungen und Analysen — weitere Angaben",
+    "es": "Pruebas y análisis de laboratorio — detalles adicionales"
+  },
+  "خدمات التصوير الطبي — تفاصيل إضافية": {
+    "en": "Medical imaging services — additional details",
+    "fr": "Services d’imagerie médicale — détails supplémentaires",
+    "it": "Servizi di diagnostica per immagini — dettagli aggiuntivi",
+    "de": "Medizinische Bildgebungsleistungen — weitere Angaben",
+    "es": "Servicios de imagen médica — detalles adicionales"
+  },
+  "خدمات العلاج الفيزيائي والتأهيل — تفاصيل إضافية": {
+    "en": "Physiotherapy and rehabilitation services — additional details",
+    "fr": "Services de physiothérapie et de rééducation — détails supplémentaires",
+    "it": "Servizi di fisioterapia e riabilitazione — dettagli aggiuntivi",
+    "de": "Physiotherapie- und Rehabilitationsleistungen — weitere Angaben",
+    "es": "Servicios de fisioterapia y rehabilitación — detalles adicionales"
+  },
+  "فئات المعدات الطبية — تفاصيل إضافية": {
+    "en": "Medical equipment categories — additional details",
+    "fr": "Catégories de matériel médical — détails supplémentaires",
+    "it": "Categorie di attrezzature mediche — dettagli aggiuntivi",
+    "de": "Kategorien medizinischer Geräte — weitere Angaben",
+    "es": "Categorías de equipos médicos — detalles adicionales"
+  },
+  "مثال: 15": {
+    "en": "Example: 15",
+    "fr": "Exemple : 15",
+    "it": "Esempio: 15",
+    "de": "Beispiel: 15",
+    "es": "Ejemplo: 15"
+  },
+  "مثال: 10": {
+    "en": "Example: 10",
+    "fr": "Exemple : 10",
+    "it": "Esempio: 10",
+    "de": "Beispiel: 10",
+    "es": "Ejemplo: 10"
+  }
+});
+
   function normalizeSource(s) {
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
