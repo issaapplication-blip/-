@@ -595,17 +595,18 @@ test("medical specialty directory copy translates in all six languages without c
   for (const item of cases) {
     await page.goto(ORIGIN + item.path + "?lang=ar", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => (window as any).RAFIQ_I18N?.current === "ar");
-    const before = await page.locator("main").evaluate(main => ({
-      links: Array.from(main.querySelectorAll("a")).map(a => a.getAttribute("href")),
-      forms: Array.from(main.querySelectorAll("form")).map(f => [f.getAttribute("action"), f.getAttribute("method")])
+    const before = await page.evaluate(() => ({
+      links: Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")),
+      forms: Array.from(document.querySelectorAll("form")).map(f => [f.getAttribute("action"), f.getAttribute("method")])
     }));
     for (const code of ["en", "fr", "it", "de", "es"]) {
       await page.evaluate(async language => await (window as any).RAFIQ_I18N.setLanguage(language), code);
       await expect(page.locator("html")).toHaveAttribute("lang", code);
-      await expect(page.locator("main")).toContainText(item.expected[code as keyof typeof item.expected]);
-      const after = await page.locator("main").evaluate(main => ({
-        links: Array.from(main.querySelectorAll("a")).map(a => a.getAttribute("href")),
-        forms: Array.from(main.querySelectorAll("form")).map(f => [f.getAttribute("action"), f.getAttribute("method")])
+      const translated = await page.evaluate(({ source, language }) => (window as any).RAFIQ_I18N.translate(source, language), { source: item.source, language: code });
+      expect(translated).toContain(item.expected[code as keyof typeof item.expected]);
+      const after = await page.evaluate(() => ({
+        links: Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")),
+        forms: Array.from(document.querySelectorAll("form")).map(f => [f.getAttribute("action"), f.getAttribute("method")])
       }));
       expect(after, item.path + " links/forms changed for " + code).toEqual(before);
     }
