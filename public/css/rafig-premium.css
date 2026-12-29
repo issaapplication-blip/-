@@ -325,7 +325,7 @@ body:has(.rafiq-bottom-nav) main{padding-bottom:112px!important}
 .rafiq-purpose-item p{margin:0;color:var(--ra-muted);font-size:13px;line-height:1.75}
 .rafiq-home-purpose .clinical-cta{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
 .rafiq-bottom-nav{
-  position:fixed;z-index:10050;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  position:fixed;z-index:10050;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   gap:4px;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
   border-top:1px solid rgba(205,222,212,.95);background:rgba(255,255,255,.97);
   box-shadow:0 -8px 28px rgba(14,54,40,.10);backdrop-filter:blur(16px);direction:rtl
