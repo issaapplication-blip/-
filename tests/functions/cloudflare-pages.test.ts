@@ -343,7 +343,10 @@ test("homepage specialty services render as compact responsive tiles with unchan
   expect(home.indexOf('id="rafiq-platform-purpose"')).toBeLessThan(home.indexOf('id="rafiq-family-membership"'));
   expect(home.indexOf('id="rafiq-family-membership"')).toBeLessThan(home.indexOf('id="cv-service"'));
   expect(home.indexOf('id="cv-service"')).toBeLessThan(home.indexOf('id="rafiq-service-overview"'));
-  expect(home).toContain("grid-template-columns:repeat(5,minmax(0,1fr))");
+  expect(home).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
+  for (const destination of ["/partner-portal.html", "/caregivers.html", "https://instant-wizard-strawberry.wordpress.com/"]) {
+    expect(home).toContain('href="' + destination + '"');
+  }
   expect(home).toContain("rafiq-service-tiles");
   for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
     expect(home).toContain('href="' + path + '"');
