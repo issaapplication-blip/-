@@ -6,7 +6,7 @@ self.addEventListener("message", function (e) {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-var CACHE = "rafig-v135-20261228";
+var CACHE = "rafig-v136-20261229";
 var ASSETS = [
   "/",
   "/index.html",
@@ -59,7 +59,7 @@ var ASSETS = [
   "/manifest.webmanifest",
   "/manifest.json",
   "/install-app.js",
-  "/js/rafiq-navigation-assistant.js",
+  "/js/rafiq-navigation-assistant.js?v=3",
   "/js/rafiq-approved-offers.js",
   "/js/rafiq-home-partners.js?v=1",
   "/install-pwa.js",
