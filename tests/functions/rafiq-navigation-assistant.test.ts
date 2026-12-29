@@ -20,12 +20,12 @@ test("universal RAFIQ assistant is a navigation-only local widget", () => {
   for (const language of ["ar:","en:","fr:","it:","de:"]) expect(assistant).toContain(language);
 });
 test("Pages build injects assistant into public pages and excludes protected dashboards", () => {
-  expect(build).toContain("/js/rafiq-navigation-assistant.js?v=1");
+  expect(build).toContain("/js/rafiq-navigation-assistant.js?v=3");
   expect(build).toContain('{"admin.html","dashboard.html","partner-management.html","partner-portal.html","agent.html"}');
   expect(build).toContain("assistant_tag");
 });
 test("PWA pre-caches assistant and rotates RAFIQ cache version", () => {
-  expect(worker).toContain('"/js/rafiq-navigation-assistant.js"');
+  expect(worker).toContain('"/js/rafiq-navigation-assistant.js?v=3"');
   expect(worker).toContain('"/allergen-safety.html"');
   expect(worker).toContain('"/js/rafiq-allergen-checks.js"');
   expect(worker).toContain('"/js/rafiq-allergen-safety.js"');
