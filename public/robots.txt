@@ -4,6 +4,10 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /admin.html
 Disallow: /dashboard.html
+Disallow: /manager.html
+Disallow: /agent.html
+Disallow: /partner-management.html
+Disallow: /partner-portal.html
 Disallow: /review.html
 Disallow: /barcode.html
 Disallow: /admin.js
@@ -33,6 +37,10 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /admin.html
 Disallow: /dashboard.html
+Disallow: /manager.html
+Disallow: /agent.html
+Disallow: /partner-management.html
+Disallow: /partner-portal.html
 Disallow: /review.html
 Disallow: /barcode.html
 Disallow: /admin.js
@@ -42,7 +50,6 @@ Disallow: /migrations/
 Disallow: /supabase/
 Disallow: /docs/
 Disallow: /_tools/
-Disallow: /partner-portal.html
 Disallow: /*70600157*
 
 # AI model-training crawlers: blocked by the site's search-only preference.
