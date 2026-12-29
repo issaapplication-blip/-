@@ -366,6 +366,17 @@
 
     'safety.nodiagnose': 'Wir stellen keine Diagnose, verschreiben nicht und ändern keine ärztliche Behandlung.',
     'home.welcome': "Willkommen bei Rafiq 🌿 Wir beginnen mit einem einfachen Schritt zu einer besser organisierten und sichereren Betreuung Ihrer Familie.",
+    'home.purpose.kicker': "Informations- und Unterstützungsplattform im Libanon",
+    'home.purpose.title': "Was ist RAFIQ?",
+    'home.purpose.lead': "RAFIQ hilft Einzelpersonen, Familien und Mitgliedern, geordnete Informationen über medizinische Zentren und Dienstleistungen im Libanon zu finden und verfügbare Angebote und Hilfsmittel an einem Ort zu entdecken. Einrichtungen können ihre Informationen nach Prüfung und Freigabe durch die Leitung ebenfalls präsentieren.",
+    'home.purpose.access.title': "Einfacherer Zugang",
+    'home.purpose.access.body': "Finden Sie Verzeichnisse und Dienstleistungen nach Fachgebiet und Region, mit klaren Links zu Einrichtungen und ihren Seiten.",
+    'home.purpose.family.title': "Unterstützung für Mitglieder und Familien",
+    'home.purpose.family.body': "Bündeln Sie Informationen und praktische Hilfsmittel, die Besuchern helfen, verfügbare Dienstleistungen zu nutzen und die nächsten Schritte zu verstehen.",
+    'home.purpose.review.title': "Geprüfte Informationen",
+    'home.purpose.review.body': "Angaben zu Einrichtungen und Angebote werden erst nach Prüfung und Freigabe durch die Leitung veröffentlicht. Verfügbarkeit und Einzelheiten müssen weiterhin direkt beim Anbieter bestätigt werden.",
+    'home.purpose.about': "Erfahren Sie mehr über die Vision und Ziele von RAFIQ",
+    'home.purpose.services': "Alle Dienstleistungen ansehen",
     /* ---- current public home-page copy ---- */
     "home.current.heroLead": "Wir organisieren Familienanfragen, verbinden sie mit Betreuungskräften, Pflegekräften und Physiotherapeuten und bauen ein unterstützendes Servicenetz nach Prüfung durch die Leitung und dokumentierten Vereinbarungen auf.",
     "home.current.explore": "Services entdecken",
