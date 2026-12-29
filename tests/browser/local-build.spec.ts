@@ -378,7 +378,7 @@ test("premium design system loads on all nine templates at mobile, tablet and de
 });
 
 
-test("homepage presents RAFIQ purpose, CV service, search and bottom navigation without partner application links", async ({ browser }) => {
+test("homepage presents RAFIQ purpose, CV service, search and five-control bottom navigation without partner application links", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const response = await page.goto(ORIGIN + "/", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
@@ -394,6 +394,10 @@ test("homepage presents RAFIQ purpose, CV service, search and bottom navigation 
   await expect(page.locator(".topbar .topbar-menu")).toHaveCount(0);
   await expect(page.locator(".rafiq-bottom-nav .rafiq-settings-menu")).toBeVisible();
   await expect(page.locator(".rafiq-bottom-nav .rafiq-settings-menu > summary")).toContainText("الإعدادات");
+  const controls = page.locator(".rafiq-bottom-nav > a, .rafiq-bottom-nav > button, .rafiq-bottom-nav > details");
+  await expect(controls).toHaveCount(5);
+  const controlTops = await controls.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)));
+  expect(new Set(controlTops).size).toBe(1);
 
   for (const path of ["/join-laboratory.html", "/join-radiology.html", "/join-physiotherapy.html", "/join-medical-equipment.html"]) {
     await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
