@@ -4748,7 +4748,7 @@ const RAFIQ_I18N = (function () {
       else document.body.insertBefore(host, document.body.firstChild);
     }
 
-    if (!host.querySelector('.topbar-menu')) {
+    if (!host.hasAttribute('data-rafiq-no-topbar-menu') && !host.querySelector('.topbar-menu')) {
       var details = document.createElement('details');
       details.className = 'menu topbar-menu';
       var summary = document.createElement('summary');
