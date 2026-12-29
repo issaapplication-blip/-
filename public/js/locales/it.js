@@ -366,6 +366,17 @@
 
     'safety.nodiagnose': 'Non formuliamo diagnosi, non prescriviamo e non modifichiamo una cura medica.',
     'home.welcome': "Benvenuti in Rafiq 🌿 Iniziamo con un passo semplice verso un’assistenza familiare più organizzata e sicura.",
+    'home.purpose.kicker': "Piattaforma informativa e di servizi di supporto in Libano",
+    'home.purpose.title': "Che cos’è RAFIQ?",
+    'home.purpose.lead': "RAFIQ aiuta persone, famiglie e membri ad accedere a informazioni organizzate sui centri e servizi medici in Libano e a scoprire strumenti e servizi disponibili in un unico luogo. Anche le istituzioni possono presentare le proprie informazioni dopo la revisione e l’approvazione della direzione.",
+    'home.purpose.access.title': "Accesso più semplice",
+    'home.purpose.access.body': "Consulta elenchi e servizi per specialità e area geografica, con collegamenti chiari agli enti e alle relative pagine.",
+    'home.purpose.family.title': "Supporto a membri e famiglie",
+    'home.purpose.family.body': "Riunire informazioni e strumenti pratici che aiutano i visitatori a utilizzare i servizi disponibili e a capire i passaggi successivi.",
+    'home.purpose.review.title': "Informazioni verificate",
+    'home.purpose.review.body': "I dati degli enti e le offerte vengono pubblicati solo dopo la revisione e l’approvazione della direzione. Disponibilità e dettagli devono comunque essere confermati direttamente con il fornitore.",
+    'home.purpose.about': "Scopri la visione e gli obiettivi di RAFIQ",
+    'home.purpose.services': "Esplora tutti i servizi",
     /* ---- current public home-page copy ---- */
     "home.current.heroLead": "Organizziamo le richieste delle famiglie, le colleghiamo a caregiver, infermieri e fisioterapisti e sviluppiamo una rete di servizi di supporto soggetta alla revisione della direzione e ad accordi documentati.",
     "home.current.explore": "Scopri i servizi",
