@@ -366,6 +366,17 @@
 
     'safety.nodiagnose': 'Nous ne posons pas de diagnostic, ne prescrivons pas et ne modifions pas un traitement médical.',
     'home.welcome': "Bienvenue chez Rafiq 🌿 Nous commençons par une étape simple vers des soins familiaux plus organisés et plus sûrs.",
+    'home.purpose.kicker': "Plateforme d’information et de services de soutien au Liban",
+    'home.purpose.title': "Qu’est-ce que RAFIQ ?",
+    'home.purpose.lead': "RAFIQ aide les particuliers, les familles et ses membres à accéder à des informations organisées sur les centres et services médicaux au Liban, ainsi qu’aux outils et services disponibles en un seul endroit. Les établissements peuvent également présenter leurs informations après examen et approbation de la direction.",
+    'home.purpose.access.title': "Faciliter l’accès",
+    'home.purpose.access.body': "Retrouvez les répertoires et les services par spécialité et par région, avec des liens clairs vers les établissements et leurs pages.",
+    'home.purpose.family.title': "Soutien aux membres et aux familles",
+    'home.purpose.family.body': "Réunir des informations et des outils pratiques pour aider les visiteurs à utiliser les services disponibles et à comprendre les prochaines étapes.",
+    'home.purpose.review.title': "Informations vérifiées",
+    'home.purpose.review.body': "Les informations sur les établissements et les offres ne sont publiées qu’après examen et approbation de la direction. La disponibilité et les détails doivent toujours être confirmés directement auprès du prestataire.",
+    'home.purpose.about': "Découvrir la vision et les objectifs de RAFIQ",
+    'home.purpose.services': "Découvrir tous les services",
     /* ---- current public home-page copy ---- */
     "home.current.heroLead": "Nous organisons les demandes des familles, les mettons en relation avec des aidants, infirmiers et physiothérapeutes, et développons un réseau de services complémentaires après examen de la direction et accords documentés.",
     "home.current.explore": "Découvrir les services",
