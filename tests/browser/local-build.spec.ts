@@ -154,7 +154,7 @@ test("homepage keeps search at the upper left, RAFIQ assistant at the upper righ
   await expect(assistant).toContainText("مساعد RAFIQ");
   await expect(page.locator('.rafiq-bottom-nav [data-bottom-action="language"]')).toBeVisible();
   const navItems = page.locator(".rafiq-bottom-nav > *");
-  await expect(navItems).toHaveCount(5);
+  await expect(navItems).toHaveCount(4);
   const navTops = await navItems.evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().top)));
   expect(Math.max(...navTops) - Math.min(...navTops)).toBeLessThanOrEqual(1);
   await expect(page.locator(".topbar-menu")).toHaveCount(0);
