@@ -368,6 +368,17 @@
 
     'safety.nodiagnose': 'We do not diagnose, prescribe, or change a doctor’s treatment.',
     'home.welcome': "Welcome to Rafiq 🌿 We start with one simple step toward more organised and safer care for your family.",
+    'home.purpose.kicker': "Information and support services platform in Lebanon",
+    'home.purpose.title': "What is RAFIQ?",
+    'home.purpose.lead': "RAFIQ helps individuals, families, and members access organized information about medical centers and services in Lebanon, and discover available tools and services in one place. Institutions can also present their information after management review and approval.",
+    'home.purpose.access.title': "Easier access",
+    'home.purpose.access.body': "Find directories and services by specialty and area, with clear links to institutions and their pages.",
+    'home.purpose.family.title': "Support for members and families",
+    'home.purpose.family.body': "Bring together information and practical tools that help visitors use available services and understand their next steps.",
+    'home.purpose.review.title': "Reviewed information",
+    'home.purpose.review.body': "Institution details and offers are published only after management review and approval. Availability and details must still be confirmed directly with the provider.",
+    'home.purpose.about': "Learn about RAFIQ's vision and goals",
+    'home.purpose.services': "Explore all services",
     /* ---- current public home-page copy ---- */
     "home.current.heroLead": "We organise family requests, connect them with caregivers, nurses and physiotherapists, and build a supporting services network subject to management review and documented agreements.",
     "home.current.explore": "Explore services",
