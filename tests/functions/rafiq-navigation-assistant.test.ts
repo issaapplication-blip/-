@@ -39,6 +39,8 @@ test("existing home-care page routes and navigation links remain available", () 
     expect(page).toContain('href="/home-physiotherapy.html"');
   }
   const menu = read("public/home-services-menu.js");
+  expect(menu).toContain('#rafiq-services-dialog .rafiq-services-list');
+  expect(menu).toContain('nav:not(.rafiq-bottom-nav)');
   for (const route of ["/caregiver-work.html", "/nursing-work.html", "/home-physiotherapy.html"]) {
     expect(menu).toContain(route);
   }
