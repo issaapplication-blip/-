@@ -290,13 +290,16 @@ test("public language engine parses as valid JavaScript", () => {
   expect(() => new Function(directoryI18n)).not.toThrow();
 });
 
-test("shared language engine creates the RAFIQ topbar with left menu and right language control", () => {
+test("shared language engine preserves legacy menus unless a page opts out", () => {
   expect(directoryI18n).toContain("function ensureTopbar()");
+  expect(directoryI18n).toContain("host.hasAttribute('data-rafiq-no-topbar-menu')");
   expect(directoryI18n).toContain("host.insertBefore(details, host.firstChild)");
   expect(directoryI18n).toContain("host.insertBefore(bar, host.firstChild)");
   expect(directoryI18n).toContain(".topbar>.topbar-menu{order:1");
   expect(directoryI18n).toContain(".topbar>.ra-lang{order:2");
   expect(directoryI18n).toContain(".topbar>.ra-lang .ra-lang-menu button{display:flex;width:100%");
+  const homepage = read("public/index.html");
+  expect(homepage).toContain('data-rafiq-no-topbar-menu="true"');
   for (const path of ["public/index.html","public/services.html","public/laboratories.html","public/radiology.html","public/physiotherapy.html","public/medical-equipment.html"]) {
     expect(read(path)).toContain("/i18n.js");
   }
