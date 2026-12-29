@@ -318,8 +318,10 @@ test("public language engine parses as valid JavaScript", () => {
   expect(() => new Function(directoryI18n)).not.toThrow();
 });
 
-test("shared language engine creates the RAFIQ topbar with left menu and right language control", () => {
+test("shared language engine preserves legacy menus unless a page opts out", () => {
   expect(directoryI18n).toContain("function ensureTopbar()");
+  expect(directoryI18n).toContain("!host.hasAttribute('data-rafiq-no-topbar-menu')");
+  expect(read("public/index.html")).toContain('data-rafiq-no-topbar-menu="true"');
   expect(directoryI18n).toContain("host.insertBefore(details, host.firstChild)");
   expect(directoryI18n).toContain("host.insertBefore(bar, host.firstChild)");
   expect(directoryI18n).toContain(".topbar>.topbar-menu{order:1");
@@ -338,6 +340,13 @@ test("homepage specialty services render as compact responsive tiles with unchan
   const home = read("public/index.html");
   const css = read("public/css/rafig-premium.css");
   expect(home).toContain('id="rafiq-service-overview"');
+  expect(home.indexOf('id="rafiq-platform-purpose"')).toBeLessThan(home.indexOf('id="rafiq-family-membership"'));
+  expect(home.indexOf('id="rafiq-family-membership"')).toBeLessThan(home.indexOf('id="cv-service"'));
+  expect(home.indexOf('id="cv-service"')).toBeLessThan(home.indexOf('id="rafiq-service-overview"'));
+  expect(home).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
+  for (const destination of ["/partner-portal.html", "/caregivers.html", "https://instant-wizard-strawberry.wordpress.com/"]) {
+    expect(home).toContain('href="' + destination + '"');
+  }
   expect(home).toContain("rafiq-service-tiles");
   for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
     expect(home).toContain('href="' + path + '"');

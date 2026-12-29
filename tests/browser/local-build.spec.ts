@@ -143,6 +143,9 @@ test("homepage is informational and routes users to all four unchanged specialty
   for (const path of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
     await expect(page.locator('#rafiq-services-dialog a[href="' + path + '"]')).toHaveCount(0);
   }
+  for (const path of ["/caregiver-work.html", "/nursing-work.html", "/home-physiotherapy.html"]) {
+    await expect(page.locator('#rafiq-services-dialog a[href="' + path + '"]')).toBeVisible();
+  }
 });
 
 test("homepage keeps search at the upper left, RAFIQ assistant at the upper right, and language in the bottom navigation", async ({ page }) => {
@@ -153,6 +156,11 @@ test("homepage keeps search at the upper left, RAFIQ assistant at the upper righ
   await expect(assistant).toBeVisible();
   await expect(assistant).toContainText("مساعد RAFIQ");
   await expect(page.locator('.rafiq-bottom-nav [data-bottom-action="language"]')).toBeVisible();
+  const navItems = page.locator(".rafiq-bottom-nav > *");
+  await expect(navItems).toHaveCount(4);
+  const navTops = await navItems.evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().top)));
+  expect(Math.max(...navTops) - Math.min(...navTops)).toBeLessThanOrEqual(1);
+  await expect(page.locator(".topbar-menu")).toHaveCount(0);
   const searchBox = await page.locator("#rafiq-search-open").boundingBox();
   const assistantBox = await assistant.boundingBox();
   const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
