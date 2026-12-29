@@ -138,7 +138,7 @@ body{padding-bottom:96px}
 .rafiq-search-results a,.rafiq-services-list a{display:block;padding:11px 13px;border:1px solid #e1ece6;border-radius:12px;background:#f8fcf9;color:#174936;text-decoration:none;font-weight:800}
 .rafiq-search-results a:hover,.rafiq-services-list a:hover{background:#eaf5ef;border-color:#bcdacb}
 .rafiq-services-list{display:grid;grid-template-columns:1fr;gap:12px;max-height:65vh;overflow:auto}.rafiq-services-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rafiq-services-group h3{grid-column:1/-1;margin:4px 0;color:#087f58;font-size:15px;border-bottom:1px solid #e1ece6;padding-bottom:5px}
-.rafiq-bottom-nav{position:fixed;z-index:10010;left:50%;bottom:0;transform:translateX(-50%);width:min(760px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px));border:1px solid #d6e5dc;border-bottom:0;border-radius:18px 18px 0 0;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);box-shadow:0 -8px 30px rgba(20,70,50,.12)}
+.rafiq-bottom-nav{position:fixed;z-index:10010;left:50%;bottom:0;transform:translateX(-50%);width:min(760px,100%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px));border:1px solid #d6e5dc;border-bottom:0;border-radius:18px 18px 0 0;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);box-shadow:0 -8px 30px rgba(20,70,50,.12)}
 .rafiq-bottom-nav a,.rafiq-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:54px;padding:5px 3px;border:0;border-radius:12px;background:transparent;color:#315548;text-decoration:none;font:700 12px Arial,Tahoma,sans-serif;cursor:pointer}
 .rafiq-bottom-nav a[aria-current=page],.rafiq-bottom-nav button:active{background:#eaf5ef;color:#087f58}
 .rafiq-bottom-nav span:first-child{font-size:21px;line-height:1.2}
@@ -219,37 +219,7 @@ body{padding-bottom:96px}
 </head>
 <body data-i18n-title="current.site.title">
 <main>
-<header class="topbar" aria-label="شريط RAFIQ الرئيسي">
-<details class="menu topbar-menu">
-<summary aria-label="القائمة">⋮</summary>
-<div class="menu-panel">
-<a href="/">الرئيسية</a>
-<a href="/about-rafiq.html">عن منصة رفيق</a>
-<a href="/services.html">الخدمات</a>
-<a href="/partner-portal.html">بوابة المؤسسات المتعاقدة</a>
-<a href="/hospitals.html">🏥 دليل المستشفيات</a>
-<a href="/pharmacies.html">💊 دليل الأدوية والصيدليات</a>
-<hr style="border:0;border-top:1px solid #e7eee9;margin:7px 0">
-<a href="/services.html">دليل المراكز والخدمات</a>
-<a href="/laboratories.html">المختبرات الطبية</a>
-<a href="/radiology.html">الأشعة والتصوير</a>
-<a href="/physiotherapy.html">مراكز العلاج الفيزيائي</a>
-<a href="/medical-equipment.html">المعدات الطبية</a>
-<a href="/regions.html">المناطق</a>
-<a href="/map.html">🗺️ خريطة لبنان التفاعلية</a>
-<a href="/caregivers.html">خدمة CV وCover Letter</a>
-<a href="/elderly-care.html">👵 رعاية كبار السن والعائلة</a>
-<a href="/research-library.html">📚 المكتبة الطبية والعلمية</a>
-<a href="/allergen-safety.html">🛡️ مساعد سلامة الغذاء والحساسية</a>
-<a href="/clinical-studies.html">الدراسات السريرية في لبنان</a>
-<a href="/walking-challenge.html">🚶 تحدّي المشي المجتمعي</a>
-<a href="/steps-to-calories.html">📊 حاسبة الخطوات والسعرات</a>
-<a href="/nutrition.html">🥗 التغذية الصحية وحساب السعرات</a>
-<a href="https://instant-wizard-strawberry.wordpress.com/" target="_blank" rel="noopener noreferrer">📰 أخبار ومقالات RAFIQ</a>
-<a href="/faq.html">الأسئلة الشائعة</a>
-</div>
-</details>
-
+<header class="topbar" aria-label="شريط RAFIQ الرئيسي" data-rafiq-no-topbar-menu="true">
 </header>
 
 <section class="rafiq-reference-hero" id="home" aria-label="الواجهة الرئيسية لمنصة رفيق">
@@ -285,20 +255,6 @@ body{padding-bottom:96px}
 </div>
 <p class="clinical-note" data-i18n="home.mission.review_note">تُعرض بيانات الجهات والإعلانات والعروض بعد مراجعة إدارة RAFIQ. المنصة دليل معلوماتي وليست جهة حجز أو مقدّم خدمة طبية، ويجب تأكيد التوفر والتكلفة والتفاصيل مباشرة مع الجهة.</p>
 <div class="clinical-cta"><a class="btn" href="/services.html" data-i18n="home.mission.cta.services">استكشف دليل الخدمات</a><a class="btn alt" href="/about-rafiq.html" data-i18n="home.mission.cta.about">تعرف إلى أهداف RAFIQ</a></div>
-</section>
-
-<section class="card rafiq-service-overview" id="rafiq-service-overview" aria-labelledby="rafiq-service-overview-title">
-  <div class="rafiq-service-overview-head">
-    <div><h2 class="section-title" id="rafiq-service-overview-title" data-i18n="home.services.title">خدمات RAFIQ</h2><p class="section-sub" data-i18n="home.services.intro">الصفحة الرئيسية للتعريف والإرشاد فقط. لا تُرسل منها طلبات انضمام أو نماذج تسجيل؛ لكل اختصاص صفحته المستقلة، وتخضع بيانات الجهات لمراجعة الإدارة قبل اعتمادها ونشرها.</p></div>
-    <span class="rafiq-service-review-note" data-i18n="home.services.review_badge">الجهات تُنشر بعد مراجعة الإدارة</span>
-  </div>
-  <div class="grid service-category-grid rafiq-service-tiles">
-    <a class="rafiq-service-tile" href="/laboratories.html"><span class="rafiq-service-icon" aria-hidden="true">🧪</span><span class="rafiq-service-copy"><strong data-i18n="home.services.lab.title">المختبرات الطبية</strong><small data-i18n="home.services.lab.description">تحاليل الدم والفحوص المخبرية والتخصصية.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
-    <a class="rafiq-service-tile" href="/radiology.html"><span class="rafiq-service-icon" aria-hidden="true">🩻</span><span class="rafiq-service-copy"><strong data-i18n="home.services.radiology.title">التصوير الطبي</strong><small data-i18n="home.services.radiology.description">الأشعة والسونار والطبقي والرنين حسب التوفر.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
-    <a class="rafiq-service-tile" href="/physiotherapy.html"><span class="rafiq-service-icon" aria-hidden="true">🦿</span><span class="rafiq-service-copy"><strong data-i18n="home.services.physio.title">العلاج الفيزيائي</strong><small data-i18n="home.services.physio.description">التأهيل الحركي واستعادة الحركة والتوازن.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
-    <a class="rafiq-service-tile" href="/medical-equipment.html"><span class="rafiq-service-icon" aria-hidden="true">🦽</span><span class="rafiq-service-copy"><strong data-i18n="home.services.equipment.title">المعدات الطبية</strong><small data-i18n="home.services.equipment.description">الأجهزة والمستلزمات للبيع أو التأجير.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
-  </div>
-  <p class="rafiq-service-overview-foot" data-i18n="home.services.disclaimer">المعلومات للتعريف فقط؛ تحقق مباشرة من الجهة بشأن التوفر والتكلفة والتفاصيل الطبية. لا تُرسل طلبات انضمام من الصفحة الرئيسية.</p>
 </section>
 
 <section class="card rafiq-membership-ad" id="rafiq-family-membership" aria-labelledby="rafiq-family-membership-title">
@@ -341,6 +297,20 @@ body{padding-bottom:96px}
 </div>
 <p class="clinical-note" data-i18n="home.cv.offer.disclaimer">نخصص بنية السيرة وفق بلد الوظيفة ومتطلبات الإعلان. تُبنى المستندات على المعلومات التي يقدمها صاحب الطلب فقط، ولا نضيف خبرات أو شهادات غير حقيقية. تحسين قابلية قراءة ATS لا يضمن اجتياز الفرز أو الحصول على وظيفة. يبدأ العمل بعد مراجعة الإدارة وتأكيد الدفع المسبق عبر Whish Money.</p>
 <div class="clinical-cta"><a class="btn" href="/caregivers.html#cv-service" data-i18n="home.cv.cta.details">تفاصيل العرض وبدء الطلب</a><a class="btn alt" href="https://t.me/RAFIQ_Care_Bot" target="_blank" rel="noopener" data-i18n="home.cv.cta.telegram">ابدأ عبر Telegram</a></div>
+</section>
+
+<section class="card rafiq-service-overview" id="rafiq-service-overview" aria-labelledby="rafiq-service-overview-title">
+  <div class="rafiq-service-overview-head">
+    <div><h2 class="section-title" id="rafiq-service-overview-title" data-i18n="home.services.title">خدمات RAFIQ</h2><p class="section-sub" data-i18n="home.services.intro">الصفحة الرئيسية للتعريف والإرشاد فقط. لا تُرسل منها طلبات انضمام أو نماذج تسجيل؛ لكل اختصاص صفحته المستقلة، وتخضع بيانات الجهات لمراجعة الإدارة قبل اعتمادها ونشرها.</p></div>
+    <span class="rafiq-service-review-note" data-i18n="home.services.review_badge">الجهات تُنشر بعد مراجعة الإدارة</span>
+  </div>
+  <div class="grid service-category-grid rafiq-service-tiles">
+    <a class="rafiq-service-tile" href="/laboratories.html"><span class="rafiq-service-icon" aria-hidden="true">🧪</span><span class="rafiq-service-copy"><strong data-i18n="home.services.lab.title">المختبرات الطبية</strong><small data-i18n="home.services.lab.description">تحاليل الدم والفحوص المخبرية والتخصصية.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
+    <a class="rafiq-service-tile" href="/radiology.html"><span class="rafiq-service-icon" aria-hidden="true">🩻</span><span class="rafiq-service-copy"><strong data-i18n="home.services.radiology.title">التصوير الطبي</strong><small data-i18n="home.services.radiology.description">الأشعة والسونار والطبقي والرنين حسب التوفر.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
+    <a class="rafiq-service-tile" href="/physiotherapy.html"><span class="rafiq-service-icon" aria-hidden="true">🦿</span><span class="rafiq-service-copy"><strong data-i18n="home.services.physio.title">العلاج الفيزيائي</strong><small data-i18n="home.services.physio.description">التأهيل الحركي واستعادة الحركة والتوازن.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
+    <a class="rafiq-service-tile" href="/medical-equipment.html"><span class="rafiq-service-icon" aria-hidden="true">🦽</span><span class="rafiq-service-copy"><strong data-i18n="home.services.equipment.title">المعدات الطبية</strong><small data-i18n="home.services.equipment.description">الأجهزة والمستلزمات للبيع أو التأجير.</small></span><span class="rafiq-service-arrow" aria-hidden="true">←</span></a>
+  </div>
+  <p class="rafiq-service-overview-foot" data-i18n="home.services.disclaimer">المعلومات للتعريف فقط؛ تحقق مباشرة من الجهة بشأن التوفر والتكلفة والتفاصيل الطبية. لا تُرسل طلبات انضمام من الصفحة الرئيسية.</p>
 </section>
 
 <section class="card clinical-feature" id="pharmacy-directory-feature" aria-labelledby="pharmacy-directory-title">
