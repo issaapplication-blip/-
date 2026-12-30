@@ -7310,6 +7310,318 @@ const RAFIQ_I18N = (function () {
     });
   }
 
+  // Reviewed translations for the refreshed regional directory and legacy scope notices.
+  Object.assign(extraTranslations, {
+  "الدليل الطبي في طرابلس": {
+    "en": "Medical directory in Tripoli",
+    "fr": "Annuaire médical à Tripoli",
+    "it": "Elenco medico a Tripoli",
+    "de": "Medizinisches Verzeichnis in Tripoli",
+    "es": "Directorio médico en Trípoli"
+  },
+  "الدليل الطبي في الضنية": {
+    "en": "Medical directory in Dinniyeh",
+    "fr": "Annuaire médical à Dinniyeh",
+    "it": "Elenco medico a Dinniyeh",
+    "de": "Medizinisches Verzeichnis in Dinniyeh",
+    "es": "Directorio médico en Dinniyeh"
+  },
+  "الدليل الطبي في الكورة": {
+    "en": "Medical directory in Koura",
+    "fr": "Annuaire médical à Koura",
+    "it": "Elenco medico a Koura",
+    "de": "Medizinisches Verzeichnis in Koura",
+    "es": "Directorio médico en Koura"
+  },
+  "الدليل الطبي في البترون": {
+    "en": "Medical directory in Batroun",
+    "fr": "Annuaire médical à Batroun",
+    "it": "Elenco medico a Batroun",
+    "de": "Medizinisches Verzeichnis in Batroun",
+    "es": "Directorio médico en Batroun"
+  },
+  "الدليل الطبي في بيروت": {
+    "en": "Medical directory in Beirut",
+    "fr": "Annuaire médical à Beyrouth",
+    "it": "Elenco medico a Beirut",
+    "de": "Medizinisches Verzeichnis in Beirut",
+    "es": "Directorio médico en Beirut"
+  },
+  "الدليل الطبي في لبنان": {
+    "en": "Medical directory in Lebanon",
+    "fr": "Annuaire médical au Liban",
+    "it": "Elenco medico in Libano",
+    "de": "Medizinisches Verzeichnis im Libanon",
+    "es": "Directorio médico en Líbano"
+  },
+  "الدليل الطبي في زغرتا": {
+    "en": "Medical directory in Zgharta",
+    "fr": "Annuaire médical à Zgharta",
+    "it": "Elenco medico a Zgharta",
+    "de": "Medizinisches Verzeichnis in Zgharta",
+    "es": "Directorio médico en Zgharta"
+  },
+  "معلومات الدليل الطبي في طرابلس ضمن فئات RAFIQ الأربع المعتمدة.": {
+    "en": "Information about the four approved RAFIQ medical-directory categories in Tripoli.",
+    "fr": "Informations sur les quatre catégories approuvées de l’annuaire médical RAFIQ à Tripoli.",
+    "it": "Informazioni sulle quattro categorie approvate dell’elenco medico RAFIQ a Tripoli.",
+    "de": "Informationen zu den vier zugelassenen RAFIQ-Kategorien des medizinischen Verzeichnisses in Tripoli.",
+    "es": "Información sobre las cuatro categorías aprobadas del directorio médico RAFIQ en Trípoli."
+  },
+  "معلومات الدليل الطبي في الضنية ضمن فئات RAFIQ الأربع المعتمدة.": {
+    "en": "Information about the four approved RAFIQ medical-directory categories in Dinniyeh.",
+    "fr": "Informations sur les quatre catégories approuvées de l’annuaire médical RAFIQ à Dinniyeh.",
+    "it": "Informazioni sulle quattro categorie approvate dell’elenco medico RAFIQ a Dinniyeh.",
+    "de": "Informationen zu den vier zugelassenen RAFIQ-Kategorien des medizinischen Verzeichnisses in Dinniyeh.",
+    "es": "Información sobre las cuatro categorías aprobadas del directorio médico RAFIQ en Dinniyeh."
+  },
+  "معلومات الدليل الطبي في الكورة ضمن فئات RAFIQ الأربع المعتمدة.": {
+    "en": "Information about the four approved RAFIQ medical-directory categories in Koura.",
+    "fr": "Informations sur les quatre catégories approuvées de l’annuaire médical RAFIQ à Koura.",
+    "it": "Informazioni sulle quattro categorie approvate dell’elenco medico RAFIQ a Koura.",
+    "de": "Informationen zu den vier zugelassenen RAFIQ-Kategorien des medizinischen Verzeichnisses in Koura.",
+    "es": "Información sobre las cuatro categorías aprobadas del directorio médico RAFIQ en Koura."
+  },
+  "معلومات الدليل الطبي في البترون ضمن فئات RAFIQ الأربع المعتمدة.": {
+    "en": "Information about the four approved RAFIQ medical-directory categories in Batroun.",
+    "fr": "Informations sur les quatre catégories approuvées de l’annuaire médical RAFIQ à Batroun.",
+    "it": "Informazioni sulle quattro categorie approvate dell’elenco medico RAFIQ a Batroun.",
+    "de": "Informationen zu den vier zugelassenen RAFIQ-Kategorien des medizinischen Verzeichnisses in Batroun.",
+    "es": "Información sobre las cuatro categorías aprobadas del directorio médico RAFIQ en Batroun."
+  },
+  "معلومات الدليل الطبي في بيروت ضمن فئات RAFIQ الأربع المعتمدة.": {
+    "en": "Information about the four approved RAFIQ medical-directory categories in Beirut.",
+    "fr": "Informations sur les quatre catégories approuvées de l’annuaire médical RAFIQ à Beyrouth.",
+    "it": "Informazioni sulle quattro categorie approvate dell’elenco medico RAFIQ a Beirut.",
+    "de": "Informationen zu den vier zugelassenen RAFIQ-Kategorien des medizinischen Verzeichnisses in Beirut.",
+    "es": "Información sobre las cuatro categorías aprobadas del directorio médico RAFIQ en Beirut."
+  },
+  "معلومات الدليل الطبي في لبنان ضمن فئات RAFIQ الأربع المعتمدة.": {
+    "en": "Information about the four approved RAFIQ medical-directory categories in Lebanon.",
+    "fr": "Informations sur les quatre catégories approuvées de l’annuaire médical RAFIQ au Liban.",
+    "it": "Informazioni sulle quattro categorie approvate dell’elenco medico RAFIQ in Libano.",
+    "de": "Informationen zu den vier zugelassenen RAFIQ-Kategorien des medizinischen Verzeichnisses im Libanon.",
+    "es": "Información sobre las cuatro categorías aprobadas del directorio médico RAFIQ en Líbano."
+  },
+  "معلومات الدليل الطبي في زغرتا ضمن فئات RAFIQ الأربع المعتمدة.": {
+    "en": "Information about the four approved RAFIQ medical-directory categories in Zgharta.",
+    "fr": "Informations sur les quatre catégories approuvées de l’annuaire médical RAFIQ à Zgharta.",
+    "it": "Informazioni sulle quattro categorie approvate dell’elenco medico RAFIQ a Zgharta.",
+    "de": "Informationen zu den vier zugelassenen RAFIQ-Kategorien des medizinischen Verzeichnisses in Zgharta.",
+    "es": "Información sobre las cuatro categorías aprobadas del directorio médico RAFIQ en Zgharta."
+  },
+  "تعرّف على فئات الخدمات الطبية التي يغطيها دليل RAFIQ في طرابلس. تُعرض بيانات المؤسسات ومعلومات التواصل بعد مراجعتها واعتماد نشرها. لا يعني وجود صفحة المنطقة أن مركزاً معيناً متاح حالياً أو أن الخدمة مضمونة.": {
+    "en": "Explore the medical-service categories covered by RAFIQ in Tripoli. Institution details and contact information are published only after review and approval. A regional page does not mean that a specific centre is currently available or that a service is guaranteed.",
+    "fr": "Découvrez les catégories de services médicaux couvertes par RAFIQ à Tripoli. Les coordonnées des établissements ne sont publiées qu’après examen et approbation. La présence d’une page régionale ne garantit ni la disponibilité d’un centre ni celle d’un service.",
+    "it": "Scopri le categorie di servizi medici coperte da RAFIQ a Tripoli. I dati e i contatti degli enti vengono pubblicati solo dopo verifica e approvazione. La pagina regionale non garantisce la disponibilità di un centro o di un servizio.",
+    "de": "Entdecken Sie die medizinischen Dienstleistungskategorien von RAFIQ in Tripoli. Angaben und Kontaktdaten werden erst nach Prüfung und Freigabe veröffentlicht. Eine Regionsseite bedeutet nicht, dass ein bestimmtes Zentrum verfügbar ist oder eine Leistung garantiert wird.",
+    "es": "Consulta las categorías de servicios médicos de RAFIQ en Trípoli. Los datos y contactos de las instituciones se publican solo después de su revisión y aprobación. La página regional no garantiza que un centro o servicio esté disponible."
+  },
+  "فئات الدليل الطبي": {
+    "en": "Medical directory categories",
+    "fr": "Catégories de l’annuaire médical",
+    "it": "Categorie dell’elenco medico",
+    "de": "Kategorien des medizinischen Verzeichnisses",
+    "es": "Categorías del directorio médico"
+  },
+  "معلومات المختبرات والفحوصات المخبرية.": {
+    "en": "Information about laboratories and laboratory tests.",
+    "fr": "Informations sur les laboratoires et les analyses.",
+    "it": "Informazioni su laboratori e analisi.",
+    "de": "Informationen zu Laboren und Labortests.",
+    "es": "Información sobre laboratorios y pruebas."
+  },
+  "دليل المختبرات": {
+    "en": "Laboratory directory",
+    "fr": "Annuaire des laboratoires",
+    "it": "Elenco dei laboratori",
+    "de": "Laborverzeichnis",
+    "es": "Directorio de laboratorios"
+  },
+  "معلومات مراكز التصوير الطبي وأنواعه.": {
+    "en": "Information about medical imaging centres and imaging types.",
+    "fr": "Informations sur les centres d’imagerie médicale et les types d’examens.",
+    "it": "Informazioni sui centri di diagnostica per immagini e sui tipi di esame.",
+    "de": "Informationen zu medizinischen Bildgebungszentren und Untersuchungsarten.",
+    "es": "Información sobre centros de diagnóstico por imagen y tipos de estudios."
+  },
+  "دليل الأشعة": {
+    "en": "Radiology directory",
+    "fr": "Annuaire de radiologie",
+    "it": "Elenco di radiologia",
+    "de": "Radiologieverzeichnis",
+    "es": "Directorio de radiología"
+  },
+  "معلومات مراكز العلاج الفيزيائي والتأهيل.": {
+    "en": "Information about physiotherapy and rehabilitation centres.",
+    "fr": "Informations sur les centres de physiothérapie et de rééducation.",
+    "it": "Informazioni sui centri di fisioterapia e riabilitazione.",
+    "de": "Informationen zu Physiotherapie- und Rehabilitationszentren.",
+    "es": "Información sobre centros de fisioterapia y rehabilitación."
+  },
+  "دليل العلاج الفيزيائي": {
+    "en": "Physiotherapy directory",
+    "fr": "Annuaire de physiothérapie",
+    "it": "Elenco di fisioterapia",
+    "de": "Physiotherapieverzeichnis",
+    "es": "Directorio de fisioterapia"
+  },
+  "معلومات جهات بيع وتأجير المعدات الطبية.": {
+    "en": "Information about medical equipment sales and rental providers.",
+    "fr": "Informations sur les fournisseurs de vente et de location de matériel médical.",
+    "it": "Informazioni sui fornitori di vendita e noleggio di attrezzature mediche.",
+    "de": "Informationen zu Anbietern für Verkauf und Vermietung medizinischer Geräte.",
+    "es": "Información sobre proveedores de venta y alquiler de equipos médicos."
+  },
+  "دليل المعدات الطبية": {
+    "en": "Medical equipment directory",
+    "fr": "Annuaire du matériel médical",
+    "it": "Elenco di attrezzature mediche",
+    "de": "Verzeichnis medizinischer Geräte",
+    "es": "Directorio de equipos médicos"
+  },
+  "تغطية المنطقة ومراجعة البيانات": {
+    "en": "Regional coverage and data review",
+    "fr": "Couverture régionale et vérification des données",
+    "it": "Copertura regionale e verifica dei dati",
+    "de": "Regionale Abdeckung und Datenprüfung",
+    "es": "Cobertura regional y revisión de datos"
+  },
+  "يُحدّث الدليل عند استلام بيانات المؤسسات والتحقق منها. قد لا تتوفر نتائج منشورة لكل فئة في كل منطقة حتى الآن.": {
+    "en": "The directory is updated when institution details are received and verified. Published results may not yet be available for every category in every area.",
+    "fr": "L’annuaire est mis à jour après réception et vérification des informations des établissements. Des résultats publiés peuvent ne pas encore être disponibles pour chaque catégorie dans chaque région.",
+    "it": "L’elenco viene aggiornato quando i dati degli enti vengono ricevuti e verificati. Potrebbero non essere ancora disponibili risultati pubblicati per ogni categoria in ogni area.",
+    "de": "Das Verzeichnis wird aktualisiert, sobald Angaben von Einrichtungen eingegangen und geprüft sind. Möglicherweise sind noch nicht für jede Kategorie in jeder Region veröffentlichte Einträge verfügbar.",
+    "es": "El directorio se actualiza cuando se reciben y verifican los datos de las instituciones. Es posible que todavía no haya resultados publicados para todas las categorías en cada zona."
+  },
+  "RAFIQ دليل معلوماتي، ولا يستقبل من خلال هذه الصفحات طلبات تمريض أو رعاية منزلية أو حجز مواعيد أو طلبات علاج منزلي.": {
+    "en": "RAFIQ is an information directory. These pages do not accept nursing, home-care, appointment-booking or home-treatment requests.",
+    "fr": "RAFIQ est un annuaire informatif. Ces pages n’acceptent aucune demande de soins infirmiers ou à domicile, de rendez-vous ou de traitement à domicile.",
+    "it": "RAFIQ è un elenco informativo. Queste pagine non accettano richieste di assistenza infermieristica o domiciliare, prenotazioni o trattamenti a domicilio.",
+    "de": "RAFIQ ist ein Informationsverzeichnis. Über diese Seiten werden keine Anfragen zu Pflege, häuslicher Betreuung, Terminbuchungen oder Behandlungen zu Hause angenommen.",
+    "es": "RAFIQ es un directorio informativo. Estas páginas no aceptan solicitudes de enfermería, atención domiciliaria, citas ni tratamientos en el hogar."
+  },
+  "استكشف خريطة لبنان": {
+    "en": "Explore the map of Lebanon",
+    "fr": "Explorer la carte du Liban",
+    "it": "Esplora la mappa del Libano",
+    "de": "Karte des Libanon erkunden",
+    "es": "Explorar el mapa del Líbano"
+  },
+  "كل المناطق": {
+    "en": "All regions",
+    "fr": "Toutes les régions",
+    "it": "Tutte le regioni",
+    "de": "Alle Regionen",
+    "es": "Todas las regiones"
+  },
+  "تواصل مع RAFIQ": {
+    "en": "Contact RAFIQ",
+    "fr": "Contacter RAFIQ",
+    "it": "Contatta RAFIQ",
+    "de": "RAFIQ kontaktieren",
+    "es": "Contactar con RAFIQ"
+  },
+  "تنويه حول التمريض والرعاية المنزلية": {
+    "en": "Notice about nursing and home care",
+    "fr": "Avis concernant les soins infirmiers et à domicile",
+    "it": "Avviso sull’assistenza infermieristica e domiciliare",
+    "de": "Hinweis zu Pflege und häuslicher Betreuung",
+    "es": "Aviso sobre enfermería y atención domiciliaria"
+  },
+  "لا يقدم RAFIQ حالياً خدمات التمريض المنزلي، ولا يستقبل طلبات العائلات أو طلبات انتساب مقدمي الرعاية لهذه الخدمات.": {
+    "en": "RAFIQ does not currently provide home-nursing services and does not accept family requests or caregiver applications for these services.",
+    "fr": "RAFIQ ne fournit actuellement pas de services de soins infirmiers à domicile et n’accepte pas les demandes des familles ni les candidatures de soignants pour ces services.",
+    "it": "RAFIQ attualmente non offre servizi infermieristici a domicilio e non accetta richieste delle famiglie o candidature di assistenti per tali servizi.",
+    "de": "RAFIQ bietet derzeit keine häuslichen Pflegedienste an und nimmt weder Familienanfragen noch Bewerbungen von Betreuungskräften für diese Leistungen an.",
+    "es": "RAFIQ no ofrece actualmente servicios de enfermería a domicilio ni acepta solicitudes de familias o candidaturas de cuidadores para estos servicios."
+  },
+  "تقتصر فئات الدليل الطبي المعتمدة على المختبرات الطبية، والأشعة والتصوير، والعلاج الفيزيائي في المراكز، والمعدات الطبية. تُنشر بيانات المؤسسات بعد مراجعتها واعتمادها.": {
+    "en": "The approved medical-directory categories are medical laboratories, radiology and imaging, centre-based physiotherapy, and medical equipment. Institution details are published after review and approval.",
+    "fr": "Les catégories approuvées de l’annuaire médical sont les laboratoires, la radiologie et l’imagerie, la physiothérapie en centre et le matériel médical. Les informations des établissements sont publiées après examen et approbation.",
+    "it": "Le categorie approvate dell’elenco medico sono laboratori, radiologia e diagnostica per immagini, fisioterapia nei centri e attrezzature mediche. I dati degli enti vengono pubblicati dopo verifica e approvazione.",
+    "de": "Die zugelassenen Kategorien des medizinischen Verzeichnisses sind Labore, Radiologie und Bildgebung, Physiotherapie in Zentren sowie medizinische Geräte. Angaben zu Einrichtungen werden nach Prüfung und Freigabe veröffentlicht.",
+    "es": "Las categorías aprobadas del directorio médico son laboratorios, radiología e imagen, fisioterapia en centros y equipos médicos. Los datos de las instituciones se publican tras su revisión y aprobación."
+  },
+  "هذه الصفحة محفوظة على رابطها السابق للتوضيح فقط. لا يوجد نموذج طلب أو حجز أو تسجيل عبرها.": {
+    "en": "This page remains available at its former URL for clarification only. It has no request, booking or registration form.",
+    "fr": "Cette page reste accessible à son ancienne adresse uniquement à titre d’information. Elle ne comporte aucun formulaire de demande, de réservation ou d’inscription.",
+    "it": "Questa pagina resta disponibile al precedente indirizzo solo a scopo informativo. Non contiene moduli di richiesta, prenotazione o registrazione.",
+    "de": "Diese Seite bleibt nur zur Klarstellung unter ihrer bisherigen Adresse verfügbar. Sie enthält kein Anfrage-, Buchungs- oder Registrierungsformular.",
+    "es": "Esta página permanece disponible en su URL anterior solo para aclaración. No contiene formularios de solicitud, reserva ni registro."
+  },
+  "استكشف فئات الدليل الطبي": {
+    "en": "Explore medical directory categories",
+    "fr": "Découvrir les catégories de l’annuaire médical",
+    "it": "Esplora le categorie dell’elenco medico",
+    "de": "Kategorien des medizinischen Verzeichnisses entdecken",
+    "es": "Explorar las categorías del directorio médico"
+  },
+  "العلاج الفيزيائي المنزلي: معلومات توعوية فقط": {
+    "en": "Home physiotherapy: educational information only",
+    "fr": "Physiothérapie à domicile : informations éducatives uniquement",
+    "it": "Fisioterapia domiciliare: solo informazioni educative",
+    "de": "Physiotherapie zu Hause: nur Informationsmaterial",
+    "es": "Fisioterapia a domicilio: solo información educativa"
+  },
+  "معلومات توعوية عامة عن العلاج الفيزيائي المنزلي فقط. لا يقدم RAFIQ خدمات علاج منزلي أو يستقبل طلبات حجز.": {
+    "en": "General educational information about home physiotherapy only. RAFIQ does not provide home treatment or accept booking requests.",
+    "fr": "Informations générales à titre éducatif sur la physiothérapie à domicile uniquement. RAFIQ ne fournit pas de soins à domicile et n’accepte pas de demandes de réservation.",
+    "it": "Informazioni generali a scopo educativo sulla fisioterapia domiciliare. RAFIQ non offre trattamenti a domicilio né accetta richieste di prenotazione.",
+    "de": "Allgemeine Bildungsinformationen zur Physiotherapie zu Hause. RAFIQ bietet keine Behandlung zu Hause an und nimmt keine Buchungsanfragen entgegen.",
+    "es": "Información educativa general sobre fisioterapia a domicilio. RAFIQ no ofrece tratamientos en el hogar ni acepta solicitudes de reserva."
+  },
+  "نطاق RAFIQ ودليل العلاج الفيزيائي": {
+    "en": "RAFIQ scope and physiotherapy directory",
+    "fr": "Périmètre de RAFIQ et annuaire de physiothérapie",
+    "it": "Ambito RAFIQ ed elenco di fisioterapia",
+    "de": "RAFIQ-Angebot und Physiotherapieverzeichnis",
+    "es": "Alcance de RAFIQ y directorio de fisioterapia"
+  },
+  "هذه الصفحة مادة توعوية عامة فقط. لا ينظم RAFIQ زيارات علاج فيزيائي منزلية ولا يستقبل طلبات علاج أو حجز منزلي.": {
+    "en": "This page is general educational material only. RAFIQ does not arrange home physiotherapy visits or accept home-treatment or booking requests.",
+    "fr": "Cette page est uniquement un contenu éducatif général. RAFIQ n’organise pas de visites de physiothérapie à domicile et n’accepte pas de demandes de traitement ou de réservation à domicile.",
+    "it": "Questa pagina è solo materiale informativo generale. RAFIQ non organizza visite di fisioterapia a domicilio e non accetta richieste di trattamento o prenotazione domiciliare.",
+    "de": "Diese Seite enthält ausschließlich allgemeine Informationen. RAFIQ organisiert keine Physiotherapie-Besuche zu Hause und nimmt keine Anfragen für häusliche Behandlung oder Buchung an.",
+    "es": "Esta página es solo material educativo general. RAFIQ no organiza visitas de fisioterapia a domicilio ni acepta solicitudes de tratamiento o reserva en el hogar."
+  },
+  "للاطلاع على دليل مراكز العلاج الفيزيائي والمعلومات المنشورة عنها، انتقل إلى صفحة الدليل المعتمدة.": {
+    "en": "For the physiotherapy-centre directory and published information, visit the approved directory page.",
+    "fr": "Pour consulter l’annuaire des centres de physiothérapie et les informations publiées, visitez la page de l’annuaire approuvé.",
+    "it": "Per consultare l’elenco dei centri di fisioterapia e le informazioni pubblicate, visita la pagina dell’elenco approvato.",
+    "de": "Das Verzeichnis der Physiotherapiezentren und die veröffentlichten Informationen finden Sie auf der freigegebenen Verzeichnisseite.",
+    "es": "Para consultar el directorio de centros de fisioterapia y la información publicada, visita la página del directorio aprobado."
+  },
+  "دليل مراكز العلاج الفيزيائي": {
+    "en": "Physiotherapy-centre directory",
+    "fr": "Annuaire des centres de physiothérapie",
+    "it": "Elenco dei centri di fisioterapia",
+    "de": "Verzeichnis der Physiotherapiezentren",
+    "es": "Directorio de centros de fisioterapia"
+  },
+  "معلومات عن مقدمي الرعاية": {
+    "en": "Information about caregivers",
+    "fr": "Informations sur les aidants",
+    "it": "Informazioni sui caregiver",
+    "de": "Informationen zu Betreuungskräften",
+    "es": "Información sobre cuidadores"
+  },
+  "معلومات عن التمريض": {
+    "en": "Information about nursing",
+    "fr": "Informations sur les soins infirmiers",
+    "it": "Informazioni sull’assistenza infermieristica",
+    "de": "Informationen zur Pflege",
+    "es": "Información sobre enfermería"
+  },
+  "معلومات توعوية عن العلاج الفيزيائي المنزلي": {
+    "en": "Educational information about home physiotherapy",
+    "fr": "Informations éducatives sur la physiothérapie à domicile",
+    "it": "Informazioni educative sulla fisioterapia domiciliare",
+    "de": "Bildungsinformationen zur Physiotherapie zu Hause",
+    "es": "Información educativa sobre fisioterapia a domicilio"
+  }
+});
+
   return {
     start: start,
     setLanguage: setLanguage,

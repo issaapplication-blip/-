@@ -212,6 +212,33 @@ test("partner QR scanner can request same-origin camera access without enabling 
     expect(contractMigration).toContain("15728640");
   });
 
+  test("legacy home-care URLs remain available as noindex notices while regional URLs become medical directories", async () => {
+    const regionalRoutes = ["tripoli", "dinniyeh", "koura", "batroun", "beirut", "lebanon", "zgharta"];
+    const categories = ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"];
+    const sitemap = await Bun.file(new URL("../public/sitemap.xml", import.meta.url)).text();
+    for (const route of regionalRoutes) {
+      const page = await Bun.file(new URL("../public/" + route + ".html", import.meta.url)).text();
+      expect(page).toContain("الدليل الطبي");
+      for (const category of categories) expect(page).toContain('href="' + category + '"');
+      expect(page).not.toContain("طلبات التمريض المنزلي");
+      expect(page).not.toContain("تنظيم طلبات الرعاية المنزلية");
+      expect(sitemap).toContain("https://rafiq-lebanon.pages.dev/" + route + ".html");
+    }
+    const nursing = await Bun.file(new URL("../public/home-nursing.html", import.meta.url)).text();
+    const homePhysio = await Bun.file(new URL("../public/home-physiotherapy.html", import.meta.url)).text();
+    expect(nursing).toContain('content="noindex,follow"');
+    expect(nursing).toContain("لا يقدم RAFIQ حالياً خدمات التمريض المنزلي");
+    expect(homePhysio).toContain('content="noindex,follow"');
+    expect(homePhysio).toContain("لا يقدم RAFIQ حالياً علاجاً منزلياً");
+    expect(homePhysio).not.toContain("اطلب الخدمة عبر واتساب");
+    expect(homePhysio).not.toContain("RAFIQ_Care_Bot");
+    expect(sitemap).not.toContain("/home-nursing.html");
+    expect(sitemap).not.toContain("/home-physiotherapy.html");
+    expect(serviceWorker).toContain('var CACHE = "rafig-v137-20261230"');
+    const installController = await Bun.file(new URL("../public/install-app.js", import.meta.url)).text();
+    expect(installController).toContain("sw.js?v=137");
+  });
+
 });
 
 // CI trigger for the RAFIQ specialty registration release verification.
