@@ -67,6 +67,7 @@ test("PubMed and OpenAlex builders use official endpoints and bounded result cou
   expect(search.pathname).toContain("esearch.fcgi");
   expect(search.searchParams.get("db")).toBe("pubmed");
   expect(search.searchParams.get("retmax")).toBe("8");
+  expect(search.searchParams.get("sort")).toBe("pub_date");
   expect(search.searchParams.get("retmode")).toBe("json");
   const summary = new URL(buildPubMedSummaryUrl(["12345", "67890", "not-a-pmid"]));
   expect(summary.pathname).toContain("esummary.fcgi");
