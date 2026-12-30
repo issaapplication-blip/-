@@ -112,6 +112,10 @@ test("general contracted-laboratory enquiries get a directory answer without man
   expect(matcher).not.toContain("|متعاقد|");
   expect(matcher).toContain("partnershipIntent");
   expect(matcher).toContain("if (partnershipIntent) return true");
+  expect(matcher).toContain(String.raw`مركز\s+\S+`);
+  expect(matcher).toContain(String.raw`مختبر\s+\S+`);
+  expect(source).toContain("/(مختبر|مخبر|تحاليل|تحليل|فحوص|فحص|lab|laborator)/i");
+  expect(source).toContain("partner(?:ed)?\\\\s+");
   expect(source).toContain("لا يوجد سعر موحّد لكل الخدمات");
   expect(source).toContain("لا ينشئ حجوزات أو مواعيد عبر البوت");
   expect(source).toContain("لا أستطيع تأكيد خصم أو إصدار كود قبل اعتماد المركز");
