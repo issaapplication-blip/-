@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { calculateFinalPrice, category, explicit, parseAge } from "../../workers/rafiq-wa-telegram-relay.js";
+import { calculateFinalPrice, category, explicit, isInstitutionContextCandidate, isRestrictedClinicalContent, isSensitiveCustomerContent, parseAge } from "../../workers/rafiq-wa-telegram-relay.js";
 
 const source = readFileSync(
   resolve(import.meta.dir, "../../workers/rafiq-wa-telegram-relay.js"),
@@ -71,6 +71,42 @@ test("Arabic, English, and French service requests are classified into the four 
   expect(explicit("Je cherche une analyse de sang")).toBe(true);
 });
 
+
+
+test("Only known or explicit institution-context messages reach the institution classifier", () => {
+  expect(isInstitutionContextCandidate("9616206032", "", "نعم")).toBe(true);
+  expect(isInstitutionContextCandidate("96170000000", "City Medical Laboratories", "نعم")).toBe(true);
+  expect(isInstitutionContextCandidate("96170000000", "Customer", "Do you have partner labs?")).toBe(false);
+  expect(isInstitutionContextCandidate("96170000000", "New contact", "We are a laboratory and want to partner with RAFIQ")).toBe(true);
+  const processBlock = source.slice(source.indexOf("async function process"), source.indexOf("async function advance"));
+  expect(processBlock.indexOf("const cat=category(txt)")).toBeLessThan(processBlock.indexOf("const rev=await call(e,REVIEW"));
+  expect(processBlock).toContain("if(explicitInstitution||(isInstitutionContextCandidate(phone,name,txt)&&!serviceIntent))");
+});
+
+test("Customer PII, clinical records and unsupported media are blocked before Kapso FAQ", () => {
+  for (const message of [
+    "اسمي محمد ورقمي +961 70 600 157",
+    "My email is patient@example.com",
+    "هذه نتيجة التحاليل الخاصة بي",
+    "هذه وصفتي الطبية",
+    "My medical history and diagnosis",
+  ]) {
+    expect(isSensitiveCustomerContent(message)).toBe(true);
+  }
+  expect(isSensitiveCustomerContent("I need a CBC blood test")).toBe(false);
+  expect(isSensitiveCustomerContent("MRI", true)).toBe(true);
+  const processBlock = source.slice(source.indexOf("async function process"), source.indexOf("async function advance"));
+  expect(processBlock.indexOf("if(isSensitiveCustomerContent(txt,media))")).toBeLessThan(processBlock.indexOf("const f=await call(e,FAQ"));
+});
+
+test("Free-text service details and prescription type reject diagnoses, symptoms and results", () => {
+  expect(isRestrictedClinicalContent("تشخيص ونتيجة فحص")).toBe(true);
+  expect(isRestrictedClinicalContent("medical history and symptoms")).toBe(true);
+  expect(isRestrictedClinicalContent("CBC blood test")).toBe(false);
+  expect(isRestrictedClinicalContent("MRI")).toBe(false);
+  expect(source).toContain("isSensitiveCustomerContent(x)||isRestrictedClinicalContent(x)");
+  expect(source).toContain('s.prescription_type=x.slice(0,120)');
+});
 
 test("Age input accepts Western and Arabic numerals but rejects malformed or out-of-range values", () => {
   expect(parseAge("38")).toBe(38);
