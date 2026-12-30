@@ -4,7 +4,7 @@ const INSTITUTION_PHONES=new Set(["9616206032","96178837501","9611545733","96139
 const INSTITUTION_NAMES=/HBC|CEMA|Chiah|Midtown Medical Center|City Medical Laboratories|Middle East Medical Laboratory/i;
 const INSTITUTION_CLAIM_PATTERN=/(?:نحن مختبر|مختبرنا|نحن مركز|مركزنا|مؤسستنا|نرغب بالتعاون|نريد الانضمام|نرغب بالانضمام|نريد التعاون|we are (?:a )?(?:lab|laboratory|medical center|medical centre|radiology center|imaging center|clinic|physiotherapy center|medical equipment supplier)|our (?:lab|laboratory|center|centre|clinic)|we would like to partner|we want to collaborate|notre laboratoire|notre centre|nous souhaitons collaborer|nous voulons collaborer|rejoindre rafiq)/i;
 const PERSONAL_ID_PATTERN=/(?:اسمي|عمري|رقم هاتفي|رقم الهاتف|عنواني|بريدي الالكتروني|my name is|my age|my phone|my address|my email|date of birth|patient id)/i;
-const CLINICAL_DATA_PATTERN=/(?:روشتة|وصفة طبية|نتيجة التحليل|نتائج التحاليل|نتيجة الفحص|نتائج الفحوص|تقرير طبي|صورة اشعة|نتائج طبية|تشخيص|اعراض|medical history|diagnosis|symptoms|lab results|test results|medical report|radiology report|scan results)/i;
+const CLINICAL_DATA_PATTERN=/(?:روشتة|وصفة طبية|وصفتي الطبية|وصفتي|نتيجة التحليل|نتيجة التحاليل|نتائج التحاليل|نتيجة الفحص|نتائج الفحوص|تقرير طبي|صورة اشعة|نتائج طبية|تشخيص|اعراض|medical history|diagnosis|symptoms|lab results|test results|medical report|radiology report|scan results)/i;
 const RESTRICTED_CLINICAL_PATTERN=/(?:تشخيص|اعراض|أعراض|مرض|ألم|آلام|نتيجة|نتائج|تقرير طبي|medical history|diagnosis|symptom|pain|test result|lab result|medical report|radiology report|scan result)/i;
 export default {async fetch(req,env,ctx){
  const u=new URL(req.url);
