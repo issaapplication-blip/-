@@ -104,15 +104,25 @@ test("legacy Telegram webhook verifier fails closed when the secret is absent or
   expect(legacyTelegram).not.toContain("if (!expected) return true");
 });
 
-test("general policy questions are answered without unnecessary manager escalation", () => {
+test("general contracted-laboratory enquiries get a directory answer without manager escalation", () => {
+  expect(source).toContain("يعرض دليل RAFIQ المختبرات التي استكملت مراجعة واعتماد الإدارة فقط");
+  expect(source).toContain("https://rafiq-lebanon.pages.dev/laboratories.html");
+  const matcher = source.slice(source.indexOf("function requiresManagerReview"), source.indexOf("async function notifyManagers"));
+  expect(matcher).not.toContain("|تعاقد|");
+  expect(matcher).not.toContain("|متعاقد|");
+  expect(matcher).toContain("partnershipIntent");
+  expect(matcher).toContain("if (partnershipIntent) return true");
   expect(source).toContain("لا يوجد سعر موحّد لكل الخدمات");
   expect(source).toContain("لا ينشئ حجوزات أو مواعيد عبر البوت");
   expect(source).toContain("لا أستطيع تأكيد خصم أو إصدار كود قبل اعتماد المركز");
-  const matcher = source.slice(source.indexOf("function requiresManagerReview"), source.indexOf("async function notifyManagers"));
-  expect(matcher).not.toContain("|قديش|");
-  expect(matcher).not.toContain("|خصم|");
-  expect(matcher).not.toContain("|حجز|");
   expect(source).toContain('String(chatId) + "\\n"');
+});
+
+test("laboratory partnership offers are escalated while customer directory questions are not", () => {
+  const matcher = source.slice(source.indexOf("function requiresManagerReview"), source.indexOf("async function notifyManagers"));
+  expect(matcher).toContain("نحن|انا|لدينا|مختبرنا|مركزنا|مؤسستنا");
+  expect(matcher).toContain("نرغب|نريد|بدنا|حابين");
+  expect(matcher).toContain("التعاقد|نتعاقد|شراكة|التعاون");
 });
 
 test("Telegram assistant supports safe manager escalation and direct WhatsApp contact", () => {
