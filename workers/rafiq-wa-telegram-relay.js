@@ -159,9 +159,9 @@ export function isRestrictedClinicalContent(value){
  return RESTRICTED_CLINICAL_PATTERN.test(norm(value));
 }
 function privacyReply(l){
- return l==="fr"?"Pour protéger votre vie privée, n'envoyez pas de nom, numéro de téléphone, dossier médical, résultat ou rapport. Indiquez uniquement le service ou l'examen demandé, sans information personnelle.":
- l==="en"?"To protect your privacy, do not send names, phone numbers, medical records, test results, or reports here. Share only the service or exam type without personal information.":
- "لحماية خصوصيتك، لا ترسل اسمك أو رقم هاتفك أو ملفاً طبياً أو نتائج فحوصات أو تقارير. اكتب نوع الخدمة أو الفحص فقط دون معلومات شخصية.";
+ return l==="fr"?"Pour une question générale, n'envoyez pas de nom, numéro de téléphone, dossier médical, résultat ou rapport. Pour commencer une demande de service, indiquez uniquement le type de service ; l'agent vous demandera ensuite les informations nécessaires dans le parcours prévu.":
+ l==="en"?"For a general question, do not send names, phone numbers, medical records, test results, or reports. To start a service request, send only the service type; the agent will then ask for the required details through the dedicated flow.":
+ "في الاستفسار العام، لا ترسل أسماء أو أرقام هواتف أو ملفات طبية أو نتائج أو تقارير. لبدء طلب خدمة، اكتب نوع الخدمة فقط؛ وسيطلب منك المساعد المعلومات اللازمة ضمن المسار المخصص.";
 }
 export function category(x){const t=norm(x);if(/مختبر|تحاليل|تحليل|فحص دم|\bcbc\b|\btsh\b|laborator|blood test|lab test|analyse/.test(t))return"laboratory";if(/اشعه|تصوير|رنين|طبقي|\bmri\b|\birm\b|\bct\b|x[- ]?ray|radiolog|imagerie|scanner|radiographie|ultrasound/.test(t))return"radiology";if(/علاج فيزيائي|علاج طبيعي|فيزيو|physio|physical therapy|kinesitherapie|reeducation/.test(t))return"physiotherapy";if(/معدات طبيه|معدات طبية|كرسي متحرك|سرير طبي|جهاز طبي|medical equipment|wheelchair|hospital bed|matériel médical/.test(t))return"equipment";return null;}
 export function explicit(x){return /(اريد|بدي|احتاج|عايز|ارغب|طلب|احجز|حجز|need|want|looking for|book|appointment|i'd like|je veux|je cherche|j'ai besoin)/i.test(norm(x));}
