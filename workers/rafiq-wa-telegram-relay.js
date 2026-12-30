@@ -1,5 +1,11 @@
 const PID="1324609540731383",MANAGER="96170600157",TTL=604800,SEEN=86400;
 const FAQ="4c97dfc0-6981-4505-804e-49d5bfd6e6a0",REVIEW="fa6e677b-d0b4-469a-8203-7488b30bd0a9";
+const INSTITUTION_PHONES=new Set(["9616206032","96178837501","9611545733","9613999078","9611272714","96181463485"]);
+const INSTITUTION_NAMES=/HBC|CEMA|Chiah|Midtown Medical Center|City Medical Laboratories|Middle East Medical Laboratory/i;
+const INSTITUTION_CLAIM_PATTERN=/(?:نحن مختبر|مختبرنا|نحن مركز|مركزنا|مؤسستنا|نرغب بالتعاون|نريد الانضمام|نرغب بالانضمام|نريد التعاون|we are (?:a )?(?:lab|laboratory|medical center|medical centre|radiology center|imaging center|clinic|physiotherapy center|medical equipment supplier)|our (?:lab|laboratory|center|centre|clinic)|we would like to partner|we want to collaborate|notre laboratoire|notre centre|nous souhaitons collaborer|nous voulons collaborer|rejoindre rafiq)/i;
+const PERSONAL_ID_PATTERN=/(?:اسمي|عمري|رقم هاتفي|رقم الهاتف|عنواني|بريدي الالكتروني|my name is|my age|my phone|my address|my email|date of birth|patient id)/i;
+const CLINICAL_DATA_PATTERN=/(?:روشتة|وصفة طبية|نتيجة التحليل|نتائج التحاليل|نتيجة الفحص|نتائج الفحوص|تقرير طبي|صورة اشعة|نتائج طبية|تشخيص|اعراض|medical history|diagnosis|symptoms|lab results|test results|medical report|radiology report|scan results)/i;
+const RESTRICTED_CLINICAL_PATTERN=/(?:تشخيص|اعراض|أعراض|مرض|ألم|آلام|نتيجة|نتائج|تقرير طبي|medical history|diagnosis|symptom|pain|test result|lab result|medical report|radiology report|scan result)/i;
 export default {async fetch(req,env,ctx){
  const u=new URL(req.url);
  if(req.method==="GET"&&u.pathname==="/health")return Response.json({service:"rafiq-wa-telegram-relay",status:"ok"},{headers:{"cache-control":"no-store"}});
@@ -29,14 +35,20 @@ async function process(p,e){
   if(phone===MANAGER){await manager(txt,e);await e.REPLY_MAP.put(seen,"done",{expirationTtl:SEEN});return;}
   const rawState=await e.REPLY_MAP.get("active:"+phone);
   if(rawState){const s=parse(rawState);if(s){s.last_customer_message_at=new Date().toISOString();await advance(s,txt,type,media,e);}await e.REPLY_MAP.put(seen,"done",{expirationTtl:SEEN});return;}
-  const rev=await call(e,REVIEW,{direction:"inbound",message:txt,phone_number:"+"+phone,contact_name:name,message_type:type,conversation_id:String(c.id||""),source:"kapso_whatsapp_webhook"});
-  if(rev?.record?.route_to_admin===true){await e.REPLY_MAP.put(seen,"done",{expirationTtl:SEEN});return;}
-  const cat=category(txt);
-  if(cat&&explicit(txt)){
-   const s={request_id:rid(),customer_phone:phone,language:lang,category:cat,step:"name",full_name:"",age:"",area:"",service_details:"",prescription:"",prescription_type:"",prescription_image_received:false,status:"collecting",created_at:new Date().toISOString(),last_customer_message_at:new Date().toISOString()};
+  const cat=category(txt),serviceIntent=Boolean(cat&&explicit(txt));
+  const explicitInstitution=INSTITUTION_CLAIM_PATTERN.test(txt);
+  if(explicitInstitution||(isInstitutionContextCandidate(phone,name,txt)&&!serviceIntent)){
+   const rev=await call(e,REVIEW,{direction:"inbound",message:txt,phone_number:"+"+phone,contact_name:name,message_type:type,conversation_id:String(c.id||""),source:"kapso_whatsapp_webhook"});
+   if(rev?.record?.route_to_admin===true){await e.REPLY_MAP.put(seen,"done",{expirationTtl:SEEN});return;}
+  }
+  if(serviceIntent){
+   const s={request_id:rid(),customer_phone:phone,language:lang,category:cat,step:"name",full_name:"",age:"",area:"",service_details:"",prescription:"",prescription_type:"",prescription_image_received:media&&type==="image",status:"collecting",created_at:new Date().toISOString(),last_customer_message_at:new Date().toISOString()};
    await e.REPLY_MAP.put("active:"+phone,JSON.stringify(s),{expirationTtl:TTL});await send(e,phone,prompt(s));await e.REPLY_MAP.put(seen,"done",{expirationTtl:SEEN});return;
   }
-  const f=await call(e,FAQ,{message:txt||(media?"وصلني مرفق.":"")});
+  if(isSensitiveCustomerContent(txt,media)){
+   await send(e,phone,privacyReply(lang));await e.REPLY_MAP.put(seen,"done",{expirationTtl:SEEN});return;
+  }
+  const f=await call(e,FAQ,{message:txt});
   let reply=String(f?.reply||"").trim().replace(/https:\/\/t\.me\/RAFIQ_Care_Bot/gi,"https://wa.me/96181506299");
   await send(e,phone,(reply||fallback(lang)).slice(0,3900));await e.REPLY_MAP.put(seen,"done",{expirationTtl:SEEN});
  }catch(err){await e.REPLY_MAP.delete(seen);console.error(JSON.stringify({event:"rafiq_processing_failed",type:err?.name||"Error"}));}
@@ -51,9 +63,9 @@ async function advance(s,x,type,media,e){
  if(s.step==="name"){if(x.length<2||x.length>100||/\d{5,}/.test(x)){await send(e,s.customer_phone,"يرجى كتابة الاسم الكامل.");return;}s.full_name=x;s.step="age";}
  else if(s.step==="age"){const n=parseAge(x);if(n===null){await send(e,s.customer_phone,"أدخل العمر بالأرقام فقط، من 0 إلى 120.");return;}s.age=String(n);s.step="area";}
  else if(s.step==="area"){if(x.length<2||x.length>100){await send(e,s.customer_phone,"اكتب منطقة السكن أو البلدة.");return;}s.area=x;s.step="details";}
- else if(s.step==="details"){if(x.length<2||x.length>1000){await send(e,s.customer_phone,"اكتب تفاصيل الخدمة المطلوبة بوضوح.");return;}s.service_details=x;s.step="prescription";}
+ else if(s.step==="details"){if(x.length<2||x.length>1000){await send(e,s.customer_phone,"اكتب نوع الخدمة أو الفحص فقط.");return;}if(isRestrictedClinicalContent(x)){await send(e,s.customer_phone,"اكتب نوع الخدمة أو الفحص فقط، دون تشخيص أو أعراض أو نتائج أو تقرير طبي.");return;}s.service_details=x;s.step="prescription";}
  else if(s.step==="prescription"){if(/^(نعم|اي|إي|موجود|yes|y|oui)$/i.test(x)){s.prescription="yes";s.step="prescription_type";}else if(/^(لا|كلا|مش موجود|no|n|non)$/i.test(x)){s.prescription="no";s.step="complete";}else{await send(e,s.customer_phone,"هل توجد روشتة أو وصفة طبية؟ أجب بنعم أو لا.");return;}}
- else if(s.step==="prescription_type"){s.prescription_type=x.slice(0,500);if(media)s.prescription_image_received=true;s.step="complete";}
+ else if(s.step==="prescription_type"){if(isRestrictedClinicalContent(x)){await send(e,s.customer_phone,"اكتب اسم الفحص أو نوع التصوير المذكور فقط، دون تشخيص أو أعراض أو نتائج طبية.");return;}s.prescription_type=x.slice(0,120);if(media)s.prescription_image_received=true;s.step="complete";}
  if(s.step==="complete"){s.status="pending_manager_retry";s.submitted_at=new Date().toISOString();await e.REPLY_MAP.put("request:"+s.request_id,JSON.stringify(s),{expirationTtl:TTL});await e.REPLY_MAP.put("active:"+s.customer_phone,JSON.stringify(s),{expirationTtl:TTL});await report(s,e);return;}
  await e.REPLY_MAP.put("active:"+s.customer_phone,JSON.stringify(s),{expirationTtl:TTL});await send(e,s.customer_phone,prompt(s));
 }
@@ -129,12 +141,28 @@ async function chooseCenter(s,x,e){
  await send(e,MANAGER,"اختار العميل المركز رقم "+chosen.number+" ("+chosen.center+") للطلب "+s.request_id+". تم إرسال السعر المعتمد والعنوان ورمز QR أو رابطه.");
 }
 function prompt(s){
- const d={name:"اكتب الاسم الكامل كما تود تسجيله:",age:"ما عمرك؟ اكتب العمر بالأرقام فقط:",area:"ما منطقة السكن أو البلدة:",details:s.category==="laboratory"?"اذكر أسماء الفحوصات المخبرية المطلوبة (CBC أو TSH مثلاً):":s.category==="radiology"?"ما نوع التصوير المطلوب (MRI أو CT أو X-ray أو Ultrasound)؟":s.category==="physiotherapy"?"ما نوع العلاج الفيزيائي أو التأهيل المطلوب؟":"ما المعدة الطبية المطلوبة؟ شراء أم استئجار؟",prescription:"هل توجد روشتة أو وصفة طبية؟ أجب بنعم أو لا.",prescription_type:"اكتب نوع الروشتة أو الفحص المذكور فيها. يمكنك إرفاق صورة؛ لن نخزنها أو نفسرها."};
- const en={name:"Please enter your full name:",age:"What is your age?",area:"What is your residence area or town?",details:"Describe the exact service or test required:",prescription:"Do you have a prescription? Reply yes or no.",prescription_type:"Describe the prescription or requested exam. You may attach an image; it will not be stored or interpreted."};
- const fr={name:"Veuillez indiquer votre nom complet :",age:"Quel âge avez-vous ?",area:"Quelle est votre région ou ville de résidence ?",details:"Décrivez le service ou l'examen demandé :",prescription:"Avez-vous une ordonnance ? Répondez oui ou non.",prescription_type:"Décrivez l'ordonnance ou l'examen demandé. Vous pouvez joindre une image ; elle ne sera ni stockée ni interprétée."};
+ const d={name:"اكتب الاسم الكامل كما تود تسجيله:",age:"ما عمرك؟ اكتب العمر بالأرقام فقط:",area:"ما منطقة السكن أو البلدة:",details:s.category==="laboratory"?"اذكر أسماء الفحوصات المخبرية المطلوبة (CBC أو TSH مثلاً):":s.category==="radiology"?"ما نوع التصوير المطلوب (MRI أو CT أو X-ray أو Ultrasound)؟":s.category==="physiotherapy"?"ما نوع العلاج الفيزيائي أو التأهيل المطلوب؟":"ما المعدة الطبية المطلوبة؟ شراء أم استئجار؟",prescription:"هل توجد روشتة أو وصفة طبية؟ أجب بنعم أو لا.",prescription_type:"اكتب اسم الفحص أو نوع التصوير المذكور فقط، دون تشخيص أو أعراض أو نتائج طبية. لن نخزن الصورة أو نفسرها."};
+ const en={name:"Please enter your full name:",age:"What is your age?",area:"What is your residence area or town?",details:"Describe the exact service or test required:",prescription:"Do you have a prescription? Reply yes or no.",prescription_type:"Enter only the exam or imaging type, not a diagnosis or test result. Images are not stored or interpreted."};
+ const fr={name:"Veuillez indiquer votre nom complet :",age:"Quel âge avez-vous ?",area:"Quelle est votre région ou ville de résidence ?",details:"Décrivez le service ou l'examen demandé :",prescription:"Avez-vous une ordonnance ? Répondez oui ou non.",prescription_type:"Indiquez uniquement le type d'examen ou d'imagerie, sans diagnostic ni résultat. Les images ne sont ni stockées ni interprétées."};
  return (s.language==="fr"?fr:s.language==="en"?en:d)[s.step]||d.name;
 }
 export function parseAge(value){const normalized=String(value||"").trim().replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));if(!/^\d{1,3}$/.test(normalized))return null;const age=Number(normalized);return Number.isInteger(age)&&age>=0&&age<=120?age:null;}
+export function isInstitutionContextCandidate(phone,name,message){
+ return INSTITUTION_PHONES.has(digits(phone))||INSTITUTION_NAMES.test(String(name||""))||INSTITUTION_CLAIM_PATTERN.test(String(message||""));
+}
+export function isSensitiveCustomerContent(value,hasMedia=false){
+ if(hasMedia)return true;
+ const text=normalizeDigits(String(value||""));
+ return /\\+?\\d(?:[\\s().-]*\\d){7,}/.test(text)||/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i.test(text)||PERSONAL_ID_PATTERN.test(norm(text))||CLINICAL_DATA_PATTERN.test(norm(text));
+}
+export function isRestrictedClinicalContent(value){
+ return RESTRICTED_CLINICAL_PATTERN.test(norm(value));
+}
+function privacyReply(l){
+ return l==="fr"?"Pour protéger votre vie privée, n'envoyez pas de nom, numéro de téléphone, dossier médical, résultat ou rapport. Indiquez uniquement le service ou l'examen demandé, sans information personnelle.":
+ l==="en"?"To protect your privacy, do not send names, phone numbers, medical records, test results, or reports here. Share only the service or exam type without personal information.":
+ "لحماية خصوصيتك، لا ترسل اسمك أو رقم هاتفك أو ملفاً طبياً أو نتائج فحوصات أو تقارير. اكتب نوع الخدمة أو الفحص فقط دون معلومات شخصية.";
+}
 export function category(x){const t=norm(x);if(/مختبر|تحاليل|تحليل|فحص دم|\bcbc\b|\btsh\b|laborator|blood test|lab test|analyse/.test(t))return"laboratory";if(/اشعه|تصوير|رنين|طبقي|\bmri\b|\birm\b|\bct\b|x[- ]?ray|radiolog|imagerie|scanner|radiographie|ultrasound/.test(t))return"radiology";if(/علاج فيزيائي|علاج طبيعي|فيزيو|physio|physical therapy|kinesitherapie|reeducation/.test(t))return"physiotherapy";if(/معدات طبيه|معدات طبية|كرسي متحرك|سرير طبي|جهاز طبي|medical equipment|wheelchair|hospital bed|matériel médical/.test(t))return"equipment";return null;}
 export function explicit(x){return /(اريد|بدي|احتاج|عايز|ارغب|طلب|احجز|حجز|need|want|looking for|book|appointment|i'd like|je veux|je cherche|j'ai besoin)/i.test(norm(x));}
 function norm(x){return String(x||"").normalize("NFKC").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/\s+/g," ").trim();}
