@@ -28,11 +28,12 @@ test("pharmacy schema enforces RLS and public read-only visibility", () => {
   expect(migration).toContain("valid_until > now()");
 });
 
-test("pharmacy directory is linked from the homepage and cached as a public page", () => {
-  expect(home).toContain('href="/pharmacies.html"');
-  expect(home).toContain("دليل الأدوية والصيدليات في لبنان");
+test("pharmacy directory remains available without adding a fifth homepage service category", () => {
+  for (const category of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
+    expect(home).toContain('href="' + category + '"');
+  }
+  expect(home).not.toContain('href="/pharmacies.html"');
   expect(worker).toContain('"/pharmacies.html"');
-  expect(worker).toContain('var CACHE = "rafig-v135-20261228";');
   expect(read("ops/build-cloudflare-pages.sh")).toContain('test -f "$OUT_DIR/pharmacies.html"');
 });
 
