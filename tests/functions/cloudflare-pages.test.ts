@@ -933,7 +933,7 @@ test("Spanish locale translates legacy source copy across all public directory p
   for (const source of requiredSpanishCopy) expect(spanishLocale).toContain(JSON.stringify(source));
   expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '80'");
   expect(serviceWorker).toContain('"/js/locales/es.js?v=80"');
-  expect(serviceWorker).toContain('rafig-v136-20261229');
+  expect(serviceWorker).toContain('rafig-v137-20261230');
 });
 
 test("all public and partner-facing pages load the shared language engine", () => {
@@ -966,5 +966,5 @@ test("homepage legacy Arabic copy has translations for every supported non-Arabi
   for (const code of ["en", "fr", "it", "de", "es"]) {
     expect(globalI18n).toContain('"'+code+'":');
   }
-  expect(serviceWorker).toContain('rafig-v136-20261229');
+  expect(serviceWorker).toContain('rafig-v137-20261230');
 });
