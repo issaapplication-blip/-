@@ -109,6 +109,11 @@ describe("RAFIQ current product scope", () => {
     expect(adminHtml).toContain('id="partner-applications-physiotherapy"');
     expect(adminHtml).toContain("db.from('rafiq_partner_applications')");
     expect(adminHtml).toContain("db.rpc('rafiq_approve_partner_application'");
+    expect(adminHtml).toContain(".neq('status','rejected')");
+    expect(adminHtml).toContain(".filter(a=>a.status!=='rejected')");
+    expect(adminHtml).toContain(".delete().eq('id',id).neq('status','approved')");
+    expect(adminHtml).toContain("admin_partner_application_rejected_and_deleted");
+    expect(adminHtml).not.toContain("تم حفظ رفض طلب التسجيل.");
     expect(adminHtml).toContain("publication==='published'&&contract!=='active'");
     expect(adminHtml).toContain("profile?.role!=='admin'||profile?.status!=='active'");
     expect(adminHtml).toContain("data-copy-path=\"/partner-portal.html\"");

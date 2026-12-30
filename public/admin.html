@@ -586,7 +586,7 @@ function renderPartnerApplications(category){
   const target=$('partner-applications-'+category);
   if(!target)return;
   const labels={laboratory:'مختبر طبي',radiology_center:'مركز أشعة وتصوير طبي',physiotherapy:'مركز علاج فيزيائي',medical_equipment_center:'جهة معدات طبية'};
-  const rows=directoryApplications.filter(a=>a.category===category);
+  const rows=directoryApplications.filter(a=>a.category===category&&a.status!=='rejected');
   if(!rows.length){target.innerHTML='<p class="small">لا توجد طلبات تسجيل واردة لهذا الاختصاص حالياً.</p>';return;}
   target.innerHTML=rows.map(a=>{
     const details=a.service_details&&typeof a.service_details==='object'?(a.service_details.description||JSON.stringify(a.service_details)):'—';
@@ -607,7 +607,7 @@ function renderPartnerApplicationsInbox(){
   const host=$('partnerApplicationsInboxList');
   if(!host)return;
   const labels={laboratory:'المختبرات الطبية',radiology_center:'مراكز الأشعة والتصوير الطبي',physiotherapy:'مراكز العلاج الفيزيائي',medical_equipment_center:'بيع وتأجير المعدات الطبية'};
-  const rows=[...directoryApplications].sort((a,b)=>new Date(b.submitted_at||b.created_at||0)-new Date(a.submitted_at||a.created_at||0));
+  const rows=directoryApplications.filter(a=>a.status!=='rejected').sort((a,b)=>new Date(b.submitted_at||b.created_at||0)-new Date(a.submitted_at||a.created_at||0));
   const pending=rows.filter(a=>['pending','review'].includes(a.status)).length;
   $('partnerApplicationsPendingCount').textContent=pending+' طلب قيد المتابعة';
   if(!rows.length){host.innerHTML='<div class="notice">لا توجد طلبات انتساب واردة حتى الآن. ستظهر الطلبات الجديدة هنا تلقائياً عند إرسالها من صفحات الاختصاصات.</div>';return;}
@@ -646,15 +646,23 @@ document.addEventListener('click',async e=>{
     await loadDirectoryManagement();
     return;
   }
-  const nextStatus=action==='review'?'review':'rejected';
-  const note=prompt(action==='reject'?'سبب الرفض (اختياري):':'ملاحظة المراجعة (اختياري):',app.admin_notes||'');
+  if(action==='reject'&&!confirm('سيُحذف طلب الانتساب نهائياً بعد رفضه، ولن يظهر في الإدارة أو صفحات المنصة. هل تريد المتابعة؟'))return;
+  const note=prompt(action==='reject'?'سبب الرفض (اختياري، للتوثيق الإداري فقط):':'ملاحظة المراجعة (اختياري):',app.admin_notes||'');
   if(note===null)return;
   button.disabled=true;
   const user=(await db.auth.getUser()).data.user;
-  const {error}=await db.from('rafiq_partner_applications').update({status:nextStatus,admin_notes:note||null,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',id);
-  if(error){button.disabled=false;showMsg('تعذر تحديث طلب التسجيل: '+error.message);return;}
-  await db.from('audit_logs').insert({action:'admin_partner_application_'+nextStatus,table_name:'rafiq_partner_applications',record_id:id,user_id:user.id,details:{status:nextStatus}});
-  showMsg(action==='reject'?'تم حفظ رفض طلب التسجيل.':'تم تحويل طلب التسجيل إلى قائمة المراجعة.',true);
+  if(action==='reject'){
+    const {data,error}=await db.from('rafiq_partner_applications').delete().eq('id',id).neq('status','approved').select('id').maybeSingle();
+    if(error||!data){button.disabled=false;showMsg('تعذر حذف الطلب المرفوض: '+(error?.message||'لم يعد الطلب متاحاً للحذف.'));return;}
+    const {error:auditError}=await db.from('audit_logs').insert({action:'admin_partner_application_rejected_and_deleted',table_name:'rafiq_partner_applications',record_id:id,user_id:user.id,details:{status:'rejected',admin_note:note||null,deleted:true}});
+    if(auditError)showMsg('حُذف الطلب، لكن تعذر تسجيل حدث التدقيق: '+auditError.message);
+    else showMsg('تم رفض الطلب وحذفه نهائياً من قائمة الطلبات.',true);
+  }else{
+    const {error}=await db.from('rafiq_partner_applications').update({status:'review',admin_notes:note||null,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',id);
+    if(error){button.disabled=false;showMsg('تعذر تحديث طلب التسجيل: '+error.message);return;}
+    await db.from('audit_logs').insert({action:'admin_partner_application_review',table_name:'rafiq_partner_applications',record_id:id,user_id:user.id,details:{status:'review'}});
+    showMsg('تم تحويل طلب التسجيل إلى قائمة المراجعة.',true);
+  }
   await loadDirectoryManagement();
 });
 function renderAllServiceCategories(){
@@ -814,11 +822,11 @@ async function loadDirectoryManagement(){
     db.from('rafiq_partners').select('*').order('created_at',{ascending:false}).limit(300),
     db.from('rafiq_partner_users').select('partner_id,user_id,role,is_active,created_at').eq('is_active',true).limit(500),
     db.from('rafiq_partner_verification_reviews').select('id,partner_id,review_status,source_name,source_reference,valid_until,evidence_checklist,evidence_reviewed,review_basis,private_notes,reviewed_at').order('reviewed_at',{ascending:false}).limit(1000),
-    db.from('rafiq_partner_applications').select('*').order('submitted_at',{ascending:false}).limit(500)
+    db.from('rafiq_partner_applications').select('*').neq('status','rejected').order('submitted_at',{ascending:false}).limit(500)
   ]);
   if(partners.error){showMsg('تعذر تحميل دليل المراكز: '+partners.error.message);return;}
   directoryPartners=partners.data||[];
-  directoryApplications=applications.error?[]:(applications.data||[]);
+  directoryApplications=applications.error?[]:(applications.data||[]).filter(a=>a.status!=='rejected');
   if(applications.error)showMsg('تعذر تحميل طلبات تسجيل المراكز: '+applications.error.message);
   directoryPartnerUsers=links.error?[]:(links.data||[]);
   directoryVerificationReviews=reviews.error?[]:(reviews.data||[]);
