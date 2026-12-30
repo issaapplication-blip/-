@@ -35,7 +35,7 @@ test("medical and messaging skills enforce the approved RAFIQ service scope", ()
   const messaging = readFileSync(join(process.cwd(), ".agents", "skills", "messaging-agent", "SKILL.md"), "utf8");
   const governance = readFileSync(join(process.cwd(), ".agents", "skills", "rafiq-governance", "SKILL.md"), "utf8");
 
-  expect(medical).toContain("Do not disclose unannounced services");
+  expect(medical).toContain("Do not reveal the names, descriptions, prices, centers, or launch dates of unannounced services");
   expect(messaging).toContain("Do not disclose unannounced services");
   expect(medical).toContain("Do not add other categories to public forms");
   expect(messaging).toContain("Do not claim that home nursing");
