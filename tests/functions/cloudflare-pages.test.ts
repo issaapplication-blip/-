@@ -968,3 +968,32 @@ test("homepage legacy Arabic copy has translations for every supported non-Arabi
   }
   expect(serviceWorker).toContain('rafig-v137-20261230');
 });
+
+
+test("refreshed regional and legacy scope copy has translations in all supported languages", () => {
+  const required = [
+    "الدليل الطبي في طرابلس",
+    "الدليل الطبي في الضنية",
+    "الدليل الطبي في الكورة",
+    "الدليل الطبي في البترون",
+    "الدليل الطبي في بيروت",
+    "الدليل الطبي في لبنان",
+    "الدليل الطبي في زغرتا",
+    "فئات الدليل الطبي",
+    "تغطية المنطقة ومراجعة البيانات",
+    "RAFIQ دليل معلوماتي، ولا يستقبل من خلال هذه الصفحات طلبات تمريض أو رعاية منزلية أو حجز مواعيد أو طلبات علاج منزلي.",
+    "تنويه حول التمريض والرعاية المنزلية",
+    "لا يقدم RAFIQ حالياً خدمات التمريض المنزلي، ولا يستقبل طلبات العائلات أو طلبات انتساب مقدمي الرعاية لهذه الخدمات.",
+    "العلاج الفيزيائي المنزلي: معلومات توعوية فقط",
+    "نطاق RAFIQ ودليل العلاج الفيزيائي"
+  ];
+  for (const source of required) {
+    const start = globalI18n.lastIndexOf(JSON.stringify(source) + ":");
+    expect(start, `Missing translation for: ${source}`).toBeGreaterThanOrEqual(0);
+    const end = globalI18n.indexOf("}", start);
+    const entry = globalI18n.slice(start, end);
+    for (const language of ["en", "fr", "it", "de", "es"]) {
+      expect(entry).toContain(JSON.stringify(language) + ":");
+    }
+  }
+});
