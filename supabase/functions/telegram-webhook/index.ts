@@ -117,7 +117,7 @@ function faq(text: string): string {
   if (/(توفر|متوفر|متوفرة|متاح|متاحة|حجز|احجز|حجوزات|موعد|مواعيد|availability|available|booking|book|appointment|reservation|opening hours|ساعات العمل|دوام|يفتح|مفتوح)/i.test(t)) {
     return "رفيق | RAFIQ لا تستقبل حجوزات عبر الموقع ولا تؤكد توفر الخدمات أو المواعيد؛ يجب التحقق مباشرةً من المركز أو الإدارة.\n\nللمتابعة، تواصل مع إدارة رفيق عبر واتساب: https://wa.me/96181506299 وأرسل اسمك ومنطقتك واسم المركز والخدمة أو الموعد المطلوب.\n\nستتابع معك الإدارة مباشرة. شكراً لثقتكم برفيق | RAFIQ 💚";
   }
-  if (/(مختبر|مخبر|تحاليل|تحليل|فحوص|فحص|laborator)/.test(t) && /(متعاقد|متعاقدة|تعاقد|contracted|partner lab)/i.test(t)) {
+  if (/(مختبر|مخبر|تحاليل|تحليل|فحوص|فحص|lab|laborator)/i.test(t) && /(متعاقد|متعاقدة|تعاقد|contracted|partner(?:ed)?\\s+(?:labs?|laborator(?:y|ies)?))/i.test(t)) {
     return "يعرض دليل RAFIQ المختبرات التي استكملت مراجعة واعتماد الإدارة فقط. يمكنك الاطلاع على قائمة المختبرات المنشورة هنا: https://rafiq-lebanon.pages.dev/laboratories.html. لا نؤكد وجود مختبر غير مدرج في الدليل.";
   }
   if (/(مختبر|مخبر|تحاليل|تحليل|فحوص|فحص|laborator)/.test(t)) return "فئة المختبرات الطبية ضمن دليل رفيق. ستُعرض بيانات المراكز بعد مراجعتها واعتمادها من الإدارة.";
@@ -140,11 +140,10 @@ function redactPhones(text: string): string {
 }
 function requiresManagerReview(text: string): boolean {
   const t = normalize(text);
-  const partnershipIntent = /(?:نحن|انا|لدينا|مختبرنا|مركزنا|مؤسستنا).{0,50}(?:نرغب|نريد|بدنا|حابين|طلب|التعاون|شراكة|نتعاقد)|(?:نرغب|نريد|بدنا|حابين).{0,50}(?:التعاقد|نتعاقد|شراكة|التعاون|مع رفيق|مع rafiq|معكم)/i.test(t);
+  const partnershipIntent = /(?:نحن|انا|لدينا|مختبرنا|مركزنا|مؤسستنا).{0,50}(?:نرغب|نريد|بدنا|حابين|طلب|التعاون|شراكة|نتعاقد)|(?:نرغب|نريد|بدنا|حابين).{0,50}(?:التعاقد|نتعاقد|شراكة|التعاون|مع رفيق|مع rafiq|معكم)|(?:lab|laboratory|medical center).{0,50}(?:partner|partnership|work with rafiq)|(?:partner|partnership).{0,50}(?:lab|laboratory|medical center)/i.test(t);
   if (partnershipIntent) return true;
-  return /(متوفر|متوافر|موجود|وين في (?:مختبر|مخبر|مركز|اشعه|تصوير)|وين بلاقي|اسم مركز|اسم المركز|اسم المختبر|اسم المخبر|مركز \\s+\\S+|مختبر \\s+\\S+|شكوى|اعتراض|الادارة|المسؤول|احكي مع|بدي احكي|بدي تواصل)/i.test(t);
+  return /(متوفر|متوافر|موجود|وين في (?:مختبر|مخبر|مركز|اشعه|تصوير)|وين بلاقي|اسم مركز|اسم المركز|اسم المختبر|اسم المخبر|مركز\s+\S+|مختبر\s+\S+|شكوى|اعتراض|الادارة|المسؤول|احكي مع|بدي احكي|بدي تواصل)/i.test(t);
 }
-
 async function notifyManagers(chatId: string | number, text: string): Promise<number> {
   if (!MANAGER_CHAT_IDS.length) return 0;
   const sensitive = /(مرض|مريض|دواء|جرعه|جرعة|تشخيص|عملية|سرطان|حامل|حمل|ضغط|سكري|تحاليل|نتيجة فحص)/i.test(text);
