@@ -140,7 +140,7 @@ function redactPhones(text: string): string {
 }
 function requiresManagerReview(text: string): boolean {
   const t = normalize(text);
-  const partnershipIntent = /(?:نحن|انا|لدينا|مختبرنا|مركزنا|مؤسستنا).{0,50}(?:نرغب|نريد|بدنا|حابين|طلب|التعاون|شراكة|نتعاقد)|(?:نرغب|نريد|بدنا|حابين).{0,50}(?:التعاقد|نتعاقد|شراكة|التعاون|مع رفيق|مع rafiq|معكم)|(?:lab|laboratory|medical center).{0,50}(?:partner|partnership|work with rafiq)|(?:partner|partnership).{0,50}(?:lab|laboratory|medical center)/i.test(t);
+  const partnershipIntent = /(?:نحن|انا|لدينا|مختبرنا|مركزنا|مؤسستنا).{0,50}(?:نرغب|نريد|بدنا|حابين|طلب|التعاون|شراكة|نتعاقد)|(?:نرغب|نريد|بدنا|حابين).{0,50}(?:التعاقد|نتعاقد|شراكة|التعاون|مع رفيق|مع rafiq|معكم)|(?:we|our|i am|we are).{0,80}(?:lab|laboratory|medical center).{0,50}(?:partner|partnership|work with rafiq)|(?:we|i am|our).{0,50}(?:want|would like|wish|looking to).{0,30}(?:partner|work with rafiq)/i.test(t);
   if (partnershipIntent) return true;
   return /(متوفر|متوافر|موجود|وين في (?:مختبر|مخبر|مركز|اشعه|تصوير)|وين بلاقي|اسم مركز|اسم المركز|اسم المختبر|اسم المخبر|مركز\s+\S+|مختبر\s+\S+|شكوى|اعتراض|الادارة|المسؤول|احكي مع|بدي احكي|بدي تواصل)/i.test(t);
 }
