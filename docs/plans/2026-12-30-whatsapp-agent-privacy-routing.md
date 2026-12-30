@@ -5,14 +5,14 @@ Target branch: `ui-rafiq-global-header-and-s`
 Work branch: `fix/whatsapp-agent-privacy-routing-20261230`
 
 ## Objective
-Keep the explicitly approved four-category WhatsApp service-request workflow while preventing ordinary customer messages and clinical/personal data from being sent to Kapso classification/FAQ functions unnecessarily.
+Keep the explicitly approved four-category WhatsApp service-request workflow while reducing unnecessary forwarding of ordinary customer messages and common personal/clinical data patterns to Kapso classification/FAQ functions.
 
 ## Scope
 - Detect explicit service-request intent before any external classifier call.
 - Invoke the institution-review function only for identifiable institution-context messages (known institution contact/name or explicit partnership claims).
 - Keep institution review manager-only and retain its current approval boundary.
-- Reject sensitive personal/clinical content from the generic FAQ path.
-- Avoid retaining free-text diagnoses, symptoms, medical reports, or test results in the existing KV request state.
+- Use a pattern-based guard to keep common personal identifiers, clinical records/results, and unsupported media out of the generic FAQ path.
+- Reject common diagnosis, symptom, medical-report, and test-result patterns from free-text fields retained in the existing KV request state.
 - Add offline unit tests for the classification gates and restricted-content guard.
 
 ## Success conditions
