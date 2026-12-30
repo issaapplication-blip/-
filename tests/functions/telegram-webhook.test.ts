@@ -119,6 +119,8 @@ test("general contracted-laboratory questions receive a direct approved-director
   const matcher = source.slice(source.indexOf("function requiresManagerReview"), source.indexOf("async function notifyManagers"));
   expect(matcher).not.toContain("تعاقد");
   expect(matcher).not.toContain("متعاقد");
+  expect(matcher).toContain("مركز \\s+\\S+");
+  expect(matcher).toContain("مختبر \\s+\\S+");
   const faq = source.slice(source.indexOf("function faq"), source.indexOf("function redactPhones"));
   expect(faq).toContain("تُعرض المختبرات المتعاقدة والمعتمدة فقط");
   expect(faq).toContain("https://rafiq-lebanon.pages.dev/laboratories.html");
