@@ -40,5 +40,5 @@ test("medical and messaging skills enforce the approved RAFIQ service scope", ()
   expect(medical).toContain("Do not add other categories to public forms");
   expect(messaging).toContain("Do not claim that home nursing");
   expect(governance).toContain("Treat future specialties, services, launch dates");
-  expect(governance).toContain("Never speculate about upcoming RAFIQ services");
+  expect(governance).toContain("Do not speculate about upcoming RAFIQ services");
 });
