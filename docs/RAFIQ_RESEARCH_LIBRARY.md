@@ -6,7 +6,7 @@ The research library is a read-only discovery interface for published medical an
 
 ## Sources
 
-- PubMed / NCBI E-utilities searches bibliographic records and retrieves bounded citation summaries. The application uses the official ESearch and ESummary endpoints, with a maximum of eight records per query.
+- PubMed / NCBI E-utilities searches bibliographic records and retrieves bounded citation summaries. The application uses the official ESearch and ESummary endpoints, sorts matches by descending publication date (`pub_date`) so recent work is surfaced first, and limits each query to eight records.
 - OpenAlex Works API searches scholarly metadata, author lists, publication years, citation counts, DOI links, and open-access locations. The application makes one bounded keyless request per search. OpenAlex documents a small anonymous daily usage budget; a free API key is optional if the service owner later needs a higher allowance. No paid plan or payment method is configured or required for this implementation.
 - ScholarGPT is used as a research-assistance tool during RAFIQ content review. It is not an embeddable public API for RAFIQ and is not called by the website. References discovered with it must still be checked against the publisher, DOI, PubMed, or OpenAlex record before editorial approval.
 - ClinicalTrials.gov remains the source for the existing Lebanon-specific clinical-trials page.
