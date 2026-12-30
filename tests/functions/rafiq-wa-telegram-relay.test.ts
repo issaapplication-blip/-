@@ -156,7 +156,7 @@ test("Service-intent intake bypasses both Kapso classifiers and stores only the 
     const response = await worker.fetch(
       await webhookRequest("+96170123456", "I need a CBC blood test", "msg-service-1"),
       { KAPSO_API_KEY: "test-only", KAPSO_WEBHOOK_SECRET: testSecret, REPLY_MAP: kv },
-      { waitUntil: (promise: Promise<unknown>) => pending.push(promise) } as ExecutionContext,
+      { waitUntil: (promise: Promise<unknown>) => pending.push(promise) },
     );
     await Promise.all(pending);
     expect(response.status).toBe(200);
@@ -184,7 +184,7 @@ test("Generic customer PII is answered locally without a Kapso function invocati
     const response = await worker.fetch(
       await webhookRequest("+96170123457", "My email is patient@example.com", "msg-private-1"),
       { KAPSO_API_KEY: "test-only", KAPSO_WEBHOOK_SECRET: testSecret, REPLY_MAP: kv },
-      { waitUntil: (promise: Promise<unknown>) => pending.push(promise) } as ExecutionContext,
+      { waitUntil: (promise: Promise<unknown>) => pending.push(promise) },
     );
     await Promise.all(pending);
     expect(response.status).toBe(200);
@@ -209,7 +209,7 @@ test("Known institution replies still use the isolated manager-review classifier
     const response = await worker.fetch(
       await webhookRequest("+9616206032", "نعم", "msg-institution-1"),
       { KAPSO_API_KEY: "test-only", KAPSO_WEBHOOK_SECRET: testSecret, REPLY_MAP: kv },
-      { waitUntil: (promise: Promise<unknown>) => pending.push(promise) } as ExecutionContext,
+      { waitUntil: (promise: Promise<unknown>) => pending.push(promise) },
     );
     await Promise.all(pending);
     expect(response.status).toBe(200);
