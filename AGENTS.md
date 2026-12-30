@@ -86,3 +86,13 @@ Safety boundaries:
 - Do not bypass repository permissions, required reviews, security checks, or owner approval.
 - Do not change Supabase schema/data, production environment variables, DNS, messaging/webhooks, or production infrastructure as an incidental part of a code task.
 - Keep tests deterministic and offline by default; never send real Telegram or WhatsApp messages in tests.
+
+
+## RAFIQ finance operations skills
+
+- For finance-record classification and management accounts, load `.agents/skills/rafiq-bookkeeping/SKILL.md` (or the identical Claude copy).
+- For bank/provider/receipt matching, load `.agents/skills/rafiq-payment-reconciliation/SKILL.md`.
+- For RAFIQ-versus-center revenue and settlement calculations, load `.agents/skills/rafiq-revenue-settlement/SKILL.md`.
+- These skills are analysis and draft-preparation capabilities only. They do not authorize posting entries, initiating payments/refunds, changing payment providers, settling centers, or modifying live financial systems.
+- Exclude patient identity and clinical information from finance records. Keep USD and LBP separate unless a documented exchange rate is supplied. Do not infer prices, discounts, commissions, tax treatment, or contract terms.
+- Lebanese tax and statutory treatment must be reviewed by a qualified Lebanese accountant; do not apply another jurisdiction's rules.
