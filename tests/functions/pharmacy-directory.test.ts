@@ -29,10 +29,11 @@ test("pharmacy schema enforces RLS and public read-only visibility", () => {
 });
 
 test("pharmacy directory remains available without adding a fifth homepage service category", () => {
+  const categoryGrid = home.split('class="grid service-category-grid rafiq-service-tiles">')[1]?.split("</div>")[0] || "";
   for (const category of ["/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
-    expect(home).toContain('href="' + category + '"');
+    expect(categoryGrid).toContain('href="' + category + '"');
   }
-  expect(home).not.toContain('href="/pharmacies.html"');
+  expect(categoryGrid).not.toContain('href="/pharmacies.html"');
   expect(worker).toContain('"/pharmacies.html"');
   expect(read("ops/build-cloudflare-pages.sh")).toContain('test -f "$OUT_DIR/pharmacies.html"');
 });
