@@ -58,7 +58,7 @@ export function buildPubMedSearchUrl(query: string): string {
   url.searchParams.set("term", clean);
   url.searchParams.set("retmode", "json");
   url.searchParams.set("retmax", "8");
-  url.searchParams.set("sort", "relevance");
+  url.searchParams.set("sort", "pub_date");
   url.searchParams.set("tool", "rafiq_research_library");
   return url.toString();
 }
