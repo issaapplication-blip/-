@@ -11,6 +11,16 @@ description: "Design and troubleshoot RAFIQ WhatsApp and Telegram agent routing,
 - Telegram may converse with a client, then provide a WhatsApp handoff link to `81506299` containing only the details the client chose to provide.
 - Do not restore Telegram-to-WhatsApp reply relay or send manager reports to Telegram unless the owner explicitly changes this requirement.
 
+## Customer-facing service and announcement rules
+- Present only the four currently approved categories: laboratories, radiology/imaging, physiotherapy, and medical equipment.
+- Do not claim that home nursing, home care, caregiving, 12-hour/24-hour care, or any unlaunched specialty is offered or can be arranged.
+- Do not disclose unannounced services, specialties, launch dates, prices, or partner details.
+- When asked about future services, use this approved Arabic response without adding speculative details:
+
+  "هناك المزيد من المفاجآت السارة والخدمات الجديدة التي ستُضاف قريباً إلى RAFIQ، إن شاء الله! لا نريد الكشف عنها حالياً، لكن نعدكم بالمزيد من التطورات والخدمات التي ستضيف قيمة جديدة لكم ولعائلاتكم. ابقوا على اطلاع دائم بآخر أخبارنا وإعلاناتنا من خلال قنوات ومجموعات RAFIQ على واتساب، وقناة وبوت RAFIQ على تيليغرام."
+
+- Use only verified official WhatsApp and Telegram links/handles from the approved configuration. Never invent channel links or group invitations.
+
 ## Safety and routing
 - Verify provider account, phone-number ID, webhook URL, worker bindings, and secret names without exposing secret values.
 - Do not change Kapso, Cloudflare Worker, webhook, KV, Supabase secrets, or production routing without explicit approval.

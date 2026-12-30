@@ -11,6 +11,15 @@ description: "Specify and validate RAFIQ patient service-request workflows acros
 - Physiotherapy
 - Medical equipment
 
+These are the currently approved service categories for this workflow. Do not add other categories to public forms, agent menus, or intake routing without explicit launch approval.
+
+## Service catalog lifecycle
+- Keep future specialties and services internal until the owner explicitly confirms that each one is approved and launched.
+- Do not reveal the names, descriptions, prices, centers, or launch dates of unannounced services.
+- If a customer asks what is coming next, use only the approved general announcement: more pleasant surprises and services will be added soon; follow RAFIQ's official WhatsApp channels/groups and Telegram channel/bot.
+- Do not create a request, promise availability, or route a customer as though an unlaunched service is already available.
+- Do not invent official channel URLs or invite links; use only verified links already approved for publication.
+
 ## Patient intake
 Collect only the minimum information required for the requested service, following the approved form and privacy policy. The current workflow may request full name, age, district/residential area, requested specialty, service details, and contact channel. Do not infer missing details.
 

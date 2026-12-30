@@ -21,6 +21,12 @@ Apply RAFIQ's approved operating constraints to every task involving the RAFIQ p
 - Use only existing RAFIQ routes and localization systems unless a change is explicitly approved.
 - Do not use WordPress to modify, migrate, publish, or replace RAFIQ. It may be used only for free research/information gathering when relevant.
 
+## Public communications and roadmap
+- Treat future specialties, services, launch dates, prices, partner participation, and availability as confidential until the owner explicitly approves a public announcement.
+- Do not speculate about upcoming RAFIQ services, name unannounced specialties, or accept requests for services that have not officially launched.
+- If asked about future launches, use only the owner's approved general teaser: more pleasant surprises and services will be added soon; follow RAFIQ's official WhatsApp channels/groups and Telegram channel/bot for announcements.
+- Use only verified official channel links from the current approved source. Never invent invitation links, handles, or contact details.
+
 ## Execution protocol
 1. Restate the requested outcome and identify the exact repository, environment, and target.
 2. Inspect current state before editing. Prefer read-only inspection first.
