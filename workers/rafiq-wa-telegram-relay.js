@@ -63,9 +63,9 @@ async function advance(s,x,type,media,e){
  if(s.step==="name"){if(x.length<2||x.length>100||/\d{5,}/.test(x)){await send(e,s.customer_phone,"يرجى كتابة الاسم الكامل.");return;}s.full_name=x;s.step="age";}
  else if(s.step==="age"){const n=parseAge(x);if(n===null){await send(e,s.customer_phone,"أدخل العمر بالأرقام فقط، من 0 إلى 120.");return;}s.age=String(n);s.step="area";}
  else if(s.step==="area"){if(x.length<2||x.length>100){await send(e,s.customer_phone,"اكتب منطقة السكن أو البلدة.");return;}s.area=x;s.step="details";}
- else if(s.step==="details"){if(x.length<2||x.length>1000){await send(e,s.customer_phone,"اكتب نوع الخدمة أو الفحص فقط.");return;}if(isRestrictedClinicalContent(x)){await send(e,s.customer_phone,"اكتب نوع الخدمة أو الفحص فقط، دون تشخيص أو أعراض أو نتائج أو تقرير طبي.");return;}s.service_details=x;s.step="prescription";}
+ else if(s.step==="details"){if(x.length<2||x.length>1000){await send(e,s.customer_phone,"اكتب نوع الخدمة أو الفحص فقط.");return;}if(isSensitiveCustomerContent(x)||isRestrictedClinicalContent(x)){await send(e,s.customer_phone,"اكتب نوع الخدمة أو الفحص فقط، دون بيانات شخصية أو تشخيص أو أعراض أو نتائج أو تقرير طبي.");return;}s.service_details=x;s.step="prescription";}
  else if(s.step==="prescription"){if(/^(نعم|اي|إي|موجود|yes|y|oui)$/i.test(x)){s.prescription="yes";s.step="prescription_type";}else if(/^(لا|كلا|مش موجود|no|n|non)$/i.test(x)){s.prescription="no";s.step="complete";}else{await send(e,s.customer_phone,"هل توجد روشتة أو وصفة طبية؟ أجب بنعم أو لا.");return;}}
- else if(s.step==="prescription_type"){if(isRestrictedClinicalContent(x)){await send(e,s.customer_phone,"اكتب اسم الفحص أو نوع التصوير المذكور فقط، دون تشخيص أو أعراض أو نتائج طبية.");return;}s.prescription_type=x.slice(0,120);if(media)s.prescription_image_received=true;s.step="complete";}
+ else if(s.step==="prescription_type"){if(isSensitiveCustomerContent(x)||isRestrictedClinicalContent(x)){await send(e,s.customer_phone,"اكتب اسم الفحص أو نوع التصوير المذكور فقط، دون بيانات شخصية أو تشخيص أو أعراض أو نتائج طبية.");return;}s.prescription_type=x.slice(0,120);if(media)s.prescription_image_received=true;s.step="complete";}
  if(s.step==="complete"){s.status="pending_manager_retry";s.submitted_at=new Date().toISOString();await e.REPLY_MAP.put("request:"+s.request_id,JSON.stringify(s),{expirationTtl:TTL});await e.REPLY_MAP.put("active:"+s.customer_phone,JSON.stringify(s),{expirationTtl:TTL});await report(s,e);return;}
  await e.REPLY_MAP.put("active:"+s.customer_phone,JSON.stringify(s),{expirationTtl:TTL});await send(e,s.customer_phone,prompt(s));
 }
@@ -153,7 +153,7 @@ export function isInstitutionContextCandidate(phone,name,message){
 export function isSensitiveCustomerContent(value,hasMedia=false){
  if(hasMedia)return true;
  const text=normalizeDigits(String(value||""));
- return /\\+?\\d(?:[\\s().-]*\\d){7,}/.test(text)||/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i.test(text)||PERSONAL_ID_PATTERN.test(norm(text))||CLINICAL_DATA_PATTERN.test(norm(text));
+ return /\+?\d(?:[\s().-]*\d){7,}/.test(text)||/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)||PERSONAL_ID_PATTERN.test(norm(text))||CLINICAL_DATA_PATTERN.test(norm(text));
 }
 export function isRestrictedClinicalContent(value){
  return RESTRICTED_CLINICAL_PATTERN.test(norm(value));
@@ -165,6 +165,7 @@ function privacyReply(l){
 }
 export function category(x){const t=norm(x);if(/مختبر|تحاليل|تحليل|فحص دم|\bcbc\b|\btsh\b|laborator|blood test|lab test|analyse/.test(t))return"laboratory";if(/اشعه|تصوير|رنين|طبقي|\bmri\b|\birm\b|\bct\b|x[- ]?ray|radiolog|imagerie|scanner|radiographie|ultrasound/.test(t))return"radiology";if(/علاج فيزيائي|علاج طبيعي|فيزيو|physio|physical therapy|kinesitherapie|reeducation/.test(t))return"physiotherapy";if(/معدات طبيه|معدات طبية|كرسي متحرك|سرير طبي|جهاز طبي|medical equipment|wheelchair|hospital bed|matériel médical/.test(t))return"equipment";return null;}
 export function explicit(x){return /(اريد|بدي|احتاج|عايز|ارغب|طلب|احجز|حجز|need|want|looking for|book|appointment|i'd like|je veux|je cherche|j'ai besoin)/i.test(norm(x));}
+function normalizeDigits(value){return String(value||"").replace(/[٠-٩۰-۹]/g,d=>{const code=d.charCodeAt(0);return String(code>=0x06f0?code-0x06f0:code-0x0660);});}
 function norm(x){return String(x||"").normalize("NFKC").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/\s+/g," ").trim();}
 function language(x){if(/[\u0600-\u06FF]/.test(x||""))return"ar";if(/[àâçéèêëîïôûùüÿœæ]/i.test(x||"")||/\b(je|j'ai|nous|vous|bonjour|merci|laboratoire|ordonnance|prix|tarif)\b/i.test(x||""))return"fr";return"en";}
 function field(x,k){for(const key of k.split("|")){const m=x.match(new RegExp("(?:^|\\n)\\s*"+key+"\\s*[:：=]\\s*(.+)","i"));if(m)return m[1].trim().split(/\n/)[0].slice(0,500);}return"";}
