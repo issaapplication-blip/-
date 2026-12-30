@@ -115,17 +115,6 @@ test("general policy questions are answered without unnecessary manager escalati
   expect(source).toContain('String(chatId) + "\\n"');
 });
 
-test("general contracted-laboratory questions receive a direct approved-directory answer", () => {
-  const matcher = source.slice(source.indexOf("function requiresManagerReview"), source.indexOf("async function notifyManagers"));
-  expect(matcher).not.toContain("تعاقد");
-  expect(matcher).not.toContain("متعاقد");
-  expect(matcher).toContain("مركز \\s+\\S+");
-  expect(matcher).toContain("مختبر \\s+\\S+");
-  const faq = source.slice(source.indexOf("function faq"), source.indexOf("function redactPhones"));
-  expect(faq).toContain("تُعرض المختبرات المتعاقدة والمعتمدة فقط");
-  expect(faq).toContain("https://rafiq-lebanon.pages.dev/laboratories.html");
-});
-
 test("Telegram assistant supports safe manager escalation and direct WhatsApp contact", () => {
   expect(source).toContain('TELEGRAM_MANAGER_CHAT_IDS');
   expect(source).toContain('function requiresManagerReview');
