@@ -83,6 +83,25 @@ test("Only known or explicit institution-context messages reach the institution 
   expect(processBlock).toContain("if(explicitInstitution||(isInstitutionContextCandidate(phone,name,txt)&&!serviceIntent))");
 });
 
+test("Arabic and French clinical phrases are blocked before FAQ and during intake", () => {
+  for (const message of [
+    "هذه نتيجة التحاليل الخاصة بي",
+    "هذه وصفتي الطبية",
+    "mon diagnostic",
+    "mon résultat d’analyse",
+    "mon resultat d'analyse",
+    "mon dossier médical",
+  ]) {
+    expect(isSensitiveCustomerContent(message)).toBe(true);
+    expect(isRestrictedClinicalContent(message)).toBe(true);
+  }
+});
+
+test("Institution names use token boundaries and do not match ordinary names", () => {
+  expect(isInstitutionContextCandidate("96170000000", "CEMA", "Bonjour")).toBe(true);
+  expect(isInstitutionContextCandidate("96170000000", "Cemal", "Bonjour")).toBe(false);
+});
+
 test("Customer PII, clinical records and unsupported media are blocked before Kapso FAQ", () => {
   for (const message of [
     "اسمي محمد ورقمي +961 70 600 157",
