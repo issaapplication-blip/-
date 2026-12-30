@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { calculateFinalPrice, category, explicit, parseAge } from "../../workers/rafiq-wa-telegram-relay.js";
+import worker, { calculateFinalPrice, category, explicit, isInstitutionContextCandidate, isRestrictedClinicalContent, isSensitiveCustomerContent, parseAge } from "../../workers/rafiq-wa-telegram-relay.js";
 
 const source = readFileSync(
   resolve(import.meta.dir, "../../workers/rafiq-wa-telegram-relay.js"),
@@ -71,6 +71,173 @@ test("Arabic, English, and French service requests are classified into the four 
   expect(explicit("Je cherche une analyse de sang")).toBe(true);
 });
 
+
+
+test("Only known or explicit institution-context messages reach the institution classifier", () => {
+  expect(isInstitutionContextCandidate("9616206032", "", "نعم")).toBe(true);
+  expect(isInstitutionContextCandidate("96170000000", "City Medical Laboratories", "نعم")).toBe(true);
+  expect(isInstitutionContextCandidate("96170000000", "Customer", "Do you have partner labs?")).toBe(false);
+  expect(isInstitutionContextCandidate("96170000000", "New contact", "We are a laboratory and want to partner with RAFIQ")).toBe(true);
+  const processBlock = source.slice(source.indexOf("async function process"), source.indexOf("async function advance"));
+  expect(processBlock.indexOf("const cat=category(txt)")).toBeLessThan(processBlock.indexOf("const rev=await call(e,REVIEW"));
+  expect(processBlock).toContain("if(explicitInstitution||(isInstitutionContextCandidate(phone,name,txt)&&!serviceIntent))");
+});
+
+test("Arabic and French clinical phrases are blocked before FAQ and during intake", () => {
+  for (const message of [
+    "هذه نتيجة التحاليل الخاصة بي",
+    "هذه وصفتي الطبية",
+    "mon diagnostic",
+    "mon résultat d’analyse",
+    "mon resultat d'analyse",
+    "mon dossier médical",
+  ]) {
+    expect(isSensitiveCustomerContent(message)).toBe(true);
+    expect(isRestrictedClinicalContent(message)).toBe(true);
+  }
+});
+
+test("Institution names use token boundaries and do not match ordinary names", () => {
+  expect(isInstitutionContextCandidate("96170000000", "CEMA", "Bonjour")).toBe(true);
+  expect(isInstitutionContextCandidate("96170000000", "Cemal", "Bonjour")).toBe(false);
+});
+
+test("Customer PII, clinical records and unsupported media are blocked before Kapso FAQ", () => {
+  for (const message of [
+    "اسمي محمد ورقمي +961 70 600 157",
+    "My email is patient@example.com",
+    "هذه نتيجة التحاليل الخاصة بي",
+    "هذه وصفتي الطبية",
+    "My medical history and diagnosis",
+  ]) {
+    expect(isSensitiveCustomerContent(message)).toBe(true);
+  }
+  expect(isSensitiveCustomerContent("I need a CBC blood test")).toBe(false);
+  expect(isSensitiveCustomerContent("MRI", true)).toBe(true);
+  const processBlock = source.slice(source.indexOf("async function process"), source.indexOf("async function advance"));
+  expect(processBlock.indexOf("if(isSensitiveCustomerContent(txt,media))")).toBeLessThan(processBlock.indexOf("const f=await call(e,FAQ"));
+});
+
+test("Free-text service details and prescription type reject diagnoses, symptoms and results", () => {
+  expect(isRestrictedClinicalContent("تشخيص ونتيجة فحص")).toBe(true);
+  expect(isRestrictedClinicalContent("medical history and symptoms")).toBe(true);
+  expect(isRestrictedClinicalContent("CBC blood test")).toBe(false);
+  expect(isRestrictedClinicalContent("MRI")).toBe(false);
+  expect(source).toContain("isSensitiveCustomerContent(x)||isRestrictedClinicalContent(x)");
+  expect(source).toContain('s.prescription_type=x.slice(0,120)');
+});
+
+
+const testSecret = "offline-test-secret";
+const signPayload = async (raw: string) => {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(testSecret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw)));
+  return Array.from(signature, (byte) => byte.toString(16).padStart(2, "0")).join("");
+};
+const testKv = () => {
+  const values = new Map<string, string>();
+  return {
+    values,
+    get: async (key: string) => values.get(key) ?? null,
+    put: async (key: string, value: string) => { values.set(key, value); },
+    delete: async (key: string) => { values.delete(key); },
+  };
+};
+const webhookRequest = async (phone: string, message: string, id: string) => {
+  const payload = JSON.stringify({
+    phone_number_id: "1324609540731383",
+    conversation: { phone_number_id: "1324609540731383", phone_number: phone, id: "conversation-" + id, contact_name: "Test contact" },
+    message: { id, type: "text", text: { body: message }, kapso: { direction: "inbound", content: message } },
+  });
+  return new Request("https://worker.example/", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-webhook-event": "whatsapp.message.received", "x-webhook-signature": await signPayload(payload) },
+    body: payload,
+  });
+};
+
+test("Service-intent intake bypasses both Kapso classifiers and stores only the approved request state", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls: string[] = [];
+  const kv = testKv();
+  const pending: Promise<unknown>[] = [];
+  globalThis.fetch = async (input) => {
+    calls.push(String(input));
+    return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const response = await worker.fetch(
+      await webhookRequest("+96170123456", "I need a CBC blood test", "msg-service-1"),
+      { KAPSO_API_KEY: "test-only", KAPSO_WEBHOOK_SECRET: testSecret, REPLY_MAP: kv },
+      { waitUntil: (promise: Promise<unknown>) => pending.push(promise) },
+    );
+    await Promise.all(pending);
+    expect(response.status).toBe(200);
+    expect(calls.some((url) => url.includes("/platform/v1/functions/"))).toBe(false);
+    expect(calls.some((url) => url.includes("/meta/whatsapp/"))).toBe(true);
+    const state = JSON.parse(kv.values.get("active:96170123456") || "null");
+    expect(state.category).toBe("laboratory");
+    expect(state.step).toBe("name");
+    expect(state.service_details).toBe("");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Generic customer PII is answered locally without a Kapso function invocation", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls: string[] = [];
+  const kv = testKv();
+  const pending: Promise<unknown>[] = [];
+  globalThis.fetch = async (input) => {
+    calls.push(String(input));
+    return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const response = await worker.fetch(
+      await webhookRequest("+96170123457", "My email is patient@example.com", "msg-private-1"),
+      { KAPSO_API_KEY: "test-only", KAPSO_WEBHOOK_SECRET: testSecret, REPLY_MAP: kv },
+      { waitUntil: (promise: Promise<unknown>) => pending.push(promise) },
+    );
+    await Promise.all(pending);
+    expect(response.status).toBe(200);
+    expect(calls.some((url) => url.includes("/platform/v1/functions/"))).toBe(false);
+    expect(calls.some((url) => url.includes("/meta/whatsapp/"))).toBe(true);
+    expect(kv.values.has("active:96170123457")).toBe(false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Known institution replies still use the isolated manager-review classifier", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls: string[] = [];
+  const kv = testKv();
+  const pending: Promise<unknown>[] = [];
+  globalThis.fetch = async (input) => {
+    calls.push(String(input));
+    return new Response(JSON.stringify({ data: { record: { route_to_admin: true } } }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const response = await worker.fetch(
+      await webhookRequest("+9616206032", "نعم", "msg-institution-1"),
+      { KAPSO_API_KEY: "test-only", KAPSO_WEBHOOK_SECRET: testSecret, REPLY_MAP: kv },
+      { waitUntil: (promise: Promise<unknown>) => pending.push(promise) },
+    );
+    await Promise.all(pending);
+    expect(response.status).toBe(200);
+    expect(calls.filter((url) => url.includes("/platform/v1/functions/")).length).toBe(1);
+    expect(calls.some((url) => url.includes("/meta/whatsapp/"))).toBe(false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 
 test("Age input accepts Western and Arabic numerals but rejects malformed or out-of-range values", () => {
   expect(parseAge("38")).toBe(38);
