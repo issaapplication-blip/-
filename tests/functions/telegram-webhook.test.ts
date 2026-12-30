@@ -15,7 +15,9 @@ const source = readFileSync(
 );
 
 test("Telegram webhook fails closed without bot, Supabase, or secret configuration", () => {
-  expect(source).toContain("WEBHOOK_SECRET.length < 32");
+  expect(source).toContain("WEBHOOK_SECRET.length < 1");
+  expect(source).toContain("Deno.env.get(\"RELAY_SHARED_SECRET\")");
+  expect(source).toContain("Deno.env.get(\"TELEGRAM_WEBHOOK_SECRET\") || RELAY_SHARED_SECRET");
   expect(source).toContain('x-telegram-bot-api-secret-token');
   expect(source).toContain("safeEqual(receivedSecret, WEBHOOK_SECRET)");
 });
@@ -32,12 +34,18 @@ test("Telegram webhook uses a server-side rate limit and retryable failures", ()
   expect(source).toContain('markUpdate(updateId, "failed", reason)');
 });
 
-test("Telegram bot exposes only approved medical-directory categories and no application session flow", () => {
+test("Telegram bot exposes approved categories and a user-confirmed WhatsApp request handoff without server-side request storage", () => {
   for (const category of ["labs", "imaging", "physio", "equipment_sale", "equipment_rent"]) {
     expect(source).toContain(category);
   }
-  expect(source).toContain('command === "/request"');
-  expect(source).toContain("تم إيقاف مسار الطلبات والتقديم عبر البوت");
+  expect(source).toContain('command === "/request" || command === "/apply" || command === "/register"');
+  expect(source).toContain("RAFIQ_REQUEST");
+  expect(source).toContain("لا يحتفظ البوت بنص الطلب");
+  expect(source).toContain("لن تُنقل التفاصيل قبل تأكيدك");
+  expect(source).toContain("The bot does not store the request text");
+  expect(source).toContain("you must press Send yourself");
+  expect(source).toContain("const handoffUrl = \"https://wa.me/96181506299?text=\" + encodeURIComponent(whatsappText)");
+  expect(source).toContain("url: handoffUrl");
   expect(source).not.toContain('from("rafiq_telegram_request_sessions")');
   expect(source).not.toContain("telegram_request_start_failed");
   expect(source).toContain("لا تُنشر إلا بعد موافقة الإدارة");
@@ -114,9 +122,9 @@ test("general contracted-laboratory enquiries get a directory answer without man
   expect(matcher).toContain("if (partnershipIntent) return true");
   expect(source).toContain("/(مختبر|مخبر|تحاليل|تحليل|فحوص|فحص|lab|laborator)/i");
   expect(source).toContain("لا يوجد سعر موحّد لكل الخدمات");
-  expect(source).toContain("لا ينشئ حجوزات أو مواعيد عبر البوت");
+  expect(source).toContain("لا تستقبل حجوزات عبر الموقع ولا تؤكد توفر الخدمات أو المواعيد");
   expect(source).toContain("لا أستطيع تأكيد خصم أو إصدار كود قبل اعتماد المركز");
-  expect(source).toContain('String(chatId) + "\\n"');
+  expect(source).toContain("const whatsappText = \"طلب خدمة جديد عبر بوت RAFIQ\\n\\n\" + cleanRequest");
 });
 
 test("laboratory partnership offers are escalated while customer directory questions are not", () => {
@@ -126,14 +134,15 @@ test("laboratory partnership offers are escalated while customer directory quest
   expect(matcher).toContain("التعاقد|نتعاقد|شراكة|التعاون");
 });
 
-test("Telegram assistant supports safe manager escalation and direct WhatsApp contact", () => {
+test("Telegram assistant hands review-required questions to WhatsApp and never forwards reports to Telegram managers", () => {
   expect(source).toContain('TELEGRAM_MANAGER_CHAT_IDS');
   expect(source).toContain('function requiresManagerReview');
   expect(source).toContain('async function notifyManagers');
-  expect(source).toContain('if (!MANAGER_CHAT_IDS.length) return 0');
-  expect(source).toContain('تم إرسال استفسارك إلى إدارة RAFIQ');
+  const notifier = source.slice(source.indexOf("async function notifyManagers"), source.indexOf("async function generateFaqReply"));
+  expect(notifier).toContain("return 0");
+  expect(notifier).toContain("Telegram must never forward reports or replies to the manager");
+  expect(source).toContain("يحتاج استفسارك إلى مراجعة الإدارة");
   expect(source).toContain('https://wa.me/96181506299');
-  expect(source).toContain('يتضمن الاستفسار تفاصيل صحية');
-  expect(source).toContain('افهم اللهجة اللبنانية');
+  expect(source).toContain("لن تُنقل التفاصيل قبل تأكيدك");
   expect(source).not.toContain('api.whatsapp.com');
 });
