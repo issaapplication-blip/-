@@ -1,12 +1,15 @@
 # RAFIQ file inventory
 
-Audit date: 2026-10-15. Source of truth inspected: GitHub `main`.
+Audit date: 2026-12-31. Source of truth inspected: GitHub production branch `ui-rafiq-global-header-and-s`.
 
 ## Runtime and build
 - `package.json`: Bun scripts and runtime dependencies (Elysia, Kapso WhatsApp SDK, QRCode).
 - `bun.lock`: Bun dependency lockfile.
 - `src/index.ts`: Elysia API, public HTML/static routing, Telegram and Kapso/Meta handlers, admin-gated routes, status/health.
 - `src/telegram*.ts`, `src/agent.ts`, `src/rafiq-local-agent.ts`, `src/rafiq-service-knowledge.ts`: Telegram, AI and service knowledge modules.
+- `workers/rafiq-wa-telegram-relay.js`: current WhatsApp inbound Worker; handles the approved four-category intake, manager-only approval flow, and customer replies through the Kapso webhook.
+- `supabase/functions/telegram-webhook/index.ts`: current Telegram webhook source; last verified deployed version is 53. Telegram uses user-confirmed WhatsApp handoff and does not send manager reports to Telegram.
+- Kapso-managed `RAFIQ Free Reply`, institution review, and escalation functions are managed in Kapso, not in this repository; verify their deployed versions in Kapso before changing them.
 - `ops/build-cloudflare-pages.sh`: builds a static `dist/` bundle, replaces old Render URLs, and removes any stale legacy auto-reply worker from the output.
 - `ops/register-telegram-webhook.sh`: prompts locally for Telegram token/secret without printing or storing them; targets the existing Supabase Edge Function.
 
