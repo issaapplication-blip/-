@@ -5,6 +5,12 @@ description: "Review RAFIQ Supabase schema, RLS, functions, authentication, and 
 
 # Supabase Security
 
+## RAFIQ Telegram webhook constraints
+- The deployed `telegram-webhook` Edge Function is version 53 at the last verified deployment. Check the live version before deploying a replacement.
+- Preserve fail-closed Telegram webhook secret validation, atomic update claiming/idempotency, retryable failure handling, and server-side rate limiting.
+- Telegram may provide a user-confirmed WhatsApp handoff link to `https://wa.me/96181506299`; do not restore Telegram-to-WhatsApp reply relay or send manager reports to Telegram.
+- Do not store Telegram request text or clinical documents server-side under the current approved workflow. Never modify Supabase secrets or migrations without exact approval.
+
 ## Known RAFIQ context
 - Supabase project ref previously identified: `qmuxaehrahfsnabyjens`
 - Verify project identity and status before any operation.
