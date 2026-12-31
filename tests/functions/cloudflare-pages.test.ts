@@ -36,6 +36,8 @@ const publicPwaInstallFunction = read("supabase/functions/public-pwa-install/ind
 const partnerIntakeFunction = read("supabase/functions/partner-application-intake/index.ts");
 const redirects = read("public/_redirects");
 const pwaIconsWorkflow = read(".github/workflows/rafig-pwa-icons.yml");
+const backupVerify = read("ops/verify.sh");
+
 
 
 test("public CV intake and file upload CORS allow the official Pages origin and reject the retired Render origin", () => {
@@ -996,4 +998,12 @@ test("refreshed regional and legacy scope copy has translations in all supported
       expect(entry).toContain(JSON.stringify(language) + ":");
     }
   }
+});
+
+
+test("backup verification is read-only and never recursively starts another backup", () => {
+  expect(backupVerify).not.toContain('bash ops/backup.sh');
+  expect(backupVerify).not.toContain('bash ops/verify.sh');
+  expect(backupVerify).toContain('RESULT=OK project=qmuxaehrahfsnabyjens');
+  expect(backupVerify).toContain('pg_restore --list');
 });
