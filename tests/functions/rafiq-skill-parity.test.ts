@@ -16,6 +16,7 @@ const skills = [
   "rafiq-governance",
   "rafiq-payment-reconciliation",
   "rafiq-revenue-settlement",
+  "rafiq-ui-design",
   "semgrep-code-security",
   "supabase-postgres-best-practices",
   "supabase-security",
@@ -41,4 +42,15 @@ test("medical and messaging skills enforce the approved RAFIQ service scope", ()
   expect(messaging).toContain("Do not claim that home nursing");
   expect(governance).toContain("Treat future specialties, services, launch dates");
   expect(governance).toContain("Do not speculate about upcoming RAFIQ services");
+});
+
+
+test("the WhatsApp agent has one authoritative inbound responder and current approved service scope", () => {
+  const messaging = readFileSync(join(process.cwd(), ".agents", "skills", "messaging-agent", "SKILL.md"), "utf8");
+  const governance = readFileSync(join(process.cwd(), "AGENTS.md"), "utf8");
+  expect(messaging).toContain("exactly one authoritative inbound handler");
+  expect(messaging).toContain("Do not re-enable it while the Worker webhook remains active");
+  expect(governance).toContain("The only currently approved customer service-request categories are laboratories, radiology/imaging, physiotherapy, and medical equipment");
+  expect(governance).toContain("Exactly one inbound responder may be active");
+  expect(governance).not.toContain("Keep physiotherapy informational unless the owner explicitly reauthorizes");
 });
