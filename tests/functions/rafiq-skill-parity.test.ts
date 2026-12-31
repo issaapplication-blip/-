@@ -23,6 +23,7 @@ const skills = [
 ];
 
 test("all RAFIQ skills exist and Codex/Claude copies are identical", () => {
+  expect(skills).toHaveLength(17);
   for (const skill of skills) {
     const codex = readFileSync(join(process.cwd(), ".agents", "skills", skill, "SKILL.md"), "utf8");
     const claude = readFileSync(join(process.cwd(), ".claude", "skills", skill, "SKILL.md"), "utf8");
