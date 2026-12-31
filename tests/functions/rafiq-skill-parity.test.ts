@@ -49,7 +49,7 @@ test("medical and messaging skills enforce the approved RAFIQ service scope", ()
 test("the WhatsApp agent has one authoritative inbound responder and current approved service scope", () => {
   const messaging = readFileSync(join(process.cwd(), ".agents", "skills", "messaging-agent", "SKILL.md"), "utf8");
   const governance = readFileSync(join(process.cwd(), "AGENTS.md"), "utf8");
-  expect(messaging).toContain("exactly one authoritative inbound handler");
+  expect(messaging).toContain("Require exactly one active customer-message responder");
   expect(messaging).toContain("Do not re-enable it while the Worker webhook remains active");
   expect(governance).toContain("The only currently approved customer service-request categories are laboratories, radiology/imaging, physiotherapy, and medical equipment");
   expect(governance).toContain("Exactly one inbound responder may be active");
