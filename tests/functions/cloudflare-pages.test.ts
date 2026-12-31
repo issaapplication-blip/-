@@ -10,7 +10,6 @@ const legacyDashboard = read("public/dashboard.html");
 const build = read("ops/build-cloudflare-pages.sh");
 const wrangler = read("wrangler.toml");
 const privateHeadersMiddleware = existsSync(resolve(import.meta.dir, "../../functions/_middleware.ts")) ? read("functions/_middleware.ts") : "";
-const admin = read("public/admin.js");
 const adminHtml = read("public/admin.html");
 const backend = read("src/index.ts");
 const adminMigration = read("supabase/migrations/20261120110000_require_active_admin_profile.sql");
@@ -104,7 +103,8 @@ test("public guide assistant uses optional free Cloudflare AI without database a
 });
 
 
-test("Cloudflare Pages excludes the retired legacy admin client and keeps the Google OAuth gate", () => {
+test("Cloudflare Pages source and bundle exclude the retired legacy admin client and keep the Google OAuth gate", () => {
+  expect(existsSync(resolve(import.meta.dir, "../../public/admin.js"))).toBe(false);
   expect(build).toContain('rm -f "$OUT_DIR/admin.js"');
   expect(build).toContain('test ! -e "$OUT_DIR/admin.js"');
   expect(adminHtml).toContain('/js/rafiq-admin-mfa.js?v=2');
@@ -166,8 +166,8 @@ test("retired public application pages are absent while CV remains in the PWA", 
 });
 
 test("admin UI never grants access from an email address alone", () => {
-  expect(admin).toContain("dbAdmin===true&&p?.role==='admin'&&p?.status==='active'");
-  expect(admin).not.toContain("ownerByEmail");
+  expect(adminHtml).toContain("isAdminFlag!==true||profile?.role!=='admin'||profile?.status!=='active'");
+  expect(adminHtml).not.toContain("ownerByEmail");
 });
 
 test("admin dashboard requires database authorization and an active admin profile", () => {
