@@ -6,6 +6,8 @@ description: "Safely inspect and maintain RAFIQ GitHub repositories, branches, c
 # GitHub Engineering
 
 ## Scope
+
+The canonical RAFIQ application repository is `issaapplication-blip/-` (repository name is a single hyphen), targeting `ui-rafiq-global-header-and-s` for production. The separate `issaapplication-blip/rafiq-agent-skills` repository is the canonical Codex/Claude skills package.
 Use the connected GitHub integration or authenticated Git tooling to inspect and maintain RAFIQ source repositories.
 
 ## Rules
