@@ -1,0 +1,6 @@
+project_id = "qmuxaehrahfsnabyjens"
+
+# External Kapso delivery is authenticated by the function's raw-body HMAC check.
+# Keep JWT gateway verification disabled only for this signed webhook endpoint.
+[functions.kapso-telegram-relay]
+verify_jwt = false
