@@ -9,6 +9,10 @@ description: "Enforce RAFIQ project governance, scope boundaries, approval gates
 Apply RAFIQ's approved operating constraints to every task involving the RAFIQ platform, its repositories, infrastructure, data, agents, or public-facing services.
 
 ## Mandatory operating rules
+- Canonical application source repository: `issaapplication-blip/-`; current production branch: `ui-rafiq-global-header-and-s`. The separate `issaapplication-blip/rafiq-agent-skills` repository is for Codex/Claude skill files, not application runtime code.
+- The retired `public/auto-reply.mjs` and `public/admin.js` files were removed. Do not recreate or reference them as active entry points.
+- `ops/verify.sh` is verification-only. It must never invoke `ops/backup.sh` or itself; backups are a separate explicit operation.
+- For the WhatsApp number, prevent parallel inbound responders. Inspect Kapso webhooks and workflow triggers; exactly one authoritative inbound handler may be active for a given number.
 - Preserve the official production URL: https://rafiq-lebanon.pages.dev/ and existing service URLs, `/admin`, and the supervisor portal unless the owner explicitly requests a change.
 - Treat Cloudflare Pages project `rafiq-lebanon` as the production hosting target. Do not introduce Render or another hosting fallback.
 - Never modify production data, database schema, RLS policies, secrets, authentication, DNS, Worker bindings, routes, or deployment settings without explicit approval for that exact change.
