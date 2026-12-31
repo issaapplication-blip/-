@@ -6,6 +6,9 @@ description: "Design and troubleshoot RAFIQ WhatsApp and Telegram agent routing,
 # RAFIQ Messaging Agent
 
 ## Current routing constraints
+- Current authoritative WhatsApp inbound path: Kapso webhook to Cloudflare Worker `rafiq-wa-telegram-relay`. The active Kapso customer-care workflow's inbound trigger is disabled to prevent duplicate replies and duplicate manager reports. Do not re-enable it while the Worker webhook remains active.
+- Before changing routing, inspect all active Kapso webhooks and inbound workflow triggers for the exact phone-number ID. Require exactly one active customer-message responder; preserve the current path unless the owner approves a migration.
+- The Worker handles the four-category service intake, manager-only price/discount/center/QR approval, and approved customer replies. The Kapso FAQ function is a supporting rule-based response function, not a second independent inbound listener.
 - WhatsApp customer-facing platform/agent number: `81506299` (Lebanon; verify current provider configuration).
 - Manager review/report destination: `+96170600157`.
 - Telegram may converse with a client, then provide a WhatsApp handoff link to `81506299` containing only the details the client chose to provide.
