@@ -6,6 +6,9 @@ description: "Inspect and operate RAFIQ Cloudflare Pages, Workers, KV, DNS, and 
 # Cloudflare Operations
 
 ## Known RAFIQ context
+- Canonical application source: `issaapplication-blip/-`; production branch: `ui-rafiq-global-header-and-s`.
+- WhatsApp Worker: `rafiq-wa-telegram-relay`. Verify its deployed version and Kapso webhook destination before changing it.
+- Retired legacy files `public/auto-reply.mjs` and `public/admin.js` must not be restored as active systems.
 - Production Pages project: `rafiq-lebanon`
 - Production URL: https://rafiq-lebanon.pages.dev/
 - Worker name previously used: `rafiq-wa-telegram-relay`
