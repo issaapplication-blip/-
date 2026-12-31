@@ -13,7 +13,8 @@ Audit date: 2026-10-15. Source of truth inspected: GitHub `main`.
 ## Public assets
 - `public/index.html`: public home page.
 - `public/app.html`: public application/intake interface.
-- `public/admin.html`, `public/admin.js`: admin interface; must remain protected by authentication/RLS.
+- `public/admin.html`: current admin interface uses Google OAuth and the dedicated `public/js/rafiq-admin-*.js` modules; access remains subject to server-side authorization/RLS.
+- The retired `public/admin.js` legacy client was removed from the source tree because the production build explicitly excluded it and `admin.html` did not load it.
 - `public/agent.html`: agent interface.
 - `public/manifest.webmanifest`, `public/sw.js`, `public/install-app.js`: existing PWA implementation.
 - `public/assets/rafig-logo.png`, `public/icon-192.png`, `public/icon-512.png`, `public/icon-maskable-512.png`: existing branding/PWA assets.
