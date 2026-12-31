@@ -12,6 +12,9 @@ The canonical RAFIQ production URL is https://rafiq-lebanon.pages.dev/. Cloudfla
 A request to build, test, review, or prepare a release does not authorize production deployment. Require a separate explicit approval naming the release/commit and production target before deploying, promoting, rolling back, or changing traffic.
 
 ## Pre-release checklist
+- For messaging releases, verify there is exactly one active inbound responder per WhatsApp number; check Kapso webhook endpoints and workflow triggers together.
+- Keep `ops/verify.sh` read-only. Run backup only as a separate, explicitly requested operation; never chain backup and verification recursively.
+- For Worker releases, verify the Cloudflare Worker deployment/version and the Kapso webhook's active destination. Do not treat a Pages deployment as proof that a Worker or Supabase Edge Function was deployed.
 - Confirm repository, branch, commit SHA, and intended release scope.
 - Review full diff and ensure no secrets, patient data, dummy records, or unrelated changes.
 - Run unit, integration, build, security, and relevant E2E checks.
