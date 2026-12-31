@@ -7,7 +7,7 @@ Audit date: 2026-10-15. Source of truth inspected: GitHub `main`.
 - `bun.lock`: Bun dependency lockfile.
 - `src/index.ts`: Elysia API, public HTML/static routing, Telegram and Kapso/Meta handlers, admin-gated routes, status/health.
 - `src/telegram*.ts`, `src/agent.ts`, `src/rafiq-local-agent.ts`, `src/rafiq-service-knowledge.ts`: Telegram, AI and service knowledge modules.
-- `ops/build-cloudflare-pages.sh`: builds a static `dist/` bundle and replaces old Render URLs; excludes `auto-reply.mjs`.
+- `ops/build-cloudflare-pages.sh`: builds a static `dist/` bundle, replaces old Render URLs, and removes any stale legacy auto-reply worker from the output.
 - `ops/register-telegram-webhook.sh`: prompts locally for Telegram token/secret without printing or storing them; targets the existing Supabase Edge Function.
 
 ## Public assets
@@ -17,7 +17,7 @@ Audit date: 2026-10-15. Source of truth inspected: GitHub `main`.
 - `public/agent.html`: agent interface.
 - `public/manifest.webmanifest`, `public/sw.js`, `public/install-app.js`: existing PWA implementation.
 - `public/assets/rafig-logo.png`, `public/icon-192.png`, `public/icon-512.png`, `public/icon-maskable-512.png`: existing branding/PWA assets.
-- `public/auto-reply.mjs`: legacy browser-side file intentionally excluded from the Cloudflare build.
+- The retired `public/auto-reply.mjs` WhatsApp polling worker has been removed from the source tree; WhatsApp automation remains retired.
 
 ## Recovery and deployment
 - `docs/recovery/RAFIQ-CLOUDFLARE-PAGES-SETUP-2026-10-14.md`: current static deployment recipe.
