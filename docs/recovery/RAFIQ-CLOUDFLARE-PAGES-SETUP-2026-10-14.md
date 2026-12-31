@@ -23,7 +23,7 @@ Configure for Production and Preview as appropriate:
 - `/admin.html`: static page, but the panel itself now requires `is_admin()` plus an active admin profile; protected data/write access remains enforced by Supabase RLS and guarded RPCs.
 
 ## Deliberately excluded
-- `public/auto-reply.mjs` is excluded from the deployed static output.
+- The retired `public/auto-reply.mjs` WhatsApp polling worker has been removed from the source tree. The build also removes any stale copy from deployment output.
 - No Supabase service-role key, Meta/WhatsApp token, or Telegram bot token belongs in Cloudflare's frontend or Git.
 - WhatsApp automatic replies remain disabled.
 - The static bundle changes canonical, Open Graph, sitemap, robots, and admin redirect URLs to the selected Pages origin during build.

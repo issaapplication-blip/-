@@ -36,7 +36,7 @@ if [[ -e "$OUT_DIR/assets/rafig-logo.png" ]]; then
   exit 1
 fi
 python3 ops/build-search-index.py public "$OUT_DIR/search-index.json"
-# Never publish the legacy browser-side auto-reply script on a static host.
+# Remove any stale copy of the retired WhatsApp auto-reply worker before publishing.
 rm -f "$OUT_DIR/auto-reply.mjs"
 # Do not ship the retired public partner-registration client.
 rm -f "$OUT_DIR/js/rafiq-partner-join.js"

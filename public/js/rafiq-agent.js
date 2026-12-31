@@ -11,8 +11,7 @@
    used. The agent therefore works on day one and gets better
    once a key is added.
 
-   Runs unchanged in the browser, in Node (auto-reply.mjs) and
-   in Deno (Supabase Edge Functions).
+   Runs unchanged in the browser and in Deno (Supabase Edge Functions).
 
    Rules enforced in every layer:
      - never diagnose, never prescribe, never change treatment
