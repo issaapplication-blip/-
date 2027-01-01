@@ -2,7 +2,7 @@
   'use strict';
   const URL='https://qmuxaehrahfsnabyjens.supabase.co';
   const KEY='sb_publishable_AYoQSOTwTF1w3RT6CglKmA_WVcYUVlD';
-  const pagePath=location.pathname.replace(/\\/+$/,'').replace(/\\.html$/,'');
+  const pagePath=location.pathname.replace(/\/+$/,'').replace(/\.html$/,'');
   const categories={
     '/laboratories':'laboratory',
     '/radiology':'radiology_center',
