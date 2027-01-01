@@ -1027,3 +1027,11 @@ test("public RAFIQ directories do not expose partner prices, discounts, contract
   expect(migration).toContain("revoke all privileges on table public.rafiq_partner_offers from anon");
   expect(migration).toContain("revoke select (");
 });
+
+
+test("partner directory script cache is rotated across every public specialty page", () => {
+  for (const path of ["public/laboratories.html", "public/radiology.html", "public/physiotherapy.html", "public/medical-equipment.html"]) {
+    expect(read(path)).toContain("/js/rafiq-partner-directory.js?v=8");
+  }
+  expect(read("public/sw.js")).toContain('var CACHE = "rafig-v138-20270101";');
+});
