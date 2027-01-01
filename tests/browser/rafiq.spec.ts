@@ -35,3 +35,18 @@ test('official communication links remain available',async({page})=>{
  expect(hrefs.some(x=>x.includes('https://chat.whatsapp.com/GYzi4ZfJSx0KAUIPIycp1Z'))).toBeTruthy();
  expect(hrefs.some(x=>x.includes('https://chat.whatsapp.com/EG1B0hPBtTt5rGVEGqv6Kc'))).toBeTruthy();
 });
+
+test('homepage and specialty cards provide motion feedback and respect reduced-motion settings',async({page})=>{
+ for(const route of ['/','/laboratories.html','/radiology.html','/physiotherapy.html','/medical-equipment.html']){
+  await page.goto(BASE+route,{waitUntil:'domcontentloaded'});
+  await expect(page.locator('link[href^="/css/rafig-premium.css"]')).toHaveCount(1);
+  const target=route==='/'?page.locator('#rafiq-service-overview .rafiq-service-tile').first():page.locator('a.btn,button.btn,.item').first();
+  await expect(target).toBeVisible();
+  const normal=await target.evaluate(el=>getComputedStyle(el).transitionDuration);
+  expect(normal,route+' should have an interactive transition').not.toBe('0s');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const reduced=await target.evaluate(el=>getComputedStyle(el).transitionDuration);
+  expect(reduced,route+' should disable motion when reduced motion is requested').toBe('0s');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+ }
+});
