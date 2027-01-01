@@ -937,7 +937,7 @@ test("Spanish locale translates legacy source copy across all public directory p
   for (const source of requiredSpanishCopy) expect(spanishLocale).toContain(JSON.stringify(source));
   expect(globalI18n).toContain("globalThis.RAFIQ_VERSION = '80'");
   expect(serviceWorker).toContain('"/js/locales/es.js?v=80"');
-  expect(serviceWorker).toContain('rafig-v137-20261230');
+  expect(serviceWorker).toContain('rafig-v138-20270101');
 });
 
 test("all public and partner-facing pages load the shared language engine", () => {
@@ -970,7 +970,7 @@ test("homepage legacy Arabic copy has translations for every supported non-Arabi
   for (const code of ["en", "fr", "it", "de", "es"]) {
     expect(globalI18n).toContain('"'+code+'":');
   }
-  expect(serviceWorker).toContain('rafig-v137-20261230');
+  expect(serviceWorker).toContain('rafig-v138-20270101');
 });
 
 
@@ -1008,4 +1008,32 @@ test("backup verification is read-only and never recursively starts another back
   expect(backupVerify).not.toContain('bash ops/verify.sh');
   expect(backupVerify).toContain('RESULT=OK project=qmuxaehrahfsnabyjens');
   expect(backupVerify).toContain('pg_restore --list');
+});
+
+
+test("public RAFIQ directories do not expose partner prices, discounts, contracts or commission", () => {
+  const directory = read("public/js/rafiq-partner-directory.js");
+  const portal = read("public/partner-portal.html");
+  const migration = read("supabase/migrations/20270101193335_restrict_public_partner_offer_access.sql");
+  expect(() => new Function(directory)).not.toThrow();
+  expect(directory).not.toContain("rafiq_partner_offers");
+  for (const field of ["agreed_discount_percent", "customer_discount_percent", "platform_fee_percent", "price_details", "terms"]) {
+    expect(directory).not.toContain(field);
+  }
+  expect(directory).toContain("تفاصيل الأسعار والخصومات والعقود والعمولات خاصة بالمؤسسة وإدارة RAFIQ");
+  expect(directory).toContain("اختر الفحوصات المطلوبة");
+  expect(directory).toContain("فحص آخر (اختياري)");
+  expect(portal).toContain(".eq('partner_id',partner.id)");
+  expect(portal).toContain(".select('title,service_label,agreed_discount_percent,customer_discount_percent,platform_fee_percent,currency,price_details')");
+  expect(migration).toContain("drop policy if exists rafiq_offers_public_read");
+  expect(migration).toContain("revoke all privileges on table public.rafiq_partner_offers from anon");
+  expect(migration).toContain("revoke select (");
+});
+
+
+test("partner directory script cache is rotated across every public specialty page", () => {
+  for (const path of ["public/laboratories.html", "public/radiology.html", "public/physiotherapy.html", "public/medical-equipment.html"]) {
+    expect(read(path)).toContain("/js/rafiq-partner-directory.js?v=8");
+  }
+  expect(read("public/sw.js")).toContain('var CACHE = "rafig-v138-20270101";');
 });

@@ -234,9 +234,9 @@ test("partner QR scanner can request same-origin camera access without enabling 
     expect(homePhysio).not.toContain("RAFIQ_Care_Bot");
     expect(sitemap).not.toContain("/home-nursing.html");
     expect(sitemap).not.toContain("/home-physiotherapy.html");
-    expect(serviceWorker).toContain('var CACHE = "rafig-v137-20261230"');
+    expect(serviceWorker).toContain('var CACHE = "rafig-v138-20270101"');
     const installController = await Bun.file(new URL("../public/install-app.js", import.meta.url)).text();
-    expect(installController).toContain("sw.js?v=137");
+    expect(installController).toContain("sw.js?v=138");
   });
 
 });

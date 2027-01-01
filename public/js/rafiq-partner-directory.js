@@ -18,101 +18,38 @@
     if(txt!==undefined)n.textContent=txt;
     return n;
   }
-  function cleanLines(value){
-    return String(value||'').split(/\r?\n|[•;]/).map(x=>x.trim()).filter(Boolean);
-  }
-  function parsePricedLine(line,fallbackCurrency){
-    const m=line.match(/^(.+?)(?:\s*[:：\-–—]\s*|\s+)(?:(USD|LBP|\$|ل\.ل|دولار|ليرة لبنانية)\s*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(USD|LBP|\$|ل\.ل|دولار|ليرة لبنانية)?$/i);
-    if(!m)return null;
-    const unit=m[2]||m[4]||fallbackCurrency;
-    if(!unit)return null;
-    return {label:m[1].trim(),amount:Number(m[3].replace(/,/g,'')),currency:unit};
-  }
-  function currencyLabel(value){
-    const v=String(value||'').toUpperCase();
-    if(v==='USD'||v==='$'||v==='دولار')return 'USD';
-    if(v==='LBP'||v==='ل.ل'||v==='ليرة لبنانية')return 'LBP';
-    return v;
-  }
-  function money(value,currency){
-    const n=Number(value);
-    if(!Number.isFinite(n))return '';
-    return new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(n)+' '+currencyLabel(currency);
-  }
   function waLink(message,label){
     const a=node('a','btn',label||'التواصل مع إدارة RAFIQ');
     a.href=ADMIN_WA+'?text='+encodeURIComponent(message);
     a.target='_blank';a.rel='noopener';
     return a;
   }
-  function appendDiscountBoxes(wrap,offer){
-    const grid=node('div','rafiq-discount-grid');
-    const center=Number(offer.agreed_discount_percent);
-    const patient=Number(offer.customer_discount_percent);
-    const centerBox=node('div','rafiq-discount-box');
-    centerBox.append(node('span','rafiq-discount-label','نسبة الخصم المقدّمة من المركز ضمن اتفاق RAFIQ'));
-    centerBox.append(node('strong','rafiq-discount-value',Number.isFinite(center)&&center>0?center+'%':'غير محددة'));
-    const patientBox=node('div','rafiq-discount-box patient');
-    patientBox.append(node('span','rafiq-discount-label','نسبة الخصم التي يحصل عليها المريض لهذه الخدمة / الحالة'));
-    patientBox.append(node('strong','rafiq-discount-value',Number.isFinite(patient)&&patient>0?patient+'%':'غير محددة'));
-    grid.append(centerBox,patientBox);
-    wrap.append(grid);
-  }
-  function buildLabOffer(offer,partner){
-    const wrap=node('div','note');
-    wrap.append(node('strong','',offer.title||offer.service_label||'خدمة مخبرية'));
-    if(offer.service_label)wrap.append(node('p','muted','الخدمة: '+offer.service_label));
-    appendDiscountBoxes(wrap,offer);
-    const discount=Number(offer.customer_discount_percent);
-    const rawLines=cleanLines(offer.price_details);
+  function buildLabServicePicker(partner){
     const services=Array.isArray(partner.services)?partner.services:[];
-    const choices=rawLines.length?rawLines:services;
-    if(rawLines.length){
-      const list=node('div','lab-price-list');
-      list.append(node('strong','','قائمة الأسعار المقدمة من المختبر'));
-      rawLines.forEach(line=>{
-        const parsed=parsePricedLine(line,offer.currency);
-        const row=node('div','lab-price-row');
-        if(parsed){
-          const rate=Number.isFinite(discount)&&discount>0?parsed.amount*(1-discount/100):parsed.amount;
-          row.append(node('span','',parsed.label));
-          row.append(node('span','',money(parsed.amount,parsed.currency)+(discount>0?' ← بعد الخصم '+money(rate,parsed.currency):'')));
-        }else row.append(node('span','',line));
-        list.append(row);
-      });
-      wrap.append(list);
-    }else{
-      wrap.append(node('p','muted','لم يقدّم المختبر قائمة أسعار تفصيلية لهذا العرض بعد. يمكن اختيار الفحص وطلب تأكيد السعر من الإدارة.'));
-    }
     const picker=node('div','lab-test-picker');
     picker.append(node('strong','','اختر الفحوصات المطلوبة'));
     const selected=[];
-    choices.forEach(item=>{
+    services.forEach(item=>{
       const label=node('label','lab-test-choice');
       const input=node('input');
       input.type='checkbox';input.value=item;
-      input.addEventListener('change',()=>{if(input.checked){if(!selected.includes(item))selected.push(item);}else{const i=selected.indexOf(item);if(i>=0)selected.splice(i,1);}});
+      input.addEventListener('change',()=>{
+        if(input.checked){if(!selected.includes(item))selected.push(item);}
+        else{const i=selected.indexOf(item);if(i>=0)selected.splice(i,1);}
+      });
       label.append(input,document.createTextNode(' '+item));
       picker.append(label);
     });
     const other=node('input','lab-other-test');
     other.type='text';other.maxLength=180;other.placeholder='فحص آخر (اختياري)';
     picker.append(other);
-    const request=waLink('أرغب بالاستفسار عن فحوصات من '+partner.name+'، المنطقة: '+(partner.region||'غير محددة')+'، الفحوصات: '+(selected.join('، ')||'سأحددها مع الإدارة')+'، فحص إضافي: ','إرسال اختيار الفحوصات إلى الإدارة');
+    const request=waLink('أرغب بالاستفسار عن فحوصات من '+partner.name+'، المنطقة: '+(partner.region||'غير محددة')+'، الفحوصات: '+(selected.join('، ')||'لم أحدد بعد')+'، يرجى تأكيد السعر والخصم من إدارة RAFIQ.','إرسال اختيار الفحوصات إلى الإدارة');
     request.addEventListener('click',()=>{
       const extra=other.value.trim();
-      request.href=ADMIN_WA+'?text='+encodeURIComponent('أرغب بالاستفسار عن فحوصات من '+partner.name+'، المنطقة: '+(partner.region||'غير محددة')+'، الفحوصات: '+(selected.join('، ')||'لم أحدد بعد')+(extra?'، فحص إضافي: '+extra:'')+'، يرجى تأكيد السعر والخصم حسب قائمة المختبر.');
+      request.href=ADMIN_WA+'?text='+encodeURIComponent('أرغب بالاستفسار عن فحوصات من '+partner.name+'، المنطقة: '+(partner.region||'غير محددة')+'، الفحوصات: '+(selected.join('، ')||'لم أحدد بعد')+(extra?'، فحص إضافي: '+extra:'')+'، يرجى تأكيد السعر والخصم من إدارة RAFIQ.');
     });
     picker.append(request);
-    wrap.append(picker);
-    return wrap;
-  }
-  function buildOtherOffer(offer){
-    const wrap=node('div','note');
-    wrap.append(node('strong','',offer.title||offer.service_label||'عرض معتمد'));
-    if(offer.service_label)wrap.append(node('p','muted','الخدمة: '+offer.service_label));
-    appendDiscountBoxes(wrap,offer);
-    return wrap;
+    return picker;
   }
   async function run(){
     const heading=[...document.querySelectorAll('h2')].find(x=>x.textContent.includes('الإعلانات المعتمدة'));
@@ -147,7 +84,7 @@
     const region=node('select','directory-region');
     region.append(new Option('كل المناطق',''));
     const search=node('input','directory-search');
-    search.type='search';search.placeholder=isLab?'ابحث عن فحص أو خدمة مخبرية':'ابحث عن مركز أو خدمة';
+    search.type='search';search.placeholder=isLab?'ابحث عن مختبر أو خدمة مخبرية':'ابحث عن مركز أو خدمة';
     controls.append(region,search);
     adsBox.insertAdjacentElement('afterend',controls);
     const box=node('div','grid directory-cards');box.id='rafiqLivePartnerDirectory';
@@ -162,38 +99,26 @@
       box.append(node('p','muted','لا توجد جهات معتمدة منشورة حالياً ضمن هذه الفئة.'));
       return;
     }
-    const ids=partners.map(p=>p.id);
-    const {data:offers,error:offerError}=await db.from('rafiq_partner_offers')
-      .select('partner_id,title,service_label,agreed_discount_percent,customer_discount_percent,currency,terms,price_details,starts_at,ends_at')
-      .in('partner_id',ids).eq('is_active',true);
-    if(offerError)console.warn('RAFIQ public offers could not be loaded',offerError);
-    const activeOffers=offers||[];
     const regions=[...new Set(partners.map(p=>p.region).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
     regions.forEach(r=>region.append(new Option(r,r)));
     const cards=[];
     for(const p of partners){
       const card=node('article','item directory-partner-card');
       card.dataset.region=p.region||'';
-      const partnerOffers=activeOffers.filter(o=>o.partner_id===p.id);
-      const searchText=[p.name,p.description,p.region,p.address,...(Array.isArray(p.services)?p.services:[]),...partnerOffers.flatMap(o=>[o.title,o.service_label,o.price_details])].filter(Boolean).join(' ').toLocaleLowerCase();
+      const searchText=[p.name,p.description,p.region,p.address,...(Array.isArray(p.services)?p.services:[])].filter(Boolean).join(' ').toLocaleLowerCase();
       card.dataset.search=searchText;
       if(p.logo_url){const img=node('img','directory-logo');img.src=p.logo_url;img.alt='شعار '+p.name;img.loading='lazy';card.append(img);}
       card.append(node('h3','directory-partner-name',p.name));
       if(p.description)card.append(node('p','',p.description));
       if(p.region||p.address)card.append(node('p','muted',[p.region,p.address].filter(Boolean).join(' — ')));
       if(Array.isArray(p.services)&&p.services.length)card.append(node('p','directory-services','الخدمات: '+p.services.join(' · ')));
-      const offersHeading=node('h4','','العروض والخدمات المقدمة');
-      card.append(offersHeading);
-      if(partnerOffers.length){
-        partnerOffers.forEach(o=>card.append(isLab?buildLabOffer(o,p):buildOtherOffer(o)));
-      }else{
-        card.append(node('p','muted','لا توجد عروض منشورة حالياً لهذا المركز.'));
-      }
+      card.append(node('p','muted','تفاصيل الأسعار والخصومات والعقود والعمولات خاصة بالمؤسسة وإدارة RAFIQ، ولا تُعرض في الدليل العام.'));
+      if(isLab)card.append(buildLabServicePicker(p));
       const actions=node('div','actions directory-actions');
       if(isLab){
-        actions.append(waLink('أرغب بمعرفة الفحوصات والأسعار والخصم المتاح لدى '+p.name+' في منطقة '+(p.region||'غير محددة')+'. يرجى التواصل معي من إدارة RAFIQ.','الاستفسار عن الفحوصات'));
+        actions.append(waLink('أرغب بالاستفسار عن الفحوصات والخدمات لدى '+p.name+' في منطقة '+(p.region||'غير محددة')+'. يرجى تأكيد الأسعار والخصم من إدارة RAFIQ.','الاستفسار عن الفحوصات'));
       }else{
-        actions.append(waLink('أرغب بالاستفادة من خدمة '+(category==='radiology_center'?'التصوير الطبي':category==='physiotherapy'?'العلاج الفيزيائي':'المعدات الطبية')+' لدى '+p.name+' في منطقة '+(p.region||'غير محددة')+'. يرجى التواصل معي من إدارة RAFIQ.','للاستفادة من الخدمة، تواصل مع الإدارة'));
+        actions.append(waLink('أرغب بالاستفادة من خدمة '+(category==='radiology_center'?'التصوير الطبي':category==='physiotherapy'?'العلاج الفيزيائي':'المعدات الطبية')+' لدى '+p.name+' في منطقة '+(p.region||'غير محددة')+'. يرجى التواصل مع إدارة RAFIQ لتأكيد التفاصيل.','التواصل مع إدارة RAFIQ'));
       }
       if(p.public_phone){const a=node('a','btn alt','اتصال بالمركز');a.href='tel:'+p.public_phone;actions.append(a);}
       if(p.public_whatsapp){const a=node('a','btn alt','واتساب المركز');a.href='https://wa.me/'+p.public_whatsapp.replace(/[^0-9]/g,'');a.target='_blank';a.rel='noopener';actions.append(a);}
@@ -209,15 +134,14 @@
         const searchMatch=!q||card.dataset.search.includes(q);
         card.hidden=!(regionMatch&&searchMatch);
       });
-      const visible=cards.some(card=>!card.hidden);
-      empty.hidden=visible;
+      empty.hidden=cards.some(card=>!card.hidden);
     }
     const empty=node('p','muted','لا توجد مراكز مطابقة للمنطقة أو الخدمة المحددة.');
     empty.hidden=true;box.append(empty);
     region.addEventListener('change',filter);search.addEventListener('input',filter);
     section.querySelectorAll(':scope > p, :scope > .note').forEach(el=>el.hidden=true);
     const style=node('style');
-    style.textContent='.directory-ads-title{margin:16px 0 8px;color:#087f58}.directory-ad-cards{margin:8px 0 18px}.directory-ad-card{min-width:0;overflow:hidden}.directory-ad-title{margin:4px 0;color:#087f58}.directory-ad-advertiser{font-weight:800;color:#52665d}.directory-ad-image{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px}.directory-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.directory-filters select,.directory-filters input{min-width:0;flex:1 1 190px;padding:11px;border:1px solid #cbdad3;border-radius:10px;background:#fff;color:#17372d;font:inherit}.directory-partner-card{min-width:0}img.directory-logo{display:block;width:min(100%,180px);height:112px;max-width:100%;max-height:none;object-fit:contain;object-position:center;margin:0 auto 12px;float:none}.directory-partner-card{min-width:0;max-width:100%;overflow:hidden}#directory{min-width:0;max-width:100%}.directory-partner-name{margin:4px 0;color:#087f58}.directory-partner-card h4{margin:12px 0 7px;color:#087f58}.directory-partner-card .note{margin:8px 0}.rafiq-discount-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:10px 0}.rafiq-discount-box{display:grid;gap:5px;padding:11px;border:1px solid #d7e7dd;border-radius:11px;background:#f3faf6}.rafiq-discount-box.patient{background:#fff9eb;border-color:#ead9ad}.rafiq-discount-label{font-size:13px;color:#52665d}.rafiq-discount-value{font-size:22px;color:#087f58}.lab-price-list{display:grid;gap:6px;margin-top:8px}.lab-price-row{display:flex;justify-content:space-between;gap:10px;padding:7px 9px;border-radius:8px;background:#fff;border:1px solid #f0e6c9}.lab-test-picker{display:grid;gap:7px;margin-top:10px}.lab-test-choice{display:flex;gap:7px;align-items:flex-start}.lab-test-choice input{margin-top:6px}.lab-other-test{width:100%;padding:9px;border:1px solid #cbdad3;border-radius:8px;font:inherit}.directory-actions{margin-top:12px}.directory-actions .btn{font-size:13px}';
+    style.textContent='.directory-ads-title{margin:16px 0 8px;color:#087f58}.directory-ad-cards{margin:8px 0 18px}.directory-ad-card{min-width:0;overflow:hidden}.directory-ad-title{margin:4px 0;color:#087f58}.directory-ad-advertiser{font-weight:800;color:#52665d}.directory-ad-image{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px}.directory-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.directory-filters select,.directory-filters input{min-width:0;flex:1 1 190px;padding:11px;border:1px solid #cbdad3;border-radius:10px;background:#fff;color:#17372d;font:inherit}.directory-partner-card{min-width:0}img.directory-logo{display:block;width:min(100%,180px);height:112px;max-width:100%;max-height:none;object-fit:contain;object-position:center;margin:0 auto 12px;float:none}.directory-partner-card{min-width:0;max-width:100%;overflow:hidden}#directory{min-width:0;max-width:100%}.directory-partner-name{margin:4px 0;color:#087f58}.directory-actions{margin-top:12px}.directory-actions .btn{font-size:13px}.lab-test-picker{display:grid;gap:7px;margin-top:10px}.lab-test-choice{display:flex;gap:7px;align-items:flex-start}.lab-test-choice input{margin-top:6px}.lab-other-test{width:100%;padding:9px;border:1px solid #cbdad3;border-radius:8px;font:inherit}';
     document.head.append(style);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
