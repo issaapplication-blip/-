@@ -306,3 +306,107 @@ body:has(#rafiq-service-overview) #rafiq-service-overview{
   #rafiq-service-overview .rafiq-service-copy strong{font-size:12px}
   #rafiq-service-overview .rafiq-service-copy small{font-size:10px}
 }
+
+/* RAFIQ interactive motion — restrained feedback for public navigation and specialty cards. */
+:root{
+  --ra-motion-fast:150ms;
+  --ra-motion-medium:230ms;
+  --ra-motion-ease:cubic-bezier(.2,.72,.25,1);
+}
+.btn,button.btn,.actions button,.actions a.btn,
+#rafiq-service-overview .rafiq-service-tile,
+body:has(.service-category-grid) .service-category-grid .service,
+body:has(.service-category-grid) .home-knowledge-grid>*,
+body:has(#directory) .grid .item{
+  transition-duration:var(--ra-motion-medium);
+  transition-timing-function:var(--ra-motion-ease);
+}
+.btn,button.btn,.actions button,.actions a.btn{
+  transition-property:transform,box-shadow,background-color,border-color,color;
+  transform-origin:center;
+}
+.btn:hover,button.btn:hover,.actions button:hover,.actions a.btn:hover,
+.btn:focus-visible,button.btn:focus-visible,.actions button:focus-visible,.actions a.btn:focus-visible{
+  transform:translateY(-2px);
+  box-shadow:0 12px 25px rgba(7,91,70,.19);
+}
+.btn:active,button.btn:active,.actions button:active,.actions a.btn:active{
+  transform:translateY(0) scale(.975);
+  box-shadow:0 4px 10px rgba(7,91,70,.13);
+}
+#rafiq-service-overview .rafiq-service-tile{
+  position:relative;
+  isolation:isolate;
+  transition-property:transform,box-shadow,border-color,background-color;
+}
+#rafiq-service-overview .rafiq-service-tile:hover,
+#rafiq-service-overview .rafiq-service-tile:focus-visible{
+  transform:translateY(-4px);
+  border-color:rgba(10,106,80,.48);
+  box-shadow:0 13px 25px rgba(14,54,40,.12);
+  background:linear-gradient(145deg,#fff,#f2f8f3);
+}
+#rafiq-service-overview .rafiq-service-icon{
+  transition:transform var(--ra-motion-medium) var(--ra-motion-ease),background-color var(--ra-motion-fast) ease;
+}
+#rafiq-service-overview .rafiq-service-arrow{
+  transition:transform var(--ra-motion-medium) var(--ra-motion-ease),color var(--ra-motion-fast) ease;
+}
+#rafiq-service-overview .rafiq-service-tile:hover .rafiq-service-icon,
+#rafiq-service-overview .rafiq-service-tile:focus-visible .rafiq-service-icon{
+  transform:translateY(-2px) rotate(-7deg) scale(1.07);
+  background:#e4f2e8;
+}
+#rafiq-service-overview .rafiq-service-tile:hover .rafiq-service-arrow,
+#rafiq-service-overview .rafiq-service-tile:focus-visible .rafiq-service-arrow{
+  transform:translate(3px,-2px);
+  color:var(--ra-primary);
+}
+body:has(.service-category-grid) .service-category-grid .service,
+body:has(.service-category-grid) .home-knowledge-grid>*,
+body:has(#directory) .grid .item{
+  transition-property:transform,box-shadow,border-color;
+}
+body:has(.service-category-grid) .service-category-grid .service:hover,
+body:has(.service-category-grid) .service-category-grid .service:focus-visible,
+body:has(.service-category-grid) .home-knowledge-grid>*:hover,
+body:has(.service-category-grid) .home-knowledge-grid>*:focus-visible,
+body:has(#directory) .grid .item:hover,
+body:has(#directory) .grid .item:focus-within{
+  transform:translateY(-3px);
+  box-shadow:0 16px 34px rgba(14,54,40,.13)!important;
+}
+body:has(.service-category-grid) .service-category-grid .service img{
+  transition:transform 420ms var(--ra-motion-ease);
+}
+body:has(.service-category-grid) .service-category-grid .service:hover img,
+body:has(.service-category-grid) .service-category-grid .service:focus-visible img{
+  transform:scale(1.025);
+}
+@media(hover:none){
+  .btn:hover,button.btn:hover,.actions button:hover,.actions a.btn:hover,
+  #rafiq-service-overview .rafiq-service-tile:hover,
+  body:has(.service-category-grid) .service-category-grid .service:hover,
+  body:has(.service-category-grid) .home-knowledge-grid>*:hover,
+  body:has(#directory) .grid .item:hover{transform:none}
+  .btn:active,button.btn:active,.actions button:active,.actions a.btn:active,
+  #rafiq-service-overview .rafiq-service-tile:active{transform:scale(.985)}
+}
+@media(prefers-reduced-motion:reduce){
+  .btn,button.btn,.actions button,.actions a.btn,
+  #rafiq-service-overview .rafiq-service-tile,
+  #rafiq-service-overview .rafiq-service-icon,
+  #rafiq-service-overview .rafiq-service-arrow,
+  body:has(.service-category-grid) .service-category-grid .service,
+  body:has(.service-category-grid) .service-category-grid .service img,
+  body:has(.service-category-grid) .home-knowledge-grid>*,
+  body:has(#directory) .grid .item{
+    transition:none!important;
+    animation:none!important;
+  }
+  .btn:hover,button.btn:hover,.actions button:hover,.actions a.btn:hover,
+  #rafiq-service-overview .rafiq-service-tile:hover,
+  body:has(.service-category-grid) .service-category-grid .service:hover,
+  body:has(.service-category-grid) .home-knowledge-grid>*:hover,
+  body:has(#directory) .grid .item:hover{transform:none!important}
+}
