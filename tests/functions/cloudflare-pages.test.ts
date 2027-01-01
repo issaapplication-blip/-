@@ -1014,7 +1014,7 @@ test("backup verification is read-only and never recursively starts another back
 test("public RAFIQ directories do not expose partner prices, discounts, contracts or commission", () => {
   const directory = read("public/js/rafiq-partner-directory.js");
   const portal = read("public/partner-portal.html");
-  const migration = read("supabase/migrations/20270101190000_restrict_public_partner_offer_access.sql");
+  const migration = read("supabase/migrations/20270101193335_restrict_public_partner_offer_access.sql");
   expect(() => new Function(directory)).not.toThrow();
   expect(directory).not.toContain("rafiq_partner_offers");
   for (const field of ["agreed_discount_percent", "customer_discount_percent", "platform_fee_percent", "price_details", "terms"]) {
