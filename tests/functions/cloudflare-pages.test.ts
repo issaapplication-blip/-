@@ -1021,6 +1021,8 @@ test("public RAFIQ directories do not expose partner prices, discounts, contract
     expect(directory).not.toContain(field);
   }
   expect(directory).toContain("تفاصيل الأسعار والخصومات والعقود والعمولات خاصة بالمؤسسة وإدارة RAFIQ");
+  expect(directory).toContain("اختر الفحوصات المطلوبة");
+  expect(directory).toContain("فحص آخر (اختياري)");
   expect(portal).toContain(".eq('partner_id',partner.id)");
   expect(portal).toContain(".select('title,service_label,agreed_discount_percent,customer_discount_percent,platform_fee_percent,currency,price_details')");
   expect(migration).toContain("drop policy if exists rafiq_offers_public_read");
