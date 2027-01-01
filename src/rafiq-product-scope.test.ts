@@ -236,7 +236,7 @@ test("partner QR scanner can request same-origin camera access without enabling 
     expect(sitemap).not.toContain("/home-physiotherapy.html");
     expect(serviceWorker).toContain('var CACHE = "rafig-v138-20270101"');
     const installController = await Bun.file(new URL("../public/install-app.js", import.meta.url)).text();
-    expect(installController).toContain("sw.js?v=137");
+    expect(installController).toContain("sw.js?v=138");
   });
 
 });
