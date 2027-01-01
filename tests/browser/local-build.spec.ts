@@ -803,3 +803,23 @@ test("dynamic institution forms and writing assistant translate all visible cont
     }
   }
 });
+
+test("built homepage and specialty pages provide motion feedback and respect reduced-motion settings", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  for (const route of ["/", "/laboratories.html", "/radiology.html", "/physiotherapy.html", "/medical-equipment.html"]) {
+    await page.goto(ORIGIN + route, { waitUntil: "load" });
+    await expect(page.locator('link[href^="/css/rafig-premium.css"]')).toHaveCount(1);
+    const target = route === "/"
+      ? page.locator("#rafiq-service-overview .rafiq-service-tile").first()
+      : page.locator("a.btn,button.btn,.item").first();
+    await expect(target).toBeVisible();
+    const normalDuration = await target.evaluate(el => getComputedStyle(el).transitionDuration);
+    expect(Math.max(...normalDuration.split(",").map(value => Number.parseFloat(value))), route + " should have a visible motion duration").toBeGreaterThan(0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const reducedDuration = await target.evaluate(el => getComputedStyle(el).transitionDuration);
+    expect(reducedDuration.split(",").every(value => Number.parseFloat(value) === 0), route + " should disable motion when reduced motion is requested").toBe(true);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  }
+  await context.close();
+});
