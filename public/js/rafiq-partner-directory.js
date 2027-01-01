@@ -24,6 +24,33 @@
     a.target='_blank';a.rel='noopener';
     return a;
   }
+  function buildLabServicePicker(partner){
+    const services=Array.isArray(partner.services)?partner.services:[];
+    const picker=node('div','lab-test-picker');
+    picker.append(node('strong','','اختر الفحوصات المطلوبة'));
+    const selected=[];
+    services.forEach(item=>{
+      const label=node('label','lab-test-choice');
+      const input=node('input');
+      input.type='checkbox';input.value=item;
+      input.addEventListener('change',()=>{
+        if(input.checked){if(!selected.includes(item))selected.push(item);}
+        else{const i=selected.indexOf(item);if(i>=0)selected.splice(i,1);}
+      });
+      label.append(input,document.createTextNode(' '+item));
+      picker.append(label);
+    });
+    const other=node('input','lab-other-test');
+    other.type='text';other.maxLength=180;other.placeholder='فحص آخر (اختياري)';
+    picker.append(other);
+    const request=waLink('أرغب بالاستفسار عن فحوصات من '+partner.name+'، المنطقة: '+(partner.region||'غير محددة')+'، الفحوصات: '+(selected.join('، ')||'لم أحدد بعد')+'، يرجى تأكيد السعر والخصم من إدارة RAFIQ.','إرسال اختيار الفحوصات إلى الإدارة');
+    request.addEventListener('click',()=>{
+      const extra=other.value.trim();
+      request.href=ADMIN_WA+'?text='+encodeURIComponent('أرغب بالاستفسار عن فحوصات من '+partner.name+'، المنطقة: '+(partner.region||'غير محددة')+'، الفحوصات: '+(selected.join('، ')||'لم أحدد بعد')+(extra?'، فحص إضافي: '+extra:'')+'، يرجى تأكيد السعر والخصم من إدارة RAFIQ.');
+    });
+    picker.append(request);
+    return picker;
+  }
   async function run(){
     const heading=[...document.querySelectorAll('h2')].find(x=>x.textContent.includes('الإعلانات المعتمدة'));
     if(!heading||!window.supabase||!category)return;
@@ -86,6 +113,7 @@
       if(p.region||p.address)card.append(node('p','muted',[p.region,p.address].filter(Boolean).join(' — ')));
       if(Array.isArray(p.services)&&p.services.length)card.append(node('p','directory-services','الخدمات: '+p.services.join(' · ')));
       card.append(node('p','muted','تفاصيل الأسعار والخصومات والعقود والعمولات خاصة بالمؤسسة وإدارة RAFIQ، ولا تُعرض في الدليل العام.'));
+      if(isLab)card.append(buildLabServicePicker(p));
       const actions=node('div','actions directory-actions');
       if(isLab){
         actions.append(waLink('أرغب بالاستفسار عن الفحوصات والخدمات لدى '+p.name+' في منطقة '+(p.region||'غير محددة')+'. يرجى تأكيد الأسعار والخصم من إدارة RAFIQ.','الاستفسار عن الفحوصات'));
@@ -113,7 +141,7 @@
     region.addEventListener('change',filter);search.addEventListener('input',filter);
     section.querySelectorAll(':scope > p, :scope > .note').forEach(el=>el.hidden=true);
     const style=node('style');
-    style.textContent='.directory-ads-title{margin:16px 0 8px;color:#087f58}.directory-ad-cards{margin:8px 0 18px}.directory-ad-card{min-width:0;overflow:hidden}.directory-ad-title{margin:4px 0;color:#087f58}.directory-ad-advertiser{font-weight:800;color:#52665d}.directory-ad-image{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px}.directory-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.directory-filters select,.directory-filters input{min-width:0;flex:1 1 190px;padding:11px;border:1px solid #cbdad3;border-radius:10px;background:#fff;color:#17372d;font:inherit}.directory-partner-card{min-width:0}img.directory-logo{display:block;width:min(100%,180px);height:112px;max-width:100%;max-height:none;object-fit:contain;object-position:center;margin:0 auto 12px;float:none}.directory-partner-card{min-width:0;max-width:100%;overflow:hidden}#directory{min-width:0;max-width:100%}.directory-partner-name{margin:4px 0;color:#087f58}.directory-actions{margin-top:12px}.directory-actions .btn{font-size:13px}';
+    style.textContent='.directory-ads-title{margin:16px 0 8px;color:#087f58}.directory-ad-cards{margin:8px 0 18px}.directory-ad-card{min-width:0;overflow:hidden}.directory-ad-title{margin:4px 0;color:#087f58}.directory-ad-advertiser{font-weight:800;color:#52665d}.directory-ad-image{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px}.directory-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.directory-filters select,.directory-filters input{min-width:0;flex:1 1 190px;padding:11px;border:1px solid #cbdad3;border-radius:10px;background:#fff;color:#17372d;font:inherit}.directory-partner-card{min-width:0}img.directory-logo{display:block;width:min(100%,180px);height:112px;max-width:100%;max-height:none;object-fit:contain;object-position:center;margin:0 auto 12px;float:none}.directory-partner-card{min-width:0;max-width:100%;overflow:hidden}#directory{min-width:0;max-width:100%}.directory-partner-name{margin:4px 0;color:#087f58}.directory-actions{margin-top:12px}.directory-actions .btn{font-size:13px}.lab-test-picker{display:grid;gap:7px;margin-top:10px}.lab-test-choice{display:flex;gap:7px;align-items:flex-start}.lab-test-choice input{margin-top:6px}.lab-other-test{width:100%;padding:9px;border:1px solid #cbdad3;border-radius:8px;font:inherit}';
     document.head.append(style);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
